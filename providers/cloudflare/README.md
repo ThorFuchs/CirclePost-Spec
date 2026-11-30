@@ -8,7 +8,7 @@ This directory is the Cloudflare Workers + SQLite Durable Objects reference-prov
 
 The Worker exposes a local health endpoint and returns a structured 501 cda.reference_provider_incomplete for CDA routes. It deliberately does not accept unauthenticated Circle operations or advertise Core/Push capabilities.
 
-The Durable Object and SQL schema are design scaffolding only. No migrations have been deployed and no secrets or Cloudflare resources have been created.
+The Durable Object and SQL schema are design scaffolding only. The accepted authentication direction is a dedicated Ed25519 public verification key per Circle membership; the private key remains on the client. No migrations have been deployed and no secrets or Cloudflare resources have been created.
 
 ## Intended mapping
 
@@ -19,7 +19,7 @@ The Durable Object and SQL schema are design scaffolding only. No migrations hav
 
 ## Implementation gates
 
-Do not enable private routes until OI-01 (authentication) and OI-02 (formation/roster binding) have approved profiles. Do not advertise Core conformance until all mandatory CDA-G tests pass. Do not enable Push until CDA-P tests and token-protection review pass.
+Do not enable private routes until the remaining OI-01 wire/replay/key-lifecycle profile and OI-02 formation/roster-binding profile have been approved. Do not advertise Core conformance until all mandatory CDA-G tests pass. Do not enable Push until CDA-P tests and token-protection review pass.
 
 ## Local development
 

@@ -1,6 +1,6 @@
 # CDA Error Code Catalogue
 
-**Draft 0.1.0-draft.1 · Stable machine-readable Problem Details codes**
+**Draft 0.1.0-draft.2 · Stable machine-readable Problem Details codes**
 
 All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
 
@@ -9,7 +9,11 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 400 | cda.invalid_request | Malformed request or invalid parameter | Correct request; do not retry unchanged |
 | 400 | cda.cursor_ahead | Cursor is greater than the current log head | Reconcile local cursor; do not silently clamp |
 | 401 | cda.authentication_required | Required proof is absent | Obtain/restore Circle-scoped credential |
-| 401 | cda.authentication_failed | Proof is invalid, stale or replayed | Stop retry loop; investigate credential/state |
+| 401 | cda.authentication_failed | Proof is invalid or does not verify with the Circle-local Ed25519 key | Stop retry loop; investigate credential/state |
+| 401 | cda.signature_expired | HTTP signature is outside the accepted time window | Create a fresh signature; check clock and profile limits |
+| 401 | cda.nonce_replayed | The HTTP signature nonce was already accepted | Do not replay the same signed request; create a fresh nonce |
+| 401 | cda.authorization_key_unknown | keyID does not resolve in this Circle membership | Reconcile local roster and key registration |
+| 403 | cda.authorization_key_inactive | The resolved authorization key is not active | Complete the approved rotation/recovery process |
 | 403 | cda.member_not_authorized | Authenticated Member is not allowed to perform this operation | Do not retry without a valid authorization change |
 | 404 | cda.resource_not_found | Circle or resource is unknown or intentionally undiscoverable | Treat as unavailable |
 | 409 | cda.circle_conflict | CircleID already exists with different provisioning content | Do not overwrite; create/reconcile another CircleID |

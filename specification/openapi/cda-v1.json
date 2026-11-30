@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.1",
+    "version": "0.1.0-draft.2",
     "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001."
   },
   "servers": [
@@ -14,7 +14,8 @@
   "security": [
     {
       "CDA-Member-ID": [],
-      "CDA-Authorization": []
+      "Signature-Input": [],
+      "Signature": []
     }
   ],
   "paths": {
@@ -44,6 +45,9 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
           }
         ],
         "requestBody": {
@@ -96,6 +100,9 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
           }
         ],
         "requestBody": {
@@ -184,6 +191,9 @@
               "minLength": 16,
               "maxLength": 128
             }
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
           }
         ],
         "requestBody": {
@@ -319,6 +329,9 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
           }
         ],
         "requestBody": {
@@ -450,6 +463,9 @@
               "minLength": 16,
               "maxLength": 128
             }
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
           }
         ],
         "requestBody": {
@@ -516,13 +532,19 @@
         "type": "apiKey",
         "in": "header",
         "name": "CDA-Member-ID",
-        "description": "Circle-scoped MemberID; not a global identity or credential."
+        "description": "Circle-scoped MemberID. Identifier only; not a credential. It is covered by the RFC 9421 signature."
       },
-      "CDA-Authorization": {
+      "Signature-Input": {
         "type": "apiKey",
         "in": "header",
-        "name": "CDA-Authorization",
-        "description": "Circle-scoped endpoint request proof. Exact proof format is open issue OI-01."
+        "name": "Signature-Input",
+        "description": "RFC 9421 HTTP Message Signature metadata. The keyID resolves only within the addressed Circle and Member."
+      },
+      "Signature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Signature",
+        "description": "RFC 9421 HTTP Message Signature value verified with the Circle-local Ed25519 public key. The algorithm is pinned by the key record; the RFC 9421 alg parameter is omitted."
       }
     },
     "parameters": {
@@ -534,6 +556,16 @@
           "type": "string",
           "minLength": 16,
           "maxLength": 128
+        }
+      },
+      "ContentDigest": {
+        "name": "Content-Digest",
+        "in": "header",
+        "required": true,
+        "description": "RFC 9530 Content-Digest over the exact HTTP content bytes, using sha-256. The field is covered by the RFC 9421 signature.",
+        "schema": {
+          "type": "string",
+          "pattern": "^sha-256=:[A-Za-z0-9+/]+={0,2}:$"
         }
       }
     },
@@ -834,23 +866,6 @@
         },
         "additionalProperties": true
       },
-      "MemberCredential": {
-        "type": "object",
-        "required": [
-          "format",
-          "publicMaterial"
-        ],
-        "properties": {
-          "format": {
-            "type": "string"
-          },
-          "publicMaterial": {
-            "type": "string",
-            "contentEncoding": "base64url"
-          }
-        },
-        "additionalProperties": false
-      },
       "CircleProvision": {
         "type": "object",
         "required": [
@@ -869,14 +884,14 @@
               "type": "object",
               "required": [
                 "memberID",
-                "authorizationCredential"
+                "authorizationKey"
               ],
               "properties": {
                 "memberID": {
                   "type": "string"
                 },
-                "authorizationCredential": {
-                  "$ref": "#/components/schemas/MemberCredential"
+                "authorizationKey": {
+                  "$ref": "#/components/schemas/EndpointAuthorizationKey"
                 }
               },
               "additionalProperties": false
@@ -1195,6 +1210,33 @@
               "generic-alert",
               "background-wakeup"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "EndpointAuthorizationKey": {
+        "type": "object",
+        "required": [
+          "keyID",
+          "algorithm",
+          "publicKey"
+        ],
+        "properties": {
+          "keyID": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Opaque identifier unique within the enclosing CircleID + MemberID scope."
+          },
+          "algorithm": {
+            "const": "ed25519",
+            "description": "Fixed by CDA-D01; runtime algorithm negotiation is not used."
+          },
+          "publicKey": {
+            "type": "string",
+            "contentEncoding": "base64url",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "Raw 32-octet Ed25519 public verification key encoded as unpadded base64url. Placeholder values in examples are not deployable keys."
           }
         },
         "additionalProperties": false

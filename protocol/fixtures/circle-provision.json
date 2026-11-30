@@ -3,16 +3,18 @@
   "roster": [
     {
       "memberID": "member-a",
-      "authorizationCredential": {
-        "format": "draft-public-credential",
-        "publicMaterial": "AQIDBA"
+      "authorizationKey": {
+        "keyID": "auth-key-a1",
+        "algorithm": "ed25519",
+        "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     },
     {
       "memberID": "member-b",
-      "authorizationCredential": {
-        "format": "draft-public-credential",
-        "publicMaterial": "BQYHCA"
+      "authorizationKey": {
+        "keyID": "auth-key-b1",
+        "algorithm": "ed25519",
+        "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     }
   ]

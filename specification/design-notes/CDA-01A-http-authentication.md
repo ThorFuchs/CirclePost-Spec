@@ -97,7 +97,7 @@ Each Circle membership has a dedicated authorization key pair:
 - key identifier is scoped to the tuple CircleID, MemberID and keyID;
 - no global lookup, user account or public-key directory is introduced.
 
-The public key is not secret. Its presence in the Provider's Circle-local roster does not make it a global identity directory.
+The public key is not secret. Its presence in the Provider's Circle-local roster does not make it a global identity directory. Ed25519 is listed as Active in the IANA HTTP Signature Algorithms registry.
 
 **Advantages**
 - The Provider can verify requests but cannot create new valid signatures for a Member.
@@ -153,13 +153,13 @@ The proposed HTTP fields are:
 - Signature-Input: RFC 9421 signature metadata and covered components;
 - Signature: RFC 9421 signature value.
 
-The previous placeholder CDA-Authorization bearer-style header would be removed if this candidate is approved.
+The previous placeholder CDA-Authorization header is superseded by Signature-Input and Signature.
 
 The MemberID header is not secret. It selects a candidate roster entry; it does not grant access.
 
 ### 4.4 Proposed signature coverage
 
-The signature should cover, at minimum:
+The signature MUST cover at least:
 
 - @method;
 - @target-uri;
@@ -169,26 +169,25 @@ The signature should cover, at minimum:
 
 The @target-uri component binds the authority, path (including CircleID) and query string. A deployment must ensure that proxy routing does not silently change the target URI used for verification.
 
-The signature parameters should include:
+The signature parameters MUST include:
 
 - keyid: Circle-local authorization key identifier;
-- alg: exactly ed25519;
 - created: signature creation time;
 - expires: signature expiry;
 - nonce: fresh per-request random value;
-- tag: fixed profile tag, proposed as cda-v1.
+- tag: the fixed profile tag cda-v1.
 
-The algorithm is fixed by the profile; clients and providers must not negotiate down to HMAC or another algorithm on a per-request basis.
+The Ed25519 algorithm is fixed by the Circle-local authorization-key record. The RFC 9421 `alg` parameter MUST be omitted because the algorithm is determined by the key material and CDA profile. Clients and providers MUST NOT negotiate down to HMAC or bearer authentication.
 
 ### 4.5 Content digest
 
-Every request, including requests with an empty body, should carry Content-Digest using SHA-256.
+Every request carrying HTTP content MUST carry Content-Digest using SHA-256. Bodyless requests do not need a content digest.
 
 The Provider must recompute the digest from the received HTTP content bytes and compare it with the supplied field. It must also verify the HTTP Message Signature over the digest field.
 
-For an empty body, the SHA-256 digest is the digest of the zero-length byte sequence.
+CDA does not require a Content-Digest field for a request with no HTTP content.
 
-CDA JSON receipt fields may continue to use base64url encoding for the digest bytes; the RFC 9530 HTTP field itself uses Structured Fields byte-sequence serialization. These are different wire encodings of the same digest bytes and must not be confused.
+The RFC 9530 HTTP field uses Structured Fields byte-sequence serialization, i.e. standard Base64 between colons (for example `sha-256=:...:`). CDA JSON receipt fields use unpadded base64url for the same digest bytes. These encodings MUST NOT be confused.
 
 ### 4.6 Replay protection
 
@@ -237,23 +236,22 @@ A compromised Provider holding the HMAC verification secret can create valid HTT
 
 This is a deliberate trust trade-off, not an implementation detail.
 
-## 6. Recommendation
+## 6. Accepted architectural direction
 
-Adopt RFC 9421 HTTP Message Signatures with Ed25519, plus RFC 9530 Content-Digest, using a dedicated authorization key pair per Circle membership.
+Use RFC 9421 HTTP Message Signatures with Ed25519, plus RFC 9530 Content-Digest, using a dedicated authorization key pair per Circle membership. The user explicitly accepted this direction on 2026-11-30.
 
 This preserves accountless operation, no global identity provider, no global public-key directory, Circle-local key binding through physical/out-of-band pairing, no shared authorization secret held by the Provider, and a standard cross-platform HTTP signature format.
 
 ## 7. Remaining OI-01 decisions
 
-OI-01 remains OPEN pending explicit approval of:
-1. Ed25519 versus HMAC-SHA-256.
-2. Dedicated HTTP authorization key pair versus reuse of MLS credential keys (dedicated key recommended).
-3. Exact key registration and keyID structure.
-4. Signature age and clock-skew limits.
-5. Nonce length, uniqueness storage and expiry.
-6. Exact covered-component set and Structured Fields test vectors.
-7. Cross-platform private-key storage/library qualification.
-8. Key rotation and lost-key recovery behavior.
+OI-01 remains OPEN for profile completion, not for the accepted algorithm/key-scope decision:
+1. Exact key registration and keyID structure.
+2. Signature age and clock-skew limits.
+3. Nonce length, uniqueness storage and expiry.
+4. Exact covered-component ordering and Structured Fields test vectors.
+5. Cross-platform private-key storage/library qualification.
+6. Key rotation and lost-key recovery behavior.
+7. Exact QR roster transcript binding remains OI-02.
 
 ## References
 
@@ -261,6 +259,7 @@ OI-01 remains OPEN pending explicit approval of:
 - RFC 9530 — Digest Fields.
 - RFC 9750 — The Messaging Layer Security (MLS) Architecture.
 - RFC 9420 — The Messaging Layer Security (MLS) Protocol.
+- RFC 8032 — Edwards-Curve Digital Signature Algorithm (EdDSA).
 
 End of CDA-01A design study.
 

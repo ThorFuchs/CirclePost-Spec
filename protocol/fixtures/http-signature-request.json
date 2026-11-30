@@ -1,0 +1,25 @@
+{
+  "note": "Illustrative field-shape only; signature and public key are placeholders, not cryptographic test vectors.",
+  "circleScope": {
+    "circleID": "circle-example",
+    "memberID": "member-a",
+    "keyID": "auth-key-a1",
+    "algorithm": "ed25519"
+  },
+  "request": {
+    "method": "POST",
+    "targetURI": "https://provider.example/v1/circles/circle-example/messages",
+    "headers": {
+      "CDA-Member-ID": "member-a",
+      "Content-Type": "application/octet-stream",
+      "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
+      "Signature-Input": "cda=(\"@method\" \"@target-uri\" \"cda-member-id\" \"content-digest\" \"content-type\");created=1796040000;expires=1796040300;keyid=\"auth-key-a1\";nonce=\"unique-random-example\";tag=\"cda-v1\"",
+      "Signature": "cda=:PLACEHOLDER-NOT-A-VALID-SIGNATURE:"
+    }
+  },
+  "publicKey": {
+    "algorithm": "ed25519",
+    "encoding": "raw-32-octet-base64url",
+    "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}

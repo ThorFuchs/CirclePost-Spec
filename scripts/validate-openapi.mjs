@@ -51,10 +51,19 @@ for (const [route, pathItem] of Object.entries(document.paths ?? {})) {
 
 walk(document, "#");
 
-for (const required of ["Capabilities", "CircleProvision", "ActivationConfirmation", "LogHead", "AppendReceipt", "MessagePage", "WelcomeEnvelope", "WelcomePage", "PushSubscription", "Problem"]) {
+for (const required of ["Capabilities", "CircleProvision", "ActivationConfirmation", "LogHead", "AppendReceipt", "MessagePage", "WelcomeEnvelope", "WelcomePage", "PushSubscription", "Problem", "EndpointAuthorizationKey"]) {
   if (!schemas[required]) failures.push("Missing schema: " + required);
 }
 
+if (!document.components.securitySchemes["CDA-Member-ID"] || !document.components.securitySchemes["Signature-Input"] || !document.components.securitySchemes["Signature"]) failures.push("Missing Ed25519 HTTP signature header schemes");
+if (document.components.securitySchemes["CDA-Authorization"]) failures.push("Obsolete CDA-Authorization scheme must not be present");
+for (const [route, pathItem] of Object.entries(document.paths ?? {})) {
+  for (const [method, operation] of Object.entries(pathItem)) {
+    if (!["get", "put", "post", "delete", "patch", "options", "head"].includes(method) || !operation.requestBody) continue;
+    const hasDigest = (operation.parameters ?? []).some((parameter) => (parameter.$ref ? resolveRef(parameter.$ref) : parameter)?.name === "Content-Digest");
+    if (!hasDigest) failures.push("Missing Content-Digest parameter: " + method.toUpperCase() + " " + route);
+  }
+}
 if (failures.length) {
   for (const failure of failures) console.error("FAIL " + failure);
   process.exitCode = 1;

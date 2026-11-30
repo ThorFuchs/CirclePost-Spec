@@ -8,6 +8,7 @@ Maintain the Circle Delivery API (CDA): a small, interoperable REST Delivery Ser
 
 - Normative protocol: `specification/CDA-0001-circle-delivery-api.md`.
 - Machine-readable API: `specification/openapi/cda-v1.json`.
+- Accepted architecture decisions: `specification/decisions/`.
 - Unresolved decisions: `specification/OPEN-ISSUES.md`.
 - Provider behavior: `protocol/PROVIDER-CONFORMANCE.md`.
 - Threat model: `security/THREAT-MODEL.md`.
