@@ -21,10 +21,10 @@ const page = fixtures.get("message-page.json");
 const expired = fixtures.get("cursor-expired.json");
 const wakeup = fixtures.get("push-wakeup.json");
 
-if (!core?.requiredFeatures?.includes("ordered-log")) failures.push("Core capabilities missing ordered-log");
+if (!core?.supportedCoreFeatures?.includes("ordered-log")) failures.push("Core capabilities missing ordered-log");
 if (core?.push?.supported !== false) failures.push("Core-only fixture must not advertise Push");
 if (push?.push?.supported !== true) failures.push("Push fixture must advertise Push");
-if (!push?.optionalFeatures?.includes("push")) failures.push("Push feature must be optional");
+if (!push?.supportedOptionalFeatures?.includes("push")) failures.push("Push feature must be optional");
 if (receipt?.sequence !== "42") failures.push("Append receipt sequence must remain a decimal string");
 if (page?.messages?.length !== 2 || page?.messages?.[1]?.sequence !== "42") failures.push("Message page fixture invalid");
 if (page?.nextCursor !== "42" || page?.hasMore !== true) failures.push("Message page cursor semantics invalid");

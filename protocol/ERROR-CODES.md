@@ -1,0 +1,34 @@
+# CDA Error Code Catalogue
+
+**Draft 0.1.0-draft.1 · Stable machine-readable Problem Details codes**
+
+All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
+
+| HTTP | CDA code | Meaning | Client behavior |
+|---|---|---|---|
+| 400 | cda.invalid_request | Malformed request or invalid parameter | Correct request; do not retry unchanged |
+| 400 | cda.cursor_ahead | Cursor is greater than the current log head | Reconcile local cursor; do not silently clamp |
+| 401 | cda.authentication_required | Required proof is absent | Obtain/restore Circle-scoped credential |
+| 401 | cda.authentication_failed | Proof is invalid, stale or replayed | Stop retry loop; investigate credential/state |
+| 403 | cda.member_not_authorized | Authenticated Member is not allowed to perform this operation | Do not retry without a valid authorization change |
+| 404 | cda.resource_not_found | Circle or resource is unknown or intentionally undiscoverable | Treat as unavailable |
+| 409 | cda.circle_conflict | CircleID already exists with different provisioning content | Do not overwrite; create/reconcile another CircleID |
+| 409 | cda.roster_commitment_conflict | Member confirmed a different roster commitment | Stop activation and restart formation review |
+| 409 | cda.message_id_conflict | Same sender-scoped MessageID was reused with different bytes | Generate a new MessageID only for a genuinely new message |
+| 410 | cda.cursor_expired | Requested log range is no longer retained | Treat history as incomplete; do not silently continue MLS state |
+| 410 | cda.circle_closed | Circle is closed for append | Establish a successor Circle if communication should continue |
+| 413 | cda.payload_too_large | Message exceeds advertised maximum | Reduce payload or use another qualified transfer mechanism |
+| 415 | cda.unsupported_media_type | Content-Type is unsupported | Use the media type defined by CDA |
+| 422 | cda.semantic_error | Request shape is valid but violates a protocol invariant | Correct semantic content; do not retry unchanged |
+| 429 | cda.rate_limited | Provider rate limit exceeded | Respect Retry-After and apply backoff |
+| 501 | cda.feature_unavailable | Optional capability is not implemented | Use the Core Pull path or another provider |
+| 503 | cda.provider_unavailable | Provider is temporarily unable to serve the request | Retry with bounded exponential backoff and jitter |
+
+## Provider implementation diagnostic
+
+The reference scaffold MAY use cda.reference_provider_incomplete while it intentionally rejects all CDA operations. This is not a CDA conformance code and MUST NOT be returned by a provider claiming CDA Core conformance.
+
+## Problem response requirements
+
+A Problem response MUST include type, title, status and code. It SHOULD include requestID and safe diagnostic detail. It MUST NOT expose private keys, MLS secrets, raw authorization proofs or sensitive membership details.
+

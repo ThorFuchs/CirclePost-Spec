@@ -713,8 +713,8 @@
         "required": [
           "protocol",
           "version",
-          "requiredFeatures",
-          "optionalFeatures",
+          "supportedCoreFeatures",
+          "supportedOptionalFeatures",
           "limits",
           "retention"
         ],
@@ -724,18 +724,6 @@
           },
           "version": {
             "type": "string"
-          },
-          "requiredFeatures": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "optionalFeatures": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           },
           "limits": {
             "type": "object",
@@ -830,6 +818,18 @@
               }
             },
             "additionalProperties": false
+          },
+          "supportedCoreFeatures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "supportedOptionalFeatures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": true

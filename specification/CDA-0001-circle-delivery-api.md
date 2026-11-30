@@ -110,8 +110,8 @@ All network operations MUST use HTTPS. TLS 1.2 is the minimum deployment baselin
 
 The response MUST describe:
 - CDA protocol and supported major version;
-- mandatory Core features actually implemented;
-- optional features actually implemented;
+- supported Core features in §supportedCoreFeatures§;
+- supported optional features in §supportedOptionalFeatures§;
 - maximum message size, maximum page size and maximum roster size;
 - the Provider's minimum retention guarantee and retention policy;
 - whether targeted Welcome delivery is supported;
@@ -185,7 +185,7 @@ The HTTP request MUST identify:
 - a Circle-scoped proof of possession;
 - request freshness and integrity.
 
-The proof SHOULD bind the HTTP method, canonical request target, body digest, CircleID, MemberID, timestamp and unique nonce.
+The draft wire header names are §CDA-Member-ID§ and §CDA-Authorization§. The former carries the Circle-scoped MemberID; the latter carries the request proof. The proof SHOULD bind the HTTP method, canonical request target, body digest, CircleID, MemberID, timestamp and unique nonce.
 
 The exact authorization header syntax, signature algorithm, nonce lifecycle and credential registration are not yet normative (OI-01). Implementations MUST fail closed until an approved authentication profile is selected. An implementation MUST NOT substitute a shared public CircleID or unauthenticated bearer URL for Member authorization.
 
@@ -230,8 +230,8 @@ The unique idempotency scope is `(CircleID, MemberID, CDA-Message-ID)`.
 The receipt contains:
 - CDA-Message-ID;
 - assigned sequence as an unsigned decimal string;
-- SHA-256 payload digest;
-- Provider storage timestamp.
+- a payload digest object whose algorithm is §sha-256§ and whose digest value is unpadded base64url encoding of the 32 digest bytes;
+- Provider storage timestamp in RFC 3339 UTC form.
 
 The receipt proves Provider persistence only. It MUST NOT be described as proof that any other Member received, read, decrypted, processed or accepted the message.
 
@@ -307,7 +307,7 @@ If supported:
 - Welcome bytes MUST NOT be exposed to other Members;
 - Welcome storage and expiry MUST be disclosed by the Provider.
 
-The Provider MUST NOT parse or decrypt Welcome content.
+The Provider MUST NOT parse or decrypt Welcome content. A Welcome receipt identifies the WelcomeID, intended recipient, recipient-scoped sequence and storage timestamp. A Welcome page uses the same exclusive cursor, snapshot-head and retention-gap rules as the Circle Log, but its sequence space is scoped to the recipient.
 
 The precise invitation-capability and pending-roster lifecycle is open (OI-03). Clients MAY instead exchange Welcome data out of band where the formation profile permits.
 

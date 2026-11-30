@@ -1,6 +1,8 @@
 -- Design-only schema sketch for one Durable Object per Circle.
 -- Not applied by the current fail-closed scaffold.
 -- Exact auth credential encoding, retention and Push token protection remain open.
+-- Sequence strings are not lexically sortable unless a separate order key is used;
+-- implementation MUST use exact numeric comparison / an order-preserving key, not raw text order.
 
 CREATE TABLE IF NOT EXISTS circle_meta (
   singleton INTEGER PRIMARY KEY CHECK (singleton = 1),

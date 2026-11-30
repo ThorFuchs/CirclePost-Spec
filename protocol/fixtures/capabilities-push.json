@@ -1,19 +1,6 @@
 {
   "protocol": "CDA",
   "version": "0.1.0-draft.1",
-  "requiredFeatures": [
-    "circle-provisioning",
-    "circle-activation",
-    "member-authorization",
-    "ordered-log",
-    "append-idempotency",
-    "non-destructive-fetch",
-    "retention-gap-detection",
-    "circle-leave"
-  ],
-  "optionalFeatures": [
-    "push"
-  ],
   "limits": {
     "maxMembers": 4,
     "maxMessageBytes": 65536,
@@ -36,5 +23,18 @@
     "modes": [
       "generic-alert"
     ]
-  }
+  },
+  "supportedCoreFeatures": [
+    "circle-provisioning",
+    "circle-activation",
+    "member-authorization",
+    "ordered-log",
+    "append-idempotency",
+    "non-destructive-fetch",
+    "retention-gap-detection",
+    "circle-leave"
+  ],
+  "supportedOptionalFeatures": [
+    "push"
+  ]
 }
