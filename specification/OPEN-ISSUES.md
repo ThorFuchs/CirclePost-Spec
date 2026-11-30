@@ -4,11 +4,11 @@
 
 | ID | Topic | Decision / remaining work | Blocking area |
 |---|---|---|---|
-| OI-02 | Formation and roster binding | CDA-FP-001 draft.3 and CDA-D02 specify a complete baseline candidate. Review of new profile choices, actual MLS/QR and provider implementation qualification pending | Provisioning and activation |
+| OI-02 | Formation and roster binding | CDA-FP-001 draft.4 and CDA-D02 specify a complete baseline candidate. Review of new profile choices, actual MLS/QR and provider implementation qualification pending | Provisioning and activation |
 | OI-03 | Welcome delivery | CDA-D03 candidate excludes provider-assisted bootstrap from V1; contract, negative route and schema witnesses await review/qualification | V1 scope review |
 | OI-04 | Leave/closure | CDA-CL-001 / CDA-D04 candidate defines terminal first Leave, read-only survivors, further self-departure, receipt recovery and transaction gates; review/qualification pending | Circle lifecycle |
 | OI-05 | Retention and deletion | Owner-approved 90-day transport window and local ownership; CDA-RT-001 / CDA-D05 candidate defines logical expiry, ID replay, prefix cleanup and closed metadata retirement; review/qualification pending | Log and privacy |
-| OI-06 | Resource limits | Default roster size, message bytes, page size, pending-circle TTL, rate and storage quotas | Capabilities and abuse controls |
+| OI-06 | Resource limits | CDA-RL-001 / CDA-D06 fixed V1 resource envelope, per-Member lanes, atomic append admission and namespace reservations; review/qualification pending | Capabilities and abuse controls |
 | OI-07 | Push token protection | At-rest protection, secret rotation, token correlation and provider adapter isolation | CDA-PUSH |
 | OI-08 | Push modes | Whether V1 includes generic visible alerts only or also background wake-up | CDA-PUSH |
 | OI-09 | Provider conformance | Exact executable test harness and cross-provider certification procedure | Conformance |
@@ -49,6 +49,10 @@ Cross-platform private-key storage and cryptographic-library qualification remai
 ## OI-05 review candidate
 
 [CDA-D05](decisions/CDA-D05-retention-and-local-ownership.md) and [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md) record the owner-approved fixed 90-day transport window and user-local long-term ownership. MessageID admission, logical expiry/clock safeguards, cleanup cadence and bounded closed metadata are proposed details, not separately approved product choices. OI-06 covers admission quotas; OI-12 physical backup/restore qualification. No server-side history archive, successor relationship or local data recall.
+
+## OI-06 review candidate
+
+[CDA-D06](decisions/CDA-D06-resource-limits.md) and [CDA-RL-001](profiles/CDA-RL-001-resource-limits.md) define a small, accountless resource profile. All numeric limits and reservation policy are proposed design defaults; actual deployment ceilings, storage overhead, operational cost, infrastructure abuse protection and end-to-end implementation remain to be qualified. No changes to the owner-approved 90-day retention or local data ownership.
 
 ## Decision discipline
 

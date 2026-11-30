@@ -1,6 +1,6 @@
 # OpenAPI document
 
-cda-v1.json is the machine-readable OpenAPI 3.1 representation of CDA Draft 0.1.0-draft.7.
+cda-v1.json is the machine-readable OpenAPI 3.1 representation of CDA Draft 0.1.0-draft.8.
 
 Protected operations use the accepted Ed25519-per-Circle-membership direction with RFC 9421 HTTP Message Signatures. OpenAPI models the `CDA-Member-ID`, `Signature-Input` and `Signature` headers as header security schemes. Requests carrying content also require the RFC 9530 `Content-Digest` header.
 
@@ -11,3 +11,5 @@ CDA-D03 (OI-03/OI-11 candidate) removes the former Welcome path and schemas. The
 CDA-CL-001 changes the bodyless Leave success to LeaveReceipt and adds stateAtRead/closedAt to MessagePage and conditional closedAt to LogHead. The final head is immutable after closure; conditional timestamp and key/receipt authorization invariants require behavioral validation beyond OpenAPI.
 
 CDA-RT-001 pins retention policy/limits to 7776000 seconds and adds the first-admission MessageID constraints and expired-ID error semantics. No new routes; exact canonical encoding, time bounds, prefix purge, retirement, and local integration require behavioral checks beyond JSON Schema.
+
+CDA-RL-001 fixes the limits object and adds required static namespaceCapacity ceilings; it constrains roster and page rows and documents raw-byte, rate and lifecycle budgets. 429 responses require a canonical positive integer Retry-After delay; no occupancy. Cross-field quota accounting, actual UTF-8/opaque-byte lengths and transaction admission are behavioral contracts, not established by JSON Schema alone.

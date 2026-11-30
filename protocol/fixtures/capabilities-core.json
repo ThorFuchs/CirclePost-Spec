@@ -1,10 +1,23 @@
 {
   "protocol": "CDA",
-  "version": "0.1.0-draft.7",
+  "version": "0.1.0-draft.8",
   "limits": {
     "maxMembers": 4,
     "maxMessageBytes": 65536,
+    "maxControlBodyBytes": 16384,
+    "maxRequestTargetBytes": 4096,
+    "maxRequestHeaderBytes": 16384,
     "maxPageSize": 100,
+    "maxPagePayloadBytes": 524288,
+    "maxRetainedMessages": 10000,
+    "maxRetainedPayloadBytes": 16777216,
+    "dataRequestsPerMemberPerMinute": 60,
+    "controlRequestsPerMemberPerMinute": 12,
+    "newAppendsPerMemberPerDay": 120,
+    "maxLifetimeKeysPerMember": 64,
+    "maxPushSubscriptionsPerMember": 1,
+    "maxPushTokenBytes": 4096,
+    "pendingFormationSeconds": 86400,
     "minimumRetentionSeconds": 7776000
   },
   "retention": {
@@ -34,5 +47,9 @@
   "supportedOptionalFeatures": [],
   "formationProfiles": [
     "cda-formation-v1"
-  ]
+  ],
+  "namespaceCapacity": {
+    "maxLiveCircles": 100,
+    "maxLifetimeCircleIDs": 10000
+  }
 }

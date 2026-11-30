@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.7 |
+| Version | 0.1.0-draft.8 |
 | Status | Working Draft |
 | Date | 2026-11-30 |
 | API namespace | `/v1` |
@@ -113,7 +113,7 @@ The response MUST describe:
 - supported Core features in `supportedCoreFeatures`;
 - supported optional features in `supportedOptionalFeatures`;
 - implemented formation profiles in `formationProfiles` (CDA-FP-001 candidate requires cda-formation-v1);
-- maximum message size, maximum page size and maximum roster size;
+- the exact V1 resource profile and configured namespace capacity ceilings under CDA-RL-001, including message/page bytes, roster, retained rows/bytes, per-Member request/append budgets and metadata bounds;
 - the fixed V1 time-based retention contract (7776000 seconds from durable message acceptance), including the matching minimum and maximum logical retention and first-admission MessageID window;
 - the explicit V1 negative capability marker `welcomeDelivery: {"supported":false}`;
 - whether CDA-PUSH is supported, including supported platforms and modes.
@@ -278,7 +278,7 @@ The request MUST include `CDA-Message-ID`, a sender-generated canonical `m1.<iss
 The Provider MUST:
 1. authenticate and authorize the sender;
 2. verify that the Circle is active;
-3. enforce the advertised message-size and rate limits;
+3. enforce CDA-RL-001 message-size and request-admission limits; for a genuinely new append, reserve the retained-row, raw-payload-byte and per-Member daily append budget atomically with the append (no early eviction);
 4. compute SHA-256 over the exact request-body bytes;
 5. atomically assign the next sequence and persist the exact bytes and required transport metadata;
 6. return an append receipt only after durable commit.
@@ -309,7 +309,7 @@ The receipt proves Provider persistence only. It MUST NOT be described as proof 
 
 `after` is REQUIRED and is an unsigned decimal string. The initial cursor is `0`. The operation returns retained messages with sequence strictly greater than `after`.
 
-`limit` is OPTIONAL. The Provider MUST cap it at the advertised maximum page size.
+`limit` is OPTIONAL; default 100. The Provider MUST validate a positive canonical decimal integer and cap it at 100. Select the longest contiguous retained prefix after the cursor fitting both the row limit and 524288 raw payload bytes; do not skip a row to fit. See CDA-RL-001.
 
 The response MUST include:
 - ordered messages with exact payload bytes represented as base64url;
@@ -354,7 +354,7 @@ If no messages remain retained but historical sequences existed, `retentionFloor
 
 ### 6.5 Retention and cursor gaps
 
-The V1 Provider is a temporary delivery buffer, not a shared long-term data store. Each accepted message MUST be logically available for exactly 90 days (7,776,000 seconds) from its durable server acceptance timestamp, subject to authorization and service availability; at its expiry it MUST NOT be returned or treated as retained. Reads, retries, Circle closure, last departure, device inactivity or quota pressure MUST NOT reset or shorten its normal storage window. Refuse admission before accepting a message that cannot be retained as promised. No ordinary delete, recall, per-user receipt-based purge, archival tier or history restoration API exists.
+The V1 Provider is a temporary delivery buffer, not a shared long-term data store. Each accepted message MUST be logically available for exactly 90 days (7,776,000 seconds) from its durable server acceptance timestamp, subject to authorization and service availability; at its expiry it MUST NOT be returned or treated as retained. Reads, retries, Circle closure, last departure, device inactivity or quota pressure MUST NOT reset or shorten its normal storage window. Refuse admission before accepting a message that cannot be retained as promised. Enforce CDA-RL-001 independently of retention; never shorten retention to reclaim quota. No ordinary delete, recall, per-user receipt-based purge, archival tier or history restoration API exists.
 
 The Provider MUST serialize expiry of a contiguous prefix and advancement of the retention floor with append and read snapshots. No sequence reuse, internal holes or silent cursor advancement is permitted. If after + 1 < floor return 410 cda.cursor_expired with requestedCursor, retentionFloor and head; if after > head return 400 cda.cursor_ahead. An authorized client MUST durably commit local MLS processing, application data and cursor progress together (or via an equivalent crash-recoverable protocol); a gap is an explicit incomplete history, not permission to skip possibly required MLS messages.
 
@@ -491,16 +491,9 @@ The Provider MUST NOT return cryptographic secrets or detailed authorization dia
 
 ## 9. Resource limits and abuse protection
 
-A Provider MUST advertise and enforce:
-- maximum Circle roster size;
-- maximum opaque message size;
-- maximum page size;
-- minimum retention guarantee;
-- request and append rate limits;
-- pending Circle expiry policy (CDA-FP-001 candidate: fixed signed 24-hour deadline);
-- maximum outstanding retained data per Circle or an equivalent resource policy.
+[CDA-RL-001](profiles/CDA-RL-001-resource-limits.md) and [CDA-D06](decisions/CDA-D06-resource-limits.md) define the V1 resource profile candidate (OI-06). Capability discovery MUST advertise its fixed limits and configured namespace capacity ceilings, never occupancy. Four Members, 65536 opaque message bytes, 100 rows and 524288 raw payload bytes per Fetch, 16777216 retained payload bytes and 10000 retained rows per Circle. Each Member has separate fixed UTC-minute data/control proof-admission budgets and a daily new-append budget. Metadata/key/subscription bounds, strict signed formation TTL, pre-authentication input bounds and namespace capacity reservations apply.
 
-Other numeric deployment limits remain open (OI-06). The signed formation deadline MUST NOT be silently shortened or extended after acceptance. Providers MAY impose stricter deployment limits, but MUST report them through capability discovery and MUST NOT silently truncate accepted messages.
+No account, global identity, cross-Circle Member quota, monetary charge or quota-based early eviction is introduced. Refuse before accepting capacity that cannot be reserved for the full promised retention; idempotent retries consume request admission but not new-message storage or daily new-append allowance. A temporary Member or Circle quota failure is 429 with Retry-After; permanent key/subscription conflicts and provider-wide capacity exhaustion have distinct documented behavior. Lifecycle operations are isolated from the data lane but not guaranteed against infrastructure outages. Provider-specific pre-authentication abuse protection and physical capacity/operational cost qualification remain release gates. The signed formation deadline MUST NOT be silently shortened or extended after acceptance.
 
 ## 10. Provider conformance
 

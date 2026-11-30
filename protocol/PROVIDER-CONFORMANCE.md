@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.7**
+**Draft 0.1.0-draft.8**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -114,6 +114,25 @@ Legacy draft CDA-W001 through CDA-W005 are retired (not reused); the following n
 | CDA-W010 | Provider opacity | Provider does not claim to detect the type of arbitrary opaque MLS bytes in ordinary active-circle Append; no parsing or decryption added |
 
 Schema/fixture checks and scaffold route-negative witnesses are not a substitute for provider state/concurrency tests or actual client MLS interoperability. CDA-W006–W010 are mandatory behavioral gates if CDA-D03 is accepted.
+
+## CDA-RL-001 resource-limit witnesses
+
+| ID | Test | Expected result |
+|---|---|---|
+| CDA-Q001 | Discovery and input bounds | Exact fixed limits, published static namespace ceilings, no occupancy; bounded target/header/body and canonical roster validation before allocation |
+| CDA-Q002 | Message and Fetch bounds | Empty/malformed rejected; 65536 bytes accepted, one byte over rejected; longest contiguous page within both row and raw-byte caps; no skip or silent truncation |
+| CDA-Q003 | Request lanes | UTC-minute independent per-Member data/control counters; rotation does not reset; replay rejects before charge; admitted nonce and counter commit together |
+| CDA-Q004 | Retry and failure accounting | Fresh admitted retry counts one request, never a new message or new daily allowance; mutation rollback preserves admitted proof but not new-message charge |
+| CDA-Q005 | Daily append budget | 120 genuinely new commits per Member per UTC day; no sharing of budgets across Members/Circles; reset only at next UTC day |
+| CDA-Q006 | Storage admission | 16 MiB raw payload and 10000 live rows; atomic exact admission after logical prefix expiry; 429 with Retry-After; no early deletion, no receipt for rejected append |
+| CDA-Q007 | Concurrent quota race | Last capacity/allowance slot cannot be oversubscribed; both serial orders coherent; read/expiry snapshots agree |
+| CDA-Q008 | Lifecycle isolation | Data flood does not consume another Member's or own control lane; leave/retry remains subject to independent proof rate and valid receipt window |
+| CDA-Q009 | Metadata bounds | 64 lifetime key records per Member; no ID reuse or eviction; optional one active Push subscription per Member; update/delete idempotent; nonces retained through expiry |
+| CDA-Q010 | Namespace reservations | Reserve full Circle envelope plus permanent ID slot once after verified provisioning; no unknown allocations; failure/rollback recoverable; closed/terminal proof grace keeps reservation; retire releases live slot only |
+| CDA-Q011 | Overload and non-disclosure | Provider-wide capacity failure 503, no occupancy disclosure, no account/global identity or cross-Circle correlation quota, no claim of abuse immunity |
+| CDA-Q012 | Physical qualification | Measure actual storage overhead, CPU, bandwidth, quota ledger, alarms, backup/restore and infrastructure protection before production; model not provider proof |
+
+Design policy/SQLite quota witnesses do not qualify a distributed reservation coordinator, physical storage budgets or actual request dispatch.
 
 ## Leave and closure
 

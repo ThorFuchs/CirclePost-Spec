@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.7**
+**Draft 0.1.0-draft.8**
 
 ## 1. Assets
 
@@ -125,3 +125,7 @@ Any current Member can terminate active communication for the fixed roster; deli
 ## 11. OI-05 retention and local ownership (CDA-RT-001 candidate)
 
 The 90-day per-message transport window limits online Provider exposure, not local possession or physical backups. Prefix-only expiry avoids selective gaps; no read/retry/closure refresh, quota-driven early deletion or user recall. A canonical timestamp-bound MessageID with a short first-admission window prevents an old purged retry from reappearing without retaining message-level tombstones. It is not a trusted client event timestamp, and a malicious endpoint can deliberately submit another ID. Reliable provider time and a durable nondecreasing observation watermark are required; do not serve on uncertainty or silently re-expose stale content after restore. Closed ordinary metadata access ends after 90 days; exact earlier Leave receipt and nonce windows are preserved. Permanent non-reuse tombstone contains only CircleID and no roster/history. Local devices/backups remain user/application controlled; the Provider cannot erase remote copies. If a legal obligation forces early removal, do not call it normal conformant retention; no general-purpose emergency delete endpoint. OI-12 must separately demonstrate backup retention and safe restore before production.
+
+## 12. OI-06 resource exhaustion (CDA-RL-001 candidate)
+
+Bound framing, roster, page payload, retained rows and bytes, proof admissions, accepted new appends, lifetime keys and Push subscriptions. Count per Circle-local Member rather than key so rotation cannot reset the budget; distinct control lane prevents a data flood from using another Member's lifecycle allowance. No rate rule can guarantee availability against a compromised endpoint or anonymous formation spam. A verified self-generated provisioning proof establishes possession, not trustworthy human identity. Reserve the complete logical Circle envelope and permanent non-reuse slot before first provisioning; namespace/global infrastructure caps remain necessary, including pre-authentication abuse protection, and must not allocate per unauthenticated claimed ID. Reject new data rather than evict retained messages or shorten the promised 90 days. No public occupancy or cross-Circle identity directory. Quota design witnesses do not measure Cloudflare physical overhead, free-tier eligibility, costs, distributed reservation correctness, or adversarial network traffic. Qualification remains mandatory.

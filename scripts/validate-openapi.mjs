@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 const document = JSON.parse(await readFile(new URL("../specification/openapi/cda-v1.json", import.meta.url), "utf8"));
 const failures = [];
 if (document.openapi !== "3.1.0") failures.push("OpenAPI version must be 3.1.0");
-if (document.info?.version !== "0.1.0-draft.7") failures.push("OpenAPI draft version must be 0.1.0-draft.7");
+if (document.info?.version !== "0.1.0-draft.8") failures.push("OpenAPI draft version must be 0.1.0-draft.8");
 if (!document.paths || typeof document.paths !== "object") failures.push("Missing paths");
 const operationIDs = new Set(), schemas = document.components?.schemas ?? {};
 function resolveRef(ref) { if (!ref.startsWith("#/")) return undefined; return ref.slice(2).split("/").reduce((v,k)=>v&&Object.hasOwn(v,k)?v[k]:undefined,document); }
@@ -31,6 +31,8 @@ if (!leave || leave.requestBody || leave.parameters?.some(p=>p.$ref==="#/compone
 for (const name of ["LogHead","MessagePage"]) if (!schemas[name]?.properties?.closedAt||!schemas[name]?.allOf?.some(v=>v.then?.required?.includes("closedAt"))) failures.push("Missing conditional closure timestamp: "+name);
 const rt=schemas.Capabilities?.properties?.retention?.properties??{};
 if (rt.policy?.const!=="time-based"||rt.minimumSeconds?.const!==7776000||rt.maximumSeconds?.const!==7776000||rt.firstAdmissionSeconds?.const!==86400||rt.maximumFutureIssuedSeconds?.const!==60||schemas.LogHead?.properties?.minimumRetentionSeconds?.const!==7776000) failures.push("Missing fixed V1 retention contract");
+const rl=schemas.Capabilities?.properties?.limits;
+if (rl?.properties?.maxMembers?.const!==4||rl?.properties?.maxMessageBytes?.const!==65536||rl?.properties?.maxRetainedPayloadBytes?.const!==16777216||rl?.properties?.maxRetainedMessages?.const!==10000||!schemas.Capabilities?.required?.includes("namespaceCapacity")) failures.push("Missing fixed resource profile");
 const schemes=document.components?.securitySchemes??{};
 if (!schemes["CDA-Member-ID"]||!schemes["Signature-Input"]||!schemes.Signature) failures.push("Missing CDA HTTP signature security schemes");
 if (schemes["CDA-Authorization"]) failures.push("Obsolete CDA-Authorization scheme must not be present");

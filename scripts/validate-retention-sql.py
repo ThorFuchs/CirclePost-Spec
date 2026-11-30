@@ -135,7 +135,7 @@ def retire(db,now):
         if db.execute("SELECT count(*) FROM messages").fetchone()!=(0,):return False
         if db.execute("SELECT count(*) FROM leave_receipts WHERE receipt_expires_at>?",(now,)).fetchone()!=(0,):return False
         if any(int(r[0])>=now for r in db.execute("SELECT expires_at FROM request_nonces")):return False
-        for table in ["request_nonces","leave_receipts","authorization_key_rotations","formation_confirmations","push_subscriptions","member_authorization_keys","members","circle_meta"]:
+        for table in ["request_nonces","leave_receipts","authorization_key_rotations","formation_confirmations","push_subscriptions","member_resource_windows","member_authorization_keys","members","circle_meta"]:
             db.execute("DELETE FROM "+table)
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         return True

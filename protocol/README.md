@@ -28,3 +28,7 @@ CDA-CL-001 fixtures illustrate the original closure, a later self-departure and 
 ## Retention candidate
 
 Run npm run validate:retention and python3 scripts/validate-retention-sql.py. CDA-RT-001 fixtures and witnesses cover the exact 90-day cutoff, bounded MessageID admission, stale retry denial, prefix/cursor arithmetic and closed metadata retirement. The old RFC 9421 append fixture is a primitive signature witness with legacy IDs, not a valid CDA-RT-001 Append. The SQL witnesses are not physical erasure, backup, live alarm or real Provider qualification.
+
+## Resource candidate
+
+Run npm run validate:resources and python3 scripts/validate-resource-sql.py. The fixtures advertise the fixed profile and illustrative namespace ceilings only; design witnesses check exact limits, page selection, per-Member lanes, retry/daily/retained budgets, metadata caps and independent SQLite contention. The namespace reservation policy is modeled, not a deployed coordinator or storage/cost qualification.

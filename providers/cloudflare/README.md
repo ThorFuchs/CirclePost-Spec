@@ -32,3 +32,7 @@ CDA-CL-001 defines the operation policy and closure transaction. The schema sket
 ## OI-05 retention design
 
 CDA-RT-001 defines a fixed 90-day transport buffer, integer UTC-second acceptance time internally, exact decimal sequences and a durable time watermark. The retention policy component and SQLite witnesses cover logical cutoff, monotonic prefix expiry, replay after purge and closed-resource retirement. Alarm scheduling, actual Cloudflare storage cleanup, backup/restore and authenticated dispatch remain unimplemented; no physical-erasure promise. All private routes remain fail-closed.
+
+## OI-06 resource design
+
+CDA-RL-001 defines fixed logical limits and accountless namespace capacity reservations. The pure resource policy, SQLite counter/constraint design and contention witnesses are not a wired Worker, distributed reservation coordinator or physical capacity/price proof. Namespace ceilings in fixtures are illustrative, not deployed configuration. Capacity reservation, proof-lane/nonce admission, bounded streaming parser, page serialization, actual operational costs and abuse protection require end-to-end qualification. Never admit new data at the expense of the fixed retention guarantee.

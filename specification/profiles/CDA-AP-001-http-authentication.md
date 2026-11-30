@@ -101,7 +101,7 @@ A timestamp syntax or type error is an authentication failure. A well-formed sig
 
 ## 9. Replay protection
 
-After parsing, key resolution, time validation, content-digest validation and successful Ed25519 verification, the Provider MUST atomically consume the nonce before executing the protected operation.
+After parsing, key resolution, time validation, content-digest validation and successful Ed25519 verification, the Provider MUST perform CDA-RL-001 proof admission: recheck current proof eligibility, reject any previously accepted nonce, and atomically consume the fresh nonce and charge the appropriate per-Member request lane before executing the protected operation. A rate rejection before this atomic admission consumes neither nonce nor budget; a failure after admission consumes both. Never allocate per-claimed-Member quota state for an unauthenticated proof.
 
 The replay uniqueness scope is (CircleID, MemberID, keyid, nonce). A unique constraint or equivalent atomic compare-and-insert MUST ensure that concurrent requests using the same nonce result in at most one accepted request. A duplicate nonce MUST return 401 cda.nonce_replayed.
 

@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS circle_meta (
   created_at TEXT NOT NULL,
   closed_at INTEGER,
   final_head TEXT,
+  retained_message_count INTEGER NOT NULL DEFAULT 0 CHECK (typeof(retained_message_count)='integer' AND retained_message_count BETWEEN 0 AND 10000),
+  retained_payload_bytes INTEGER NOT NULL DEFAULT 0 CHECK (typeof(retained_payload_bytes)='integer' AND retained_payload_bytes BETWEEN 0 AND 16777216),
   last_retention_second INTEGER NOT NULL DEFAULT 0 CHECK (typeof(last_retention_second)='integer' AND last_retention_second BETWEEN 0 AND 9007199246964991),
   CHECK (
     (circle_state='closed' AND formation_outcome='activated'
@@ -45,6 +47,19 @@ CREATE TABLE IF NOT EXISTS members (
 
 -- One or more Circle-local Ed25519 authorization public keys per Member.
 -- The corresponding private key is never stored by the Provider.
+-- Fixed UTC-window counters, scoped only to this Circle's Member.
+-- Proof counters and nonce admission commit together; daily new-message count
+-- and append commit together. Rollovers require trusted nonregressing time.
+CREATE TABLE IF NOT EXISTS member_resource_windows (
+  member_id TEXT PRIMARY KEY,
+  minute_bucket INTEGER NOT NULL CHECK (typeof(minute_bucket)='integer' AND minute_bucket>=0),
+  data_count INTEGER NOT NULL CHECK (typeof(data_count)='integer' AND data_count BETWEEN 0 AND 60),
+  control_count INTEGER NOT NULL CHECK (typeof(control_count)='integer' AND control_count BETWEEN 0 AND 12),
+  day_bucket INTEGER NOT NULL CHECK (typeof(day_bucket)='integer' AND day_bucket>=0),
+  new_appends INTEGER NOT NULL CHECK (typeof(new_appends)='integer' AND new_appends BETWEEN 0 AND 120),
+  FOREIGN KEY (member_id) REFERENCES members(member_id)
+);
+
 CREATE TABLE IF NOT EXISTS member_authorization_keys (
   member_id TEXT NOT NULL,
   key_id TEXT NOT NULL,
@@ -122,7 +137,7 @@ CREATE TABLE IF NOT EXISTS messages (
   sequence TEXT PRIMARY KEY,
   sender_member_id TEXT NOT NULL,
   message_id TEXT NOT NULL,
-  payload BLOB NOT NULL,
+  payload BLOB NOT NULL CHECK (typeof(payload)='blob' AND length(payload) BETWEEN 1 AND 65536),
   payload_sha256 TEXT NOT NULL,
   -- Integer UTC acceptance second; wire uses canonical RFC 3339 UTC.
   stored_at INTEGER NOT NULL CHECK (typeof(stored_at)='integer' AND stored_at BETWEEN 0 AND 9007199246964991),
@@ -205,4 +220,41 @@ CREATE TRIGGER IF NOT EXISTS nonreuse_tombstone_no_delete
 BEFORE DELETE ON formation_tombstone
 BEGIN
   SELECT RAISE(ABORT, 'non-reuse tombstone cannot be removed');
+END;
+
+-- CDA-RL-001 logical quota backstops. Application policy MUST first purge
+-- eligible rows, compute retry delay and verify authorization and reservations.
+-- No quota trigger deletes an existing message or key.
+CREATE TRIGGER IF NOT EXISTS roster_capacity
+BEFORE INSERT ON members
+WHEN (SELECT count(*) FROM members)>=4
+BEGIN
+  SELECT RAISE(ABORT, 'roster capacity');
+END;
+CREATE TRIGGER IF NOT EXISTS key_lifetime_capacity
+BEFORE INSERT ON member_authorization_keys
+WHEN (SELECT count(*) FROM member_authorization_keys WHERE member_id=NEW.member_id)>=64
+BEGIN
+  SELECT RAISE(ABORT, 'key lifetime capacity');
+END;
+CREATE UNIQUE INDEX IF NOT EXISTS one_push_subscription_per_member ON push_subscriptions(member_id);
+CREATE TRIGGER IF NOT EXISTS retained_message_accounting_insert
+AFTER INSERT ON messages
+BEGIN
+  UPDATE circle_meta SET retained_message_count=retained_message_count+1,
+    retained_payload_bytes=retained_payload_bytes+length(NEW.payload) WHERE singleton=1;
+END;
+CREATE TRIGGER IF NOT EXISTS retained_message_accounting_delete
+AFTER DELETE ON messages
+BEGIN
+  UPDATE circle_meta SET retained_message_count=retained_message_count-1,
+    retained_payload_bytes=retained_payload_bytes-length(OLD.payload) WHERE singleton=1;
+END;
+CREATE TRIGGER IF NOT EXISTS member_resource_windows_nonregression
+BEFORE UPDATE ON member_resource_windows
+WHEN NEW.minute_bucket<OLD.minute_bucket OR NEW.day_bucket<OLD.day_bucket
+  OR (NEW.minute_bucket=OLD.minute_bucket AND (NEW.data_count<OLD.data_count OR NEW.control_count<OLD.control_count))
+  OR (NEW.day_bucket=OLD.day_bucket AND NEW.new_appends<OLD.new_appends)
+BEGIN
+  SELECT RAISE(ABORT, 'resource windows must not regress');
 END;

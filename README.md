@@ -5,7 +5,7 @@
 | Item | Current value |
 |---|---|
 | Specification | CDA |
-| Draft | 0.1.0-draft.7 |
+| Draft | 0.1.0-draft.8 |
 | API namespace | `/v1` |
 | Status | Working Draft; not an approved standard |
 | Reference provider | CircleCloudflare |
@@ -27,6 +27,8 @@ CDA defines a minimal server-side delivery contract for small, explicitly formed
 - [CDA-D04 Leave/closure decision](specification/decisions/CDA-D04-circle-leave-and-closure.md)
 - [CDA-RT-001 Retention & Local Ownership candidate](specification/profiles/CDA-RT-001-retention-and-local-ownership.md)
 - [CDA-D05 Retention/local ownership decision](specification/decisions/CDA-D05-retention-and-local-ownership.md)
+- [CDA-RL-001 Resource Limits candidate](specification/profiles/CDA-RL-001-resource-limits.md)
+- [CDA-D06 Resource limits decision](specification/decisions/CDA-D06-resource-limits.md)
 - [CDA-01A authentication design study](specification/design-notes/CDA-01A-http-authentication.md)
 - [OpenAPI 3.1 document](specification/openapi/cda-v1.json)
 - [Provider conformance catalogue](protocol/PROVIDER-CONFORMANCE.md)
@@ -48,6 +50,6 @@ Core Pull delivery is mandatory. CDA-PUSH is an optional extension in the same `
 
 ## Repository status
 
-This repository is the normative home for the CDA specification and its provider reference implementation. The current branch records the accepted Ed25519-per-Circle-membership HTTP authentication architecture and remains a working specification draft with a fail-closed Cloudflare scaffold. It is not yet a conforming or production-ready provider. The CDA V1 HTTP authentication profile and key lifecycle are finalized. OI-02 is specified as a review candidate in CDA-FP-001; no real MLS or native QR conformance is claimed. CDA-D03 proposes exclusive out-of-band bootstrap (OI-03/OI-11 review pending); V1 has no server Welcome mailbox or capability. CDA-D04 records the owner-approved terminal fixed-roster closure principle and CDA-CL-001 proposes its exact contract (OI-04 review pending). CDA-D05 records the owner-approved 90-day transport window and local long-term information ownership; CDA-RT-001 proposes precise lifecycle/expiry semantics (OI-05 review pending). Resource limits, physical backup semantics and implementation qualification remain open.
+This repository is the normative home for the CDA specification and its provider reference implementation. The current branch records the accepted Ed25519-per-Circle-membership HTTP authentication architecture and remains a working specification draft with a fail-closed Cloudflare scaffold. It is not yet a conforming or production-ready provider. The CDA V1 HTTP authentication profile and key lifecycle are finalized. OI-02 is specified as a review candidate in CDA-FP-001; no real MLS or native QR conformance is claimed. CDA-D03 proposes exclusive out-of-band bootstrap (OI-03/OI-11 review pending); V1 has no server Welcome mailbox or capability. CDA-D04 records the owner-approved terminal fixed-roster closure principle and CDA-CL-001 proposes its exact contract (OI-04 review pending). CDA-D05 records the owner-approved 90-day transport window and local long-term information ownership; CDA-RT-001 proposes precise lifecycle/expiry semantics (OI-05 review pending). CDA-D06 / CDA-RL-001 proposes fixed V1 resource limits and accountless namespace reservations (OI-06 review pending). Physical backup semantics, deployment capacity and implementation qualification remain open.
 
 The existing Apache-2.0 LICENSE is retained. Third-party dependencies and cryptographic libraries require separate license and security review.

@@ -14,7 +14,7 @@ A Member authorization key has exactly one of these states:
 - revoked: disabled by Circle leave or an explicit security/lifecycle operation;
 - expired: a pending replacement key whose rotation expired without confirmation.
 
-An activated, non-departed Member MUST have exactly one active key while the Circle is active or closed with readable retained history; a departed Member has none. A Member MUST NOT have more than one pending replacement rotation at a time. KeyIDs are never reused.
+An activated, non-departed Member MUST have exactly one active key while the Circle is active or closed with readable retained history; a departed Member has none. A Member MUST NOT have more than one pending replacement rotation at a time. KeyIDs are never reused. After the 64-record lifetime budget is exhausted, a new key registration returns 409 cda.key_budget_exhausted; the existing current key and other permitted operations are not revoked by budget exhaustion. If a replacement is necessary, form a new Circle.
 
 ## 2. Initial registration
 
@@ -47,7 +47,8 @@ The Provider MUST verify that:
 - the CDA-Member-ID header matches the memberID path parameter;
 - the new keyID has never been used in this membership;
 - the new public key is correctly encoded and exactly 32 octets;
-- no other pending rotation exists for this Member.
+- no other pending rotation exists for this Member;
+- a genuinely new key registration does not exceed the lifetime 64-key-record budget (including initial key, retired, expired, revoked and pending keys) defined by CDA-RL-001. An exact retained pending-registration retry does not allocate another key.
 
 On success, the Provider creates the new key in pending state and a pending rotation record. The Provider's acceptance time is the rotation creation time. The pending rotation expires exactly 3,600 seconds (one hour) after that time.
 

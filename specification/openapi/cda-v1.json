@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.7",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata."
+    "version": "0.1.0-draft.8",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed logical resource profile and configured namespace reservations."
   },
   "servers": [
     {
@@ -34,6 +34,12 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
         }
       }
@@ -109,6 +115,16 @@
           "413": {
             "$ref": "#/components/responses/PayloadTooLarge"
           },
+          "422": {
+            "description": "Invalid roster size or other semantic invariant",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "429": {
             "$ref": "#/components/responses/RateLimited"
           },
@@ -116,7 +132,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "New Circle: verify creator proof against included key. Existing Circle: authenticate only against stored initial creator key; identical canonical body returns current status. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate."
+        "description": "New Circle: verify creator proof against included key. Existing Circle: authenticate only against stored initial creator key; identical canonical body returns current status. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/activation": {
@@ -187,6 +203,9 @@
           "410": {
             "$ref": "#/components/responses/Gone"
           },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
           "429": {
             "$ref": "#/components/responses/RateLimited"
           },
@@ -194,7 +213,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Independent initial Member confirmation of locally pinned formation. Distinct MemberIDs only; final confirmation and activation are atomic. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate."
+        "description": "Independent initial Member confirmation of locally pinned formation. Distinct MemberIDs only; final confirmation and activation are atomic. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/head": {
@@ -217,6 +236,16 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -225,9 +254,15 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Current reader only. Closed state returns immutable final head and closedAt; retention floor may advance. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate."
+        "description": "Current reader only. Closed state returns immutable final head and closedAt; retention floor may advance. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/messages": {
@@ -258,7 +293,8 @@
             "application/octet-stream": {
               "schema": {
                 "type": "string",
-                "format": "binary"
+                "format": "binary",
+                "description": "Nonempty exact bytes; maximum 65536 octets. Streaming enforcement, not a JSON string-length check."
               }
             }
           }
@@ -326,7 +362,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Active Circle only, including identical idempotent retry. Closure wins over idempotency; an authenticated remaining reader receives 410. Fixed logical retention; no expired MessageID may be re-admitted. Exact retained retries never refresh storedAt. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate."
+        "description": "Active Circle only, including identical idempotent retry. Closure wins over idempotency; an authenticated remaining reader receives 410. Fixed logical retention; no expired MessageID may be re-admitted. Exact retained retries never refresh storedAt. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 atomic daily/retained quota; exact retained retries do not charge new-message budgets. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       },
       "get": {
         "operationId": "fetchMessages",
@@ -350,9 +386,11 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer",
-              "minimum": 1
-            }
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$",
+              "default": "100"
+            },
+            "description": "Positive canonical decimal; clamp to 100. Returned rows also limited to 524288 raw payload bytes."
           }
         ],
         "responses": {
@@ -402,7 +440,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Authorized snapshot includes stateAtRead; closed pages carry original closedAt and frozen headAtRead. Retention gaps remain explicit. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate."
+        "description": "Authorized snapshot includes stateAtRead; closed pages carry original closedAt and frozen headAtRead. Retention gaps remain explicit. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/leave": {
@@ -451,7 +489,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Bodyless self-Leave. First accepted departure atomically closes and freezes the Circle; further current readers may relinquish their own access. Fresh exact departure-key receipt retry only before its strict deadline. No query or request content. See CDA-CL-001. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate."
+        "description": "Bodyless self-Leave. First accepted departure atomically closes and freezes the Circle; further current readers may relinquish their own access. Fresh exact departure-key receipt retry only before its strict deadline. No query or request content. See CDA-CL-001. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/push-subscriptions/{subscriptionID}": {
@@ -494,6 +532,16 @@
           "201": {
             "description": "Subscription created"
           },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -503,14 +551,26 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "410": {
             "$ref": "#/components/responses/Gone"
           },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
           "501": {
             "$ref": "#/components/responses/FeatureUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate."
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. One current subscription per Member; different ID conflicts. Token is at most 4096 UTF-8 bytes. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       },
       "delete": {
         "operationId": "unregisterPushSubscription",
@@ -535,6 +595,16 @@
           "204": {
             "description": "Subscription removed or already absent"
           },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -547,11 +617,17 @@
           "410": {
             "$ref": "#/components/responses/Gone"
           },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
           "501": {
             "$ref": "#/components/responses/FeatureUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate."
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}": {
@@ -603,6 +679,16 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -617,9 +703,18 @@
           },
           "410": {
             "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate."
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. 409 cda.key_budget_exhausted for a genuinely new registration beyond lifetime cap. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm": {
@@ -648,6 +743,16 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -659,16 +764,22 @@
           },
           "410": {
             "$ref": "#/components/responses/Gone"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate."
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/formation-abort": {
       "post": {
         "operationId": "abortCircleFormation",
         "summary": "Abort a pending formation",
-        "description": "Any initial Member may abort the pending Circle. Terminal receipt retry is narrowly scoped to the matching formation and original aborting Member. No ordinary operations are authorized by revoked keys. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate.",
+        "description": "Any initial Member may abort the pending Circle. Terminal receipt retry is narrowly scoped to the matching formation and original aborting Member. No ordinary operations are authorized by revoked keys. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply.",
         "parameters": [
           {
             "$ref": "#/components/parameters/CircleID"
@@ -722,6 +833,9 @@
           },
           "410": {
             "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -864,12 +978,15 @@
         }
       },
       "RateLimited": {
-        "description": "Rate limit exceeded",
+        "description": "Per-Member proof/daily rate or Circle retained capacity exhausted; no acceptance or eviction.",
         "headers": {
           "Retry-After": {
+            "required": true,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "description": "Positive canonical decimal delay seconds; earliest opportunity, not a reservation."
           }
         },
         "content": {
@@ -986,7 +1103,8 @@
           "limits",
           "retention",
           "formationProfiles",
-          "welcomeDelivery"
+          "welcomeDelivery",
+          "namespaceCapacity"
         ],
         "properties": {
           "protocol": {
@@ -1000,27 +1118,77 @@
             "required": [
               "maxMembers",
               "maxMessageBytes",
+              "maxControlBodyBytes",
+              "maxRequestTargetBytes",
+              "maxRequestHeaderBytes",
               "maxPageSize",
+              "maxPagePayloadBytes",
+              "maxRetainedMessages",
+              "maxRetainedPayloadBytes",
+              "dataRequestsPerMemberPerMinute",
+              "controlRequestsPerMemberPerMinute",
+              "newAppendsPerMemberPerDay",
+              "maxLifetimeKeysPerMember",
+              "maxPushSubscriptionsPerMember",
+              "maxPushTokenBytes",
+              "pendingFormationSeconds",
               "minimumRetentionSeconds"
             ],
             "properties": {
               "maxMembers": {
-                "type": "integer",
-                "minimum": 2
+                "const": 4
               },
               "maxMessageBytes": {
-                "type": "integer",
-                "minimum": 1
+                "const": 65536
+              },
+              "maxControlBodyBytes": {
+                "const": 16384
+              },
+              "maxRequestTargetBytes": {
+                "const": 4096
+              },
+              "maxRequestHeaderBytes": {
+                "const": 16384
               },
               "maxPageSize": {
-                "type": "integer",
-                "minimum": 1
+                "const": 100
+              },
+              "maxPagePayloadBytes": {
+                "const": 524288
+              },
+              "maxRetainedMessages": {
+                "const": 10000
+              },
+              "maxRetainedPayloadBytes": {
+                "const": 16777216
+              },
+              "dataRequestsPerMemberPerMinute": {
+                "const": 60
+              },
+              "controlRequestsPerMemberPerMinute": {
+                "const": 12
+              },
+              "newAppendsPerMemberPerDay": {
+                "const": 120
+              },
+              "maxLifetimeKeysPerMember": {
+                "const": 64
+              },
+              "maxPushSubscriptionsPerMember": {
+                "const": 1
+              },
+              "maxPushTokenBytes": {
+                "const": 4096
+              },
+              "pendingFormationSeconds": {
+                "const": 86400
               },
               "minimumRetentionSeconds": {
                 "const": 7776000
               }
             },
-            "additionalProperties": true
+            "additionalProperties": false,
+            "description": "Fixed CDA-RL-001 normal logical resource profile; not a physical capacity or cost guarantee."
           },
           "retention": {
             "type": "object",
@@ -1119,6 +1287,27 @@
             },
             "uniqueItems": true,
             "description": "Conforming formation profiles, including cda-formation-v1 for this candidate."
+          },
+          "namespaceCapacity": {
+            "type": "object",
+            "required": [
+              "maxLiveCircles",
+              "maxLifetimeCircleIDs"
+            ],
+            "properties": {
+              "maxLiveCircles": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "maxLifetimeCircleIDs": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false,
+            "description": "Static deployment ceilings, not occupancy. maxLiveCircles <= maxLifetimeCircleIDs; both include in-flight reservations."
           }
         },
         "additionalProperties": true
@@ -1202,7 +1391,8 @@
               },
               "additionalProperties": false
             },
-            "description": "Strictly increasing ASCII MemberID; no repeated MemberIDs or public keys."
+            "description": "Strictly increasing ASCII MemberID; no repeated MemberIDs or public keys.",
+            "maxItems": 4
           },
           "formationContextCommitment": {
             "type": "string",
@@ -1283,7 +1473,8 @@
           },
           "rosterSize": {
             "type": "integer",
-            "minimum": 2
+            "minimum": 2,
+            "maximum": 4
           },
           "confirmationsReceived": {
             "type": "integer",
@@ -1523,7 +1714,9 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LogMessage"
-            }
+            },
+            "maxItems": 100,
+            "description": "Longest contiguous prefix within requested/clamped row limit and 524288 raw payload octets."
           },
           "nextCursor": {
             "type": "string",
@@ -1596,7 +1789,10 @@
             ]
           },
           "token": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Nonempty, at most 4096 UTF-8 bytes; character bound alone is insufficient."
           },
           "mode": {
             "enum": [
