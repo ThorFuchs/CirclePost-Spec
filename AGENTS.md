@@ -36,7 +36,9 @@ When documents disagree, do not silently infer precedence. Record the inconsiste
 - No global PKI, public-key directory, user account or cross-Circle key identity is introduced.
 - Use RFC 9421 HTTP Message Signatures and RFC 9530 Content-Digest. Ed25519 is pinned by the CDA profile and key record; do not use runtime algorithm negotiation or the RFC 9421 `alg` parameter.
 - QR/out-of-band pairing binds the MemberID to the public key. The exact transcript and roster commitment remain OI-02.
-- OI-01 remains open for signature wire details, nonce/time windows, keyID/rotation/recovery and platform key custody.
+- OI-01 is resolved for CDA V1. Normative contracts: `specification/profiles/CDA-AP-001-http-authentication.md` and `specification/profiles/CDA-KL-001-authorization-key-lifecycle.md`.
+- V1 requires 128-bit random keyID and nonce (canonical unpadded base64url, 22 chars), max 300-second signature age/lifetime, max 60-second future-created tolerance, strict expiry, atomic replay-cache insertion and two-phase key rotation with 3600-second pending expiry.
+- RFC 9421 signature label is not fixed; require exactly one matching Signature-Input/Signature dictionary entry and `tag="cda-v1"`. The `alg` parameter is omitted.
 
 ## Engineering discipline
 
@@ -52,4 +54,4 @@ When documents disagree, do not silently infer precedence. Record the inconsiste
 
 ## Scope discipline
 
-The accepted Ed25519 authentication architecture is not to be reopened as an HMAC/bearer choice. The remaining OI-01 wire-profile and key-lifecycle details, OI-02 QR formation/roster binding, Welcome lifecycle, retention defaults and resource limits remain open. Do not fill these gaps by guesswork. Resolve them through explicit decision records.
+The accepted Ed25519 authentication architecture is not to be reopened as an HMAC/bearer choice. OI-01 is resolved. OI-02 QR formation/roster binding, Welcome lifecycle, retention defaults and resource limits remain open. Cross-platform key storage and cryptographic library qualification are implementation gates, not unresolved wire-profile choices. Do not fill these gaps by guesswork. Resolve them through explicit decision records.

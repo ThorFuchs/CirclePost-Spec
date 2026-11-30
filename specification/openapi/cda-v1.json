@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.2",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001."
+    "version": "0.1.0-draft.3",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles."
   },
   "servers": [
     {
@@ -524,6 +524,111 @@
           }
         }
       }
+    },
+    "/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}": {
+      "put": {
+        "operationId": "registerAuthorizationKeyRotation",
+        "summary": "Register a pending replacement Ed25519 key using the current active key",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "$ref": "#/components/parameters/MemberID"
+          },
+          {
+            "$ref": "#/components/parameters/NewKeyID"
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizationKeyRotationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Idempotent retry of the same pending rotation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationKeyRotationStatus"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Pending rotation registered; old key remains active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationKeyRotationStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          }
+        }
+      }
+    },
+    "/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm": {
+      "post": {
+        "operationId": "confirmAuthorizationKeyRotation",
+        "summary": "Prove possession of the pending key and atomically replace the old key",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "$ref": "#/components/parameters/MemberID"
+          },
+          {
+            "$ref": "#/components/parameters/NewKeyID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rotation confirmed; new key active and old key retired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationKeyRotationStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -538,13 +643,13 @@
         "type": "apiKey",
         "in": "header",
         "name": "Signature-Input",
-        "description": "RFC 9421 HTTP Message Signature metadata. The keyID resolves only within the addressed Circle and Member."
+        "description": "RFC 9421 Signature-Input; exactly one dictionary member with created, expires, keyid, nonce and tag=cda-v1. The signature label is not fixed. Ed25519 is pinned by CDA-AP-001; alg MUST be omitted."
       },
       "Signature": {
         "type": "apiKey",
         "in": "header",
         "name": "Signature",
-        "description": "RFC 9421 HTTP Message Signature value verified with the Circle-local Ed25519 public key. The algorithm is pinned by the key record; the RFC 9421 alg parameter is omitted."
+        "description": "Exactly one RFC 9421 Signature dictionary member with the same label as Signature-Input; Ed25519 signature value is 64 octets."
       }
     },
     "parameters": {
@@ -565,7 +670,28 @@
         "description": "RFC 9530 Content-Digest over the exact HTTP content bytes, using sha-256. The field is covered by the RFC 9421 signature.",
         "schema": {
           "type": "string",
-          "pattern": "^sha-256=:[A-Za-z0-9+/]+={0,2}:$"
+          "pattern": "^sha-256=:[A-Za-z0-9+/]{43}=: $"
+        }
+      },
+      "MemberID": {
+        "name": "memberID",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "NewKeyID": {
+        "name": "newKeyID",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 22,
+          "maxLength": 22,
+          "pattern": "^[A-Za-z0-9_-]{22}$"
         }
       }
     },
@@ -1224,9 +1350,10 @@
         "properties": {
           "keyID": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128,
-            "description": "Opaque identifier unique within the enclosing CircleID + MemberID scope."
+            "minLength": 22,
+            "maxLength": 22,
+            "pattern": "^[A-Za-z0-9_-]{22}$",
+            "description": "128-bit random key identifier encoded as canonical unpadded base64url. Unique and never reused within the Member's Circle membership."
           },
           "algorithm": {
             "const": "ed25519",
@@ -1237,6 +1364,71 @@
             "contentEncoding": "base64url",
             "pattern": "^[A-Za-z0-9_-]{43}$",
             "description": "Raw 32-octet Ed25519 public verification key encoded as unpadded base64url. Placeholder values in examples are not deployable keys."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuthorizationKeyRotationRequest": {
+        "type": "object",
+        "required": [
+          "algorithm",
+          "publicKey"
+        ],
+        "properties": {
+          "algorithm": {
+            "const": "ed25519"
+          },
+          "publicKey": {
+            "type": "string",
+            "contentEncoding": "base64url",
+            "minLength": 43,
+            "maxLength": 43,
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "Raw 32-octet Ed25519 public key encoded as canonical unpadded base64url."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuthorizationKeyRotationStatus": {
+        "type": "object",
+        "required": [
+          "memberID",
+          "oldKeyID",
+          "newKeyID",
+          "state",
+          "createdAt",
+          "expiresAt"
+        ],
+        "properties": {
+          "memberID": {
+            "type": "string"
+          },
+          "oldKeyID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{22}$"
+          },
+          "newKeyID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{22}$"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "expired"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "additionalProperties": false

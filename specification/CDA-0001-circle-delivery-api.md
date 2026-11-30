@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.2 |
+| Version | 0.1.0-draft.3 |
 | Status | Working Draft |
 | Date | 2026-11-30 |
 | API namespace | `/v1` |
@@ -56,7 +56,7 @@ A MemberID MUST be unique only within its Circle. The same human may use unrelat
 
 CircleID and MemberID MUST NOT be sufficient to authorize a request. Possession of an identifier is not proof of membership.
 
-Endpoint credentials MUST be Circle-scoped. The exact proof format is an open issue (OI-01).
+CDA HTTP authorization keys and their metadata MUST be Circle-scoped. The normative HTTP signature and key lifecycle contracts are defined in Section 5 and the companion profiles CDA-AP-001 and CDA-KL-001. OI-01 is resolved for CDA V1.
 
 ## 2. Architecture and security boundaries
 
@@ -144,7 +144,7 @@ The request contains:
 
 The roster commitment is an opaque client-computed commitment to the exact initial roster and formation context. The Provider stores and compares it; it does not interpret it as an MLS credential or verify the MLS group state.
 
-The provisioning request MUST be idempotent. Repeating the same CircleID and identical provisioning content MUST return the existing pending Circle. Reusing the same CircleID with different provisioning content MUST return `409 Conflict`.
+The provisioning request MUST be idempotent. Repeating the same CircleID and identical provisioning content MUST return the existing pending Circle. Reusing the same CircleID with different provisioning content MUST return `409 Conflict`. The creator's provisioning request MUST be signed using the private key corresponding to that creator's public key in the submitted roster; the Provider verifies this proof of possession against that submitted key before persisting the pending Circle. This bootstrap verification does not establish trust in the other roster entries. All initial keys remain pending until every Member confirms the same roster commitment and the Circle becomes active.
 
 The exact roster canonicalization, QR transcript, activation proof and MLS binding are open issues (OI-02). The authorization public key MUST be included in the roster commitment so a Provider cannot silently substitute a different key without causing a commitment mismatch.
 
@@ -154,7 +154,7 @@ The exact roster canonicalization, QR transcript, activation proof and MLS bindi
 
 Each initial Member MUST confirm the same roster commitment. The Provider MUST NOT activate the Circle until every roster Member has submitted a valid confirmation for that exact commitment.
 
-Before all confirmations are present, the Provider returns `202 Accepted` and reports `pending`. After the final required confirmation, it returns `200 OK` and reports `active`.
+Before all confirmations are present, the Provider returns `202 Accepted` and reports `pending`. Initial roster keys are in `pending` state and may authenticate only the initial provisioning request (for the creator) and that Member's activation confirmation. After the final required confirmation, the Provider MUST atomically transition the Circle to `active` and all initial Member authorization keys to `active`; it returns `200 OK` and reports `active`.
 
 The Provider verifies endpoint authorization and equality of the submitted commitment. It does not verify the cryptographic correctness of MLS state; that remains a client responsibility.
 
@@ -195,55 +195,88 @@ The public verification key is bound to the Member's roster entry during explici
 
 An Ed25519 public key is represented as its raw 32-octet RFC 8032 public-key value. Its JSON representation in CDA provisioning is unpadded base64url. The Provider MUST reject malformed key encodings and MUST NOT accept private-key material in a provisioning request.
 
-### 5.3 HTTP Message Signatures
+### 5.3 Normative HTTP Message Signatures profile
 
-Protected CDA requests MUST use HTTP Message Signatures as specified by RFC 9421.
+Every protected CDA request MUST use RFC 9421 HTTP Message Signatures. The profile is fully specified by [CDA-AP-001](profiles/CDA-AP-001-http-authentication.md).
 
 The request MUST carry:
 - `CDA-Member-ID`: the Circle-scoped MemberID;
-- `Signature-Input` and `Signature`: the RFC 9421 signature metadata and signature value;
-- `Content-Digest` for every request that carries HTTP content, computed over the actual message content according to RFC 9530.
+- `Signature-Input` and `Signature`: one RFC 9421 signature entry with matching dictionary labels;
+- `Content-Digest` for every request carrying HTTP content, computed over the exact HTTP message content according to RFC 9530.
 
-The signature MUST cover at least:
-- `@method`;
-- `@target-uri`;
-- `cda-member-id`;
-- `content-digest` when present;
-- `content-type` when present.
+The signature entry label is an RFC 9421 dictionary label and MUST NOT be treated as a stable CDA identity. A request MUST contain exactly one Signature-Input dictionary member and exactly one Signature dictionary member, and their labels MUST match. The signature MUST include the fixed `tag="cda-v1"` parameter.
 
-The signature parameters MUST identify the Circle-local authorization key using `keyid` and MUST include `created`, `expires`, `nonce` and `tag`. The CDA profile tag is `cda-v1`.
+The Ed25519 algorithm is fixed by CDA and the Circle-local authorization-key record. The RFC 9421 `alg` parameter MUST be omitted. Algorithm negotiation, HMAC fallback and bearer-token fallback MUST NOT be accepted.
 
-The Ed25519 algorithm is fixed by the registered authorization-key record. The `alg` signature parameter MUST be omitted; clients and providers MUST NOT use runtime algorithm negotiation or downgrade to HMAC or bearer authentication for this profile. This follows the RFC 9421 model in which the algorithm can be determined from key material and application policy.
+The signature parameters MUST include `created`, `expires`, `keyid`, `nonce` and `tag`. Their canonical serialization order is fixed by CDA-AP-001.
 
-`Content-Digest` MUST use the RFC 9530 Structured Fields byte-sequence serialization. The HTTP field value for SHA-256 therefore uses the `sha-256=:...:` form with standard Base64 byte-sequence encoding. This is distinct from the unpadded base64url encoding used for digest bytes in CDA JSON objects.
+The covered-component order is fixed:
+1. `@method`;
+2. `@target-uri`;
+3. `cda-member-id`;
+4. for a request with HTTP content, `content-digest` with the RFC 9421 `sf` component parameter, followed by `content-type`;
+5. for Append only, `cda-message-id`.
 
-For a request without HTTP content, `Content-Digest` is not required; the method, target URI and MemberID remain covered by the signature.
+A request without HTTP content MUST NOT carry `Content-Digest` or `Content-Type`. `Content-Encoding` MUST NOT be sent on CDA V1 requests. The Provider MUST reject requests that violate these content rules.
 
-The exact `keyid` format, key-registration exchange, covered-component ordering, maximum signature age, clock-skew tolerance, nonce length and replay-cache retention remain OI-01 profile parameters. Until those parameters are finalized, implementations MUST fail closed rather than invent incompatible defaults.
+For content-bearing requests, `Content-Digest` MUST contain exactly one RFC 9530 dictionary member, `sha-256`, using the Structured Fields byte-sequence representation. The Provider MUST recompute SHA-256 over the actual received message content and compare it with the supplied digest before processing the request. The signature covers the strictly serialized Structured Field value using `"content-digest";sf`.
 
-### 5.4 Replay protection and retries
+The target URI binds the full authority, path and query string. A reverse proxy or gateway MUST preserve the target URI semantics used by the verifier. For rotation routes, the `memberID` path parameter MUST exactly match the signed `CDA-Member-ID` header.
 
-Every signed request MUST carry a fresh, single-use nonce. A Provider MUST reject a previously accepted nonce within the validity period of the associated signature.
+### 5.4 Signature time validity
 
-The Provider MUST verify the signature, time bounds and key status before consuming the nonce. Nonce acceptance and consumption MUST be atomic to prevent concurrent replay races. Replay-cache scope is at least (CircleID, MemberID, keyID, nonce).
+`created` and `expires` MUST be RFC 9421 integer UNIX timestamps in whole seconds. A Provider MUST use a trusted UTC clock and enforce all of the following at verification time `now`:
 
-Exact time windows and nonce retention parameters remain open under OI-01.
+- `created` MUST NOT be later than `now + 60` seconds.
+- `created` MUST NOT be earlier than `now - 300` seconds.
+- `expires` MUST be strictly greater than `now`. No expiration grace period is permitted.
+- `expires` MUST be strictly greater than `created`.
+- `expires - created` MUST NOT exceed 300 seconds.
+- `expires` MUST NOT be later than `now + 300` seconds.
 
-A retry after a lost response MUST use a new nonce and a new HTTP signature. For an Append retry, the client MUST reuse the same CDA-Message-ID and exact body bytes so the existing append-idempotency contract returns the original receipt without appending a duplicate.
+A signature failing any one condition MUST be rejected with `401 cda.signature_expired` (or `cda.authentication_failed` for malformed timestamp syntax). The 60-second allowance applies only to a future `created` value; it MUST NOT extend `expires`.
 
-### 5.5 Key lifecycle
+### 5.5 Key identifiers, nonces and replay protection
 
-The Member endpoint owns its private-key lifecycle. The Provider stores only public verification keys and key status.
+`keyid` MUST be the canonical unpadded base64url encoding of exactly 16 cryptographically random octets (128 bits), yielding exactly 22 characters. A keyID is unique within one `(CircleID, MemberID)` membership and MUST never be reused, including after retirement, revocation or expiry.
 
-Key rotation, overlapping key validity, key revocation, lost-device recovery and replacement-key authorization MUST be specified by the CDA Authentication Profile and Circle Formation Profile before production use. The Provider MUST NOT invent a global identity-recovery mechanism.
+`nonce` MUST be the canonical unpadded base64url encoding of exactly 16 cryptographically random octets (128 bits), yielding exactly 22 characters. A new nonce MUST be generated for every signed HTTP request. A nonce MUST NOT be reused by a Member/key pair.
 
-### 5.6 Separation from MLS credentials
+The Provider MUST resolve the verification key only by `(CircleID, MemberID, keyid)`. It MUST verify the signature, key state, timestamp rules and request content digest before consuming the nonce.
+
+After successful cryptographic and policy verification, the Provider MUST atomically insert the nonce into a replay store whose uniqueness scope is `(CircleID, MemberID, keyid, nonce)`. Only one concurrent request using a given nonce may be accepted. A duplicate MUST be rejected with `401 cda.nonce_replayed`. The replay record MUST be retained through the signature's `expires` time and MAY be deleted only after that time. A nonce is consumed before the protected operation executes; a failed operation does not make the nonce reusable.
+
+A retry after a lost response MUST use a new nonce and a new HTTP signature. For an Append retry, the client MUST reuse the original `CDA-Message-ID` and exact payload bytes. Append idempotency then returns the original receipt without appending a duplicate.
+
+### 5.6 Authorization-key rotation and recovery
+
+The key lifecycle is normative in [CDA-KL-001](profiles/CDA-KL-001-authorization-key-lifecycle.md).
+
+A Member MUST have exactly one active CDA HTTP authorization key per Circle membership. A Member MAY have one pending replacement key during rotation. A pending replacement key MUST be authorized only to confirm its own rotation; it MUST NOT authorize any other CDA operation.
+
+A rotation is a two-phase operation:
+1. The current active key signs a registration request for a new Circle-local Ed25519 public key.
+2. The new private key signs a bodyless confirmation request. On successful proof of possession, the Provider MUST atomically activate the new key and retire the old key.
+
+A pending rotation expires 3,600 seconds (one hour) after the Provider accepts its registration. If it expires without confirmation, the pending key becomes expired and the old active key remains active.
+
+The rotation registration and confirmation endpoints are:
+- `PUT /v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}`;
+- `POST /v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm`.
+
+A request signed by the pending new key MUST be accepted only at its matching confirmation endpoint. After successful confirmation, the old key MUST NOT authorize any further operation. Repeating an already completed confirmation with a fresh nonce and the now-active new key MUST return the original confirmed rotation result.
+
+If the current private key is lost, the Provider MUST NOT provide account-based, email-based or administrative key replacement. The Member MUST establish a new Circle through the QR/out-of-band formation process and a new MLS group. The Provider MUST NOT silently transplant the old Circle roster or log into the new Circle.
+
+### 5.7 Separation from MLS credentials
+
+### 5.7 Separation from MLS credentials
 
 CDA HTTP authorization proves permission to invoke a Delivery Provider operation. It does not establish human identity, professional authority or application-domain permissions.
 
 MLS credentials continue to authenticate MLS protocol messages. The Provider MUST NOT treat a valid HTTP signature as proof that an MLS message is cryptographically valid, and MUST NOT treat an MLS credential as a substitute for the CDA HTTP authorization key.
 
-### 5.7 Information minimization
+### 5.8 Information minimization
 
 A Provider SHOULD return indistinguishable `404 Not Found` responses for an unknown Circle and a Circle the authenticated Member is not authorized to discover, where practical, to reduce membership enumeration.
 
@@ -372,7 +405,7 @@ Under the fixed-roster profile, a successful leave:
 - prevents further appends;
 - leaves retained history available to remaining authorized Members until normal retention expiry.
 
-The Provider MUST NOT claim that leave deletes information already retrieved by the departing Member.
+The Provider MUST revoke all authorization keys belonging to a Member that leaves. The Provider MUST NOT claim that leave deletes information already retrieved by the departing Member.
 
 Because membership is fixed, remaining Members MUST establish a new Circle to continue communication with a changed roster. The exact atomicity and closure receipt are specified in the implementation profile before V1 finalization (OI-04).
 
@@ -563,6 +596,8 @@ In particular:
 | POST | `/v1/circles/{circleID}/welcomes` | Optional `welcome-delivery` |
 | GET | `/v1/circles/{circleID}/welcomes` | Optional `welcome-delivery` |
 | POST | `/v1/circles/{circleID}/leave` | Core |
+| PUT | `/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}` | Core |
+| POST | `/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm` | Core |
 | PUT | `/v1/circles/{circleID}/push-subscriptions/{subscriptionID}` | Optional `push` |
 | DELETE | `/v1/circles/{circleID}/push-subscriptions/{subscriptionID}` | Optional `push` |
 

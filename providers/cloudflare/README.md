@@ -19,7 +19,7 @@ The Durable Object and SQL schema are design scaffolding only. The accepted auth
 
 ## Implementation gates
 
-Do not enable private routes until the remaining OI-01 wire/replay/key-lifecycle profile and OI-02 formation/roster-binding profile have been approved. Do not advertise Core conformance until all mandatory CDA-G tests pass. Do not enable Push until CDA-P tests and token-protection review pass.
+The OI-01 HTTP authentication and key-lifecycle profile is finalized. Do not enable private routes until OI-02 formation/roster binding and implementation security qualification have passed. Do not advertise Core conformance until all mandatory CDA-G tests pass. Do not enable Push until CDA-P tests and token-protection review pass.
 
 ## Local development
 

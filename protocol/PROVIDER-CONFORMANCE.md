@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.2**
+**Draft 0.1.0-draft.3**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -22,6 +22,31 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | ID | Test | Expected result |
 |---|---|---|
 | CDA-G009 | Missing authorization | 401 |
+| CDA-A001 | Circle-local authorization key | Each Member has a dedicated Ed25519 HTTP authorization key pair for each Circle membership |
+| CDA-A002 | Key lookup scope | Verification key resolves only by CircleID, MemberID and keyID; no global key directory is queried |
+| CDA-A003 | Private-key custody | Private key is never transmitted to or stored by the Provider |
+| CDA-A004 | Algorithm pinning | Only Ed25519 is accepted; the RFC 9421 alg parameter and algorithm substitution are rejected |
+| CDA-A005 | MLS key separation | CDA HTTP authorization key is distinct from the MLS credential signing key |
+| CDA-A006 | Signature entry parsing | Exactly one Signature-Input and one Signature dictionary member with matching labels; tag=cda-v1 |
+| CDA-A007 | Signature component order | Exact CDA-AP-001 component order accepted; missing, extra or reordered components rejected |
+| CDA-A008 | Content digest validation | Provider recomputes RFC 9530 SHA-256 Content-Digest over exact received content bytes |
+| CDA-A009 | Bodyless request profile | No Content-Digest or Content-Type is required or accepted for a bodyless CDA operation |
+| CDA-A010 | Signature time boundary | Created age <=300s, future tolerance <=60s, expiry strict, lifetime and remaining validity <=300s |
+| CDA-A011 | KeyID and nonce encoding | Both are canonical unpadded base64url encodings of exactly 16 random octets (22 characters) |
+| CDA-A012 | Nonce replay | Previously accepted nonce in the same Circle/Member/key scope is rejected |
+| CDA-A013 | Concurrent nonce race | Two concurrent requests using the same nonce yield at most one accepted request |
+| CDA-A014 | Idempotent signed retry | Same MessageID and bytes with a fresh nonce returns original receipt without duplicate append |
+| CDA-A015 | Bootstrap proof of possession | Initial provision request verifies against the creator public key included in its submitted roster |
+| CDA-A016 | Pending initial key scope | Initial pending key can authenticate only provisioning/activation while Circle is pending |
+| CDA-A017 | Rotation registration | Current active key registers a new public key; old key remains active and new key is pending |
+| CDA-A018 | Rotation idempotency | Same new keyID and same public bytes returns original pending rotation; conflicting bytes return 409 |
+| CDA-A019 | Pending-key restriction | Pending replacement key can sign only its own rotation confirmation |
+| CDA-A020 | Rotation confirmation | New key proves possession; provider atomically activates new and retires old |
+| CDA-A021 | Rotation expiry | At 3600s pending key expires; old key remains active |
+| CDA-A022 | Old-key retirement | Old key is rejected for all operations after successful confirmation |
+| CDA-A023 | Lost-key recovery | Provider offers no account/admin reset; recovery requires new Circle and MLS group |
+| CDA-A024 | KeyID non-reuse | Retired, revoked or expired keyIDs cannot be registered again |
+| CDA-A025 | Member leave | All authorization keys for the departed Member are revoked |
 | CDA-G010 | Invalid/replayed request proof | Rejected |
 | CDA-G010a | Member authorization key scope | Key resolves only within CircleID + MemberID + keyID |
 | CDA-G010b | Ed25519 verification | Valid RFC 9421 Ed25519 signature accepted; invalid signature rejected |

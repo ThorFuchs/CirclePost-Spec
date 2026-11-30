@@ -1,10 +1,9 @@
 # CDA-0001 Open Issues
 
-**Status:** Items are open unless explicitly marked decided by a reviewed decision record.
+**Status:** Items are open unless explicitly marked resolved by a reviewed decision record.
 
 | ID | Topic | Decision / remaining work | Blocking area |
 |---|---|---|---|
-| OI-01 | HTTP endpoint-authentication profile | **Direction decided:** dedicated Ed25519 key pair per Circle membership, separate from MLS signing keys; Circle-local public key only; RFC 9421 signatures and RFC 9530 Content-Digest. Remaining: keyID format/registration, signature component ordering, time window/skew, nonce size/replay retention, rotation and lost-key recovery | All protected operations |
 | OI-02 | Formation and roster binding | Canonical roster commitment, QR transcript, public-key confirmation, activation proof and MLS binding | Provisioning and activation |
 | OI-03 | Welcome delivery | Invitation capability, targeted Welcome authorization, expiry, retry and recipient cursor | Optional bootstrap delivery |
 | OI-04 | Leave/closure | Exact atomicity, credential revocation and read access after one Member leaves | Circle lifecycle |
@@ -18,13 +17,26 @@
 | OI-12 | Provider backup semantics | What the reference provider can truthfully promise about physical deletion and recovery | Privacy |
 | OI-13 | Optional delivery receipts | Whether any endpoint-level durable-receipt API is needed beyond per-client Pull cursors | Future extension |
 
-CDA JSON digest values use unpadded base64url for the digest bytes. The HTTP Content-Digest field uses RFC 9530 Structured Fields byte-sequence serialization (standard Base64 within the field delimiters). Storage timestamps use RFC 3339 UTC.
+CDA JSON digest values use unpadded base64url for digest bytes. The HTTP Content-Digest field uses RFC 9530 Structured Fields byte-sequence serialization (standard Base64 within the field delimiters). Storage timestamps use RFC 3339 UTC.
 
-## OI-01 decision record
+## Resolved: OI-01 — HTTP authentication profile and key lifecycle
 
-The accepted architecture direction is recorded in [CDA-D01 — Circle-scoped Ed25519 HTTP Authentication](decisions/CDA-D01-http-endpoint-authentication.md). The detailed, non-normative options analysis is [CDA-01A — HTTP Endpoint Authentication](design-notes/CDA-01A-http-authentication.md).
+**Resolved for CDA V1 on 2026-11-30.**
 
-Ed25519 versus HMAC/bearer and the dedicated-key-per-membership model are no longer open choices. OI-01 remains open only for the listed wire-profile and key-lifecycle parameters. OI-02 remains independently open for QR roster binding.
+The accepted architecture is a dedicated Ed25519 HTTP authorization key pair per Circle membership, separate from MLS signing keys. The private key remains on the Member endpoint; the Provider stores only the Circle-local raw 32-octet public verification key. No global PKI, public-key directory, user account or cross-Circle identity is introduced.
+
+The normative V1 defaults are:
+- RFC 9421 HTTP Message Signatures and RFC 9530 Content-Digest;
+- Ed25519 fixed by the CDA profile and key record; no runtime `alg` parameter;
+- signature creation age at most 300 seconds, future-created tolerance at most 60 seconds, and no expiration grace;
+- 128-bit random keyID and nonce, each canonical unpadded base64url;
+- atomic nonce consumption and replay retention through signature expiry;
+- two-phase key rotation, with a one-hour pending period;
+- loss of the current private key requires new QR pairing and a new Circle/MLS group; no server-side account recovery.
+
+The complete contracts are [CDA-AP-001 — HTTP Authentication Profile](profiles/CDA-AP-001-http-authentication.md) and [CDA-KL-001 — Authorization Key Lifecycle](profiles/CDA-KL-001-authorization-key-lifecycle.md). The decision record is [CDA-D01](decisions/CDA-D01-http-endpoint-authentication.md).
+
+Cross-platform private-key storage and cryptographic-library qualification remain consumer implementation gates, not unresolved CDA wire-protocol decisions. OI-02 remains independently open for the QR transcript, canonical roster commitment and mutual roster confirmation.
 
 ## Decision discipline
 
@@ -35,4 +47,4 @@ An issue is not resolved by an implementation convenience or an undocumented def
 4. updating shared fixtures and conformance tests;
 5. reviewing security and interoperability impact.
 
-Until the OI-01 wire/replay profile and OI-02 roster binding are approved, the Cloudflare provider MUST fail closed for private Circle operations.
+The Cloudflare provider MUST remain fail-closed until OI-02 formation/roster binding and the required implementation security qualification are complete.

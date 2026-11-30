@@ -1,4 +1,4 @@
-name: CDA document validation
+name: CDA protocol and cryptographic fixture validation
 
 on:
   pull_request:

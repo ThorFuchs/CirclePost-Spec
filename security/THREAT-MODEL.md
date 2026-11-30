@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.2**
+**Draft 0.1.0-draft.3**
 
 ## 1. Assets
 
@@ -56,7 +56,7 @@ The Provider MUST store opaque MLS message bytes without decryption. TLS protect
 
 ### 5.2 Authorization
 
-CircleID MUST NOT authorize access. Every private operation requires an RFC 9421 Ed25519 signature using a dedicated key pair for that Circle membership. The Provider stores only the public key in the Circle-local roster. The private key remains on the endpoint and is separate from MLS signing keys. No global PKI or public-key directory exists. OI-01 still blocks private routes until the remaining signature wire and key-lifecycle details are finalized.
+CircleID MUST NOT authorize access. Every private operation requires an RFC 9421 Ed25519 signature using a dedicated key pair for that Circle membership. The Provider stores only the public key in the Circle-local roster. The private key remains on the endpoint and is separate from MLS signing keys. No global PKI or public-key directory exists. OI-01 is resolved. Private routes remain fail-closed until OI-02 formation/roster binding and implementation security qualification are complete.
 
 ### 5.3 Integrity and ordering
 
@@ -101,11 +101,11 @@ A SQLite transaction can provide local atomicity but does not by itself provide 
 ## 7. Security review gates
 
 Before production:
-1. Resolve OI-01 and OI-02.
-2. Review exact MLS library and supported version/ciphersuite.
-3. Review key lifecycle, local persistence and crash recovery.
-4. Review provider authorization and replay protection.
-5. Review Cloudflare storage, backups, logs, retention and secrets.
+1. Resolve OI-02 QR formation and roster binding.
+2. Qualify cross-platform Ed25519 libraries and private-key storage on supported iOS, macOS and Android versions.
+3. Review MLS library and supported version/ciphersuite.
+4. Review local key persistence, rotation and crash recovery.
+5. Review Cloudflare storage, replay-cache atomicity, backups, logs, retention and secrets.
 6. Review APNs/FCM token handling.
 7. Run negative and cross-platform conformance tests.
 8. Obtain independent cryptographic/security review.

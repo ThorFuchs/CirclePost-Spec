@@ -1,0 +1,124 @@
+# CDA-KL-001 — Authorization Key Lifecycle
+
+**Status:** Normative CDA V1 profile  
+**Version:** 1.0  
+**Applies to:** Circle-scoped Ed25519 HTTP authorization keys
+
+## 1. Key states
+
+A Member authorization key has exactly one of these states:
+
+- pending: provisioned but not yet activated, or registered as a replacement awaiting proof of possession;
+- active: the single key currently authorized for ordinary operations by this Member in this Circle;
+- retired: replaced by a successfully confirmed new key;
+- revoked: disabled by Circle leave or an explicit security/lifecycle operation;
+- expired: a pending replacement key whose rotation expired without confirmation.
+
+A Member MUST have exactly one active key while the Circle is active. A Member MUST NOT have more than one pending replacement rotation at a time. KeyIDs are never reused.
+
+## 2. Initial registration
+
+The initial Circle provisioning request includes one Ed25519 public authorization key and keyID for every roster Member. The creator signs the provisioning request using the private key corresponding to the creator's included public key.
+
+The Provider stores all initial keys in pending state. Each Member confirms the same roster commitment by signing the activation request with that Member's pending key. Pending initial keys are permitted only for this activation flow.
+
+When all required confirmations have been accepted, the Provider MUST atomically:
+1. transition the Circle from pending to active;
+2. transition every initial Member authorization key from pending to active.
+
+The exact QR ceremony and roster commitment are OI-02.
+
+## 3. Two-phase rotation
+
+A normal key rotation replaces the active private key with a newly generated Ed25519 key pair. The old key remains active until the new key proves possession. No period exists in which the Member has no active key.
+
+### 3.1 Phase 1 — register replacement public key
+
+The active old key signs this request:
+
+PUT /v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}
+
+The path newKeyID is a newly generated 128-bit random keyID encoded as canonical unpadded base64url (22 characters). The JSON request body contains:
+- algorithm: exactly ed25519;
+- publicKey: raw 32-octet Ed25519 public key, encoded as canonical unpadded base64url.
+
+The Provider MUST verify that:
+- the request signature resolves to the current active key for the path Member;
+- the CDA-Member-ID header matches the memberID path parameter;
+- the new keyID has never been used in this membership;
+- the new public key is correctly encoded and exactly 32 octets;
+- no other pending rotation exists for this Member.
+
+On success, the Provider creates the new key in pending state and a pending rotation record. The Provider's acceptance time is the rotation creation time. The pending rotation expires exactly 3,600 seconds (one hour) after that time.
+
+The old key remains active and continues to authorize ordinary operations. The pending new key MUST NOT authorize any operation other than its matching confirmation endpoint.
+
+The registration operation MUST be idempotent:
+- the same newKeyID and byte-identical public key return the original pending rotation and expiry;
+- the same newKeyID with different public-key bytes returns 409 cda.authorization_key_rotation_conflict;
+- a different newKeyID while another rotation is pending returns 409 cda.authorization_key_rotation_pending.
+
+### 3.2 Phase 2 — prove possession of replacement key
+
+The new key signs this bodyless request:
+
+POST /v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm
+
+The signature's keyid MUST equal the path newKeyID. The Provider resolves it to the pending public key created in Phase 1. A pending key is authorized only for this exact confirmation operation and only before its expiry.
+
+On successful Ed25519 verification and nonce consumption, the Provider MUST perform one atomic state transition:
+1. set the previous active key to retired;
+2. set the new key to active;
+3. set the rotation to confirmed and record confirmation time.
+
+After this transaction, the old key MUST fail authorization for every CDA operation. Exactly one active key remains.
+
+The confirmation operation MUST be idempotent at the resource level. A retry signed by the now-active new key, with a fresh nonce, MUST return the already confirmed rotation result. A replayed nonce is still rejected.
+
+### 3.3 Expiry
+
+If confirmation has not been accepted by the expiry time:
+- the pending rotation becomes expired;
+- the new key becomes expired and MUST NOT authorize any request;
+- the old key remains active;
+- the Member MAY begin another rotation with a new, never-before-used keyID.
+
+A confirmation at or after the expiry time MUST return 410 cda.authorization_key_rotation_expired.
+
+## 4. Key loss and compromise
+
+If the old private key is lost before rotation completes, the Provider MUST NOT replace it through an account, email, administrator override or server-side recovery secret. The Member must establish a new Circle through QR/out-of-band formation and create a new MLS group.
+
+The Provider MUST NOT copy the old Circle roster or message log into the new Circle automatically. Any application-level transfer of user-owned information is outside this key lifecycle contract.
+
+This rotation design assumes the current active private key has not been compromised. An attacker controlling that key can authorize a replacement key. CDA V1 does not claim to recover securely from compromise of the active endpoint key; Circle peers may require a new out-of-band pairing and new Circle if compromise is suspected.
+
+## 5. Member leave
+
+When a Member leaves a Circle, the Provider MUST revoke all active, pending, retired and pending-rotation authorization key records for that Member and invalidate any pending rotation. A departed Member MUST NOT regain access by presenting a previously valid key.
+
+## 6. Provider persistence requirements
+
+The Provider MUST persist:
+- MemberID and keyID;
+- fixed algorithm identifier ed25519;
+- raw 32-octet public key;
+- key state and lifecycle timestamps;
+- old/new key IDs and rotation state;
+- rotation creation and expiry times.
+
+The Provider MUST NOT persist private key material.
+
+The Provider MUST enforce:
+- one active key per Member;
+- at most one pending rotation per Member;
+- unique, never-reused keyIDs per membership;
+- atomic old/new key state transition;
+- atomic nonce consumption as specified by CDA-AP-001.
+
+## 7. References
+
+- CDA-AP-001 — HTTP Authentication Profile.
+- RFC 9421 — HTTP Message Signatures.
+- RFC 8032 — Edwards-Curve Digital Signature Algorithm (EdDSA).
+

@@ -1,6 +1,7 @@
 -- Design-only schema sketch for one Durable Object per Circle.
 -- Not applied by the current fail-closed scaffold.
--- Key IDs, key rotation, retention and Push token protection remain open.
+-- V1 auth profile is defined in CDA-AP-001 / CDA-KL-001; this schema is design-only.
+-- Retention and Push token protection remain open.
 -- Sequence strings are not lexically sortable unless a separate order key is used;
 -- implementation MUST use exact numeric comparison / an order-preserving key, not raw text order.
 
@@ -26,11 +27,44 @@ CREATE TABLE IF NOT EXISTS member_authorization_keys (
   key_id TEXT NOT NULL,
   algorithm TEXT NOT NULL CHECK (algorithm = 'ed25519'),
   public_key BLOB NOT NULL CHECK (length(public_key) = 32),
-  key_state TEXT NOT NULL CHECK (key_state IN ('active', 'retired', 'revoked')),
+  key_state TEXT NOT NULL CHECK (key_state IN ('pending', 'active', 'retired', 'revoked', 'expired')),
   registered_at TEXT NOT NULL,
+  activated_at TEXT,
+  retired_at TEXT,
   PRIMARY KEY (member_id, key_id),
   FOREIGN KEY (member_id) REFERENCES members(member_id)
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS one_active_authorization_key_per_member
+  ON member_authorization_keys(member_id) WHERE key_state = 'active';
+
+CREATE TABLE IF NOT EXISTS authorization_key_rotations (
+  member_id TEXT NOT NULL,
+  new_key_id TEXT NOT NULL,
+  old_key_id TEXT NOT NULL,
+  rotation_state TEXT NOT NULL CHECK (rotation_state IN ('pending', 'confirmed', 'expired')),
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  confirmed_at TEXT,
+  PRIMARY KEY (member_id, new_key_id),
+  FOREIGN KEY (member_id, new_key_id) REFERENCES member_authorization_keys(member_id, key_id),
+  FOREIGN KEY (member_id, old_key_id) REFERENCES member_authorization_keys(member_id, key_id)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS one_pending_authorization_key_rotation_per_member
+  ON authorization_key_rotations(member_id) WHERE rotation_state = 'pending';
+
+CREATE TABLE IF NOT EXISTS request_nonces (
+  member_id TEXT NOT NULL,
+  key_id TEXT NOT NULL,
+  nonce TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  consumed_at TEXT NOT NULL,
+  PRIMARY KEY (member_id, key_id, nonce),
+  FOREIGN KEY (member_id, key_id) REFERENCES member_authorization_keys(member_id, key_id)
+);
+
+CREATE INDEX IF NOT EXISTS request_nonce_expiry ON request_nonces(expires_at);
 
 CREATE TABLE IF NOT EXISTS messages (
   sequence TEXT PRIMARY KEY,

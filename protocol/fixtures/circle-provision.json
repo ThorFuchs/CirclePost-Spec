@@ -4,17 +4,17 @@
     {
       "memberID": "member-a",
       "authorizationKey": {
-        "keyID": "auth-key-a1",
+        "keyID": "AAECAwQFBgcICQoLDA0ODw",
         "algorithm": "ed25519",
-        "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
       }
     },
     {
       "memberID": "member-b",
       "authorizationKey": {
-        "keyID": "auth-key-b1",
+        "keyID": "EBESExQVFhcYGRobHB0eHw",
         "algorithm": "ed25519",
-        "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "publicKey": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w"
       }
     }
   ]

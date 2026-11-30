@@ -1,11 +1,11 @@
 # CDA-01A — HTTP Endpoint Authentication Design Study
 
-**Status:** Architecture study; Ed25519 direction accepted, wire profile still open; non-normative  
+**Status:** Historical non-normative options study; superseded by finalized CDA-AP-001 and CDA-KL-001  
 **Related issue:** OI-01  
 **Related specification:** CDA-0001, Sections 1.1, 2, 4 and 5  
 **Date:** 2026-11-30
 
-> The user-approved architecture decision is to use a dedicated Ed25519 HTTP authorization key pair per Circle membership, locally trusted through QR/out-of-band pairing. This note records the decision and the remaining implementation questions. It is not itself the final wire profile.
+> This document preserves the original options analysis. The Ed25519 direction and CDA V1 wire/key-lifecycle defaults are now finalized normatively in [CDA-AP-001](../profiles/CDA-AP-001-http-authentication.md) and [CDA-KL-001](../profiles/CDA-KL-001-authorization-key-lifecycle.md). This historical note MUST NOT be used as the current implementation contract.
 
 ## 1. Problem statement
 
@@ -242,16 +242,9 @@ Use RFC 9421 HTTP Message Signatures with Ed25519, plus RFC 9530 Content-Digest,
 
 This preserves accountless operation, no global identity provider, no global public-key directory, Circle-local key binding through physical/out-of-band pairing, no shared authorization secret held by the Provider, and a standard cross-platform HTTP signature format.
 
-## 7. Remaining OI-01 decisions
+## 7. Status after OI-01 resolution
 
-OI-01 remains OPEN for profile completion, not for the accepted algorithm/key-scope decision:
-1. Exact key registration and keyID structure.
-2. Signature age and clock-skew limits.
-3. Nonce length, uniqueness storage and expiry.
-4. Exact covered-component ordering and Structured Fields test vectors.
-5. Cross-platform private-key storage/library qualification.
-6. Key rotation and lost-key recovery behavior.
-7. Exact QR roster transcript binding remains OI-02.
+OI-01 is resolved for CDA V1. The normative HTTP signature and key lifecycle rules are maintained in CDA-AP-001 and CDA-KL-001. OI-02 remains open for the exact QR transcript, canonical roster commitment and mutual public-key binding. Cross-platform private-key custody remains a client implementation qualification.
 
 ## References
 

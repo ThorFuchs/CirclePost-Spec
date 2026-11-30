@@ -1,72 +1,37 @@
 import { readFile } from "node:fs/promises";
-
-const path = new URL("../specification/openapi/cda-v1.json", import.meta.url);
-const document = JSON.parse(await readFile(path, "utf8"));
+const document = JSON.parse(await readFile(new URL("../specification/openapi/cda-v1.json", import.meta.url), "utf8"));
 const failures = [];
-
 if (document.openapi !== "3.1.0") failures.push("OpenAPI version must be 3.1.0");
-if (!document.info?.version) failures.push("Missing info.version");
+if (document.info?.version !== "0.1.0-draft.3") failures.push("OpenAPI draft version must be 0.1.0-draft.3");
 if (!document.paths || typeof document.paths !== "object") failures.push("Missing paths");
-
-const operationIDs = new Set();
-const schemas = document.components?.schemas ?? {};
-
-function resolveRef(ref) {
-  if (!ref.startsWith("#/")) return undefined;
-  return ref.slice(2).split("/").reduce((value, key) => {
-    if (value && Object.hasOwn(value, key)) return value[key];
-    return undefined;
-  }, document);
-}
-
-function dereference(value) {
-  if (value && typeof value.$ref === "string") return resolveRef(value.$ref);
-  return value;
-}
-
-function walk(value, location) {
-  if (!value || typeof value !== "object") return;
-  if (typeof value.$ref === "string" && resolveRef(value.$ref) === undefined) {
-    failures.push("Unresolved $ref at " + location + ": " + value.$ref);
-  }
-  for (const [key, child] of Object.entries(value)) walk(child, location + "/" + key);
-}
-
-for (const [route, pathItem] of Object.entries(document.paths ?? {})) {
-  const pathParams = [...route.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
-  for (const [method, operation] of Object.entries(pathItem)) {
-    if (!["get", "put", "post", "delete", "patch", "options", "head"].includes(method)) continue;
-    if (!operation.operationId) failures.push("Missing operationId: " + method.toUpperCase() + " " + route);
-    if (operation.operationId && operationIDs.has(operation.operationId)) failures.push("Duplicate operationId: " + operation.operationId);
-    operationIDs.add(operation.operationId);
-    const declared = (operation.parameters ?? []).map(dereference).filter(Boolean).filter((p) => p.in === "path").map((p) => p.name);
-    for (const name of pathParams) if (!declared.includes(name)) failures.push("Missing path parameter " + name + ": " + method.toUpperCase() + " " + route);
-    for (const parameter of operation.parameters ?? []) {
-      const resolved = dereference(parameter);
-      if (resolved?.in === "path" && resolved.required !== true) failures.push("Path parameter must be required: " + route + "/" + resolved.name);
-    }
-    if (!operation.responses || Object.keys(operation.responses).length === 0) failures.push("Missing responses: " + operation.operationId);
+const operationIDs = new Set(), schemas = document.components?.schemas ?? {};
+function resolveRef(ref) { if (!ref.startsWith("#/")) return undefined; return ref.slice(2).split("/").reduce((v,k)=>v&&Object.hasOwn(v,k)?v[k]:undefined,document); }
+function dereference(value) { return value && typeof value.$ref === "string" ? resolveRef(value.$ref) : value; }
+function walk(value, location) { if (!value || typeof value !== "object") return; if (typeof value.$ref === "string" && resolveRef(value.$ref) === undefined) failures.push("Unresolved $ref at "+location+": "+value.$ref); for (const [k,v] of Object.entries(value)) walk(v,location+"/"+k); }
+for (const [route,item] of Object.entries(document.paths ?? {})) {
+  const pathParams=[...route.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]);
+  for (const [method,op] of Object.entries(item)) {
+    if (!["get","put","post","delete","patch","options","head"].includes(method)) continue;
+    if (!op.operationId) failures.push("Missing operationId: "+method.toUpperCase()+" "+route);
+    if (op.operationId && operationIDs.has(op.operationId)) failures.push("Duplicate operationId: "+op.operationId);
+    operationIDs.add(op.operationId);
+    const params=(op.parameters??[]).map(dereference).filter(Boolean);
+    for (const name of pathParams) if (!params.some(p=>p.in==="path"&&p.name===name&&p.required===true)) failures.push("Missing required path parameter "+name+": "+route);
+    if (!op.responses || !Object.keys(op.responses).length) failures.push("Missing responses: "+op.operationId);
+    if (op.requestBody) { const digest=params.find(p=>p.in==="header"&&p.name==="Content-Digest"); if (!digest?.required) failures.push("Body-bearing operation requires Content-Digest: "+op.operationId); }
   }
 }
-
-walk(document, "#");
-
-for (const required of ["Capabilities", "CircleProvision", "ActivationConfirmation", "LogHead", "AppendReceipt", "MessagePage", "WelcomeEnvelope", "WelcomePage", "PushSubscription", "Problem", "EndpointAuthorizationKey"]) {
-  if (!schemas[required]) failures.push("Missing schema: " + required);
-}
-
-if (!document.components.securitySchemes["CDA-Member-ID"] || !document.components.securitySchemes["Signature-Input"] || !document.components.securitySchemes["Signature"]) failures.push("Missing Ed25519 HTTP signature header schemes");
-if (document.components.securitySchemes["CDA-Authorization"]) failures.push("Obsolete CDA-Authorization scheme must not be present");
-for (const [route, pathItem] of Object.entries(document.paths ?? {})) {
-  for (const [method, operation] of Object.entries(pathItem)) {
-    if (!["get", "put", "post", "delete", "patch", "options", "head"].includes(method) || !operation.requestBody) continue;
-    const hasDigest = (operation.parameters ?? []).some((parameter) => (parameter.$ref ? resolveRef(parameter.$ref) : parameter)?.name === "Content-Digest");
-    if (!hasDigest) failures.push("Missing Content-Digest parameter: " + method.toUpperCase() + " " + route);
-  }
-}
-if (failures.length) {
-  for (const failure of failures) console.error("FAIL " + failure);
-  process.exitCode = 1;
-} else {
-  console.log("PASS OpenAPI JSON parse; " + operationIDs.size + " operations; " + Object.keys(schemas).length + " schemas; all local $refs resolve.");
-}
+walk(document,"#");
+for (const name of ["Capabilities","CircleProvision","ActivationConfirmation","LogHead","AppendReceipt","MessagePage","WelcomeEnvelope","WelcomePage","PushSubscription","Problem","EndpointAuthorizationKey","AuthorizationKeyRotationRequest","AuthorizationKeyRotationStatus"]) if (!schemas[name]) failures.push("Missing schema: "+name);
+const schemes=document.components?.securitySchemes??{};
+if (!schemes["CDA-Member-ID"]||!schemes["Signature-Input"]||!schemes.Signature) failures.push("Missing CDA HTTP signature security schemes");
+if (schemes["CDA-Authorization"]) failures.push("Obsolete CDA-Authorization scheme must not be present");
+if (schemas.EndpointAuthorizationKey?.properties?.keyID?.pattern!=="^[A-Za-z0-9_-]{22}$") failures.push("KeyID must be a 128-bit canonical base64url identifier");
+if (schemas.EndpointAuthorizationKey?.properties?.algorithm?.const!=="ed25519") failures.push("Ed25519 must be pinned in key schema");
+const put=document.paths["/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}"]?.put;
+const confirm=document.paths["/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm"]?.post;
+if (!put||!confirm) failures.push("Missing two-phase authorization-key rotation operations");
+if (confirm?.requestBody) failures.push("Key rotation confirmation must be bodyless");
+if (document.paths["/v1/capabilities"]?.get?.security?.length!==0) failures.push("Capabilities discovery must remain public");
+if (failures.length) { for (const failure of failures) console.error("FAIL "+failure); process.exitCode=1; }
+else console.log("PASS OpenAPI 3.1; "+operationIDs.size+" unique operations; "+Object.keys(schemas).length+" schemas; refs, path parameters, auth headers and body digests validated.");
