@@ -1,7 +1,7 @@
 # CDA-CL-001 — Circle Leave and Terminal Closure
 
 **Status:** Normative candidate for CDA V1; OI-04 review pending.  
-**Version:** 1.0-draft.1  
+**Version:** 1.0-draft.2  
 **Date:** 2026-11-30
 
 The owner-approved fixed-roster principle is that one Member's self-Leave ends active communication for everyone. This profile specifies the transport and authorization consequences. It does not change MLS cryptography or application-domain permissions. BCP 14 terms apply.
@@ -44,7 +44,7 @@ For the first accepted Leave in active state, in a single serializable durable t
 3. Remove all Circle Push subscriptions and invalidate dispatch work not yet admitted. No new dispatch admission after closure. Native dispatch admitted before closure may still arrive, including after departure. No special closure Push or guaranteed peer notification.
 4. Persist the exact Member receipt and authorizing keyID/deadline. Commit before returning success.
 
-For subsequent authorized Leave by a remaining current Member, atomically mark that Member departed, revoke all its keys, store its own receipt, preserve the original closedAt/finalHead and all other Members' states. Last departure leaves no operational keys. No further communication or ordinary read is possible; storage/deletion is governed by OI-05/OI-12, not an implicit immediate purge. An operation that rolls back MUST NOT report success. Nonce consumption remains durable if accepted before a failed mutation. No event of closure is added to the opaque log.
+For subsequent authorized Leave by a remaining current Member, atomically mark that Member departed, revoke all its keys, store its own receipt, preserve the original closedAt/finalHead and all other Members' states. Last departure leaves no operational keys. No further communication or ordinary read is possible; storage/deletion is governed by CDA-RT-001 and OI-12, not an implicit immediate purge. An operation that rolls back MUST NOT report success. Nonce consumption remains durable if accepted before a failed mutation. No event of closure is added to the opaque log.
 
 ## 5. Lost response and receipt retry
 
@@ -52,7 +52,7 @@ Before sending Leave, persist a local leave intent, suspend new sends/rotation/P
 
 ## 6. Retained reading and discovery
 
-Remaining non-departed Members retain their existing current active key solely for GET head, GET messages and own Leave. No rotation or new credentials after closure; losing that reader key means losing Provider access, with no administrator recovery. Retention continues under the existing promise, not reset, shortened or extended by closure. Head returns state closed, head=finalHead, closedAt and current floor. Fetch returns stateAtRead=closed, headAtRead=finalHead and closedAt in the same consistent authorized snapshot. Active responses omit closedAt and Fetch has stateAtRead=active. Normal cursor gaps and ahead errors remain; an authorized reader can query Head to discover closure even when Fetch reports a gap. Do not silently skip missing MLS history. No log read is authorized for pending or aborted/expired formations. Pull is authoritative for observing closure. No implication of peer notification, human reading/acceptance or MLS membership removal follows from state or receipt.
+Until the closed metadata retirement deadline in CDA-RT-001, remaining non-departed Members retain their existing current active key solely for GET head, GET messages and own Leave. At closedAt + 7776000 seconds, ordinary access ends, including new Leave; generic 404, with only previously earned exact-key LeaveReceipt recovery still possible during its original window. This does not constitute a Member's voluntary Leave. No rotation or new credentials after closure; losing that reader key means losing Provider access, with no administrator recovery. Per-message retention continues for the original fixed 90 days, not reset, shortened or extended by closure. Once the ordinary closed-resource deadline and outstanding proof windows end, only the non-reuse tombstone remains, under CDA-RT-001. Head returns state closed, head=finalHead, closedAt and current floor. Fetch returns stateAtRead=closed, headAtRead=finalHead and closedAt in the same consistent authorized snapshot. Active responses omit closedAt and Fetch has stateAtRead=active. Normal cursor gaps and ahead errors remain; an authorized reader can query Head to discover closure even when Fetch reports a gap. Do not silently skip missing MLS history. No log read is authorized for pending or aborted/expired formations. Pull is authoritative for observing closure. No implication of peer notification, human reading/acceptance or MLS membership removal follows from state or receipt.
 
 ## 7. Qualification
 

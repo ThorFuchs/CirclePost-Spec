@@ -4,6 +4,8 @@
  * Call against the current serialized state/snapshot, never cached authorization.
  * This module grants no HTTP/DB access by itself.
  */
+import { closedAccessDeadline } from "./retention-policy.ts";
+
 export type CircleState = "pending" | "active" | "closed";
 export type FormationOutcome = "pending" | "activated" | "aborted" | "expired";
 export type KeyState = "pending" | "active" | "retired" | "revoked" | "expired";
@@ -26,6 +28,7 @@ export interface ClosureScope {
   memberID: string;
   memberState: MemberState;
   currentKeyID: string | null;
+  closedAt?: number;
   receipt?: { authorizingKeyID: string; value: LeaveReceipt };
 }
 export interface VerifiedProof {
@@ -64,15 +67,21 @@ export function decideClosure(scope: ClosureScope, proof: VerifiedProof, op: Clo
     if (op!=="leave") return {kind:"defer"};
     return current ? {kind:"depart"} : inactive();
   }
+  let cutoff: number;
+  try { cutoff=closedAccessDeadline(scope.closedAt ?? -1); }
+  catch { return deny(503,"cda.provider_unavailable"); }
+  if (now < (scope.closedAt ?? -1)) return deny(503,"cda.provider_unavailable");
   if (scope.memberState==="departed") {
     const receipt=scope.receipt;
     if (op==="leave" && proof.keyState==="revoked" && receipt && proof.keyID===receipt.authorizingKeyID &&
-        receipt.value.circleID===scope.circleID && receipt.value.memberID===scope.memberID) {
+        receipt.value.circleID===scope.circleID && receipt.value.memberID===scope.memberID &&
+        receipt.value.closedAt===scope.closedAt && receipt.value.departedAt<cutoff) {
       if (now<receipt.value.departedAt) return deny(503,"cda.provider_unavailable");
       if (now<receipt.value.receiptExpiresAt) return {kind:"receipt",value:{...receipt.value}};
     }
     return missing();
   }
+  if (now>=cutoff) return missing();
   if (!current) return inactive();
   if (op==="head" || op==="fetch") return {kind:"read"};
   if (op==="leave") return {kind:"depart"};

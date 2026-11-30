@@ -107,7 +107,7 @@ The replay uniqueness scope is (CircleID, MemberID, keyid, nonce). A unique cons
 
 The Provider MUST retain each accepted nonce until the corresponding expires timestamp. It MAY delete the record only after expiry. A request that fails after nonce consumption still consumes the nonce.
 
-A retry after a lost response MUST be signed with a fresh nonce and fresh Signature-Input/Signature values. Append retries MUST reuse the same CDA-Message-ID and exact body bytes; append idempotency applies only while active and retained. The closure gate takes precedence. Leave retries are bodyless and use the exact departing key under CDA-CL-001's narrowly scoped receipt exception.
+A retry after a lost response MUST be signed with a fresh nonce and fresh Signature-Input/Signature values. Append retries MUST reuse the same CDA-Message-ID and exact body bytes; append idempotency applies only while active and retained. The timestamp-bound MessageID and absent-entry first-admission window in CDA-RT-001 are application transport rules, distinct from signature expiry and nonce replay. The closure gate takes precedence. Leave retries are bodyless and use the exact departing key under CDA-CL-001's narrowly scoped receipt exception.
 
 ## 10. Provisioning and activation bootstrap
 

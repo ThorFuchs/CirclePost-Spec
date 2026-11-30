@@ -1,7 +1,7 @@
 -- Design-only schema sketch for one Durable Object per Circle.
 -- Not applied by the current fail-closed scaffold.
 -- V1 auth profile is defined in CDA-AP-001 / CDA-KL-001; this schema is design-only.
--- Retention and Push token protection remain open.
+-- CDA-RT-001 fixes 90-day logical retention; backup/restore and Push token protection remain open.
 -- Sequence strings are not lexically sortable unless a separate order key is used;
 -- implementation MUST use exact numeric comparison / an order-preserving key, not raw text order.
 
@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS circle_meta (
   created_at TEXT NOT NULL,
   closed_at INTEGER,
   final_head TEXT,
+  last_retention_second INTEGER NOT NULL DEFAULT 0 CHECK (typeof(last_retention_second)='integer' AND last_retention_second BETWEEN 0 AND 9007199246964991),
   CHECK (
     (circle_state='closed' AND formation_outcome='activated'
      AND closed_at IS NOT NULL AND closed_at BETWEEN 0 AND 9007199254740991
@@ -123,10 +124,13 @@ CREATE TABLE IF NOT EXISTS messages (
   message_id TEXT NOT NULL,
   payload BLOB NOT NULL,
   payload_sha256 TEXT NOT NULL,
-  stored_at TEXT NOT NULL,
+  -- Integer UTC acceptance second; wire uses canonical RFC 3339 UTC.
+  stored_at INTEGER NOT NULL CHECK (typeof(stored_at)='integer' AND stored_at BETWEEN 0 AND 9007199246964991),
   UNIQUE (sender_member_id, message_id),
   FOREIGN KEY (sender_member_id) REFERENCES members(member_id)
 );
+
+CREATE INDEX IF NOT EXISTS message_retention_time ON messages(stored_at);
 
 -- CDA-D03 candidate: no bootstrap mailbox, Welcome storage or recipient cursor.
 
@@ -170,4 +174,35 @@ CREATE TRIGGER IF NOT EXISTS leave_receipt_immutable
 BEFORE UPDATE ON leave_receipts
 BEGIN
   SELECT RAISE(ABORT, 'leave receipt is immutable');
+END;
+
+-- CDA-RT-001 backstops. Atomic prefix planning, trusted time and safe retirement
+-- remain transaction-policy obligations. These do not prove physical erasure.
+CREATE TRIGGER IF NOT EXISTS retention_time_nonregression
+BEFORE UPDATE OF last_retention_second ON circle_meta
+WHEN NEW.last_retention_second < OLD.last_retention_second
+BEGIN
+  SELECT RAISE(ABORT, 'retention time must not regress');
+END;
+CREATE TRIGGER IF NOT EXISTS message_row_immutable
+BEFORE UPDATE ON messages
+BEGIN
+  SELECT RAISE(ABORT, 'accepted message is immutable');
+END;
+CREATE TRIGGER IF NOT EXISTS retention_floor_nonregression
+BEFORE UPDATE OF retention_floor ON circle_meta
+WHEN length(NEW.retention_floor)<length(OLD.retention_floor)
+  OR (length(NEW.retention_floor)=length(OLD.retention_floor) AND NEW.retention_floor<OLD.retention_floor)
+BEGIN
+  SELECT RAISE(ABORT, 'retention floor must not regress');
+END;
+CREATE TRIGGER IF NOT EXISTS nonreuse_tombstone_immutable
+BEFORE UPDATE ON formation_tombstone
+BEGIN
+  SELECT RAISE(ABORT, 'non-reuse tombstone is immutable');
+END;
+CREATE TRIGGER IF NOT EXISTS nonreuse_tombstone_no_delete
+BEFORE DELETE ON formation_tombstone
+BEGIN
+  SELECT RAISE(ABORT, 'non-reuse tombstone cannot be removed');
 END;

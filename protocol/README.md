@@ -24,3 +24,7 @@ The capability fixtures explicitly decline Welcome delivery. Run npm run validat
 ## Closure candidate
 
 CDA-CL-001 fixtures illustrate the original closure, a later self-departure and closed log snapshots. Run npm run validate:closure and python3 scripts/validate-closure-sql.py. The policy/signature and SQLite transaction witnesses are design qualification, not a deployed authenticated Provider or real MLS implementation.
+
+## Retention candidate
+
+Run npm run validate:retention and python3 scripts/validate-retention-sql.py. CDA-RT-001 fixtures and witnesses cover the exact 90-day cutoff, bounded MessageID admission, stale retry denial, prefix/cursor arithmetic and closed metadata retirement. The old RFC 9421 append fixture is a primitive signature witness with legacy IDs, not a valid CDA-RT-001 Append. The SQL witnesses are not physical erasure, backup, live alarm or real Provider qualification.

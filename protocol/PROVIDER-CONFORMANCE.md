@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.6**
+**Draft 0.1.0-draft.7**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -80,8 +80,26 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-G030 | Cursor with missing range | 410 and explicit floor/head |
 | CDA-G031 | Cursor ahead of head | 400 |
 | CDA-G032 | Sequence values above 2^53 | Exact decimal-string preservation |
-| CDA-G033 | Retention guarantee | Provider honors and advertises minimum retention |
+| CDA-G033 | Retention guarantee | Provider honors and advertises fixed 7776000-second minimum/maximum logical retention |
 | CDA-G034 | Retention does not renumber | Sequence gaps remain explicit |
+
+### CDA-RT-001 retention-specific witnesses
+
+| ID | Test | Expected result |
+|---|---|---|
+| CDA-R001 | Discovery | Exact 7776000-second time-based retention; no capacity-based/longer archive claim |
+| CDA-R002 | Per-message boundary | Visible through expiry-1 second, unavailable at expiry; no reset on read, retry, closure or later departure |
+| CDA-R003 | Prefix purge | Serialized delete/floor advancement; exact sequence ordering beyond 2^53; no holes or head reuse |
+| CDA-R004 | Cursor boundary | Floor-1 allowed; older cursor explicit 410; ahead explicit 400; empty historical log floor=head+1 |
+| CDA-R005 | Dedup after purge | Retained exact retry returns original receipt; conflicting bytes 409; absent expired MessageID 410, no new append |
+| CDA-R006 | Fresh ID admission | Canonical timestamp/random encoding; strict 24h past window, <=60s future skew; retry with new signature and identical ID; no indefinite per-message tombstones |
+| CDA-R007 | Clock and races | Trustworthy nondecreasing observed time; fail closed on uncertainty/rollback or noncontiguous storage; atomic append/read/purge |
+| CDA-R008 | Last departure and closed retirement | No accelerated content deletion; closed ordinary access ends at closedAt+90d; existing receipt/nonce grace honored; minimal permanent CircleID tombstone; no resurrection |
+| CDA-R009 | Local ownership | No message delete/recall/archive/restore/successor API; no server-side projection or cursor storage; local durable integration before cursor advance |
+| CDA-R010 | Quotas and maintenance | Reject before acceptance if guarantee cannot be met; no quota-driven early purge; overdue logical expiry unavailable before serving; no physical-erasure claim |
+| CDA-R011 | Restore and crash | Rollback never restores logical access to expired content; real backup restore and deletion verification OI-12 |
+
+Policy and independent SQLite witnesses are not production clock, backup or authenticated Provider qualification.
 
 ## Mandatory V1 bootstrap exclusion (CDA-D03 candidate)
 

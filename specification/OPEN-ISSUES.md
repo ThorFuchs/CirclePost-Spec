@@ -7,7 +7,7 @@
 | OI-02 | Formation and roster binding | CDA-FP-001 draft.3 and CDA-D02 specify a complete baseline candidate. Review of new profile choices, actual MLS/QR and provider implementation qualification pending | Provisioning and activation |
 | OI-03 | Welcome delivery | CDA-D03 candidate excludes provider-assisted bootstrap from V1; contract, negative route and schema witnesses await review/qualification | V1 scope review |
 | OI-04 | Leave/closure | CDA-CL-001 / CDA-D04 candidate defines terminal first Leave, read-only survivors, further self-departure, receipt recovery and transaction gates; review/qualification pending | Circle lifecycle |
-| OI-05 | Retention and deletion | Minimum retention, backup retention, emergency deletion and legal/security exceptions | Log and privacy |
+| OI-05 | Retention and deletion | Owner-approved 90-day transport window and local ownership; CDA-RT-001 / CDA-D05 candidate defines logical expiry, ID replay, prefix cleanup and closed metadata retirement; review/qualification pending | Log and privacy |
 | OI-06 | Resource limits | Default roster size, message bytes, page size, pending-circle TTL, rate and storage quotas | Capabilities and abuse controls |
 | OI-07 | Push token protection | At-rest protection, secret rotation, token correlation and provider adapter isolation | CDA-PUSH |
 | OI-08 | Push modes | Whether V1 includes generic visible alerts only or also background wake-up | CDA-PUSH |
@@ -44,7 +44,11 @@ Cross-platform private-key storage and cryptographic-library qualification remai
 
 ## OI-04 review candidate
 
-[CDA-D04](decisions/CDA-D04-circle-leave-and-closure.md) and [CDA-CL-001](profiles/CDA-CL-001-circle-closure.md) record the owner-approved fixed-roster closure principle and proposed precise V1 semantics. The 24-hour receipt window, read-only remaining keys, cancellation of rotations and Push, and no Append receipt retry after closure are candidate decisions; OI-05 retains ownership of log/backup retention and deletion. Actual provider/auth/concurrency and client qualification remain open.
+[CDA-D04](decisions/CDA-D04-circle-leave-and-closure.md) and [CDA-CL-001](profiles/CDA-CL-001-circle-closure.md) record the owner-approved fixed-roster closure principle and proposed precise V1 semantics. The 24-hour receipt window, read-only remaining keys, cancellation of rotations and Push, and no Append receipt retry after closure are candidate decisions; CDA-RT-001 now defines the OI-05 retention candidate; OI-12 retains ownership of physical backup/restore guarantees. Actual provider/auth/concurrency and client qualification remain open.
+
+## OI-05 review candidate
+
+[CDA-D05](decisions/CDA-D05-retention-and-local-ownership.md) and [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md) record the owner-approved fixed 90-day transport window and user-local long-term ownership. MessageID admission, logical expiry/clock safeguards, cleanup cadence and bounded closed metadata are proposed details, not separately approved product choices. OI-06 covers admission quotas; OI-12 physical backup/restore qualification. No server-side history archive, successor relationship or local data recall.
 
 ## Decision discipline
 

@@ -28,3 +28,7 @@ Use the package scripts after installing the pinned toolchain. wrangler dev is f
 ## OI-04 closure design
 
 CDA-CL-001 defines the operation policy and closure transaction. The schema sketch and independent SQLite witnesses cover closure metadata, cancelled rotations, departure receipts, rollback and transaction ordering. The pure closure policy is a reusable design component, not a wired authentication/persistence handler. All private routes remain fail-closed. No Cloudflare deployment or migration is performed.
+
+## OI-05 retention design
+
+CDA-RT-001 defines a fixed 90-day transport buffer, integer UTC-second acceptance time internally, exact decimal sequences and a durable time watermark. The retention policy component and SQLite witnesses cover logical cutoff, monotonic prefix expiry, replay after purge and closed-resource retirement. Alarm scheduling, actual Cloudflare storage cleanup, backup/restore and authenticated dispatch remain unimplemented; no physical-erasure promise. All private routes remain fail-closed.

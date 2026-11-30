@@ -1,0 +1,83 @@
+/**
+ * CDA-RT-001 pure policy/design component. Caller must supply trusted time
+ * and current serialized DB facts. Not wired to the fail-closed Worker.
+ * Full-suffix validation here is a witness, not a production scan strategy.
+ */
+export const RETENTION_SECONDS = 7776000;
+export const FIRST_ADMISSION_SECONDS = 86400;
+export const FUTURE_ISSUED_SECONDS = 60;
+export const MESSAGE_ID_PATTERN = /^m1\.(0|[1-9][0-9]{0,15})\.([A-Za-z0-9_-]{21}[AQgw])$/;
+const sequence = /^(0|[1-9][0-9]*)$/;
+export function checkedSecond(value:number):number {
+  if (!Number.isSafeInteger(value)||value<0) throw new Error("invalid UTC second");
+  return value;
+}
+export function deadline(start:number,seconds:number):number {
+  return checkedSecond(checkedSecond(start)+checkedSecond(seconds));
+}
+export function trustedSecond(now:number,last:number,trustworthy:boolean):number {
+  if (!trustworthy||checkedSecond(now)<checkedSecond(last)) throw new Error("untrusted or regressed clock");
+  deadline(now,RETENTION_SECONDS);
+  return now;
+}
+export function closedAccessDeadline(closedAt:number):number { return deadline(closedAt,RETENTION_SECONDS); }
+export function parseMessageID(id:string):number {
+  const match=MESSAGE_ID_PATTERN.exec(id);
+  if (!match||match[0]!==id) throw new Error("invalid MessageID");
+  const issued=checkedSecond(Number(match[1]));
+  deadline(issued,FIRST_ADMISSION_SECONDS);
+  return issued;
+}
+export type AppendIDDecision = {kind:"admit"|"retry"} | {kind:"deny";status:400|409|410;code:string};
+/** Called only after authorization, active-state gate, trusted time and expiry.
+ * retainedPayload is undefined for an absent retained record, never stale data.
+ */
+export function decideAppendID(id:string,now:number,body:Uint8Array,retainedPayload?:Uint8Array):AppendIDDecision {
+  checkedSecond(now);
+  let issued:number;
+  try { issued=parseMessageID(id); } catch { return {kind:"deny",status:400,code:"cda.invalid_request"}; }
+  if (retainedPayload!==undefined) {
+    return retainedPayload.length===body.length&&retainedPayload.every((v,i)=>v===body[i])
+      ? {kind:"retry"} : {kind:"deny",status:409,code:"cda.message_id_conflict"};
+  }
+  if (issued>deadline(now,FUTURE_ISSUED_SECONDS)) return {kind:"deny",status:400,code:"cda.invalid_request"};
+  if (now>=deadline(issued,FIRST_ADMISSION_SECONDS)) return {kind:"deny",status:410,code:"cda.message_id_expired"};
+  return {kind:"admit"};
+}
+function seq(value:string):bigint {
+  if (!sequence.test(value)||sequence.exec(value)?.[0]!==value) throw new Error("invalid sequence");
+  return BigInt(value);
+}
+export interface RetainedRow {sequence:string;storedAt:number}
+export function planRetention(head:string,floor:string,rows:readonly RetainedRow[],now:number,last:number,trustworthy:boolean) {
+  trustedSecond(now,last,trustworthy);
+  const h=seq(head), f=seq(floor);
+  if(f<1n||f>h+1n||BigInt(rows.length)!==h-f+1n) throw new Error("incoherent retained suffix");
+  let next=f, previous=-1, newFloor=f;
+  const expired:string[]=[];
+  for(const row of rows){
+    if(seq(row.sequence)!==next++) throw new Error("noncontiguous retained suffix");
+    const stored=checkedSecond(row.storedAt);
+    if(stored<previous||stored>now) throw new Error("invalid accepted timestamp order");
+    previous=stored;
+    if(now>=deadline(stored,RETENTION_SECONDS)){expired.push(row.sequence);newFloor=next;}
+  }
+  return {head,retentionFloor:newFloor.toString(),expiredSequences:expired,lastRetentionSecond:now};
+}
+export function cursorDecision(after:string,head:string,floor:string) {
+  const a=seq(after),h=seq(head),f=seq(floor);
+  if(f<1n||f>h+1n)throw new Error("incoherent floor");
+  if(a>h)return {status:400,code:"cda.cursor_ahead"};
+  if(a+1n<f)return {status:410,code:"cda.cursor_expired",requestedCursor:after,retentionFloor:floor,head};
+  return {status:200};
+}
+/** Receipt deadlines strict; nonce and formation proof windows retained through
+ * expiry. No new proofs may begin after ordinary access retirement except
+ * already earned receipt retries, whose accepted nonces extend cleanup only.
+ */
+export function canRetireClosed(now:number,ordinaryCutoff:number,hasPayloads:boolean,receiptDeadlines:readonly number[],nonceExpiries:readonly number[],formationProofThrough?:number):boolean {
+  checkedSecond(now);checkedSecond(ordinaryCutoff);
+  receiptDeadlines.forEach(checkedSecond);nonceExpiries.forEach(checkedSecond);
+  if(formationProofThrough!==undefined)checkedSecond(formationProofThrough);
+  return !hasPayloads&&now>=ordinaryCutoff&&receiptDeadlines.every(x=>now>=x)&&nonceExpiries.every(x=>now>x)&&(formationProofThrough===undefined||now>formationProofThrough);
+}

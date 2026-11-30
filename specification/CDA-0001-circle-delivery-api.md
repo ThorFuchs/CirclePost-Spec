@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.6 |
+| Version | 0.1.0-draft.7 |
 | Status | Working Draft |
 | Date | 2026-11-30 |
 | API namespace | `/v1` |
@@ -42,7 +42,7 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **
 - **Circle Log:** The persistent, ordered sequence of appended MLS messages for a Circle.
 - **Sequence:** A monotonically increasing, Circle-local position assigned by the Provider when a message is committed to the log.
 - **Cursor:** A client-maintained sequence position. A fetch request with cursor N asks for entries with sequence strictly greater than N.
-- **Retention Floor:** The lowest sequence still retained. For an empty log, the floor is 1.
+- **Retention Floor:** The lowest sequence still logically retained. If no entries remain, the floor is head + 1 (1 for a never-written log).
 - **Append receipt:** Evidence that the Provider durably committed an opaque message to the Circle Log. It is not evidence of delivery, reading or acceptance.
 - **Welcome:** The MLS formation artifact delivered out of band to joining Members; it is not a CDA resource or Circle Log entry.
 - **Push Subscription:** An optional Circle-scoped association between a Member endpoint and a native notification destination.
@@ -65,7 +65,7 @@ CDA HTTP authorization keys and their metadata MUST be Circle-scoped. The normat
 CDA separates three responsibilities:
 
 1. **Client / MLS endpoint:** Owns MLS credentials, private keys, group state, epoch processing, application semantics and local durable state.
-2. **Delivery Provider:** Owns Circle-scoped HTTP authorization, message persistence, append ordering, retrieval, declared retention and optional Push dispatch.
+2. **Delivery Provider:** Owns Circle-scoped HTTP authorization, temporary opaque transport persistence for exactly 90 days per accepted message, append ordering, retrieval and optional Push dispatch. The Provider is not the primary long-term store. See [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md).
 3. **Push platform:** APNs or FCM transports a generic best-effort wake-up indication. It does not transport CDA messages.
 
 ### 2.2 Delivery Service boundary
@@ -114,7 +114,7 @@ The response MUST describe:
 - supported optional features in `supportedOptionalFeatures`;
 - implemented formation profiles in `formationProfiles` (CDA-FP-001 candidate requires cda-formation-v1);
 - maximum message size, maximum page size and maximum roster size;
-- the Provider's minimum retention guarantee and retention policy;
+- the fixed V1 time-based retention contract (7776000 seconds from durable message acceptance), including the matching minimum and maximum logical retention and first-admission MessageID window;
 - the explicit V1 negative capability marker `welcomeDelivery: {"supported":false}`;
 - whether CDA-PUSH is supported, including supported platforms and modes.
 
@@ -161,7 +161,7 @@ The Provider MUST expose one of:
 - `active`: members may append and retrieve messages;
 - `closed`: terminal; no new messages may be appended and no reactivation is permitted.
 
-A Circle closed by ordinary leave MUST continue to serve retained history and its frozen head to remaining non-departed Members with their current active keys, within the retention contract. Only Head, Fetch and a Member's own further Leave are authorized; see [CDA-CL-001](profiles/CDA-CL-001-circle-closure.md). Aborted or expired formations have no ordinary log access. CircleStatus distinguishes formationOutcome pending, activated, aborted or expired as specified in CDA-FP-001.
+A Circle closed by ordinary leave MUST continue to serve retained history and its frozen head to remaining non-departed Members with their current active keys, within the retention contract. Only Head, Fetch and a Member's own further Leave are authorized until the closed metadata retirement deadline in CDA-RT-001; see [CDA-CL-001](profiles/CDA-CL-001-circle-closure.md). Aborted or expired formations have no ordinary log access. CircleStatus distinguishes formationOutcome pending, activated, aborted or expired as specified in CDA-FP-001.
 
 ## 5. Authentication and authorization
 
@@ -273,7 +273,7 @@ A Provider SHOULD return indistinguishable `404 Not Found` responses for an unkn
 
 The request body is the exact opaque MLS message byte sequence with media type `application/octet-stream`.
 
-The request MUST include `CDA-Message-ID`, a sender-generated identifier unique within the scope `(CircleID, MemberID)`.
+The request MUST include `CDA-Message-ID`, a sender-generated canonical `m1.<issuedAt>.<random>` identifier scoped to `(CircleID, MemberID)`. CDA-RT-001 defines exact encoding, first-admission freshness, and why expired IDs cannot recreate a purged message.
 
 The Provider MUST:
 1. authenticate and authorize the sender;
@@ -287,7 +287,7 @@ The Provider MUST NOT inspect the MLS message body.
 
 #### 6.1.1 Idempotency
 
-While the Circle is active and the idempotency record is retained, if the same authenticated Member retries the same CDA-Message-ID with byte-identical content, the Provider MUST return the original append receipt and MUST NOT append a duplicate. After closure even an otherwise identical retry MUST NOT succeed; an authorized remaining Member receives 410 cda.circle_closed and can reconcile via Pull, subject to retention. No receipt is implied by a failed retry.
+While the Circle is active and the message remains logically retained, if the same authenticated Member retries the same CDA-Message-ID with byte-identical content, the Provider MUST return the original append receipt and MUST NOT append a duplicate or refresh expiry. If no retained entry exists, require a fresh first-admission MessageID under CDA-RT-001; an expired identifier is rejected with 410 cda.message_id_expired, not reinserted. No indefinite per-message deduplication index is retained. After closure even an otherwise identical retry MUST NOT succeed; an authorized remaining Member receives 410 cda.circle_closed and can reconcile via Pull, subject to retention. No receipt is implied by a failed retry.
 
 If the same Member reuses a CDA-Message-ID with different bytes, the Provider MUST return `409 Conflict` with `cda.message_id_conflict`.
 
@@ -345,7 +345,7 @@ The response contains:
 - Circle state;
 - current head sequence;
 - current retention floor;
-- minimum retention guarantee;
+- fixed minimum retention guarantee (7776000 seconds);
 - `closedAt` (UTC Unix seconds), exactly when state is closed. The head of a closed Circle is its immutable final head.
 
 For an empty Circle Log, `head` is `0` and `retentionFloor` is `1`.
@@ -354,17 +354,13 @@ If no messages remain retained but historical sequences existed, `retentionFloor
 
 ### 6.5 Retention and cursor gaps
 
-The Provider MUST publish a minimum retention guarantee in `GET /v1/capabilities`. It MUST NOT silently shorten that guarantee for already accepted messages, except where a separately documented legal or security emergency policy applies.
+The V1 Provider is a temporary delivery buffer, not a shared long-term data store. Each accepted message MUST be logically available for exactly 90 days (7,776,000 seconds) from its durable server acceptance timestamp, subject to authorization and service availability; at its expiry it MUST NOT be returned or treated as retained. Reads, retries, Circle closure, last departure, device inactivity or quota pressure MUST NOT reset or shorten its normal storage window. Refuse admission before accepting a message that cannot be retained as promised. No ordinary delete, recall, per-user receipt-based purge, archival tier or history restoration API exists.
 
-A fetch request has a retention gap if `after + 1` is less than the current retention floor.
+The Provider MUST serialize expiry of a contiguous prefix and advancement of the retention floor with append and read snapshots. No sequence reuse, internal holes or silent cursor advancement is permitted. If after + 1 < floor return 410 cda.cursor_expired with requestedCursor, retentionFloor and head; if after > head return 400 cda.cursor_ahead. An authorized client MUST durably commit local MLS processing, application data and cursor progress together (or via an equivalent crash-recoverable protocol); a gap is an explicit incomplete history, not permission to skip possibly required MLS messages.
 
-In that case the Provider MUST return `410 Gone` with problem code `cda.cursor_expired`. It MUST NOT silently skip the missing range.
+Primary long-term copies, their deletion, organization, export and backup are solely local application/user responsibilities. A future local projection of several independently formed Circles is allowed but outside CDA. No successor linkage, cross-Circle query, identity reuse or history copying exists at the Provider.
 
-If `after` is greater than the current head, the Provider MUST return `400 Bad Request` with `cda.cursor_ahead`.
-
-A client that encounters a retention gap MUST treat its retrieved transport history as incomplete. It MUST NOT silently continue an MLS state that may have missed required Commit or other state-changing messages. A new Circle or a separately qualified MLS recovery procedure may be required.
-
-Exact retention duration and backup-erasure policy remain open (OI-05).
+The precise fixed window, clock and purge policy, MessageID admission, closed metadata retirement and backup boundary are defined by [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md) and [CDA-D05](decisions/CDA-D05-retention-and-local-ownership.md) (OI-05 review candidate). Physical backup/restore guarantees remain OI-12.
 
 ### 6.6 Formation bootstrap exclusion (V1)
 
@@ -589,3 +585,4 @@ In particular:
 9. No global user identity is required.
 10. No shared application-domain state is created by the Provider.
 11. Initial MLS formation artifacts travel only out of band; no server-assisted bootstrap in V1.
+12. Long-term information belongs locally to each user; the Provider keeps only a bounded 90-day transport log and minimal lifecycle metadata. No server-side successor projection.

@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.6**
+**Draft 0.1.0-draft.7**
 
 ## 1. Assets
 
@@ -121,3 +121,7 @@ No network bootstrap mailbox, targeted Welcome authorization, invitation lookup,
 ## 10. OI-04 ordinary closure (CDA-CL-001 candidate)
 
 Any current Member can terminate active communication for the fixed roster; deliberate availability loss by a malicious/compromised Member is an accepted product trade-off, not an administrative privilege. Closure is a transport state, not an MLS remove Commit or remote erasure. A departing endpoint may retain plaintext, ciphertext or previously obtained keys, and an in-flight authorized response may arrive after revocation. No fresh read snapshot or ordinary operation is authorized after that Member's departure. The exact departure key has only a strict 24-hour immutable-receipt proof exception; no old keys, alternate routes, replay, deadline extension or restored access. Retained active reader keys are not rotatable after closure; key loss/compromise cannot be repaired through the provider. Serialize state/authorization checks with append, read snapshots, rotation, Push dispatch eligibility and Leave. No native notification can be recalled, and the Provider cannot promise that a malicious restore respects closure (OI-12). Clients persist a sticky closed state. No production security claim follows from design witnesses.
+
+## 11. OI-05 retention and local ownership (CDA-RT-001 candidate)
+
+The 90-day per-message transport window limits online Provider exposure, not local possession or physical backups. Prefix-only expiry avoids selective gaps; no read/retry/closure refresh, quota-driven early deletion or user recall. A canonical timestamp-bound MessageID with a short first-admission window prevents an old purged retry from reappearing without retaining message-level tombstones. It is not a trusted client event timestamp, and a malicious endpoint can deliberately submit another ID. Reliable provider time and a durable nondecreasing observation watermark are required; do not serve on uncertainty or silently re-expose stale content after restore. Closed ordinary metadata access ends after 90 days; exact earlier Leave receipt and nonce windows are preserved. Permanent non-reuse tombstone contains only CircleID and no roster/history. Local devices/backups remain user/application controlled; the Provider cannot erase remote copies. If a legal obligation forces early removal, do not call it normal conformant retention; no general-purpose emergency delete endpoint. OI-12 must separately demonstrate backup retention and safe restore before production.

@@ -1,15 +1,18 @@
 {
   "protocol": "CDA",
-  "version": "0.1.0-draft.6",
+  "version": "0.1.0-draft.7",
   "limits": {
     "maxMembers": 4,
     "maxMessageBytes": 65536,
     "maxPageSize": 100,
-    "minimumRetentionSeconds": 604800
+    "minimumRetentionSeconds": 7776000
   },
   "retention": {
     "policy": "time-based",
-    "minimumSeconds": 604800
+    "minimumSeconds": 7776000,
+    "maximumSeconds": 7776000,
+    "firstAdmissionSeconds": 86400,
+    "maximumFutureIssuedSeconds": 60
   },
   "welcomeDelivery": {
     "supported": false

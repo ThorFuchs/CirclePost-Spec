@@ -41,7 +41,7 @@ assert.equal(createLeaveReceipt(p.circleID,first.memberID,first.closedAt,"0",fir
 const key=p.roster[0].authorizationKey, member=p.roster[0].memberID;
 const current={circleID:p.circleID,memberID:member,keyID:key.keyID,keyState:"active"};
 const scope={circleID:p.circleID,state:"active",formationOutcome:"activated",memberID:member,memberState:"active",currentKeyID:key.keyID};
-const closed={...scope,state:"closed"};
+const closed={...scope,state:"closed",closedAt:first.closedAt};
 const departed={...closed,memberState:"departed",currentKeyID:null,receipt:{authorizingKeyID:key.keyID,value:first}};
 const old={...current,keyState:"revoked"};
 const now=first.departedAt;

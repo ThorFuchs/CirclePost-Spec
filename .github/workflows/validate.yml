@@ -16,3 +16,4 @@ jobs:
       - run: npm run validate
       - run: python3 scripts/validate-formation-sql.py
       - run: python3 scripts/validate-closure-sql.py
+      - run: python3 scripts/validate-retention-sql.py
