@@ -110,8 +110,8 @@ All network operations MUST use HTTPS. TLS 1.2 is the minimum deployment baselin
 
 The response MUST describe:
 - CDA protocol and supported major version;
-- supported Core features in §supportedCoreFeatures§;
-- supported optional features in §supportedOptionalFeatures§;
+- supported Core features in `supportedCoreFeatures`;
+- supported optional features in `supportedOptionalFeatures`;
 - maximum message size, maximum page size and maximum roster size;
 - the Provider's minimum retention guarantee and retention policy;
 - whether targeted Welcome delivery is supported;
@@ -185,7 +185,7 @@ The HTTP request MUST identify:
 - a Circle-scoped proof of possession;
 - request freshness and integrity.
 
-The draft wire header names are §CDA-Member-ID§ and §CDA-Authorization§. The former carries the Circle-scoped MemberID; the latter carries the request proof. The proof SHOULD bind the HTTP method, canonical request target, body digest, CircleID, MemberID, timestamp and unique nonce.
+The draft wire header names are `CDA-Member-ID` and `CDA-Authorization`. The former carries the Circle-scoped MemberID; the latter carries the request proof. The proof SHOULD bind the HTTP method, canonical request target, body digest, CircleID, MemberID, timestamp and unique nonce.
 
 The exact authorization header syntax, signature algorithm, nonce lifecycle and credential registration are not yet normative (OI-01). Implementations MUST fail closed until an approved authentication profile is selected. An implementation MUST NOT substitute a shared public CircleID or unauthenticated bearer URL for Member authorization.
 
@@ -230,7 +230,7 @@ The unique idempotency scope is `(CircleID, MemberID, CDA-Message-ID)`.
 The receipt contains:
 - CDA-Message-ID;
 - assigned sequence as an unsigned decimal string;
-- a payload digest object whose algorithm is §sha-256§ and whose digest value is unpadded base64url encoding of the 32 digest bytes;
+- a payload digest object whose algorithm is `sha-256` and whose digest value is unpadded base64url encoding of the 32 digest bytes;
 - Provider storage timestamp in RFC 3339 UTC form.
 
 The receipt proves Provider persistence only. It MUST NOT be described as proof that any other Member received, read, decrypted, processed or accepted the message.
@@ -493,6 +493,8 @@ In particular:
 - RFC 9750, *The Messaging Layer Security (MLS) Architecture*.
 - RFC 9110, *HTTP Semantics*.
 - RFC 9457, *Problem Details for HTTP APIs*.
+- RFC 9421, *HTTP Message Signatures* (candidate for OI-01).
+- RFC 9530, *Digest Fields* (candidate for OI-01).
 - Apple, *User Notifications and APNs*.
 - Google, *Firebase Cloud Messaging*.
 - Cloudflare, *Durable Objects and SQLite storage*.

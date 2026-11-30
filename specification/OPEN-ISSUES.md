@@ -20,6 +20,10 @@
 
 Digest encoding is fixed by CDA-0001: SHA-256 with unpadded base64url representation. Storage timestamps use RFC 3339 UTC.
 
+## OI-01 design study
+
+A non-normative options analysis and recommended candidate is available in [CDA-01A — HTTP Endpoint Authentication](design-notes/CDA-01A-http-authentication.md). OI-01 remains OPEN: no authentication algorithm, wire profile, key registration or replay window has been approved by this note.
+
 ## Decision discipline
 
 An issue is not resolved by an implementation convenience or an undocumented default. Resolve it by:

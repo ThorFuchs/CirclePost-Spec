@@ -17,6 +17,7 @@ CDA defines a minimal server-side delivery contract for small, explicitly formed
 ## Start here
 
 - [Normative specification — CDA-0001](specification/CDA-0001-circle-delivery-api.md)
+- [CDA-01A authentication design study](specification/design-notes/CDA-01A-http-authentication.md)
 - [OpenAPI 3.1 document](specification/openapi/cda-v1.json)
 - [Provider conformance catalogue](protocol/PROVIDER-CONFORMANCE.md)
 - [Stable error codes](protocol/ERROR-CODES.md)
