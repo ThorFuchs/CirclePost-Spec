@@ -26,14 +26,16 @@ An Ed25519 public key MUST be the raw 32-octet RFC 8032 public-key value. CDA JS
 
 ## 4. Required HTTP fields
 
-Every protected request MUST include:
+Every protected request MUST include exactly one occurrence of each of these HTTP header fields:
 - CDA-Member-ID: the Circle-scoped MemberID;
 - Signature-Input: exactly one RFC 9421 signature dictionary member;
 - Signature: exactly one RFC 9421 signature dictionary member with the same label.
 
+Signature-Input and Signature MUST be sent as header fields, not trailers. Duplicate field occurrences or multiple dictionary members MUST be rejected.
+
 The signature entry label is not fixed by CDA. A verifier MUST require exactly one entry in each field and matching labels. It MUST NOT assign protocol identity or trust to the label. The application-specific tag parameter is the stable CDA discriminator and MUST equal cda-v1.
 
-The RFC 9421 alg parameter MUST be absent. Ed25519 is selected by the CDA profile and the Circle-local key record. The Provider MUST reject any non-Ed25519 key or attempt at algorithm downgrade/substitution.
+The RFC 9421 alg parameter MUST be absent. Ed25519 is selected by the CDA profile and the Circle-local key record. The Provider MUST reject any non-Ed25519 key or attempt at algorithm downgrade/substitution. Signing and verification MUST follow RFC 9421 Section 3.3.6 and RFC 8032 Ed25519 over the signature base with no prehash. The resulting signature MUST be exactly 64 octets and is carried as an RFC 9421 Structured Fields Byte Sequence in Signature.
 
 The keyid parameter MUST contain the exact 22-character keyID registered for the addressed Circle and Member.
 
@@ -72,13 +74,13 @@ The CDA-Member-ID header MUST equal the MemberID addressed by the operation. For
 
 ## 7. Content integrity
 
-A CDA request carrying HTTP content MUST include Content-Digest and Content-Type. Requests without HTTP content MUST NOT include either field.
+A CDA request carrying HTTP content MUST include exactly one Content-Digest field and exactly one Content-Type field. Requests without HTTP content MUST NOT include either field. CDA-Member-ID MUST occur exactly once; CDA-Message-ID MUST occur exactly once on Append and MUST NOT be duplicated.
 
 CDA V1 supports only the sha-256 member in Content-Digest. The field MUST contain exactly one Structured Fields Dictionary member and MUST use RFC 9530 byte-sequence syntax, for example sha-256=:BASE64:. The Provider MUST recompute SHA-256 over the exact received HTTP message content and compare the result before executing the operation.
 
 The signature MUST cover content-digest with the RFC 9421 sf parameter and content-type. The sf parameter requires RFC 9421 strict Structured Fields serialization of the Content-Digest value.
 
-Content-Encoding MUST NOT be sent. A Provider MUST reject a request containing it. CDA V1 therefore avoids ambiguity between the bytes hashed by the client and the bytes delivered to the Provider.
+Content-Encoding MUST NOT be sent. A Provider MUST reject a request containing it. Content-Digest and Content-Type MUST be header fields, not trailers. CDA V1 therefore avoids ambiguity between the bytes hashed by the client and the bytes delivered to the Provider.
 
 CDA JSON digest values use unpadded base64url for the digest bytes. This is distinct from the standard Base64 byte sequence inside the HTTP Content-Digest field.
 

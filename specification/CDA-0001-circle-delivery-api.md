@@ -199,10 +199,7 @@ An Ed25519 public key is represented as its raw 32-octet RFC 8032 public-key val
 
 Every protected CDA request MUST use RFC 9421 HTTP Message Signatures. The profile is fully specified by [CDA-AP-001](profiles/CDA-AP-001-http-authentication.md).
 
-The request MUST carry:
-- `CDA-Member-ID`: the Circle-scoped MemberID;
-- `Signature-Input` and `Signature`: one RFC 9421 signature entry with matching dictionary labels;
-- `Content-Digest` for every request carrying HTTP content, computed over the exact HTTP message content according to RFC 9530.
+The request MUST carry exactly one occurrence of `CDA-Member-ID`, `Signature-Input` and `Signature` as HTTP header fields (not trailers). `Signature-Input` and `Signature` MUST each contain exactly one dictionary member with matching labels. `Content-Digest` and `Content-Type` MUST each occur exactly once for requests carrying HTTP content and MUST be absent on bodyless requests.
 
 The signature entry label is an RFC 9421 dictionary label and MUST NOT be treated as a stable CDA identity. A request MUST contain exactly one Signature-Input dictionary member and exactly one Signature dictionary member, and their labels MUST match. The signature MUST include the fixed `tag="cda-v1"` parameter.
 

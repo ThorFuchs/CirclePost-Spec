@@ -667,7 +667,7 @@
         "name": "Content-Digest",
         "in": "header",
         "required": true,
-        "description": "RFC 9530 Content-Digest over the exact HTTP content bytes, using sha-256. The field is covered by the RFC 9421 signature.",
+        "description": "Required only when the request carries HTTP content. RFC 9530 Content-Digest over the exact received content bytes, exactly one sha-256 Structured Fields dictionary member. Omitted on bodyless operations. The signature covers this field using the RFC 9421 sf component parameter.",
         "schema": {
           "type": "string",
           "pattern": "^sha-256=:[A-Za-z0-9+/]{43}=:$"
