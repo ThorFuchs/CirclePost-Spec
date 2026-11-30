@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 const document = JSON.parse(await readFile(new URL("../specification/openapi/cda-v1.json", import.meta.url), "utf8"));
 const failures = [];
 if (document.openapi !== "3.1.0") failures.push("OpenAPI version must be 3.1.0");
-if (document.info?.version !== "0.1.0-draft.4") failures.push("OpenAPI draft version must be 0.1.0-draft.4");
+if (document.info?.version !== "0.1.0-draft.5") failures.push("OpenAPI draft version must be 0.1.0-draft.5");
 if (!document.paths || typeof document.paths !== "object") failures.push("Missing paths");
 const operationIDs = new Set(), schemas = document.components?.schemas ?? {};
 function resolveRef(ref) { if (!ref.startsWith("#/")) return undefined; return ref.slice(2).split("/").reduce((v,k)=>v&&Object.hasOwn(v,k)?v[k]:undefined,document); }
@@ -22,7 +22,10 @@ for (const [route,item] of Object.entries(document.paths ?? {})) {
   }
 }
 walk(document,"#");
-for (const name of ["Capabilities","CircleProvision","ActivationConfirmation","LogHead","AppendReceipt","MessagePage","WelcomeEnvelope","WelcomePage","PushSubscription","Problem","EndpointAuthorizationKey","AuthorizationKeyRotationRequest","AuthorizationKeyRotationStatus"]) if (!schemas[name]) failures.push("Missing schema: "+name);
+for (const name of ["Capabilities","CircleProvision","ActivationConfirmation","LogHead","AppendReceipt","MessagePage","PushSubscription","Problem","EndpointAuthorizationKey","AuthorizationKeyRotationRequest","AuthorizationKeyRotationStatus"]) if (!schemas[name]) failures.push("Missing schema: "+name);
+if (document.paths["/v1/circles/{circleID}/welcomes"] || Object.keys(schemas).some(k=>/^Welcome/.test(k))) failures.push("V1 must not expose Welcome operations or schemas");
+const cap=schemas.Capabilities;
+if (!cap?.required?.includes("welcomeDelivery") || cap?.properties?.welcomeDelivery?.properties?.supported?.const!==false || cap?.properties?.welcomeDelivery?.additionalProperties!==false) failures.push("Missing strict negative Welcome capability marker");
 const schemes=document.components?.securitySchemes??{};
 if (!schemes["CDA-Member-ID"]||!schemes["Signature-Input"]||!schemes.Signature) failures.push("Missing CDA HTTP signature security schemes");
 if (schemes["CDA-Authorization"]) failures.push("Obsolete CDA-Authorization scheme must not be present");

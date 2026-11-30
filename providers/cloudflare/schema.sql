@@ -106,16 +106,7 @@ CREATE TABLE IF NOT EXISTS messages (
   FOREIGN KEY (sender_member_id) REFERENCES members(member_id)
 );
 
-CREATE TABLE IF NOT EXISTS welcomes (
-  recipient_member_id TEXT NOT NULL,
-  sequence TEXT NOT NULL,
-  sender_member_id TEXT NOT NULL,
-  welcome_id TEXT NOT NULL,
-  payload BLOB NOT NULL,
-  stored_at TEXT NOT NULL,
-  UNIQUE (recipient_member_id, sequence),
-  UNIQUE (recipient_member_id, welcome_id)
-);
+-- CDA-D03 candidate: no bootstrap mailbox, Welcome storage or recipient cursor.
 
 CREATE TABLE IF NOT EXISTS push_subscriptions (
   subscription_id TEXT PRIMARY KEY,

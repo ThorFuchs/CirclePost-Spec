@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.4",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort."
+    "version": "0.1.0-draft.5",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource."
   },
   "servers": [
     {
@@ -371,103 +371,6 @@
             "$ref": "#/components/responses/Unavailable"
           }
         }
-      }
-    },
-    "/v1/circles/{circleID}/welcomes": {
-      "post": {
-        "operationId": "appendWelcome",
-        "summary": "Store an opaque Welcome for one roster Member",
-        "x-cda-optional-capability": "welcome-delivery",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/CircleID"
-          },
-          {
-            "$ref": "#/components/parameters/ContentDigest"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WelcomeEnvelope"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Targeted Welcome stored",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WelcomeReceipt"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "501": {
-            "$ref": "#/components/responses/FeatureUnavailable"
-          }
-        },
-        "description": "Reserved optional provider-assisted Welcome profile; not enabled for CDA-FP-001 baseline. OI-03/OI-11 remain open."
-      },
-      "get": {
-        "operationId": "fetchWelcomes",
-        "summary": "Fetch Welcome messages addressed to the authenticated Member",
-        "x-cda-optional-capability": "welcome-delivery",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/CircleID"
-          },
-          {
-            "name": "after",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^(0|[1-9][0-9]*)$"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Recipient-scoped Welcome page",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WelcomePage"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "410": {
-            "$ref": "#/components/responses/Gone"
-          },
-          "501": {
-            "$ref": "#/components/responses/FeatureUnavailable"
-          }
-        },
-        "description": "Reserved optional provider-assisted Welcome profile; not enabled for CDA-FP-001 baseline. OI-03/OI-11 remain open."
       }
     },
     "/v1/circles/{circleID}/leave": {
@@ -1002,7 +905,8 @@
           "supportedOptionalFeatures",
           "limits",
           "retention",
-          "formationProfiles"
+          "formationProfiles",
+          "welcomeDelivery"
         ],
         "properties": {
           "protocol": {
@@ -1066,14 +970,11 @@
             ],
             "properties": {
               "supported": {
-                "type": "boolean"
-              },
-              "minimumRetentionSeconds": {
-                "type": "integer",
-                "minimum": 0
+                "const": false
               }
             },
-            "additionalProperties": true
+            "additionalProperties": false,
+            "description": "Required negative V1 marker. Provider-assisted MLS bootstrap is excluded."
           },
           "push": {
             "type": "object",
@@ -1108,13 +1009,19 @@
           "supportedCoreFeatures": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "not": {
+                "const": "welcome-delivery"
+              }
             }
           },
           "supportedOptionalFeatures": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "not": {
+                "const": "welcome-delivery"
+              }
             }
           },
           "formationProfiles": {
@@ -1502,113 +1409,6 @@
           "retentionFloorAtRead": {
             "type": "string",
             "pattern": "^[1-9][0-9]*$"
-          },
-          "hasMore": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "WelcomeEnvelope": {
-        "type": "object",
-        "required": [
-          "welcomeID",
-          "recipientMemberID",
-          "payload"
-        ],
-        "properties": {
-          "welcomeID": {
-            "type": "string"
-          },
-          "recipientMemberID": {
-            "type": "string"
-          },
-          "payload": {
-            "type": "string",
-            "contentEncoding": "base64url"
-          }
-        },
-        "additionalProperties": false
-      },
-      "WelcomeReceipt": {
-        "type": "object",
-        "required": [
-          "welcomeID",
-          "recipientMemberID",
-          "sequence",
-          "storedAt"
-        ],
-        "properties": {
-          "welcomeID": {
-            "type": "string"
-          },
-          "recipientMemberID": {
-            "type": "string"
-          },
-          "sequence": {
-            "type": "string"
-          },
-          "storedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "additionalProperties": false
-      },
-      "WelcomeMessage": {
-        "type": "object",
-        "required": [
-          "welcomeID",
-          "senderMemberID",
-          "sequence",
-          "storedAt",
-          "payload"
-        ],
-        "properties": {
-          "welcomeID": {
-            "type": "string"
-          },
-          "senderMemberID": {
-            "type": "string"
-          },
-          "sequence": {
-            "type": "string"
-          },
-          "storedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "payload": {
-            "type": "string",
-            "contentEncoding": "base64url"
-          }
-        },
-        "additionalProperties": false
-      },
-      "WelcomePage": {
-        "type": "object",
-        "required": [
-          "welcomes",
-          "nextCursor",
-          "headAtRead",
-          "retentionFloorAtRead",
-          "hasMore"
-        ],
-        "properties": {
-          "welcomes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WelcomeMessage"
-            }
-          },
-          "nextCursor": {
-            "type": "string"
-          },
-          "headAtRead": {
-            "type": "string"
-          },
-          "retentionFloorAtRead": {
-            "type": "string"
           },
           "hasMore": {
             "type": "boolean"

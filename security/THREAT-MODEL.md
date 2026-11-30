@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.4**
+**Draft 0.1.0-draft.5**
 
 ## 1. Assets
 
@@ -113,3 +113,7 @@ Before production:
 ## 8. OI-02 formation-specific security review
 
 The CDA-FP-001 candidate pins the origin and full roster via direct physical QR offers and ready records. A malicious initiator or provider must not substitute a peer, public key, version or suite. Every honest endpoint must validate actual MLS credentials, KeyPackages, Welcome and resulting group state before computing its own commitment. The provider verifies the routing descriptor and independent HTTP confirmations, not the human ceremony or MLS state. No raw epoch authenticator or transcript is sent to the provider. The terminal formation transition and final activation transaction must serialize with each other and recheck time/key state after asynchronous verification. A malicious authorized endpoint may still lie or share plaintext; a malicious provider may still suppress or fork delivery. The profile does not claim resistance to those actions. Real-device verification, secure persistence and MLS state qualification remain mandatory release gates.
+
+## 9. OI-03 / OI-11 bootstrap boundary (CDA-D03 candidate)
+
+No network bootstrap mailbox, targeted Welcome authorization, invitation lookup, recipient cursor or server-held Welcome/KeyPackage bytes are needed after local readiness. Removing these paths reduces state, metadata, invitation spam, stale artifact and authorization exposure. An unassigned former Welcome route returns a generic 404 before Circle or key lookup, with no side effects. This does not claim protection from malicious clients sending arbitrary bytes as ordinary opaque messages, nor from a malicious provider collecting transport metadata. Local artifact transfer still requires integrity binding, authentic direct QR verification, real MLS validation, secure temporary state and abort/restart handling. The exclusion does not qualify those mechanisms, native devices or the provider as a whole.

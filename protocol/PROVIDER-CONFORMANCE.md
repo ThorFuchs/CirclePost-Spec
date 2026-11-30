@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.4**
+**Draft 0.1.0-draft.5**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -83,15 +83,19 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-G033 | Retention guarantee | Provider honors and advertises minimum retention |
 | CDA-G034 | Retention does not renumber | Sequence gaps remain explicit |
 
-## Welcome delivery (optional capability)
+## Mandatory V1 bootstrap exclusion (CDA-D03 candidate)
+
+Legacy draft CDA-W001 through CDA-W005 are retired (not reused); the following negative witnesses replace them for this candidate.
 
 | ID | Test | Expected result |
 |---|---|---|
-| CDA-W001 | Welcome to roster Member | Stored as opaque targeted payload |
-| CDA-W002 | Non-recipient fetch | Welcome not disclosed |
-| CDA-W003 | Recipient repeated fetch | Non-destructive until retention |
-| CDA-W004 | Welcome cursor gap | Explicit gap, never silent continuation |
-| CDA-W005 | Welcome unsupported | Capability absent and operation returns feature unavailable |
+| CDA-W006 | Negative capability marker | `welcomeDelivery` is exactly {"supported":false}; neither feature list advertises welcome-delivery; reject contradictory discovery in clients |
+| CDA-W007 | Unassigned Welcome route | GET, POST and other methods return identical generic 404 for absent, pending, active and closed Circle IDs, with absent, invalid or otherwise valid credentials; no Circle or key lookup |
+| CDA-W008 | No bootstrap side effects | Old route and aliases cannot allocate storage, consume nonces, mutate log/head, persist payload, disclose membership or dispatch Push; no Welcome table, mailbox or cursor |
+| CDA-W009 | No client fallback | Formation failure/expiry cannot fall back to CDA; no KeyPackage, Welcome or initial Commit sent by conforming clients through Append or Push; retain actual MLS/QR validation and fresh-attempt rules |
+| CDA-W010 | Provider opacity | Provider does not claim to detect the type of arbitrary opaque MLS bytes in ordinary active-circle Append; no parsing or decryption added |
+
+Schema/fixture checks and scaffold route-negative witnesses are not a substitute for provider state/concurrency tests or actual client MLS interoperability. CDA-W006–W010 are mandatory behavioral gates if CDA-D03 is accepted.
 
 ## Leave and closure
 
@@ -146,7 +150,7 @@ Provider gates (not run against a live provider):
 | CDA-F005 | Fresh proof | Replayed nonce rejected; fresh-signature retry safe |
 | CDA-F006 | Distinct confirmations | Duplicate activation does not inflate count; different formation or commitment rejected |
 | CDA-F007 | Unanimous atomic activation | Final confirmation, all initial keys and active state change atomically; crash/concurrency witnesses required |
-| CDA-F008 | Pending gate | No ordinary log, Push, rotation, leave or baseline Welcome access |
+| CDA-F008 | Pending gate | No ordinary log, Push, rotation or leave; no Welcome access in any lifecycle state |
 | CDA-F009 | Abort/expiry | First terminal transition wins; no activation after terminal state; no reuse |
 | CDA-F010 | Terminal retry | Only matching historical proof receives scoped receipt/error; never restores access |
 | CDA-F011 | Deadline | Strict expiry in the mutation transaction; no sliding deadline |

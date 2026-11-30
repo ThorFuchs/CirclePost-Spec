@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.4 |
+| Version | 0.1.0-draft.5 |
 | Status | Working Draft |
 | Date | 2026-11-30 |
 | API namespace | `/v1` |
@@ -21,7 +21,7 @@ The Circle Delivery API (CDA) specifies a minimal HTTPS REST service for private
 
 A Circle is a deliberately established group of two or more cryptographically authenticated endpoints. Each Circle has a Circle-scoped membership roster and a persistent, ordered message log. Members retrieve messages non-destructively using independent local cursors.
 
-CDA defines Circle provisioning and activation, endpoint authorization, append-only message delivery, ordered retrieval, log-head and retention-gap reporting, targeted MLS Welcome transport as an optional capability, and Circle leave/closure behavior.
+CDA defines Circle provisioning and activation, endpoint authorization, append-only message delivery, ordered retrieval, log-head and retention-gap reporting, and Circle leave/closure behavior. Initial MLS KeyPackage and Welcome exchange is exclusively out of band under CDA-FP-001; provider-assisted bootstrap is outside V1 (CDA-D03 candidate).
 
 CDA-PUSH is an OPTIONAL module within the same API endpoint and version namespace. It provides generic, content-free wake-up notifications through native platform providers such as APNs and FCM. Pull remains authoritative; Push is never required for Core conformance.
 
@@ -44,7 +44,7 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **
 - **Cursor:** A client-maintained sequence position. A fetch request with cursor N asks for entries with sequence strictly greater than N.
 - **Retention Floor:** The lowest sequence still retained. For an empty log, the floor is 1.
 - **Append receipt:** Evidence that the Provider durably committed an opaque message to the Circle Log. It is not evidence of delivery, reading or acceptance.
-- **Welcome:** An MLS Welcome message intended for a specific joining Member.
+- **Welcome:** The MLS formation artifact delivered out of band to joining Members; it is not a CDA resource or Circle Log entry.
 - **Push Subscription:** An optional Circle-scoped association between a Member endpoint and a native notification destination.
 - **Delivery Provider:** An implementation of this specification.
 
@@ -115,8 +115,10 @@ The response MUST describe:
 - implemented formation profiles in `formationProfiles` (CDA-FP-001 candidate requires cda-formation-v1);
 - maximum message size, maximum page size and maximum roster size;
 - the Provider's minimum retention guarantee and retention policy;
-- whether targeted Welcome delivery is supported;
+- the explicit V1 negative capability marker `welcomeDelivery: {"supported":false}`;
 - whether CDA-PUSH is supported, including supported platforms and modes.
+
+For V1, `welcomeDelivery` MUST be present and contain exactly `{"supported":false}`. Neither feature list may contain `welcome-delivery`. There is no optional Welcome extension in this version. A client MUST NOT interpret any conflicting advertisement as authorization to use provider-assisted formation.
 
 A Provider MUST NOT advertise a feature that it has not implemented and qualified. A client MUST NOT assume an optional feature that the Provider has not advertised.
 
@@ -362,20 +364,15 @@ A client that encounters a retention gap MUST treat its retrieved transport hist
 
 Exact retention duration and backup-erasure policy remain open (OI-05).
 
-### 6.6 Targeted Welcome delivery (OPTIONAL capability)
+### 6.6 Formation bootstrap exclusion (V1)
 
-A Provider MAY advertise `welcome-delivery`.
+CDA V1 MUST NOT provide server-assisted MLS KeyPackage or Welcome transport, invitation storage, bootstrap mailboxes, or recipient-scoped Welcome cursors. CDA-FP-001 requires each Member to consume and validate its local/out-of-band formation artifacts and complete mutual readiness before provisioning. Initial MLS Welcome processing is therefore a client responsibility, not a CDA capability. See [CDA-D03](decisions/CDA-D03-welcome-bootstrap-boundary.md).
 
-If supported:
-- `POST /v1/circles/{circleID}/welcomes` stores an opaque MLS Welcome targeted to one roster MemberID;
-- `GET /v1/circles/{circleID}/welcomes?after={cursor}` returns only Welcome messages addressed to the authenticated Member;
-- Welcome retrieval is non-destructive and uses a recipient-scoped cursor;
-- Welcome bytes MUST NOT be exposed to other Members;
-- Welcome storage and expiry MUST be disclosed by the Provider.
+A conforming client MUST NOT send KeyPackages, Welcome bytes, local transcript material or the initial formation Commit to CDA, including via ordinary Append, Push, or diagnostic requests. A conforming Provider MUST NOT create any dedicated bootstrap persistence, routing, authorization or notification path. The ordinary Circle Log remains opaque: this prohibition is a client contract and does not authorize or require the Provider to inspect MLS payloads or claim detection of a malicious active Member embedding arbitrary bytes.
 
-The Provider MUST NOT parse or decrypt Welcome content. A Welcome receipt identifies the WelcomeID, intended recipient, recipient-scoped sequence and storage timestamp. A Welcome page uses the same exclusive cursor, snapshot-head and retention-gap rules as the Circle Log, but its sequence space is scoped to the recipient.
+The former draft path `/v1/circles/{circleID}/welcomes` is unassigned in V1. For a request matching that path (including a trailing-slash variant), the Provider MUST return generic 404 `cda.resource_not_found` regardless of method, Circle existence, membership, signature or lifecycle state, without Circle lookup, nonce consumption, allocation, mutation, payload persistence, Push or disclosure of roster state. No request-body parsing or credential verification is needed for this unassigned route; infrastructure limits and generic rate limiting still apply. It is not a feature-unavailable (501) operation. The same prohibition applies to any private alias or alternate V1 bootstrap API. The capability marker is always negative, not a negotiated feature flag.
 
-The optional provider-assisted Welcome path remains unqualified under OI-03/OI-11 and MUST NOT be advertised or enabled for CDA-FP-001 baseline formation. The baseline uses out-of-band KeyPackage and Welcome exchange before provisioning. Pending initial keys have no Welcome authorization in this profile.
+A failed or unavailable local bootstrap MUST NOT fall back to CDA. Follow CDA-FP-001 abort/restart and fresh-key rules. A future remote-formation design would require a separately reviewed protocol/profile and version decision, including new trust, delivery, privacy, expiry, replay and interoperability requirements; it is not an implicit V1 extension.
 
 ### 6.7 Leave and closure
 
@@ -580,8 +577,6 @@ In particular:
 | GET | `/v1/circles/{circleID}/head` | Core |
 | POST | `/v1/circles/{circleID}/messages` | Core |
 | GET | `/v1/circles/{circleID}/messages` | Core |
-| POST | `/v1/circles/{circleID}/welcomes` | Optional `welcome-delivery` |
-| GET | `/v1/circles/{circleID}/welcomes` | Optional `welcome-delivery` |
 | POST | `/v1/circles/{circleID}/leave` | Core |
 | PUT | `/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}` | Core |
 | POST | `/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm` | Core |
@@ -600,3 +595,4 @@ In particular:
 8. Cursor gaps are explicit.
 9. No global user identity is required.
 10. No shared application-domain state is created by the Provider.
+11. Initial MLS formation artifacts travel only out of band; no server-assisted bootstrap in V1.

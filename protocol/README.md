@@ -16,3 +16,7 @@ This directory contains provider-observable examples and conformance materials.
 The formation-contract vector is synthetic at the MLS boundary but contains real deterministic CDA commitments and Ed25519 HTTP signatures. The provisioning fixture is the structured JSON example of the matching wire body; serialize with JCS before sending. The older append-signature fixture is a primitive signature witness with illustrative legacy identifiers, not a valid CDA-FP-001 Circle request. Run the formation validator with npm run validate:formation. No test fixture may be used as a production credential or MLS group.
 
 Run python3 scripts/validate-formation-sql.py for the in-memory SQLite design-schema witness (uniqueness, foreign keys, rollback and transaction commit). It is not a deployed provider or concurrent Durable Object qualification.
+
+## Bootstrap exclusion candidate
+
+The capability fixtures explicitly decline Welcome delivery. Run npm run validate:welcome-exclusion on Node 22 to check the API and fixture boundary and exercise the real fail-closed Worker handler against the old route with a tripwire environment. The SQLite formation witness also checks the exact design-table set. These are local scaffold/contract witnesses, not a deployed Worker, real MLS or a full provider conformance result.

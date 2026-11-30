@@ -4,8 +4,8 @@
 
 | ID | Topic | Decision / remaining work | Blocking area |
 |---|---|---|---|
-| OI-02 | Formation and roster binding | CDA-FP-001 draft.1 and CDA-D02 specify a complete baseline candidate. Review of new profile choices, actual MLS/QR and provider implementation qualification pending | Provisioning and activation |
-| OI-03 | Welcome delivery | Invitation capability, targeted Welcome authorization, expiry, retry and recipient cursor | Optional bootstrap delivery |
+| OI-02 | Formation and roster binding | CDA-FP-001 draft.2 and CDA-D02 specify a complete baseline candidate. Review of new profile choices, actual MLS/QR and provider implementation qualification pending | Provisioning and activation |
+| OI-03 | Welcome delivery | CDA-D03 candidate excludes provider-assisted bootstrap from V1; contract, negative route and schema witnesses await review/qualification | V1 scope review |
 | OI-04 | Leave/closure | Exact atomicity, credential revocation and read access after one Member leaves | Circle lifecycle |
 | OI-05 | Retention and deletion | Minimum retention, backup retention, emergency deletion and legal/security exceptions | Log and privacy |
 | OI-06 | Resource limits | Default roster size, message bytes, page size, pending-circle TTL, rate and storage quotas | Capabilities and abuse controls |
@@ -13,7 +13,7 @@
 | OI-08 | Push modes | Whether V1 includes generic visible alerts only or also background wake-up | CDA-PUSH |
 | OI-09 | Provider conformance | Exact executable test harness and cross-provider certification procedure | Conformance |
 | OI-10 | MLS profile compatibility | Which MLS version/ciphersuites are required by Circle clients; CDA transports but does not choose group crypto | Client interoperability |
-| OI-11 | Welcome bootstrap location | Baseline candidate is out-of-band in CDA-FP-001; optional provider-assisted path remains open with OI-03 | Formation |
+| OI-11 | Welcome bootstrap location | CDA-D03 candidate makes out-of-band formation exclusive for V1; review together with OI-03. Real MLS and local transfer qualification remain OI-02/OI-10 gates | Formation scope review |
 | OI-12 | Provider backup semantics | What the reference provider can truthfully promise about physical deletion and recovery | Privacy |
 | OI-13 | Optional delivery receipts | Whether any endpoint-level durable-receipt API is needed beyond per-client Pull cursors | Future extension |
 
@@ -37,6 +37,10 @@ The normative V1 defaults are:
 The complete contracts are [CDA-AP-001 — HTTP Authentication Profile](profiles/CDA-AP-001-http-authentication.md) and [CDA-KL-001 — Authorization Key Lifecycle](profiles/CDA-KL-001-authorization-key-lifecycle.md). The decision record is [CDA-D01](decisions/CDA-D01-http-endpoint-authentication.md).
 
 Cross-platform private-key storage and cryptographic-library qualification remain consumer implementation gates, not unresolved CDA wire-protocol decisions. OI-02 now has a proposed complete profile in [CDA-FP-001](profiles/CDA-FP-001-circle-formation.md) and [CDA-D02](decisions/CDA-D02-circle-formation.md). It is not sealed until review and the required qualification.
+
+## OI-03 / OI-11 review candidate
+
+[CDA-D03](decisions/CDA-D03-welcome-bootstrap-boundary.md) proposes excluding the entire provider-assisted initial Welcome/KeyPackage path from V1. Both issues remain review candidates, not sealed decisions. No remote invitation service, mailbox, retention or cursor is needed for the physical formation profile. Actual local artifact transfer, MLS and client verification remain qualification gates; no new wire security primitive is introduced.
 
 ## Decision discipline
 

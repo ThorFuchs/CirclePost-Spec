@@ -1,4 +1,4 @@
-import { CircleDurableObject } from "./circle-object";
+import { CircleDurableObject } from "./circle-object.ts";
 
 export { CircleDurableObject };
 
@@ -31,6 +31,12 @@ export default {
         implementation: "Cloudflare reference scaffold",
         status: "not-conformant",
       });
+    }
+
+    // CDA-D03: unassigned former draft route, independent of Circle/key state.
+    // Do not read the body, resolve a Durable Object or consume a nonce.
+    if (/^\/v1\/circles\/[^/]+\/welcomes\/?$/.test(url.pathname)) {
+      return problem(404, "cda.resource_not_found", "Resource not found.");
     }
 
     if (url.pathname === "/v1" || url.pathname.startsWith("/v1/")) {

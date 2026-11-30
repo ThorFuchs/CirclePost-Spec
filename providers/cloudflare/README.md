@@ -6,20 +6,20 @@ This directory is the Cloudflare Workers + SQLite Durable Objects reference-prov
 
 **Fail-closed scaffold only. Not CDA-conformant. Not deployed.**
 
-The Worker exposes a local health endpoint and returns a structured 501 cda.reference_provider_incomplete for CDA routes. It deliberately does not accept unauthenticated Circle operations or advertise Core/Push capabilities.
+The Worker exposes a local health endpoint and returns a structured 501 cda.reference_provider_incomplete for CDA routes except the former Welcome path, which is deliberately unassigned and returns generic 404 before any Circle lookup (CDA-D03 candidate). It deliberately does not accept unauthenticated Circle operations or advertise Core/Push capabilities.
 
 The Durable Object and SQL schema are design scaffolding only. The accepted authentication direction is a dedicated Ed25519 public verification key per Circle membership; the private key remains on the client. No migrations have been deployed and no secrets or Cloudflare resources have been created.
 
 ## Intended mapping
 
 - Worker: HTTPS routing, capability discovery, request validation and provider dispatch.
-- One Durable Object per Circle: roster metadata, ordered log, Welcome sub-log and optional Push subscriptions.
+- One Durable Object per Circle: roster metadata, ordered log and optional Push subscriptions; no Welcome sub-log or bootstrap storage.
 - SQLite: atomic append, sequence assignment, idempotency and cursor reads.
 - Push adapters: optional APNs/FCM dispatch after successful append; generic payload only.
 
 ## Implementation gates
 
-The OI-01 HTTP authentication and key-lifecycle profile is finalized. CDA-FP-001 is the OI-02 formation review candidate; do not enable private routes until review and implementation security qualification pass. The schema sketch adds immutable formation metadata, distinct confirmations and terminal state; it is not a migration or deployed implementation. Do not advertise Core conformance until all mandatory CDA-G tests pass. Do not enable Push until CDA-P tests and token-protection review pass.
+The OI-01 HTTP authentication and key-lifecycle profile is finalized. CDA-FP-001 is the OI-02 formation review candidate; do not enable private routes until review and implementation security qualification pass. The schema sketch adds immutable formation metadata, distinct confirmations and terminal state; it is not a migration or deployed implementation. Do not advertise Core conformance until all mandatory Core, authorization, formation and bootstrap-exclusion tests pass. Do not enable Push until CDA-P tests and token-protection review pass.
 
 ## Local development
 
