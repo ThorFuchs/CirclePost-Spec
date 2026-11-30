@@ -24,3 +24,7 @@ The OI-01 HTTP authentication and key-lifecycle profile is finalized. CDA-FP-001
 ## Local development
 
 Use the package scripts after installing the pinned toolchain. wrangler dev is for local development only. No deployment command is part of the current scaffold.
+
+## OI-04 closure design
+
+CDA-CL-001 defines the operation policy and closure transaction. The schema sketch and independent SQLite witnesses cover closure metadata, cancelled rotations, departure receipts, rollback and transaction ordering. The pure closure policy is a reusable design component, not a wired authentication/persistence handler. All private routes remain fail-closed. No Cloudflare deployment or migration is performed.

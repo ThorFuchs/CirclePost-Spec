@@ -14,7 +14,7 @@ A Member authorization key has exactly one of these states:
 - revoked: disabled by Circle leave or an explicit security/lifecycle operation;
 - expired: a pending replacement key whose rotation expired without confirmation.
 
-A Member MUST have exactly one active key while the Circle is active. A Member MUST NOT have more than one pending replacement rotation at a time. KeyIDs are never reused.
+An activated, non-departed Member MUST have exactly one active key while the Circle is active or closed with readable retained history; a departed Member has none. A Member MUST NOT have more than one pending replacement rotation at a time. KeyIDs are never reused.
 
 ## 2. Initial registration
 
@@ -30,7 +30,7 @@ The QR ceremony and roster commitment are specified by the CDA-FP-001 candidate 
 
 ## 3. Two-phase rotation
 
-A normal key rotation replaces the active private key with a newly generated Ed25519 key pair. The old key remains active until the new key proves possession. No period exists in which the Member has no active key.
+A normal key rotation replaces the active private key with a newly generated Ed25519 key pair. Both phases and their idempotent successes require an active Circle; see CDA-CL-001 for closure precedence. The old key remains active until the new key proves possession. No period exists in which the Member has no active key.
 
 ### 3.1 Phase 1 — register replacement public key
 
@@ -95,7 +95,7 @@ This rotation design assumes the current active private key has not been comprom
 
 ## 5. Member leave
 
-When a Member leaves a Circle, the Provider MUST revoke all active, pending, retired and pending-rotation authorization key records for that Member and invalidate any pending rotation. A departed Member MUST NOT regain access by presenting a previously valid key.
+CDA-CL-001 defines Leave and terminal closure. Revoke every key state (including expired and retired) of the departing Member. Cancel every pending rotation at first closure, revoke its pending replacement key, and retain only the other non-departed Members' existing active keys for Head, Fetch and their own Leave. A departed Member MUST NOT regain operational access. The only post-departure proof exception is the exact key that authorized that Member's Leave, for the immutable LeaveReceipt and its strict receipt window; this is not operational authorization. Rotation cancellation is terminal; no rotation is possible after closure.
 
 ## 6. Provider persistence requirements
 
@@ -110,7 +110,7 @@ The Provider MUST persist:
 The Provider MUST NOT persist private key material.
 
 The Provider MUST enforce:
-- one active key per Member;
+- exactly one active key per activated, non-departed Member; zero for departed Members;
 - at most one pending rotation per Member;
 - unique, never-reused keyIDs per membership;
 - atomic old/new key state transition;

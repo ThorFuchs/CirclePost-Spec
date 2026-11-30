@@ -107,7 +107,7 @@ The replay uniqueness scope is (CircleID, MemberID, keyid, nonce). A unique cons
 
 The Provider MUST retain each accepted nonce until the corresponding expires timestamp. It MAY delete the record only after expiry. A request that fails after nonce consumption still consumes the nonce.
 
-A retry after a lost response MUST be signed with a fresh nonce and fresh Signature-Input/Signature values. Append retries MUST reuse the same CDA-Message-ID and exact body bytes so append idempotency returns the original receipt.
+A retry after a lost response MUST be signed with a fresh nonce and fresh Signature-Input/Signature values. Append retries MUST reuse the same CDA-Message-ID and exact body bytes; append idempotency applies only while active and retained. The closure gate takes precedence. Leave retries are bodyless and use the exact departing key under CDA-CL-001's narrowly scoped receipt exception.
 
 ## 10. Provisioning and activation bootstrap
 
@@ -115,7 +115,7 @@ For the initial PUT /v1/circles/{circleID} request, the Provider verifies the cr
 
 All initial roster keys remain pending while the Circle is pending. The initial formation authorization paths are exactly those in CDA-FP-001: creator provisioning/retry, each Member's own activation and formation abort. Existing Circle retries MUST use the stored initial creator key. Terminal receipt/error verification against retained historical keys is restricted to CDA-FP-001 and grants no operational access. When every roster Member has confirmed the exact roster commitment, the Provider MUST atomically activate the Circle and all initial Member keys.
 
-The OI-02 candidate CDA-FP-001 defines these bindings. Its pending/terminal rules supplement this profile without changing Ed25519 signatures, digests, nonce or time parameters. At durable mutation, recheck current authorization and deadline.
+The OI-02 candidate CDA-FP-001 defines these bindings. Its pending/terminal rules and CDA-CL-001's ordinary Leave/closure rules supplement this profile without changing Ed25519 signatures, digests, nonce or time parameters. At durable mutation or read-snapshot selection, recheck current authorization, state and applicable deadline. The only proof against a revoked departure key is exact same-key, same-Member, same-Circle, bodyless POST Leave receipt recovery within its strict window; ordinary authorization is never restored.
 
 ## 11. Error handling
 

@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.5**
+**Draft 0.1.0-draft.6**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -102,10 +102,29 @@ Schema/fixture checks and scaffold route-negative witnesses are not a substitute
 | ID | Test | Expected result |
 |---|---|---|
 | CDA-G035 | Member leaves | Member authorization revoked; Circle closed under fixed-roster profile |
-| CDA-G036 | Remaining Member fetch | Retained history remains readable subject to policy |
+| CDA-G036 | Remaining Member fetch | Retained history and frozen head remain readable with current active key, subject to retention |
 | CDA-G037 | Append after leave | Rejected |
 | CDA-G038 | Leaver cannot fetch after revocation | Denied |
 | CDA-G039 | Local copies | Provider makes no claim to erase already received data |
+
+### CDA-CL-001 closure-specific witnesses
+
+| ID | Test | Expected result |
+|---|---|---|
+| CDA-L001 | Bodyless self-Leave | Only current active key can initiate; exact signed target and Member scope; pending formation uses abort |
+| CDA-L002 | Atomic first closure | Freeze original head/time, revoke all departing keys, cancel all pending rotations, revoke their replacement keys, delete all Circle Push subscriptions and persist one receipt in one transaction |
+| CDA-L003 | Append/Leave race | Append-before-Leave included in frozen head; Leave-before-Append denies even identical Append retry; no sequence after final head |
+| CDA-L004 | Two Leaves | First freezes head/time; second only departs itself; no overwrite of closure facts; last departure leaves no operational keys |
+| CDA-L005 | Read and retirement matrix | Remaining current key: Head/Fetch/own Leave only; retired/revoked/departed keys denied; no rejoin or rotation success |
+| CDA-L006 | Lost response | Fresh exact departing-key proof returns immutable own receipt strictly before departure+86400; no lookup/read/write privileges; wrong key, member, Circle, method, nonce replay and expiry denied |
+| CDA-L007 | Rotation/Leave race | Rotation first: new key required for Leave; closure first: pending replacement revoked/cancelled; no post-close rotation success |
+| CDA-L008 | Read/closure race | Read snapshot and authorization linearize together; in-flight pre-departure response may arrive later; no new departing read snapshot |
+| CDA-L009 | Retention and closure | Floor can advance but head/time cannot; gaps explicit; no reset of accepted retention promise |
+| CDA-L010 | Push suppression | All subscriptions removed, no new dispatch authorization after closure; previously authorized/in-flight native Push may arrive |
+| CDA-L011 | Crash/rollback | Fault injection at each closure mutation rolls back state, departure, keys, rotations, subscriptions and receipt; nonce remains consumed if accepted |
+| CDA-L012 | Terminal client state | Closed is sticky across stale active responses; leave receipt is persistence only; no automatic successor/history copy |
+
+Design policy/SQL witnesses are not a live authenticated Durable Object qualification.
 
 ## CDA-PUSH (optional)
 

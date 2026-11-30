@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.5 |
+| Version | 0.1.0-draft.6 |
 | Status | Working Draft |
 | Date | 2026-11-30 |
 | API namespace | `/v1` |
@@ -159,9 +159,9 @@ A changed participant composition requires a new Circle with a new CircleID and 
 The Provider MUST expose one of:
 - `pending`: formation is incomplete;
 - `active`: members may append and retrieve messages;
-- `closed`: no new messages may be appended.
+- `closed`: terminal; no new messages may be appended and no reactivation is permitted.
 
-A closed Circle resulting from ordinary leave MAY continue to serve retained messages to non-departed Members. Aborted or expired formations have no ordinary log access. CircleStatus distinguishes formationOutcome pending, activated, aborted or expired as specified in CDA-FP-001.
+A Circle closed by ordinary leave MUST continue to serve retained history and its frozen head to remaining non-departed Members with their current active keys, within the retention contract. Only Head, Fetch and a Member's own further Leave are authorized; see [CDA-CL-001](profiles/CDA-CL-001-circle-closure.md). Aborted or expired formations have no ordinary log access. CircleStatus distinguishes formationOutcome pending, activated, aborted or expired as specified in CDA-FP-001.
 
 ## 5. Authentication and authorization
 
@@ -233,13 +233,13 @@ The Provider MUST resolve the verification key only by `(CircleID, MemberID, key
 
 After successful cryptographic and policy verification, the Provider MUST atomically insert the nonce into a replay store whose uniqueness scope is `(CircleID, MemberID, keyid, nonce)`. Only one concurrent request using a given nonce may be accepted. A duplicate MUST be rejected with `401 cda.nonce_replayed`. The replay record MUST be retained through the signature's `expires` time and MAY be deleted only after that time. A nonce is consumed before the protected operation executes; a failed operation does not make the nonce reusable.
 
-A retry after a lost response MUST use a new nonce and a new HTTP signature. For an Append retry, the client MUST reuse the original `CDA-Message-ID` and exact payload bytes. Append idempotency then returns the original receipt without appending a duplicate.
+A retry after a lost response MUST use a new nonce and a new HTTP signature. For an Append retry, the client MUST reuse the original `CDA-Message-ID` and exact payload bytes. While the Circle remains active and the idempotency record is retained, Append idempotency returns the original receipt without appending a duplicate. Closure takes precedence over all Append retries.
 
 ### 5.6 Authorization-key rotation and recovery
 
 The key lifecycle is normative in [CDA-KL-001](profiles/CDA-KL-001-authorization-key-lifecycle.md).
 
-A Member MUST have exactly one active CDA HTTP authorization key per Circle membership. A Member MAY have one pending replacement key during rotation. A pending replacement key MUST be authorized only to confirm its own rotation; it MUST NOT authorize any other CDA operation.
+An activated, non-departed Member MUST have exactly one active CDA HTTP authorization key, including while its closed Circle remains readable. A departed Member has none. Rotation is permitted only while the Circle is active; a Member MAY have one pending replacement key during rotation. A pending replacement key MUST be authorized only to confirm its own rotation; it MUST NOT authorize any other CDA operation.
 
 A rotation is a two-phase operation:
 1. The current active key signs a registration request for a new Circle-local Ed25519 public key.
@@ -251,7 +251,7 @@ The rotation registration and confirmation endpoints are:
 - `PUT /v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}`;
 - `POST /v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm`.
 
-A request signed by the pending new key MUST be accepted only at its matching confirmation endpoint. After successful confirmation, the old key MUST NOT authorize any further operation. Repeating an already completed confirmation with a fresh nonce and the now-active new key MUST return the original confirmed rotation result.
+A request signed by the pending new key MUST be accepted only at its matching confirmation endpoint while the Circle is active. After successful confirmation, the old key MUST NOT authorize any further operation. While the Circle is active, repeating an already completed confirmation with a fresh nonce and the now-active new key MUST return the original confirmed rotation result. Closure cancels all still-pending rotations and disallows further rotation operations (CDA-CL-001).
 
 If the current private key is lost, the Provider MUST NOT provide account-based, email-based or administrative key replacement. The Member MUST establish a new Circle through the QR/out-of-band formation process and a new MLS group. The Provider MUST NOT silently transplant the old Circle roster or log into the new Circle.
 
@@ -287,7 +287,7 @@ The Provider MUST NOT inspect the MLS message body.
 
 #### 6.1.1 Idempotency
 
-If the same authenticated Member retries the same CDA-Message-ID with byte-identical content, the Provider MUST return the original append receipt and MUST NOT append a duplicate.
+While the Circle is active and the idempotency record is retained, if the same authenticated Member retries the same CDA-Message-ID with byte-identical content, the Provider MUST return the original append receipt and MUST NOT append a duplicate. After closure even an otherwise identical retry MUST NOT succeed; an authorized remaining Member receives 410 cda.circle_closed and can reconcile via Pull, subject to retention. No receipt is implied by a failed retry.
 
 If the same Member reuses a CDA-Message-ID with different bytes, the Provider MUST return `409 Conflict` with `cda.message_id_conflict`.
 
@@ -316,9 +316,10 @@ The response MUST include:
 - `nextCursor`;
 - `headAtRead`;
 - `retentionFloorAtRead`;
-- `hasMore`.
+- `hasMore`;
+- `stateAtRead` (active or closed), and `closedAt` (UTC Unix seconds) exactly when stateAtRead is closed.
 
-The Provider MUST take a consistent snapshot of the returned page and its head/floor metadata.
+The Provider MUST take a consistent snapshot of the authorized Member, Circle state, returned page and head/floor metadata. A closed page's headAtRead equals the frozen final head; closedAt is the original closure time. Retention may still advance the floor. A client MUST NOT interpret an earlier active snapshot as reactivation after observing closure.
 
 `nextCursor` is the sequence of the last returned message. If no messages are returned, it equals the requested `after` value.
 
@@ -344,7 +345,8 @@ The response contains:
 - Circle state;
 - current head sequence;
 - current retention floor;
-- minimum retention guarantee.
+- minimum retention guarantee;
+- `closedAt` (UTC Unix seconds), exactly when state is closed. The head of a closed Circle is its immutable final head.
 
 For an empty Circle Log, `head` is `0` and `retentionFloor` is `1`.
 
@@ -376,18 +378,9 @@ A failed or unavailable local bootstrap MUST NOT fall back to CDA. Follow CDA-FP
 
 ### 6.7 Leave and closure
 
-`POST /v1/circles/{circleID}/leave` is an explicit operation by an authenticated Member.
+`POST /v1/circles/{circleID}/leave` is bodyless and signed by the Member's current active authorization key, except for the narrow receipt retry in [CDA-CL-001](profiles/CDA-CL-001-circle-closure.md). It affects only that Member's membership. The first accepted Leave atomically closes the active Circle, freezes its final head, revokes every key of the departing Member, cancels all pending rotations and removes all Circle Push subscriptions. Remaining Members retain their own current active key for read-only access and their own Leave. Further Leaves revoke only their own remaining access, never reopen the Circle or change its original closure time/head. Pending formations instead use formation-abort.
 
-Under the fixed-roster profile, a successful leave:
-- marks the requesting Member as departed;
-- revokes that Member's future Provider access;
-- transitions the Circle to `closed`;
-- prevents further appends;
-- leaves retained history available to remaining authorized Members until normal retention expiry.
-
-The Provider MUST revoke all authorization keys belonging to a Member that leaves. The Provider MUST NOT claim that leave deletes information already retrieved by the departing Member.
-
-Because membership is fixed, remaining Members MUST establish a new Circle to continue communication with a changed roster. The exact atomicity and closure receipt are specified in the implementation profile before V1 finalization (OI-04).
+A 200 LeaveReceipt acknowledges durable departure and closure, not human consent, peer notification or deletion of local copies. Lost responses are recoverable only through a time-limited, fresh, same-key signed receipt retry, without restoring ordinary authorization. No close-by-timeout, administrator removal, rejoin or in-place roster change exists. Continued communication requires a fresh CircleID, MLS group and local trust ceremony. See CDA-CL-001 for the complete operation/authorization matrix, receipt window, atomicity and race semantics (OI-04 candidate).
 
 ## 7. Optional CDA-PUSH module
 
@@ -411,7 +404,7 @@ Other platforms MAY use Pull without Push.
 
 `PUT /v1/circles/{circleID}/push-subscriptions/{subscriptionID}` registers or updates one technical application installation for generic Circle activity notifications.
 
-The request contains platform, native token and a supported notification mode. The registration MUST be authorized by a current Member of that Circle.
+The request contains platform, native token and a supported notification mode. Registration MUST be authorized by a current Member of an active Circle.
 
 A subscription is Circle-scoped and installation-scoped. It is not a global user registration. The same app installation MAY register for multiple Circles; the Provider MUST document that native tokens and subscription metadata may permit cross-Circle correlation.
 
@@ -421,7 +414,7 @@ Token rotation MUST update the existing subscription ID. A stale or invalid nati
 
 `DELETE /v1/circles/{circleID}/push-subscriptions/{subscriptionID}` removes the subscription. It MUST be idempotent.
 
-A Member MAY disable Push independently of Circle membership. Leaving a Circle MUST remove or invalidate the leaving Member's Push subscriptions for that Circle.
+A Member MAY disable Push independently of Circle membership while active. The first Leave MUST remove all Push subscriptions for the Circle atomically. No new dispatch authorization may linearize after closure; previously authorized/in-flight native requests may still arrive. Closed Circles cannot register or unregister Push, and no closure notification is guaranteed.
 
 ### 7.5 Generic wake-up payload
 
@@ -442,7 +435,7 @@ The application MUST identify changed Circles by performing authenticated Pull o
 
 Push is best effort. The Provider MAY coalesce multiple events for one Circle and installation. The Provider MAY omit a Push attempt if the native provider is unavailable or rate-limited.
 
-A failed Push MUST NOT roll back, delay or otherwise affect a successfully committed Circle message.
+A failed Push MUST NOT roll back, delay or otherwise affect a successfully committed Circle message. Dispatch eligibility MUST be checked against current active state before dispatch authorization; queued work not yet authorized is discarded after closure. Pull is authoritative for learning closure.
 
 The Provider MUST NOT claim that APNs or FCM acceptance proves device receipt, display, user attention or application processing.
 

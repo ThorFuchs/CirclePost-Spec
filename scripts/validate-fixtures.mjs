@@ -7,6 +7,7 @@ if (!core?.supportedCoreFeatures?.includes("ordered-log")) failures.push("Core c
 if (core?.push?.supported!==false) failures.push("Core-only fixture must not advertise Push");
 if (push?.push?.supported!==true||!push?.supportedOptionalFeatures?.includes("push")) failures.push("Push fixture must advertise an optional Push capability");
 if (receipt?.sequence!=="42") failures.push("Append receipt sequence must remain a decimal string");
+if (page?.stateAtRead!=="active" || Object.hasOwn(page??{},"closedAt")) failures.push("Active message page must omit closure timestamp");
 if (page?.messages?.length!==2||page?.messages?.[1]?.sequence!=="42"||page?.nextCursor!=="42"||page?.hasMore!==true) failures.push("Message page fixture invalid");
 if (expired?.status!==410||expired?.code!=="cda.cursor_expired") failures.push("Cursor-expired fixture invalid");
 if (wakeup&&Object.keys(wakeup).some(k=>["circleID","memberID","messageID","sender","content","payload"].includes(k))) failures.push("Push fixture leaks protected metadata");

@@ -4,9 +4,9 @@
 
 | ID | Topic | Decision / remaining work | Blocking area |
 |---|---|---|---|
-| OI-02 | Formation and roster binding | CDA-FP-001 draft.2 and CDA-D02 specify a complete baseline candidate. Review of new profile choices, actual MLS/QR and provider implementation qualification pending | Provisioning and activation |
+| OI-02 | Formation and roster binding | CDA-FP-001 draft.3 and CDA-D02 specify a complete baseline candidate. Review of new profile choices, actual MLS/QR and provider implementation qualification pending | Provisioning and activation |
 | OI-03 | Welcome delivery | CDA-D03 candidate excludes provider-assisted bootstrap from V1; contract, negative route and schema witnesses await review/qualification | V1 scope review |
-| OI-04 | Leave/closure | Exact atomicity, credential revocation and read access after one Member leaves | Circle lifecycle |
+| OI-04 | Leave/closure | CDA-CL-001 / CDA-D04 candidate defines terminal first Leave, read-only survivors, further self-departure, receipt recovery and transaction gates; review/qualification pending | Circle lifecycle |
 | OI-05 | Retention and deletion | Minimum retention, backup retention, emergency deletion and legal/security exceptions | Log and privacy |
 | OI-06 | Resource limits | Default roster size, message bytes, page size, pending-circle TTL, rate and storage quotas | Capabilities and abuse controls |
 | OI-07 | Push token protection | At-rest protection, secret rotation, token correlation and provider adapter isolation | CDA-PUSH |
@@ -41,6 +41,10 @@ Cross-platform private-key storage and cryptographic-library qualification remai
 ## OI-03 / OI-11 review candidate
 
 [CDA-D03](decisions/CDA-D03-welcome-bootstrap-boundary.md) proposes excluding the entire provider-assisted initial Welcome/KeyPackage path from V1. Both issues remain review candidates, not sealed decisions. No remote invitation service, mailbox, retention or cursor is needed for the physical formation profile. Actual local artifact transfer, MLS and client verification remain qualification gates; no new wire security primitive is introduced.
+
+## OI-04 review candidate
+
+[CDA-D04](decisions/CDA-D04-circle-leave-and-closure.md) and [CDA-CL-001](profiles/CDA-CL-001-circle-closure.md) record the owner-approved fixed-roster closure principle and proposed precise V1 semantics. The 24-hour receipt window, read-only remaining keys, cancellation of rotations and Push, and no Append receipt retry after closure are candidate decisions; OI-05 retains ownership of log/backup retention and deletion. Actual provider/auth/concurrency and client qualification remain open.
 
 ## Decision discipline
 

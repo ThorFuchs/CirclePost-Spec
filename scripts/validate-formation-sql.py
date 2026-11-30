@@ -10,7 +10,7 @@ db = sqlite3.connect(':memory:')
 db.execute('PRAGMA foreign_keys=ON')
 db.executescript((root / 'providers/cloudflare/schema.sql').read_text())
 tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
-assert tables == {'circle_meta', 'members', 'member_authorization_keys', 'formation_confirmations', 'formation_tombstone', 'authorization_key_rotations', 'request_nonces', 'messages', 'push_subscriptions'}, tables
+assert tables == {'circle_meta', 'members', 'member_authorization_keys', 'formation_confirmations', 'formation_tombstone', 'authorization_key_rotations', 'request_nonces', 'messages', 'push_subscriptions', 'leave_receipts'}, tables
 assert db.execute("SELECT name FROM sqlite_master WHERE lower(name) LIKE '%welcome%'").fetchall() == []
 print('PASS CDA-D03: exact design table inventory; no Welcome storage/index.')
 d = {k: v for k, v in p.items() if k not in ('rosterCommitment', 'formationContextCommitment')}

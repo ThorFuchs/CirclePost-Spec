@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.5",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource."
+    "version": "0.1.0-draft.6",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access."
   },
   "servers": [
     {
@@ -116,7 +116,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "New Circle: verify creator proof against included key. Existing Circle: authenticate only against stored initial creator key; identical canonical body returns current status."
+        "description": "New Circle: verify creator proof against included key. Existing Circle: authenticate only against stored initial creator key; identical canonical body returns current status. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success."
       }
     },
     "/v1/circles/{circleID}/activation": {
@@ -194,7 +194,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Independent initial Member confirmation of locally pinned formation. Distinct MemberIDs only; final confirmation and activation are atomic."
+        "description": "Independent initial Member confirmation of locally pinned formation. Distinct MemberIDs only; final confirmation and activation are atomic. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success."
       }
     },
     "/v1/circles/{circleID}/head": {
@@ -220,10 +220,14 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
-        }
+        },
+        "description": "Current reader only. Closed state returns immutable final head and closedAt; retention floor may advance."
       }
     },
     "/v1/circles/{circleID}/messages": {
@@ -261,7 +265,7 @@
         },
         "responses": {
           "200": {
-            "description": "Identical idempotent retry; original receipt",
+            "description": "Identical idempotent retry while active and retained; original receipt",
             "content": {
               "application/json": {
                 "schema": {
@@ -283,6 +287,12 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
           "409": {
             "$ref": "#/components/responses/Conflict"
           },
@@ -298,7 +308,8 @@
           "503": {
             "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "description": "Active Circle only, including identical idempotent retry. Closure wins over idempotency; an authenticated remaining reader receives 410."
       },
       "get": {
         "operationId": "fetchMessages",
@@ -351,6 +362,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -370,7 +384,8 @@
           "503": {
             "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "description": "Authorized snapshot includes stateAtRead; closed pages carry original closedAt and frozen headAtRead. Retention gaps remain explicit."
       }
     },
     "/v1/circles/{circleID}/leave": {
@@ -384,11 +399,21 @@
         ],
         "responses": {
           "200": {
-            "description": "Member departed and Circle closed",
+            "description": "Durable self-departure; immutable original receipt on eligible same-key retry",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CircleStatus"
+                  "$ref": "#/components/schemas/LeaveReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or body/header shape",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -396,10 +421,20 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "description": "Bodyless self-Leave. First accepted departure atomically closes and freezes the Circle; further current readers may relinquish their own access. Fresh exact departure-key receipt retry only before its strict deadline. No query or request content. See CDA-CL-001."
       }
     },
     "/v1/circles/{circleID}/push-subscriptions/{subscriptionID}": {
@@ -445,10 +480,20 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
           "501": {
             "$ref": "#/components/responses/FeatureUnavailable"
           }
-        }
+        },
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success."
       },
       "delete": {
         "operationId": "unregisterPushSubscription",
@@ -476,10 +521,20 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
           "501": {
             "$ref": "#/components/responses/FeatureUnavailable"
           }
-        }
+        },
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success."
       }
     },
     "/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}": {
@@ -537,13 +592,17 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
           "409": {
             "$ref": "#/components/responses/Conflict"
           },
           "410": {
             "$ref": "#/components/responses/Gone"
           }
-        }
+        },
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success."
       }
     },
     "/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm": {
@@ -584,14 +643,15 @@
           "410": {
             "$ref": "#/components/responses/Gone"
           }
-        }
+        },
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success."
       }
     },
     "/v1/circles/{circleID}/formation-abort": {
       "post": {
         "operationId": "abortCircleFormation",
         "summary": "Abort a pending formation",
-        "description": "Any initial Member may abort the pending Circle. Terminal receipt retry is narrowly scoped to the matching formation and original aborting Member. No ordinary operations are authorized by revoked keys.",
+        "description": "Any initial Member may abort the pending Circle. Terminal receipt retry is narrowly scoped to the matching formation and original aborting Member. No ordinary operations are authorized by revoked keys. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success.",
         "parameters": [
           {
             "$ref": "#/components/parameters/CircleID"
@@ -1291,7 +1351,6 @@
         "properties": {
           "state": {
             "enum": [
-              "pending",
               "active",
               "closed"
             ]
@@ -1307,9 +1366,41 @@
           "minimumRetentionSeconds": {
             "type": "integer",
             "minimum": 0
+          },
+          "closedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Immutable first ordinary closure time; present exactly when closed."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "closed"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "required": [
+                "closedAt"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "closedAt"
+                ]
+              }
+            }
+          }
+        ]
       },
       "AppendReceipt": {
         "type": "object",
@@ -1389,7 +1480,8 @@
           "nextCursor",
           "headAtRead",
           "retentionFloorAtRead",
-          "hasMore"
+          "hasMore",
+          "stateAtRead"
         ],
         "properties": {
           "messages": {
@@ -1412,9 +1504,47 @@
           },
           "hasMore": {
             "type": "boolean"
+          },
+          "stateAtRead": {
+            "enum": [
+              "active",
+              "closed"
+            ]
+          },
+          "closedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Immutable first ordinary closure time; present exactly when closed."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "stateAtRead": {
+                  "const": "closed"
+                }
+              },
+              "required": [
+                "stateAtRead"
+              ]
+            },
+            "then": {
+              "required": [
+                "closedAt"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "closedAt"
+                ]
+              }
+            }
+          }
+        ]
       },
       "PushSubscription": {
         "type": "object",
@@ -1536,6 +1666,62 @@
           }
         },
         "additionalProperties": false
+      },
+      "LeaveReceipt": {
+        "type": "object",
+        "required": [
+          "circleID",
+          "memberID",
+          "state",
+          "closedAt",
+          "finalHead",
+          "departedAt",
+          "receiptExpiresAt"
+        ],
+        "properties": {
+          "circleID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "memberID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "state": {
+            "const": "closed"
+          },
+          "closedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Immutable first closure time, UTC Unix seconds."
+          },
+          "finalHead": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Frozen exact head at first closure, including 0."
+          },
+          "departedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Own committed departure, >= closedAt."
+          },
+          "receiptExpiresAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Exactly departedAt + 86400; strict expiry."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Immutable durable self-departure receipt, not delivery, consent or erasure evidence. Same-key proof exception does not restore access."
       }
     }
   }

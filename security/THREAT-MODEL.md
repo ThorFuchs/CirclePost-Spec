@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.5**
+**Draft 0.1.0-draft.6**
 
 ## 1. Assets
 
@@ -117,3 +117,7 @@ The CDA-FP-001 candidate pins the origin and full roster via direct physical QR 
 ## 9. OI-03 / OI-11 bootstrap boundary (CDA-D03 candidate)
 
 No network bootstrap mailbox, targeted Welcome authorization, invitation lookup, recipient cursor or server-held Welcome/KeyPackage bytes are needed after local readiness. Removing these paths reduces state, metadata, invitation spam, stale artifact and authorization exposure. An unassigned former Welcome route returns a generic 404 before Circle or key lookup, with no side effects. This does not claim protection from malicious clients sending arbitrary bytes as ordinary opaque messages, nor from a malicious provider collecting transport metadata. Local artifact transfer still requires integrity binding, authentic direct QR verification, real MLS validation, secure temporary state and abort/restart handling. The exclusion does not qualify those mechanisms, native devices or the provider as a whole.
+
+## 10. OI-04 ordinary closure (CDA-CL-001 candidate)
+
+Any current Member can terminate active communication for the fixed roster; deliberate availability loss by a malicious/compromised Member is an accepted product trade-off, not an administrative privilege. Closure is a transport state, not an MLS remove Commit or remote erasure. A departing endpoint may retain plaintext, ciphertext or previously obtained keys, and an in-flight authorized response may arrive after revocation. No fresh read snapshot or ordinary operation is authorized after that Member's departure. The exact departure key has only a strict 24-hour immutable-receipt proof exception; no old keys, alternate routes, replay, deadline extension or restored access. Retained active reader keys are not rotatable after closure; key loss/compromise cannot be repaired through the provider. Serialize state/authorization checks with append, read snapshots, rotation, Push dispatch eligibility and Leave. No native notification can be recalled, and the Provider cannot promise that a malicious restore respects closure (OI-12). Clients persist a sticky closed state. No production security claim follows from design witnesses.

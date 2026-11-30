@@ -18,5 +18,6 @@
   "nextCursor": "42",
   "headAtRead": "47",
   "retentionFloorAtRead": "1",
-  "hasMore": true
+  "hasMore": true,
+  "stateAtRead": "active"
 }

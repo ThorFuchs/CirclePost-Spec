@@ -20,3 +20,7 @@ Run python3 scripts/validate-formation-sql.py for the in-memory SQLite design-sc
 ## Bootstrap exclusion candidate
 
 The capability fixtures explicitly decline Welcome delivery. Run npm run validate:welcome-exclusion on Node 22 to check the API and fixture boundary and exercise the real fail-closed Worker handler against the old route with a tripwire environment. The SQLite formation witness also checks the exact design-table set. These are local scaffold/contract witnesses, not a deployed Worker, real MLS or a full provider conformance result.
+
+## Closure candidate
+
+CDA-CL-001 fixtures illustrate the original closure, a later self-departure and closed log snapshots. Run npm run validate:closure and python3 scripts/validate-closure-sql.py. The policy/signature and SQLite transaction witnesses are design qualification, not a deployed authenticated Provider or real MLS implementation.

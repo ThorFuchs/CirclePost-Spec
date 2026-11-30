@@ -1,6 +1,6 @@
 # CDA Error Code Catalogue
 
-**Draft 0.1.0-draft.5 · Stable machine-readable Problem Details codes**
+**Draft 0.1.0-draft.6 · Stable machine-readable Problem Details codes**
 
 All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
 
@@ -15,7 +15,7 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 401 | cda.authorization_key_unknown | keyID does not resolve in this Circle membership | Reconcile local roster and key registration |
 | 403 | cda.authorization_key_inactive | The resolved authorization key is not active | Complete the approved rotation/recovery process |
 | 403 | cda.member_not_authorized | Authenticated Member is not allowed to perform this operation | Do not retry without a valid authorization change |
-| 404 | cda.resource_not_found | Circle or resource is unknown, intentionally undiscoverable, or the former Welcome route is unassigned in V1 | Treat as unavailable; never fall back to provider-assisted bootstrap |
+| 404 | cda.resource_not_found | Circle or resource is unknown, intentionally undiscoverable, or the former Welcome route is unassigned in V1 | Treat as unavailable; never fall back to provider-assisted bootstrap; a lost Leave response alone does not establish departure |
 | 409 | cda.circle_conflict | CircleID already exists with different provisioning content | Do not overwrite; create/reconcile another CircleID |
 | 409 | cda.roster_commitment_conflict | Member confirmed a different roster commitment | Stop activation and restart formation review |
 | 409 | cda.message_id_conflict | Same sender-scoped MessageID was reused with different bytes | Generate a new MessageID only for a genuinely new message |
@@ -26,7 +26,7 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 410 | cda.formation_aborted | Matching formation terminated by abort | Discard attempt; new Circle only |
 | 410 | cda.formation_expired | Signed formation deadline reached | Discard attempt; new Circle only |
 | 410 | cda.cursor_expired | Requested log range is no longer retained | Treat history as incomplete; do not silently continue MLS state |
-| 410 | cda.circle_closed | Circle is closed for append | Establish a successor Circle if communication should continue |
+| 410 | cda.circle_closed | Authenticated remaining reader requested an operation disallowed after ordinary closure, including Append/rotation retry | Stop write/rotation/Push retries; reconcile retained history via Pull or form a new Circle |
 | 413 | cda.payload_too_large | Message exceeds advertised maximum | Reduce payload or use another qualified transfer mechanism |
 | 415 | cda.unsupported_media_type | Content-Type is unsupported | Use the media type defined by CDA |
 | 422 | cda.semantic_error | Request shape is valid but violates a protocol invariant | Correct semantic content; do not retry unchanged |

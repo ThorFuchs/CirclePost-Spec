@@ -23,6 +23,16 @@ CREATE TABLE IF NOT EXISTS circle_meta (
   head_sequence TEXT NOT NULL DEFAULT '0',
   retention_floor TEXT NOT NULL DEFAULT '1',
   created_at TEXT NOT NULL,
+  closed_at INTEGER,
+  final_head TEXT,
+  CHECK (
+    (circle_state='closed' AND formation_outcome='activated'
+     AND closed_at IS NOT NULL AND closed_at BETWEEN 0 AND 9007199254740991
+     AND final_head IS NOT NULL AND final_head=head_sequence
+     AND (final_head='0' OR (substr(final_head,1,1) BETWEEN '1' AND '9' AND final_head NOT GLOB '*[^0-9]*')))
+    OR
+    (NOT (circle_state='closed' AND formation_outcome='activated') AND closed_at IS NULL AND final_head IS NULL)
+  ),
   CHECK ((circle_state = 'pending' AND formation_outcome = 'pending') OR (circle_state = 'active' AND formation_outcome = 'activated') OR (circle_state = 'closed' AND formation_outcome IN ('activated','aborted','expired')))
 );
 
@@ -71,7 +81,7 @@ CREATE TABLE IF NOT EXISTS authorization_key_rotations (
   member_id TEXT NOT NULL,
   new_key_id TEXT NOT NULL,
   old_key_id TEXT NOT NULL,
-  rotation_state TEXT NOT NULL CHECK (rotation_state IN ('pending', 'confirmed', 'expired')),
+  rotation_state TEXT NOT NULL CHECK (rotation_state IN ('pending', 'confirmed', 'expired', 'cancelled')),
   created_at TEXT NOT NULL,
   expires_at TEXT NOT NULL,
   confirmed_at TEXT,
@@ -82,6 +92,18 @@ CREATE TABLE IF NOT EXISTS authorization_key_rotations (
 
 CREATE UNIQUE INDEX IF NOT EXISTS one_pending_authorization_key_rotation_per_member
   ON authorization_key_rotations(member_id) WHERE rotation_state = 'pending';
+
+-- Ordinary Leave receipt: one per departed Member, exact authorizing key.
+-- Immutable Circle closure metadata plus this row reconstructs the exact receipt.
+-- Verification metadata is retained through the strict window; receipt rows may
+-- be pruned later, but never restore access or allow CircleID reuse.
+CREATE TABLE IF NOT EXISTS leave_receipts (
+  member_id TEXT PRIMARY KEY,
+  authorizing_key_id TEXT NOT NULL,
+  departed_at INTEGER NOT NULL CHECK (departed_at BETWEEN 0 AND 9007199254654591),
+  receipt_expires_at INTEGER NOT NULL CHECK (receipt_expires_at=departed_at+86400),
+  FOREIGN KEY (member_id, authorizing_key_id) REFERENCES member_authorization_keys(member_id, key_id)
+);
 
 CREATE TABLE IF NOT EXISTS request_nonces (
   member_id TEXT NOT NULL,
@@ -118,3 +140,34 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   UNIQUE (member_id, subscription_id),
   FOREIGN KEY (member_id) REFERENCES members(member_id)
 );
+
+-- Structural backstops only; transactional policy and proof verification are
+-- still required by CDA-CL-001. Retention may delete messages/advance floor.
+CREATE TRIGGER IF NOT EXISTS terminal_circle_immutable
+BEFORE UPDATE ON circle_meta
+WHEN OLD.circle_state='closed' AND (
+  NEW.circle_state IS NOT OLD.circle_state OR
+  NEW.formation_outcome IS NOT OLD.formation_outcome OR
+  NEW.head_sequence IS NOT OLD.head_sequence OR
+  NEW.closed_at IS NOT OLD.closed_at OR NEW.final_head IS NOT OLD.final_head OR
+  NEW.circle_id IS NOT OLD.circle_id OR NEW.formation_id IS NOT OLD.formation_id OR
+  NEW.roster_commitment IS NOT OLD.roster_commitment OR
+  NEW.formation_context_commitment IS NOT OLD.formation_context_commitment OR
+  NEW.formation_descriptor_jcs IS NOT OLD.formation_descriptor_jcs
+)
+BEGIN
+  SELECT RAISE(ABORT, 'terminal Circle facts are immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS append_requires_active_circle
+BEFORE INSERT ON messages
+WHEN (SELECT circle_state FROM circle_meta WHERE singleton=1) IS NOT 'active'
+BEGIN
+  SELECT RAISE(ABORT, 'append requires active Circle');
+END;
+
+CREATE TRIGGER IF NOT EXISTS leave_receipt_immutable
+BEFORE UPDATE ON leave_receipts
+BEGIN
+  SELECT RAISE(ABORT, 'leave receipt is immutable');
+END;
