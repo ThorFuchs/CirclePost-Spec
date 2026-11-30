@@ -1,0 +1,46 @@
+import { CircleDurableObject } from "./circle-object";
+
+export { CircleDurableObject };
+
+export interface Env {
+  CIRCLES: DurableObjectNamespace;
+}
+
+function problem(status: number, code: string, title: string): Response {
+  return new Response(
+    JSON.stringify({
+      type: "about:blank",
+      title,
+      status,
+      code,
+    }),
+    {
+      status,
+      headers: { "content-type": "application/problem+json" },
+    },
+  );
+}
+
+export default {
+  async fetch(request: Request, _env: Env): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (request.method === "GET" && url.pathname === "/healthz") {
+      return Response.json({
+        service: "Circle Delivery API",
+        implementation: "Cloudflare reference scaffold",
+        status: "not-conformant",
+      });
+    }
+
+    if (url.pathname === "/v1" || url.pathname.startsWith("/v1/")) {
+      return problem(
+        501,
+        "cda.reference_provider_incomplete",
+        "CDA provider operations are not implemented; this scaffold fails closed.",
+      );
+    }
+
+    return problem(404, "cda.route_not_found", "Route not found.");
+  },
+};

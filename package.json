@@ -1,0 +1,11 @@
+{
+  "name": "circle-delivery-api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "validate:openapi": "node scripts/validate-openapi.mjs",
+    "validate:fixtures": "node scripts/validate-fixtures.mjs",
+    "validate": "npm run validate:openapi && npm run validate:fixtures"
+  }
+}

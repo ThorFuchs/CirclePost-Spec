@@ -1,1 +1,41 @@
-# Circle-Delivery-API
+# Circle Delivery API (CDA)
+
+**A REST protocol and reference provider for private, end-to-end encrypted Communication Circles.**
+
+| Item | Current value |
+|---|---|
+| Specification | CDA |
+| Draft | 0.1.0-draft.1 |
+| API namespace | `/v1` |
+| Status | Working Draft; not an approved standard |
+| Reference provider | CircleCloudflare |
+| Security protocol | MLS, RFC 9420; architecture, RFC 9750 |
+| Optional module | CDA-PUSH, same API and version namespace |
+
+CDA defines a minimal server-side delivery contract for small, explicitly formed Circles. A Circle is the routing and authorization boundary. Its members maintain independent local application state. The provider stores and orders opaque MLS messages; it does not own application meaning or MLS secrets.
+
+## Start here
+
+- [Normative specification — CDA-0001](specification/CDA-0001-circle-delivery-api.md)
+- [OpenAPI 3.1 document](specification/openapi/cda-v1.json)
+- [Provider conformance catalogue](protocol/PROVIDER-CONFORMANCE.md)
+- [Wire fixtures](protocol/fixtures/)
+- [Threat model](security/THREAT-MODEL.md)
+- [Cloudflare reference-provider scaffold](providers/cloudflare/README.md)
+- [Open issues and decision register](specification/OPEN-ISSUES.md)
+
+## Architecture in one sentence
+
+**One endpoint, one versioned delivery protocol, one persistent ordered Circle log, optional content-free Push, no global user identity, and no server-side domain state.**
+
+## What CDA is — and is not
+
+CDA is a Delivery Service contract aligned with MLS RFC 9420 / RFC 9750. It is not an MLS implementation, an account system, a chat application, a social graph, a shared database, or an application-domain protocol.
+
+Core Pull delivery is mandatory. CDA-PUSH is an optional extension in the same `/v1` namespace. A provider without Push can be fully Core-conformant.
+
+## Repository status
+
+This repository is the normative home for the CDA specification and its provider reference implementation. The current branch is an initial specification draft and fail-closed Cloudflare scaffold. It is not yet a conforming or production-ready provider. Authentication proof format, formation binding, Welcome semantics, retention defaults, resource limits and cryptographic deployment details remain explicitly open.
+
+The existing Apache-2.0 LICENSE is retained. Third-party dependencies and cryptographic libraries require separate license and security review.

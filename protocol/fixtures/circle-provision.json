@@ -1,0 +1,19 @@
+{
+  "rosterCommitment": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "roster": [
+    {
+      "memberID": "member-a",
+      "authorizationCredential": {
+        "format": "draft-public-credential",
+        "publicMaterial": "AQIDBA"
+      }
+    },
+    {
+      "memberID": "member-b",
+      "authorizationCredential": {
+        "format": "draft-public-credential",
+        "publicMaterial": "BQYHCA"
+      }
+    }
+  ]
+}

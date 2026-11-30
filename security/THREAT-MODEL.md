@@ -1,0 +1,110 @@
+# CDA Threat Model
+
+**Draft 0.1.0-draft.1**
+
+## 1. Assets
+
+- MLS-protected application message bytes.
+- Circle-scoped membership and authorization credentials.
+- Circle roster and formation commitment.
+- Message ordering and retention metadata.
+- Push tokens and subscriptions.
+- Local MLS state and client cursors (owned by clients, outside Provider control).
+- Provider availability and integrity of the persistent log.
+
+## 2. Trust boundaries
+
+1. Client ↔ Provider HTTPS connection.
+2. Provider ↔ APNs/FCM.
+3. Member ↔ Member physical/out-of-band formation.
+4. Provider storage and backups.
+5. Application payload semantics inside MLS encryption.
+
+The Provider is not trusted with application plaintext or MLS group secrets. The Provider is trusted to enforce its declared routing and persistence behavior, but clients MUST detect observable gaps and MUST validate MLS messages themselves.
+
+## 3. Adversaries and failure sources
+
+- Network attacker attempting interception, replay or modification.
+- Unauthenticated caller attempting Circle enumeration or resource exhaustion.
+- Authenticated but unauthorized Member attempting cross-Circle access.
+- Malicious or compromised Provider attempting message deletion, reordering, substitution or metadata correlation.
+- Compromised client endpoint or stolen device.
+- Malicious Circle participant sending oversized or malformed MLS messages.
+- Push provider or notification observer collecting tokens, timing and generic events.
+- Provider outage, delayed delivery, duplicate requests, lost responses and retention gaps.
+- Backup restoration or operational error causing rollback or inconsistent log state.
+
+## 4. Security objectives
+
+- Application message confidentiality from the Delivery Provider.
+- MLS sender authentication and message integrity as provided by MLS.
+- Circle-scoped authorization for every private operation.
+- No cross-Circle access by credentials or identifiers.
+- Durable append before successful receipt.
+- Stable, common append order.
+- Explicit detection of missing retained history.
+- Push payload minimization.
+- No false claim of human delivery, reading or acceptance.
+- Bounded resource consumption.
+
+## 5. Required mitigations
+
+### 5.1 Confidentiality
+
+The Provider MUST store opaque MLS message bytes without decryption. TLS protects transport to the Provider; MLS protects application content end to end. These are separate protections.
+
+### 5.2 Authorization
+
+CircleID MUST NOT authorize access. Every private operation requires a Circle-scoped Member proof. The exact authentication profile is open (OI-01); until resolved, private operations MUST fail closed.
+
+### 5.3 Integrity and ordering
+
+The Provider MUST persist exact bytes and assign a unique sequence atomically. Clients SHOULD retain append receipts and compare fetched sequence/digest data. A malicious Provider can still equivocate or withhold data; stronger transparency proofs or cross-member log consistency proofs are not part of this draft and remain a possible future profile.
+
+### 5.4 Replay and idempotency
+
+Requests require freshness and replay protection in the authentication profile. Append idempotency is scoped by CircleID, MemberID and CDA-Message-ID. Duplicate transport delivery MUST NOT create duplicate semantic integration.
+
+### 5.5 Retention gaps
+
+A Provider MUST report retention floor and MUST return an explicit cursor-expired error when a requested range is missing. Clients MUST NOT silently continue an MLS state if a required Commit may have been lost.
+
+### 5.6 Push privacy
+
+Push payloads MUST be generic and MUST NOT include CircleID or application content. Push tokens are sensitive metadata. The Provider and native Push services may correlate device activity and subscription timing; CDA does not promise metadata anonymity.
+
+### 5.7 Resource exhaustion
+
+Providers MUST enforce body-size, roster-size, page-size, rate and retained-storage limits. Capability discovery MUST publish relevant limits. Limits MUST NOT cause silent payload truncation.
+
+### 5.8 Endpoint compromise
+
+MLS cannot protect information after it is decrypted on a compromised endpoint. A former Member may retain previously received plaintext, screenshots, files or ciphertext. Circle closure does not remotely erase local copies.
+
+### 5.9 Provider rollback and equivocation
+
+A SQLite transaction can provide local atomicity but does not by itself provide cryptographic proof against a malicious Provider or restore rollback. Clients should persist local cursors and MLS state safely. A transparency or consistency-proof extension is a future consideration, not a V1 claim.
+
+## 6. Out of scope
+
+- End-user identity verification beyond the Circle formation process.
+- Medical or professional authority.
+- Application-domain authorization.
+- Message content moderation or semantic inspection.
+- Guaranteed real-time delivery.
+- Guaranteed Push display.
+- Remote deletion of previously received data.
+- Global anonymity against the Provider or platform Push services.
+- Multi-device synchronization within one Member identity.
+
+## 7. Security review gates
+
+Before production:
+1. Resolve OI-01 and OI-02.
+2. Review exact MLS library and supported version/ciphersuite.
+3. Review key lifecycle, local persistence and crash recovery.
+4. Review provider authorization and replay protection.
+5. Review Cloudflare storage, backups, logs, retention and secrets.
+6. Review APNs/FCM token handling.
+7. Run negative and cross-platform conformance tests.
+8. Obtain independent cryptographic/security review.

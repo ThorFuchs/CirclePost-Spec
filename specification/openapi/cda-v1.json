@@ -1,0 +1,1204 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Circle Delivery API",
+    "version": "0.1.0-draft.1",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001."
+  },
+  "servers": [
+    {
+      "url": "https://provider.example",
+      "description": "Example only; configure the selected provider origin."
+    }
+  ],
+  "security": [
+    {
+      "CDA-Member-ID": [],
+      "CDA-Authorization": []
+    }
+  ],
+  "paths": {
+    "/v1/capabilities": {
+      "get": {
+        "operationId": "getCapabilities",
+        "summary": "Discover provider capabilities",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Capabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capabilities"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/circles/{circleID}": {
+      "put": {
+        "operationId": "provisionCircle",
+        "summary": "Provision a pending Circle",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CircleProvision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Identical pending Circle already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircleStatus"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Circle provisioned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircleStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          }
+        }
+      }
+    },
+    "/v1/circles/{circleID}/activation": {
+      "post": {
+        "operationId": "confirmCircleActivation",
+        "summary": "Confirm the exact initial roster commitment",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivationConfirmation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Circle is active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircleStatus"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Confirmation recorded; other Members have not yet confirmed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircleStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/v1/circles/{circleID}/head": {
+      "get": {
+        "operationId": "getCircleHead",
+        "summary": "Get current log head and retention floor",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Circle log head",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogHead"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/circles/{circleID}/messages": {
+      "post": {
+        "operationId": "appendMessage",
+        "summary": "Append one opaque MLS message",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "CDA-Message-ID",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Identical idempotent retry; original receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppendReceipt"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Message durably appended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppendReceipt"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "get": {
+        "operationId": "fetchMessages",
+        "summary": "Fetch a non-destructive ordered log page",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": true,
+            "description": "Exclusive cursor; initial cursor is 0.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ordered message page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid cursor",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "410": {
+            "description": "Requested history is no longer retained",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorExpiredProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/circles/{circleID}/welcomes": {
+      "post": {
+        "operationId": "appendWelcome",
+        "summary": "Store an opaque Welcome for one roster Member",
+        "x-cda-optional-capability": "welcome-delivery",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WelcomeEnvelope"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Targeted Welcome stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WelcomeReceipt"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "501": {
+            "$ref": "#/components/responses/FeatureUnavailable"
+          }
+        }
+      },
+      "get": {
+        "operationId": "fetchWelcomes",
+        "summary": "Fetch Welcome messages addressed to the authenticated Member",
+        "x-cda-optional-capability": "welcome-delivery",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recipient-scoped Welcome page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WelcomePage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "501": {
+            "$ref": "#/components/responses/FeatureUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/circles/{circleID}/leave": {
+      "post": {
+        "operationId": "leaveCircle",
+        "summary": "Leave and close the fixed-roster Circle",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Member departed and Circle closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircleStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/circles/{circleID}/push-subscriptions/{subscriptionID}": {
+      "put": {
+        "operationId": "registerPushSubscription",
+        "summary": "Register or rotate a Circle-scoped native Push destination",
+        "x-cda-optional-capability": "push",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "subscriptionID",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscription"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Subscription registered or updated"
+          },
+          "201": {
+            "description": "Subscription created"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "501": {
+            "$ref": "#/components/responses/FeatureUnavailable"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unregisterPushSubscription",
+        "summary": "Remove a Circle-scoped Push destination",
+        "x-cda-optional-capability": "push",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "subscriptionID",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Subscription removed or already absent"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "501": {
+            "$ref": "#/components/responses/FeatureUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "CDA-Member-ID": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "CDA-Member-ID",
+        "description": "Circle-scoped MemberID; not a global identity or credential."
+      },
+      "CDA-Authorization": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "CDA-Authorization",
+        "description": "Circle-scoped endpoint request proof. Exact proof format is open issue OI-01."
+      }
+    },
+    "parameters": {
+      "CircleID": {
+        "name": "circleID",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Missing or invalid endpoint proof",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Authenticated endpoint is not permitted",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Unknown or undiscoverable resource",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Identifier, roster or idempotency conflict",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Gone": {
+        "description": "Closed resource or unavailable history",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "Payload exceeds advertised maximum",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Rate limit exceeded",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Provider temporarily unavailable",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "FeatureUnavailable": {
+        "description": "Optional capability is not supported",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "code": {
+            "type": "string"
+          },
+          "requestID": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "CursorExpiredProblem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Problem"
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestedCursor",
+              "retentionFloor",
+              "head"
+            ],
+            "properties": {
+              "code": {
+                "const": "cda.cursor_expired"
+              },
+              "requestedCursor": {
+                "type": "string"
+              },
+              "retentionFloor": {
+                "type": "string"
+              },
+              "head": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "Capabilities": {
+        "type": "object",
+        "required": [
+          "protocol",
+          "version",
+          "requiredFeatures",
+          "optionalFeatures",
+          "limits",
+          "retention"
+        ],
+        "properties": {
+          "protocol": {
+            "const": "CDA"
+          },
+          "version": {
+            "type": "string"
+          },
+          "requiredFeatures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "optionalFeatures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limits": {
+            "type": "object",
+            "required": [
+              "maxMembers",
+              "maxMessageBytes",
+              "maxPageSize"
+            ],
+            "properties": {
+              "maxMembers": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "maxMessageBytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxPageSize": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minimumRetentionSeconds": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": true
+          },
+          "retention": {
+            "type": "object",
+            "required": [
+              "policy",
+              "minimumSeconds"
+            ],
+            "properties": {
+              "policy": {
+                "enum": [
+                  "time-based",
+                  "capacity-based",
+                  "hybrid"
+                ]
+              },
+              "minimumSeconds": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "welcomeDelivery": {
+            "type": "object",
+            "required": [
+              "supported"
+            ],
+            "properties": {
+              "supported": {
+                "type": "boolean"
+              },
+              "minimumRetentionSeconds": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": true
+          },
+          "push": {
+            "type": "object",
+            "required": [
+              "supported"
+            ],
+            "properties": {
+              "supported": {
+                "type": "boolean"
+              },
+              "platforms": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "apns",
+                    "fcm"
+                  ]
+                }
+              },
+              "modes": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "generic-alert",
+                    "background-wakeup"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": true
+      },
+      "MemberCredential": {
+        "type": "object",
+        "required": [
+          "format",
+          "publicMaterial"
+        ],
+        "properties": {
+          "format": {
+            "type": "string"
+          },
+          "publicMaterial": {
+            "type": "string",
+            "contentEncoding": "base64url"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CircleProvision": {
+        "type": "object",
+        "required": [
+          "rosterCommitment",
+          "roster"
+        ],
+        "properties": {
+          "rosterCommitment": {
+            "type": "string",
+            "contentEncoding": "base64url"
+          },
+          "roster": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": [
+                "memberID",
+                "authorizationCredential"
+              ],
+              "properties": {
+                "memberID": {
+                  "type": "string"
+                },
+                "authorizationCredential": {
+                  "$ref": "#/components/schemas/MemberCredential"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActivationConfirmation": {
+        "type": "object",
+        "required": [
+          "rosterCommitment"
+        ],
+        "properties": {
+          "rosterCommitment": {
+            "type": "string",
+            "contentEncoding": "base64url"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CircleStatus": {
+        "type": "object",
+        "required": [
+          "circleID",
+          "state",
+          "rosterCommitment",
+          "rosterSize",
+          "confirmationsReceived"
+        ],
+        "properties": {
+          "circleID": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "active",
+              "closed"
+            ]
+          },
+          "rosterCommitment": {
+            "type": "string"
+          },
+          "rosterSize": {
+            "type": "integer"
+          },
+          "confirmationsReceived": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LogHead": {
+        "type": "object",
+        "required": [
+          "state",
+          "head",
+          "retentionFloor",
+          "minimumRetentionSeconds"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "pending",
+              "active",
+              "closed"
+            ]
+          },
+          "head": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "retentionFloor": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "minimumRetentionSeconds": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "AppendReceipt": {
+        "type": "object",
+        "required": [
+          "messageID",
+          "sequence",
+          "payloadDigest",
+          "storedAt"
+        ],
+        "properties": {
+          "messageID": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "payloadDigest": {
+            "type": "object",
+            "required": [
+              "algorithm",
+              "value"
+            ],
+            "properties": {
+              "algorithm": {
+                "const": "sha-256"
+              },
+              "value": {
+                "type": "string",
+                "contentEncoding": "base64url"
+              }
+            },
+            "additionalProperties": false
+          },
+          "storedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LogMessage": {
+        "type": "object",
+        "required": [
+          "messageID",
+          "senderMemberID",
+          "sequence",
+          "storedAt",
+          "payload"
+        ],
+        "properties": {
+          "messageID": {
+            "type": "string"
+          },
+          "senderMemberID": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "storedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "type": "string",
+            "contentEncoding": "base64url"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MessagePage": {
+        "type": "object",
+        "required": [
+          "messages",
+          "nextCursor",
+          "headAtRead",
+          "retentionFloorAtRead",
+          "hasMore"
+        ],
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogMessage"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "headAtRead": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "retentionFloorAtRead": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WelcomeEnvelope": {
+        "type": "object",
+        "required": [
+          "welcomeID",
+          "recipientMemberID",
+          "payload"
+        ],
+        "properties": {
+          "welcomeID": {
+            "type": "string"
+          },
+          "recipientMemberID": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string",
+            "contentEncoding": "base64url"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WelcomeReceipt": {
+        "type": "object",
+        "required": [
+          "welcomeID",
+          "recipientMemberID",
+          "sequence",
+          "storedAt"
+        ],
+        "properties": {
+          "welcomeID": {
+            "type": "string"
+          },
+          "recipientMemberID": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "string"
+          },
+          "storedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WelcomeMessage": {
+        "type": "object",
+        "required": [
+          "welcomeID",
+          "senderMemberID",
+          "sequence",
+          "storedAt",
+          "payload"
+        ],
+        "properties": {
+          "welcomeID": {
+            "type": "string"
+          },
+          "senderMemberID": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "string"
+          },
+          "storedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "type": "string",
+            "contentEncoding": "base64url"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WelcomePage": {
+        "type": "object",
+        "required": [
+          "welcomes",
+          "nextCursor",
+          "headAtRead",
+          "retentionFloorAtRead",
+          "hasMore"
+        ],
+        "properties": {
+          "welcomes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WelcomeMessage"
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "headAtRead": {
+            "type": "string"
+          },
+          "retentionFloorAtRead": {
+            "type": "string"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PushSubscription": {
+        "type": "object",
+        "required": [
+          "platform",
+          "token",
+          "mode"
+        ],
+        "properties": {
+          "platform": {
+            "enum": [
+              "apns",
+              "fcm"
+            ]
+          },
+          "token": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "generic-alert",
+              "background-wakeup"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
