@@ -28,6 +28,16 @@ When documents disagree, do not silently infer precedence. Record the inconsiste
 9. Never advertise conformance for unimplemented behavior.
 10. Never deploy resources, create provider credentials or claim production/security qualification without explicit authorization and evidence.
 
+## Accepted authentication architecture
+
+- Each Circle membership uses a dedicated Ed25519 HTTP authorization key pair.
+- The private key remains on the client; the Provider stores only the Circle-local public verification key.
+- The CDA key MUST be separate from the MLS credential signing key.
+- No global PKI, public-key directory, user account or cross-Circle key identity is introduced.
+- Use RFC 9421 HTTP Message Signatures and RFC 9530 Content-Digest. Ed25519 is pinned by the CDA profile and key record; do not use runtime algorithm negotiation or the RFC 9421 `alg` parameter.
+- QR/out-of-band pairing binds the MemberID to the public key. The exact transcript and roster commitment remain OI-02.
+- OI-01 remains open for signature wire details, nonce/time windows, keyID/rotation/recovery and platform key custody.
+
 ## Engineering discipline
 
 - Keep normative requirements separate from Cloudflare implementation details.
@@ -42,4 +52,4 @@ When documents disagree, do not silently infer precedence. Record the inconsiste
 
 ## Scope discipline
 
-The current draft intentionally leaves authentication proof format, Circle formation/roster binding, Welcome lifecycle, retention defaults, resource limits and exact provider credential storage open. Do not fill these gaps by guesswork. Resolve them through explicit decision records.
+The accepted Ed25519 authentication architecture is not to be reopened as an HMAC/bearer choice. The remaining OI-01 wire-profile and key-lifecycle details, OI-02 QR formation/roster binding, Welcome lifecycle, retention defaults and resource limits remain open. Do not fill these gaps by guesswork. Do not fill these gaps by guesswork. Resolve them through explicit decision records.

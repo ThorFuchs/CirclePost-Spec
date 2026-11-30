@@ -37,7 +37,7 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **
 - **Member:** A cryptographically authenticated application endpoint within one Circle.
 - **MemberID:** An opaque identifier scoped to exactly one Circle. It is not a global person or account identifier.
 - **CircleID:** An opaque identifier for a Circle. It is an address, not an authorization credential.
-- **Endpoint credential:** Circle-scoped material used by the Provider to authenticate and authorize one Member's HTTP requests. It is distinct from MLS credentials and MLS private keys.
+- **HTTP Authorization Key:** A dedicated Ed25519 key pair for one Member's CDA HTTP requests. Its private key remains on that endpoint; its public verification key is registered only in the corresponding Circle roster. It is distinct from MLS credentials and MLS private keys.
 - **MLS message:** A protocol message protected according to MLS RFC 9420. CDA does not define or modify its cryptographic content.
 - **Circle Log:** The persistent, ordered sequence of appended MLS messages for a Circle.
 - **Sequence:** A monotonically increasing, Circle-local position assigned by the Provider when a message is committed to the log.
@@ -73,7 +73,7 @@ CDA separates three responsibilities:
 The Provider acts as an MLS Delivery Service as described by RFC 9750.
 
 The Provider MUST NOT:
-- possess MLS group secrets or client private keys;
+- possess MLS group secrets, MLS client private keys or CDA HTTP authorization private keys;
 - decrypt or inspect MLS application messages;
 - alter, normalize, re-encode or re-sign opaque MLS payload bytes;
 - make MLS epoch or cryptographic validity decisions;
@@ -546,8 +546,6 @@ In particular:
 - RFC 9421, *HTTP Message Signatures*.
 - RFC 9530, *Digest Fields*.
 - RFC 8032, *Edwards-Curve Digital Signature Algorithm (EdDSA)*.
-- RFC 9421, *HTTP Message Signatures* (candidate for OI-01).
-- RFC 9530, *Digest Fields* (candidate for OI-01).
 - Apple, *User Notifications and APNs*.
 - Google, *Firebase Cloud Messaging*.
 - Cloudflare, *Durable Objects and SQLite storage*.

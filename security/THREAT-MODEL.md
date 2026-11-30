@@ -1,11 +1,12 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.1**
+**Draft 0.1.0-draft.2**
 
 ## 1. Assets
 
 - MLS-protected application message bytes.
 - Circle-scoped membership and authorization credentials.
+- Circle-local Ed25519 public verification keys and client-held private HTTP authorization keys.
 - Circle roster and formation commitment.
 - Message ordering and retention metadata.
 - Push tokens and subscriptions.
@@ -55,7 +56,7 @@ The Provider MUST store opaque MLS message bytes without decryption. TLS protect
 
 ### 5.2 Authorization
 
-CircleID MUST NOT authorize access. Every private operation requires a Circle-scoped Member proof. The exact authentication profile is open (OI-01); until resolved, private operations MUST fail closed.
+CircleID MUST NOT authorize access. Every private operation requires an RFC 9421 Ed25519 signature using a dedicated key pair for that Circle membership. The Provider stores only the public key in the Circle-local roster. The private key remains on the endpoint and is separate from MLS signing keys. No global PKI or public-key directory exists. OI-01 still blocks private routes until the remaining signature wire and key-lifecycle details are finalized.
 
 ### 5.3 Integrity and ordering
 

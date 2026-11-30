@@ -1,11 +1,11 @@
 # CDA-01A — HTTP Endpoint Authentication Design Study
 
-**Status:** Architecture study / proposal; non-normative  
+**Status:** Architecture study; Ed25519 direction accepted, wire profile still open; non-normative  
 **Related issue:** OI-01  
 **Related specification:** CDA-0001, Sections 1.1, 2, 4 and 5  
 **Date:** 2026-11-30
 
-> This note evaluates authentication mechanisms for CDA's HTTP Delivery Provider. It does not resolve OI-01 and MUST NOT be treated as an approved wire profile. The recommendation below is a candidate for explicit review.
+> The user-approved architecture decision is to use a dedicated Ed25519 HTTP authorization key pair per Circle membership, locally trusted through QR/out-of-band pairing. This note records the decision and the remaining implementation questions. It is not itself the final wire profile.
 
 ## 1. Problem statement
 
@@ -84,7 +84,7 @@ A single shared Circle-wide HMAC secret MUST NOT be used for all members: any me
 
 If HMAC is selected, the secret must be unique per CircleID, MemberID and keyID, and separate from all MLS key material.
 
-**Assessment:** A viable symmetric profile if the product explicitly accepts that the Delivery Provider can impersonate a Member at the HTTP authorization layer. MLS still protects message confidentiality and MLS sender authentication, but transport-level operations such as leave, Push registration or append authorization could be forged by a compromised Provider.
+**Assessment:** Considered but not selected. A Provider holding the HMAC verification secret could impersonate a Member for CDA transport operations.
 
 ### 3.3 Candidate C — Ed25519 HTTP Message Signatures
 
@@ -112,7 +112,7 @@ The public key is not secret. Its presence in the Provider's Circle-local roster
 - Platform library availability and key custody need qualification.
 - The key must be distinct from the MLS signing key unless a separate security review approves key reuse.
 
-**Assessment:** Recommended candidate for CDA V1. It preserves the accountless and no-global-directory architecture while avoiding the verifier-impersonation property inherent in shared-secret authentication.
+**Decision:** Selected for CDA V1 architecture. It preserves the accountless and no-global-directory architecture while avoiding the verifier-impersonation property inherent in shared-secret authentication.
 
 ## 4. Recommended candidate profile
 

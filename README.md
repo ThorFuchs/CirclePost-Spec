@@ -5,7 +5,7 @@
 | Item | Current value |
 |---|---|
 | Specification | CDA |
-| Draft | 0.1.0-draft.1 |
+| Draft | 0.1.0-draft.2 |
 | API namespace | `/v1` |
 | Status | Working Draft; not an approved standard |
 | Reference provider | CircleCloudflare |
@@ -39,6 +39,6 @@ Core Pull delivery is mandatory. CDA-PUSH is an optional extension in the same `
 
 ## Repository status
 
-This repository is the normative home for the CDA specification and its provider reference implementation. The current branch is an initial specification draft and fail-closed Cloudflare scaffold. It is not yet a conforming or production-ready provider. Authentication proof format, formation binding, Welcome semantics, retention defaults, resource limits and cryptographic deployment details remain explicitly open.
+This repository is the normative home for the CDA specification and its provider reference implementation. The current branch records the accepted Ed25519-per-Circle-membership HTTP authentication architecture and remains a working specification draft with a fail-closed Cloudflare scaffold. It is not yet a conforming or production-ready provider. Remaining authentication wire details and QR formation binding, Welcome semantics, retention defaults, resource limits and cryptographic deployment details remain explicitly open.
 
 The existing Apache-2.0 LICENSE is retained. Third-party dependencies and cryptographic libraries require separate license and security review.
