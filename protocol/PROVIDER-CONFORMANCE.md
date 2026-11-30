@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.3**
+**Draft 0.1.0-draft.4**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -37,7 +37,7 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-A013 | Concurrent nonce race | Two concurrent requests using the same nonce yield at most one accepted request |
 | CDA-A014 | Idempotent signed retry | Same MessageID and bytes with a fresh nonce returns original receipt without duplicate append |
 | CDA-A015 | Bootstrap proof of possession | Initial provision request verifies against the creator public key included in its submitted roster |
-| CDA-A016 | Pending initial key scope | Initial pending key can authenticate only provisioning/activation while Circle is pending |
+| CDA-A016 | Pending initial key scope | Initial pending key can authenticate only its CDA-FP-001 permitted provisioning/retry, activation or abort |
 | CDA-A017 | Rotation registration | Current active key registers a new public key; old key remains active and new key is pending |
 | CDA-A018 | Rotation idempotency | Same new keyID and same public bytes returns original pending rotation; conflicting bytes return 409 |
 | CDA-A019 | Pending-key restriction | Pending replacement key can sign only its own rotation confirmation |
@@ -132,3 +132,36 @@ Every run SHOULD record:
 - any skipped test with reason.
 
 No test in this catalogue has been executed by the presence of this document.
+
+## OI-02 formation candidate witnesses
+
+Provider gates (not run against a live provider):
+
+| ID | Test | Expected result |
+|---|---|---|
+| CDA-F001 | Canonical descriptor and hash | Recompute outer commitment over exact sorted roster, origin and formation scope; reject malformed/noncanonical JSON |
+| CDA-F002 | Duplicate or reordered entries | Reject roster duplicates, duplicate public keys, missing creator or wrong ordering |
+| CDA-F003 | Bootstrap scope | Creator signature, path, body and origin match; noncreator/self-substituted existing key rejected |
+| CDA-F004 | Immutable provisioning retry | Identical canonical body returns current status; no time/count reset |
+| CDA-F005 | Fresh proof | Replayed nonce rejected; fresh-signature retry safe |
+| CDA-F006 | Distinct confirmations | Duplicate activation does not inflate count; different formation or commitment rejected |
+| CDA-F007 | Unanimous atomic activation | Final confirmation, all initial keys and active state change atomically; crash/concurrency witnesses required |
+| CDA-F008 | Pending gate | No ordinary log, Push, rotation, leave or baseline Welcome access |
+| CDA-F009 | Abort/expiry | First terminal transition wins; no activation after terminal state; no reuse |
+| CDA-F010 | Terminal retry | Only matching historical proof receives scoped receipt/error; never restores access |
+| CDA-F011 | Deadline | Strict expiry in the mutation transaction; no sliding deadline |
+| CDA-F012 | Malicious metadata | No provider response may override local pinned formation; provider must not receive private MLS transcript |
+
+Client/MLS gates (NOT_RUN until real native and MLS qualification):
+
+| ID | Test | Expected result |
+|---|---|---|
+| CDA-F101 | Direct QR verification | Independently scan every offer and ready commitment; no forwarded trust or short-code-only acceptance |
+| CDA-F102 | Invitation scope | Reject stale, substituted origin/ID/version/suite and restart with fresh credentials |
+| CDA-F103 | Actual KeyPackage validation | Validate signature/lifetime/credential/leaf, exact digest and single use; reject substitution and reuse |
+| CDA-F104 | Actual MLS Welcome and tree | All peers join exactly epoch 1, same group, suite and roster; reject substituted bytes/tree/credential |
+| CDA-F105 | Epoch authenticator | Full locally computed commitment matches every peer; mismatch or missing peer blocks activation |
+| CDA-F106 | Crash and local abort | No resurrected attempt, reused KeyPackage or emitted application message before verified active |
+| CDA-F107 | Native interop | Swift/Kotlin physical formation and genuine MLS state equality in circles of two and four peers |
+
+The formation fixture validates canonical hashing and genuine HTTP signatures with synthetic MLS inputs, not these native/MLS or deployed-provider gates.

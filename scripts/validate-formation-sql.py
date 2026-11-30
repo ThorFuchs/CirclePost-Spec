@@ -1,0 +1,67 @@
+"""Design-schema witnesses only; not a Worker or production transaction test."""
+import base64
+import json
+from pathlib import Path
+import sqlite3
+
+root = Path(__file__).resolve().parent.parent
+p = json.loads((root / 'protocol/fixtures/circle-provision.json').read_text())
+db = sqlite3.connect(':memory:')
+db.execute('PRAGMA foreign_keys=ON')
+db.executescript((root / 'providers/cloudflare/schema.sql').read_text())
+d = {k: v for k, v in p.items() if k not in ('rosterCommitment', 'formationContextCommitment')}
+with db:
+    db.execute('''INSERT INTO circle_meta(singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at)
+                  VALUES(1,'pending',?,?,?,?,?,?,?,'pending',?,?,?,?)''',
+               (p['circleID'], p['formationID'], p['formationProfile'], p['providerOrigin'], p['creatorMemberID'], p['issuedAt'], p['expiresAt'], p['formationContextCommitment'], json.dumps(d, sort_keys=True, separators=(',', ':')).encode(), p['rosterCommitment'], str(p['issuedAt'])))
+    db.execute('INSERT INTO formation_tombstone VALUES (?)', (p['circleID'],))
+    for member in p['roster']:
+        m, k = member['memberID'], member['authorizationKey']
+        db.execute("INSERT INTO members VALUES (?,?,'pending')", (m, k['keyID']))
+        db.execute("INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) VALUES (?,?,'ed25519',?,'pending',?)", (m, k['keyID'], base64.urlsafe_b64decode(k['publicKey'] + '='), str(p['issuedAt'])))
+
+def rejected(sql, params=()):
+    try:
+        with db:
+            db.execute(sql, params)
+    except sqlite3.IntegrityError:
+        return
+    raise AssertionError('Expected constraint rejection: ' + sql)
+
+def confirm(member):
+    db.execute('INSERT INTO formation_confirmations VALUES (?,?,?,?,?)', (member['memberID'], member['authorizationKey']['keyID'], p['formationID'], p['rosterCommitment'], p['issuedAt']+120))
+
+def state():
+    return db.execute('SELECT circle_state,formation_outcome FROM circle_meta').fetchone()
+
+with db:
+    confirm(p['roster'][0])
+rejected('INSERT INTO formation_confirmations SELECT * FROM formation_confirmations')
+rejected('INSERT INTO formation_confirmations VALUES (?,?,?,?,?)', ('unknown', 'unknown', p['formationID'], p['rosterCommitment'], p['issuedAt']+120))
+rejected("UPDATE circle_meta SET circle_state='active'")
+rejected('INSERT INTO formation_tombstone VALUES (?)', (p['circleID'],))
+assert state() == ('pending', 'pending')
+try:
+    with db:
+        for member in p['roster'][1:]:
+            confirm(member)
+        db.execute("UPDATE member_authorization_keys SET key_state='active'")
+        db.execute("UPDATE circle_meta SET circle_state='active',formation_outcome='activated'")
+        raise RuntimeError('simulated rollback')
+except RuntimeError:
+    pass
+assert state() == ('pending', 'pending')
+assert db.execute('SELECT count(*) FROM formation_confirmations').fetchone() == (1,)
+assert db.execute("SELECT count(*) FROM member_authorization_keys WHERE key_state='active'").fetchone() == (0,)
+with db:
+    for member in p['roster'][1:]:
+        confirm(member)
+    assert db.execute('SELECT count(*) FROM formation_confirmations').fetchone() == (len(p['roster']),)
+    db.execute("UPDATE member_authorization_keys SET key_state='active'")
+    db.execute("UPDATE members SET member_state='active'")
+    db.execute("UPDATE circle_meta SET circle_state='active',formation_outcome='activated'")
+assert state() == ('active', 'activated')
+assert db.execute("SELECT count(*) FROM member_authorization_keys WHERE key_state='active'").fetchone() == (len(p['roster']),)
+rejected("INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) SELECT member_id,'replacement',algorithm,public_key,'active',registered_at FROM member_authorization_keys LIMIT 1")
+assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+print('PASS SQLite design schema: confirmation uniqueness/FK, state check, tombstone uniqueness, final transaction rollback/commit, one active key. Provider races NOT_RUN.')

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 const document = JSON.parse(await readFile(new URL("../specification/openapi/cda-v1.json", import.meta.url), "utf8"));
 const failures = [];
 if (document.openapi !== "3.1.0") failures.push("OpenAPI version must be 3.1.0");
-if (document.info?.version !== "0.1.0-draft.3") failures.push("OpenAPI draft version must be 0.1.0-draft.3");
+if (document.info?.version !== "0.1.0-draft.4") failures.push("OpenAPI draft version must be 0.1.0-draft.4");
 if (!document.paths || typeof document.paths !== "object") failures.push("Missing paths");
 const operationIDs = new Set(), schemas = document.components?.schemas ?? {};
 function resolveRef(ref) { if (!ref.startsWith("#/")) return undefined; return ref.slice(2).split("/").reduce((v,k)=>v&&Object.hasOwn(v,k)?v[k]:undefined,document); }
@@ -30,6 +30,9 @@ if (schemas.EndpointAuthorizationKey?.properties?.keyID?.pattern!=="^[A-Za-z0-9_
 if (schemas.EndpointAuthorizationKey?.properties?.algorithm?.const!=="ed25519") failures.push("Ed25519 must be pinned in key schema");
 const put=document.paths["/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}"]?.put;
 const confirm=document.paths["/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm"]?.post;
+const abort=document.paths["/v1/circles/{circleID}/formation-abort"]?.post;
+if (!abort?.requestBody || !abort?.responses?.["410"]) failures.push("Missing formation abort contract");
+for (const name of ["formationProfile","circleID","formationID","providerOrigin","creatorMemberID","issuedAt","expiresAt","roster","formationContextCommitment","rosterCommitment"]) if (!schemas.CircleProvision?.required?.includes(name)) failures.push("Missing formation field "+name);
 if (!put||!confirm) failures.push("Missing two-phase authorization-key rotation operations");
 if (confirm?.requestBody) failures.push("Key rotation confirmation must be bodyless");
 if (document.paths["/v1/capabilities"]?.get?.security?.length!==0) failures.push("Capabilities discovery must remain public");

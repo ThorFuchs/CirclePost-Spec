@@ -20,13 +20,13 @@ A Member MUST have exactly one active key while the Circle is active. A Member M
 
 The initial Circle provisioning request includes one Ed25519 public authorization key and keyID for every roster Member. The creator signs the provisioning request using the private key corresponding to the creator's included public key.
 
-The Provider stores all initial keys in pending state. Each Member confirms the same roster commitment by signing the activation request with that Member's pending key. Pending initial keys are permitted only for this activation flow.
+The Provider stores all initial keys in pending state. Each Member confirms the same roster commitment by signing the activation request with that Member's pending key. Pending initial keys are permitted only for the creator provisioning/retry, own activation and formation abort as specified in CDA-FP-001. Aborted/expired formation keys are revoked; limited terminal-receipt verification does not restore authorization.
 
 When all required confirmations have been accepted, the Provider MUST atomically:
 1. transition the Circle from pending to active;
 2. transition every initial Member authorization key from pending to active.
 
-The exact QR ceremony and roster commitment are OI-02.
+The QR ceremony and roster commitment are specified by the CDA-FP-001 candidate (OI-02 review pending).
 
 ## 3. Two-phase rotation
 

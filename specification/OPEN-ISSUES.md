@@ -4,7 +4,7 @@
 
 | ID | Topic | Decision / remaining work | Blocking area |
 |---|---|---|---|
-| OI-02 | Formation and roster binding | Canonical roster commitment, QR transcript, public-key confirmation, activation proof and MLS binding | Provisioning and activation |
+| OI-02 | Formation and roster binding | CDA-FP-001 draft.1 and CDA-D02 specify a complete baseline candidate. Review of new profile choices, actual MLS/QR and provider implementation qualification pending | Provisioning and activation |
 | OI-03 | Welcome delivery | Invitation capability, targeted Welcome authorization, expiry, retry and recipient cursor | Optional bootstrap delivery |
 | OI-04 | Leave/closure | Exact atomicity, credential revocation and read access after one Member leaves | Circle lifecycle |
 | OI-05 | Retention and deletion | Minimum retention, backup retention, emergency deletion and legal/security exceptions | Log and privacy |
@@ -13,7 +13,7 @@
 | OI-08 | Push modes | Whether V1 includes generic visible alerts only or also background wake-up | CDA-PUSH |
 | OI-09 | Provider conformance | Exact executable test harness and cross-provider certification procedure | Conformance |
 | OI-10 | MLS profile compatibility | Which MLS version/ciphersuites are required by Circle clients; CDA transports but does not choose group crypto | Client interoperability |
-| OI-11 | Welcome bootstrap location | Whether initial Welcome uses CDA or must be out-of-band in first profile | Formation |
+| OI-11 | Welcome bootstrap location | Baseline candidate is out-of-band in CDA-FP-001; optional provider-assisted path remains open with OI-03 | Formation |
 | OI-12 | Provider backup semantics | What the reference provider can truthfully promise about physical deletion and recovery | Privacy |
 | OI-13 | Optional delivery receipts | Whether any endpoint-level durable-receipt API is needed beyond per-client Pull cursors | Future extension |
 
@@ -36,7 +36,7 @@ The normative V1 defaults are:
 
 The complete contracts are [CDA-AP-001 — HTTP Authentication Profile](profiles/CDA-AP-001-http-authentication.md) and [CDA-KL-001 — Authorization Key Lifecycle](profiles/CDA-KL-001-authorization-key-lifecycle.md). The decision record is [CDA-D01](decisions/CDA-D01-http-endpoint-authentication.md).
 
-Cross-platform private-key storage and cryptographic-library qualification remain consumer implementation gates, not unresolved CDA wire-protocol decisions. OI-02 remains independently open for the QR transcript, canonical roster commitment and mutual roster confirmation.
+Cross-platform private-key storage and cryptographic-library qualification remain consumer implementation gates, not unresolved CDA wire-protocol decisions. OI-02 now has a proposed complete profile in [CDA-FP-001](profiles/CDA-FP-001-circle-formation.md) and [CDA-D02](decisions/CDA-D02-circle-formation.md). It is not sealed until review and the required qualification.
 
 ## Decision discipline
 

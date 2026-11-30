@@ -16,7 +16,7 @@ Each Circle membership has one active Ed25519 HTTP authorization key pair. The p
 
 Key lookup is exclusively scoped to (CircleID, MemberID, keyID). There is no global PKI, public-key directory, user account or cross-Circle key identity. The HTTP authorization key MUST be separate from the MLS credential signing key.
 
-The public key is bound to the Member's roster entry by the QR/out-of-band formation process. The exact transcript and canonical roster commitment remain OI-02.
+The public key is bound to the Member's roster entry by the QR/out-of-band formation process. The candidate transcript and canonical roster commitment are specified in CDA-FP-001 (OI-02 review pending).
 
 ## 3. KeyID and public-key encoding
 
@@ -113,9 +113,9 @@ A retry after a lost response MUST be signed with a fresh nonce and fresh Signat
 
 For the initial PUT /v1/circles/{circleID} request, the Provider verifies the creator's signature against the public key for the creator's MemberID included in the submitted roster. This proves possession of the corresponding private key; it does not establish trust in the other roster entries.
 
-All initial roster keys remain pending while the Circle is pending. A pending initial key MAY authenticate only the creator's initial provisioning request and its Member's activation confirmation. When every roster Member has confirmed the exact roster commitment, the Provider MUST atomically activate the Circle and all initial Member keys.
+All initial roster keys remain pending while the Circle is pending. The initial formation authorization paths are exactly those in CDA-FP-001: creator provisioning/retry, each Member's own activation and formation abort. Existing Circle retries MUST use the stored initial creator key. Terminal receipt/error verification against retained historical keys is restricted to CDA-FP-001 and grants no operational access. When every roster Member has confirmed the exact roster commitment, the Provider MUST atomically activate the Circle and all initial Member keys.
 
-The QR transcript, roster canonicalization and mutual confirmation semantics are specified by OI-02 and MUST bind each MemberID to its authorization public key.
+The OI-02 candidate CDA-FP-001 defines these bindings. Its pending/terminal rules supplement this profile without changing Ed25519 signatures, digests, nonce or time parameters. At durable mutation, recheck current authorization and deadline.
 
 ## 11. Error handling
 

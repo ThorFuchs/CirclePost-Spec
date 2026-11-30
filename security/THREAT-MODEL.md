@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.3**
+**Draft 0.1.0-draft.4**
 
 ## 1. Assets
 
@@ -109,3 +109,7 @@ Before production:
 6. Review APNs/FCM token handling.
 7. Run negative and cross-platform conformance tests.
 8. Obtain independent cryptographic/security review.
+
+## 8. OI-02 formation-specific security review
+
+The CDA-FP-001 candidate pins the origin and full roster via direct physical QR offers and ready records. A malicious initiator or provider must not substitute a peer, public key, version or suite. Every honest endpoint must validate actual MLS credentials, KeyPackages, Welcome and resulting group state before computing its own commitment. The provider verifies the routing descriptor and independent HTTP confirmations, not the human ceremony or MLS state. No raw epoch authenticator or transcript is sent to the provider. The terminal formation transition and final activation transaction must serialize with each other and recheck time/key state after asynchronous verification. A malicious authorized endpoint may still lie or share plaintext; a malicious provider may still suppress or fork delivery. The profile does not claim resistance to those actions. Real-device verification, secure persistence and MLS state qualification remain mandatory release gates.

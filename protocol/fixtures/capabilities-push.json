@@ -1,6 +1,6 @@
 {
   "protocol": "CDA",
-  "version": "0.1.0-draft.3",
+  "version": "0.1.0-draft.4",
   "limits": {
     "maxMembers": 4,
     "maxMessageBytes": 65536,
@@ -32,9 +32,13 @@
     "append-idempotency",
     "non-destructive-fetch",
     "retention-gap-detection",
-    "circle-leave"
+    "circle-leave",
+    "formation-abort"
   ],
   "supportedOptionalFeatures": [
     "push"
+  ],
+  "formationProfiles": [
+    "cda-formation-v1"
   ]
 }

@@ -1,6 +1,6 @@
 # CDA Error Code Catalogue
 
-**Draft 0.1.0-draft.3 · Stable machine-readable Problem Details codes**
+**Draft 0.1.0-draft.4 · Stable machine-readable Problem Details codes**
 
 All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
 
@@ -22,6 +22,9 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 409 | cda.authorization_key_rotation_pending | This Circle membership already has a pending key rotation | Complete or allow the existing rotation to expire |
 | 409 | cda.authorization_key_rotation_conflict | A keyID was reused with different public key material or conflicts with an existing key | Generate a new 128-bit keyID |
 | 410 | cda.authorization_key_rotation_expired | Pending replacement key expired before confirmation | Start a new rotation with a new keyID |
+| 409 | cda.formation_already_active | Formation abort is no longer permitted | Use ordinary leave if needed |
+| 410 | cda.formation_aborted | Matching formation terminated by abort | Discard attempt; new Circle only |
+| 410 | cda.formation_expired | Signed formation deadline reached | Discard attempt; new Circle only |
 | 410 | cda.cursor_expired | Requested log range is no longer retained | Treat history as incomplete; do not silently continue MLS state |
 | 410 | cda.circle_closed | Circle is closed for append | Establish a successor Circle if communication should continue |
 | 413 | cda.payload_too_large | Message exceeds advertised maximum | Reduce payload or use another qualified transfer mechanism |

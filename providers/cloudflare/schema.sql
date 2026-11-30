@@ -8,15 +8,27 @@
 CREATE TABLE IF NOT EXISTS circle_meta (
   singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
   circle_state TEXT NOT NULL CHECK (circle_state IN ('pending', 'active', 'closed')),
+  circle_id TEXT NOT NULL UNIQUE,
+  formation_id TEXT NOT NULL,
+  formation_profile TEXT NOT NULL CHECK (formation_profile = 'cda-formation-v1'),
+  provider_origin TEXT NOT NULL,
+  creator_member_id TEXT NOT NULL,
+  formation_issued_at INTEGER NOT NULL,
+  formation_expires_at INTEGER NOT NULL CHECK (formation_expires_at - formation_issued_at = 86400),
+  formation_outcome TEXT NOT NULL CHECK (formation_outcome IN ('pending','activated','aborted','expired')),
+  formation_abort_member_id TEXT,
+  formation_context_commitment TEXT NOT NULL,
+  formation_descriptor_jcs BLOB NOT NULL,
   roster_commitment TEXT NOT NULL,
   head_sequence TEXT NOT NULL DEFAULT '0',
   retention_floor TEXT NOT NULL DEFAULT '1',
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  CHECK ((circle_state = 'pending' AND formation_outcome = 'pending') OR (circle_state = 'active' AND formation_outcome = 'activated') OR (circle_state = 'closed' AND formation_outcome IN ('activated','aborted','expired')))
 );
 
 CREATE TABLE IF NOT EXISTS members (
   member_id TEXT PRIMARY KEY,
-  activation_commitment TEXT,
+  initial_key_id TEXT NOT NULL,
   member_state TEXT NOT NULL CHECK (member_state IN ('pending', 'active', 'departed'))
 );
 
@@ -37,6 +49,23 @@ CREATE TABLE IF NOT EXISTS member_authorization_keys (
 
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_authorization_key_per_member
   ON member_authorization_keys(member_id) WHERE key_state = 'active';
+
+-- Initial confirmation is distinct from mutable key lifecycle.
+CREATE TABLE IF NOT EXISTS formation_confirmations (
+  member_id TEXT PRIMARY KEY,
+  initial_key_id TEXT NOT NULL,
+  formation_id TEXT NOT NULL,
+  roster_commitment TEXT NOT NULL,
+  confirmed_at INTEGER NOT NULL,
+  FOREIGN KEY (member_id, initial_key_id) REFERENCES member_authorization_keys(member_id, key_id)
+);
+
+-- Implementation MUST serialize final confirmation/activation, abort and expiry.
+-- Keep immutable formation metadata and initial public keys for the terminal
+-- receipt window. CircleID non-reuse tombstones survive metadata cleanup.
+CREATE TABLE IF NOT EXISTS formation_tombstone (
+  circle_id TEXT PRIMARY KEY
+);
 
 CREATE TABLE IF NOT EXISTS authorization_key_rotations (
   member_id TEXT NOT NULL,

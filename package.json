@@ -1,13 +1,14 @@
 {
   "name": "circle-delivery-api",
   "private": true,
-  "version": "0.1.0-draft.3",
+  "version": "0.1.0-draft.4",
   "type": "module",
   "scripts": {
     "validate:openapi": "node scripts/validate-openapi.mjs",
     "validate:fixtures": "node scripts/validate-fixtures.mjs",
-    "validate": "npm run validate:openapi && npm run validate:fixtures && npm run validate:signature && npm run validate:profile",
+    "validate": "npm run validate:openapi && npm run validate:fixtures && npm run validate:signature && npm run validate:profile && npm run validate:formation",
     "validate:signature": "node scripts/validate-http-signature-vector.mjs",
-    "validate:profile": "node scripts/validate-auth-profile.mjs"
+    "validate:profile": "node scripts/validate-auth-profile.mjs",
+    "validate:formation": "node scripts/validate-formation.mjs"
   }
 }

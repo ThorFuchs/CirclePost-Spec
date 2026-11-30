@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.3",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles."
+    "version": "0.1.0-draft.4",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort."
   },
   "servers": [
     {
@@ -41,7 +41,7 @@
     "/v1/circles/{circleID}": {
       "put": {
         "operationId": "provisionCircle",
-        "summary": "Provision a pending Circle",
+        "summary": "Provision a locally verified fixed-roster Circle",
         "parameters": [
           {
             "$ref": "#/components/parameters/CircleID"
@@ -62,7 +62,7 @@
         },
         "responses": {
           "200": {
-            "description": "Identical pending Circle already exists",
+            "description": "Identical provision retry: current status",
             "content": {
               "application/json": {
                 "schema": {
@@ -81,16 +81,42 @@
               }
             }
           },
+          "400": {
+            "description": "Malformed or noncanonical formation request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
           },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
           "413": {
             "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "description": "New Circle: verify creator proof against included key. Existing Circle: authenticate only against stored initial creator key; identical canonical body returns current status."
       }
     },
     "/v1/circles/{circleID}/activation": {
@@ -136,13 +162,39 @@
               }
             }
           },
+          "400": {
+            "description": "Malformed or noncanonical formation request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
           "409": {
             "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "description": "Independent initial Member confirmation of locally pinned formation. Distinct MemberIDs only; final confirmation and activation are atomic."
       }
     },
     "/v1/circles/{circleID}/head": {
@@ -364,7 +416,8 @@
           "501": {
             "$ref": "#/components/responses/FeatureUnavailable"
           }
-        }
+        },
+        "description": "Reserved optional provider-assisted Welcome profile; not enabled for CDA-FP-001 baseline. OI-03/OI-11 remain open."
       },
       "get": {
         "operationId": "fetchWelcomes",
@@ -413,7 +466,8 @@
           "501": {
             "$ref": "#/components/responses/FeatureUnavailable"
           }
-        }
+        },
+        "description": "Reserved optional provider-assisted Welcome profile; not enabled for CDA-FP-001 baseline. OI-03/OI-11 remain open."
       }
     },
     "/v1/circles/{circleID}/leave": {
@@ -629,6 +683,74 @@
           }
         }
       }
+    },
+    "/v1/circles/{circleID}/formation-abort": {
+      "post": {
+        "operationId": "abortCircleFormation",
+        "summary": "Abort a pending formation",
+        "description": "Any initial Member may abort the pending Circle. Terminal receipt retry is narrowly scoped to the matching formation and original aborting Member. No ordinary operations are authorized by revoked keys.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivationConfirmation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Closed/aborted or matching terminal retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircleStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or noncanonical formation request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -659,8 +781,10 @@
         "required": true,
         "schema": {
           "type": "string",
-          "minLength": 16,
-          "maxLength": 128
+          "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+          "minLength": 22,
+          "maxLength": 22,
+          "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
         }
       },
       "ContentDigest": {
@@ -679,8 +803,10 @@
         "required": true,
         "schema": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 128
+          "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+          "minLength": 22,
+          "maxLength": 22,
+          "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
         }
       },
       "NewKeyID": {
@@ -689,9 +815,10 @@
         "required": true,
         "schema": {
           "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
           "minLength": 22,
           "maxLength": 22,
-          "pattern": "^[A-Za-z0-9_-]{22}$"
+          "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
         }
       }
     },
@@ -874,7 +1001,8 @@
           "supportedCoreFeatures",
           "supportedOptionalFeatures",
           "limits",
-          "retention"
+          "retention",
+          "formationProfiles"
         ],
         "properties": {
           "protocol": {
@@ -988,6 +1116,14 @@
             "items": {
               "type": "string"
             }
+          },
+          "formationProfiles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "description": "Conforming formation profiles, including cda-formation-v1 for this candidate."
           }
         },
         "additionalProperties": true
@@ -995,13 +1131,58 @@
       "CircleProvision": {
         "type": "object",
         "required": [
-          "rosterCommitment",
-          "roster"
+          "formationProfile",
+          "circleID",
+          "formationID",
+          "providerOrigin",
+          "creatorMemberID",
+          "issuedAt",
+          "expiresAt",
+          "roster",
+          "formationContextCommitment",
+          "rosterCommitment"
         ],
         "properties": {
-          "rosterCommitment": {
+          "formationProfile": {
+            "const": "cda-formation-v1"
+          },
+          "circleID": {
             "type": "string",
-            "contentEncoding": "base64url"
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "formationID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "providerOrigin": {
+            "type": "string",
+            "format": "uri",
+            "description": "Exact canonical ASCII HTTPS origin; no path, trailing slash or default port."
+          },
+          "creatorMemberID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "issuedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "UTC Unix seconds, safe integer; expiresAt=issuedAt+86400."
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "UTC Unix seconds, safe integer; expiresAt=issuedAt+86400."
           },
           "roster": {
             "type": "array",
@@ -1014,30 +1195,62 @@
               ],
               "properties": {
                 "memberID": {
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+                  "minLength": 22,
+                  "maxLength": 22,
+                  "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
                 },
                 "authorizationKey": {
                   "$ref": "#/components/schemas/EndpointAuthorizationKey"
                 }
               },
               "additionalProperties": false
-            }
+            },
+            "description": "Strictly increasing ASCII MemberID; no repeated MemberIDs or public keys."
+          },
+          "formationContextCommitment": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "minLength": 43,
+            "maxLength": 43,
+            "description": "Canonical unpadded base64url of 32 octets."
+          },
+          "rosterCommitment": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "minLength": 43,
+            "maxLength": 43,
+            "description": "Canonical unpadded base64url of 32 octets."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Exact flattened routing descriptor plus opaque local MLS-context commitment and recomputable outer commitment. JCS canonical request body required."
       },
       "ActivationConfirmation": {
         "type": "object",
         "required": [
+          "formationID",
           "rosterCommitment"
         ],
         "properties": {
+          "formationID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
           "rosterCommitment": {
             "type": "string",
-            "contentEncoding": "base64url"
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "minLength": 43,
+            "maxLength": 43,
+            "description": "Canonical unpadded base64url of 32 octets."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Shared request body for activation and pending formation abort."
       },
       "CircleStatus": {
         "type": "object",
@@ -1046,11 +1259,18 @@
           "state",
           "rosterCommitment",
           "rosterSize",
-          "confirmationsReceived"
+          "confirmationsReceived",
+          "formationID",
+          "expiresAt",
+          "formationOutcome"
         ],
         "properties": {
           "circleID": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
           },
           "state": {
             "enum": [
@@ -1060,16 +1280,98 @@
             ]
           },
           "rosterCommitment": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "minLength": 43,
+            "maxLength": 43,
+            "description": "Canonical unpadded base64url of 32 octets."
           },
           "rosterSize": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 2
           },
           "confirmationsReceived": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
+          },
+          "formationID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "UTC Unix seconds, safe integer; expiresAt=issuedAt+86400."
+          },
+          "formationOutcome": {
+            "enum": [
+              "pending",
+              "activated",
+              "aborted",
+              "expired"
+            ]
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "pending"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "formationOutcome": {
+                  "const": "pending"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "active"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "formationOutcome": {
+                  "const": "activated"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "closed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "formationOutcome": {
+                  "enum": [
+                    "activated",
+                    "aborted",
+                    "expired"
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "description": "confirmationsReceived counts distinct members and cannot exceed rosterSize; active requires confirmationsReceived == rosterSize. See CDA-FP-001 for cross-field semantics."
       },
       "LogHead": {
         "type": "object",

@@ -5,7 +5,7 @@
 | Item | Current value |
 |---|---|
 | Specification | CDA |
-| Draft | 0.1.0-draft.3 |
+| Draft | 0.1.0-draft.4 |
 | API namespace | `/v1` |
 | Status | Working Draft; not an approved standard |
 | Reference provider | CircleCloudflare |
@@ -20,6 +20,8 @@ CDA defines a minimal server-side delivery contract for small, explicitly formed
 - [Accepted decision CDA-D01](specification/decisions/CDA-D01-http-endpoint-authentication.md)
 - [CDA-AP-001 HTTP Authentication Profile](specification/profiles/CDA-AP-001-http-authentication.md)
 - [CDA-KL-001 Authorization Key Lifecycle](specification/profiles/CDA-KL-001-authorization-key-lifecycle.md)
+- [CDA-FP-001 Formation and Roster Binding candidate](specification/profiles/CDA-FP-001-circle-formation.md)
+- [CDA-D02 formation decision proposal](specification/decisions/CDA-D02-circle-formation.md)
 - [CDA-01A authentication design study](specification/design-notes/CDA-01A-http-authentication.md)
 - [OpenAPI 3.1 document](specification/openapi/cda-v1.json)
 - [Provider conformance catalogue](protocol/PROVIDER-CONFORMANCE.md)
@@ -41,6 +43,6 @@ Core Pull delivery is mandatory. CDA-PUSH is an optional extension in the same `
 
 ## Repository status
 
-This repository is the normative home for the CDA specification and its provider reference implementation. The current branch records the accepted Ed25519-per-Circle-membership HTTP authentication architecture and remains a working specification draft with a fail-closed Cloudflare scaffold. It is not yet a conforming or production-ready provider. The CDA V1 HTTP authentication profile and key lifecycle are finalized. QR formation/roster binding (OI-02), Welcome semantics, retention defaults, resource limits and cryptographic deployment qualification remain explicitly open.
+This repository is the normative home for the CDA specification and its provider reference implementation. The current branch records the accepted Ed25519-per-Circle-membership HTTP authentication architecture and remains a working specification draft with a fail-closed Cloudflare scaffold. It is not yet a conforming or production-ready provider. The CDA V1 HTTP authentication profile and key lifecycle are finalized. OI-02 is specified as a review candidate in CDA-FP-001; no real MLS or native QR conformance is claimed. Optional Welcome semantics, retention defaults, resource limits and implementation qualification remain open.
 
 The existing Apache-2.0 LICENSE is retained. Third-party dependencies and cryptographic libraries require separate license and security review.

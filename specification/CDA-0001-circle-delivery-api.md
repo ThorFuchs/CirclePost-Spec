@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.3 |
+| Version | 0.1.0-draft.4 |
 | Status | Working Draft |
 | Date | 2026-11-30 |
 | API namespace | `/v1` |
@@ -112,6 +112,7 @@ The response MUST describe:
 - CDA protocol and supported major version;
 - supported Core features in `supportedCoreFeatures`;
 - supported optional features in `supportedOptionalFeatures`;
+- implemented formation profiles in `formationProfiles` (CDA-FP-001 candidate requires cda-formation-v1);
 - maximum message size, maximum page size and maximum roster size;
 - the Provider's minimum retention guarantee and retention policy;
 - whether targeted Welcome delivery is supported;
@@ -129,34 +130,21 @@ Unknown required features MUST cause a client to fail closed. Unknown optional f
 
 ## 4. Circle identity, provisioning and activation
 
-### 4.1 Identifiers
+### 4.1 Identifiers and trust bootstrap
 
-CircleID and MemberID are opaque identifiers. Implementations SHOULD generate at least 128 bits of unpredictable identifier material. Identifiers are not secrets and MUST NOT be treated as credentials.
+The initial Circle Formation profile is [CDA-FP-001](profiles/CDA-FP-001-circle-formation.md), a normative candidate under OI-02 review. CircleID, formationID, MemberID and keyID are fresh 128-bit random values encoded as canonical unpadded base64url (22 characters). Identifiers are not authorization credentials. Every participant pins the exact provider HTTPS origin, verified peer offers and full roster commitment through direct physical QR verification. A Provider-supplied roster MUST NOT replace this trust evidence.
 
 ### 4.2 Provisioning
 
-`PUT /v1/circles/{circleID}` provisions a Circle in `pending` state.
+PUT /v1/circles/{circleID} provisions a pending Circle after local formation readiness. The request body is the canonical RFC 8785 JCS serialization of the flattened routing descriptor plus formationContextCommitment and rosterCommitment defined in CDA-FP-001. It includes the immutable roster, creatorMemberID, circleID, formationID, providerOrigin, formationProfile, issuedAt and expiresAt. The Provider recomputes the outer rosterCommitment from the descriptor and opaque formationContextCommitment. It MUST NOT receive the local MLS transcript, raw epoch authenticator, KeyPackages or Welcome in this request.
 
-The request contains:
-- a roster commitment;
-- the initial roster of MemberIDs;
-- one Circle-scoped Ed25519 authorization public-key record for each Member. Each record contains an opaque keyID, the fixed algorithm identifier ed25519 and the raw 32-octet public verification key. Private-key material MUST NOT be included.
+For a new Circle, verify the creator's RFC 9421 proof against the submitted creator public key and atomically reserve the ID, consume the nonce and store the pending roster. For an existing Circle, verify against the stored creator initial key; never replace it with a submitted key. A matching retry with a fresh signature returns 200 current status without resetting confirmations or expiry; first success returns 201. Different content is 409 cda.circle_conflict for an authorized caller. No ID reuse.
 
-The roster commitment is an opaque client-computed commitment to the exact initial roster and formation context. The Provider stores and compares it; it does not interpret it as an MLS credential or verify the MLS group state.
+### 4.3 Activation and formation abort
 
-The provisioning request MUST be idempotent. Repeating the same CircleID and identical provisioning content MUST return the existing pending Circle. Reusing the same CircleID with different provisioning content MUST return `409 Conflict`. The creator's provisioning request MUST be signed using the private key corresponding to that creator's public key in the submitted roster; the Provider verifies this proof of possession against that submitted key before persisting the pending Circle. This bootstrap verification does not establish trust in the other roster entries. All initial keys remain pending until every Member confirms the same roster commitment and the Circle becomes active.
+POST /v1/circles/{circleID}/activation carries the canonical object {formationID,rosterCommitment}. Each Member, including the creator, independently confirms the exact commitment using its own initial authorization key. The Provider counts distinct MemberIDs only and MUST atomically record the final confirmation, activate all initial keys and transition the Circle to active. Return 202 pending until unanimous confirmation, then 200 active. A mismatched commitment is 409. A matching retry with a fresh nonce and still-authorized key is idempotent. Local readiness and matching active status are both required before application or MLS log use.
 
-The exact roster canonicalization, QR transcript, activation proof and MLS binding are open issues (OI-02). The authorization public key MUST be included in the roster commitment so a Provider cannot silently substitute a different key without causing a commitment mismatch.
-
-### 4.3 Activation confirmation
-
-`POST /v1/circles/{circleID}/activation` records an explicit confirmation from the authenticated Member.
-
-Each initial Member MUST confirm the same roster commitment. The Provider MUST NOT activate the Circle until every roster Member has submitted a valid confirmation for that exact commitment.
-
-Before all confirmations are present, the Provider returns `202 Accepted` and reports `pending`. Initial roster keys are in `pending` state and may authenticate only the initial provisioning request (for the creator) and that Member's activation confirmation. After the final required confirmation, the Provider MUST atomically transition the Circle to `active` and all initial Member authorization keys to `active`; it returns `200 OK` and reports `active`.
-
-The Provider verifies endpoint authorization and equality of the submitted commitment. It does not verify the cryptographic correctness of MLS state; that remains a client responsibility.
+POST /v1/circles/{circleID}/formation-abort carries the same body shape and allows any initial Member to abort a pending Circle. Abort and expiry are terminal, close the pending Circle and revoke all its keys; activation/abort/expiry must serialize against one another. The exact deadline, idempotent terminal-receipt exception and restart semantics are specified in CDA-FP-001. Ordinary leave is not a pending-formation operation. Pending keys cannot access ordinary messages, rotate keys or register Push.
 
 ### 4.4 Fixed-roster profile
 
@@ -171,7 +159,7 @@ The Provider MUST expose one of:
 - `active`: members may append and retrieve messages;
 - `closed`: no new messages may be appended.
 
-A closed Circle MAY continue to serve retained messages to Members whose access has not been revoked by a leave operation.
+A closed Circle resulting from ordinary leave MAY continue to serve retained messages to non-departed Members. Aborted or expired formations have no ordinary log access. CircleStatus distinguishes formationOutcome pending, activated, aborted or expired as specified in CDA-FP-001.
 
 ## 5. Authentication and authorization
 
@@ -191,7 +179,7 @@ Each Circle membership MUST have a dedicated Ed25519 HTTP authorization key pair
 - The public key MUST NOT be published in a global directory or reused as a global user identity.
 - The authorization key pair MUST be logically and cryptographically separate from the MLS credential signing key pair.
 
-The public verification key is bound to the Member's roster entry during explicit QR/out-of-band Circle formation. The members MUST verify the same roster commitment through that trusted formation process. The exact transcript, canonicalization, confirmation and recovery procedure remain part of OI-02.
+The public verification key is bound to the Member's roster entry during explicit QR/out-of-band Circle formation. The members MUST verify the same roster commitment through that trusted formation process. The candidate transcript, canonicalization, confirmation and restart rules are specified by CDA-FP-001; OI-02 remains under review.
 
 An Ed25519 public key is represented as its raw 32-octet RFC 8032 public-key value. Its JSON representation in CDA provisioning is unpadded base64url. The Provider MUST reject malformed key encodings and MUST NOT accept private-key material in a provisioning request.
 
@@ -264,8 +252,6 @@ The rotation registration and confirmation endpoints are:
 A request signed by the pending new key MUST be accepted only at its matching confirmation endpoint. After successful confirmation, the old key MUST NOT authorize any further operation. Repeating an already completed confirmation with a fresh nonce and the now-active new key MUST return the original confirmed rotation result.
 
 If the current private key is lost, the Provider MUST NOT provide account-based, email-based or administrative key replacement. The Member MUST establish a new Circle through the QR/out-of-band formation process and a new MLS group. The Provider MUST NOT silently transplant the old Circle roster or log into the new Circle.
-
-### 5.7 Separation from MLS credentials
 
 ### 5.7 Separation from MLS credentials
 
@@ -389,7 +375,7 @@ If supported:
 
 The Provider MUST NOT parse or decrypt Welcome content. A Welcome receipt identifies the WelcomeID, intended recipient, recipient-scoped sequence and storage timestamp. A Welcome page uses the same exclusive cursor, snapshot-head and retention-gap rules as the Circle Log, but its sequence space is scoped to the recipient.
 
-The precise invitation-capability and pending-roster lifecycle is open (OI-03). Clients MAY instead exchange Welcome data out of band where the formation profile permits.
+The optional provider-assisted Welcome path remains unqualified under OI-03/OI-11 and MUST NOT be advertised or enabled for CDA-FP-001 baseline formation. The baseline uses out-of-band KeyPackage and Welcome exchange before provisioning. Pending initial keys have no Welcome authorization in this profile.
 
 ### 6.7 Leave and closure
 
@@ -525,10 +511,10 @@ A Provider MUST advertise and enforce:
 - maximum page size;
 - minimum retention guarantee;
 - request and append rate limits;
-- pending Circle expiry policy;
+- pending Circle expiry policy (CDA-FP-001 candidate: fixed signed 24-hour deadline);
 - maximum outstanding retained data per Circle or an equivalent resource policy.
 
-Exact numeric defaults remain open (OI-06). Providers MAY impose stricter deployment limits, but MUST report them through capability discovery and MUST NOT silently truncate accepted messages.
+Other numeric deployment limits remain open (OI-06). The signed formation deadline MUST NOT be silently shortened or extended after acceptance. Providers MAY impose stricter deployment limits, but MUST report them through capability discovery and MUST NOT silently truncate accepted messages.
 
 ## 10. Provider conformance
 
@@ -576,6 +562,9 @@ In particular:
 - RFC 9421, *HTTP Message Signatures*.
 - RFC 9530, *Digest Fields*.
 - RFC 8032, *Edwards-Curve Digital Signature Algorithm (EdDSA)*.
+- RFC 8785, *JSON Canonicalization Scheme (JCS)*.
+- RFC 6454, *The Web Origin Concept*.
+- RFC 4648, *The Base16, Base32, and Base64 Data Encodings*.
 - Apple, *User Notifications and APNs*.
 - Google, *Firebase Cloud Messaging*.
 - Cloudflare, *Durable Objects and SQLite storage*.
@@ -587,6 +576,7 @@ In particular:
 | GET | `/v1/capabilities` | Core |
 | PUT | `/v1/circles/{circleID}` | Core |
 | POST | `/v1/circles/{circleID}/activation` | Core |
+| POST | `/v1/circles/{circleID}/formation-abort` | Core |
 | GET | `/v1/circles/{circleID}/head` | Core |
 | POST | `/v1/circles/{circleID}/messages` | Core |
 | GET | `/v1/circles/{circleID}/messages` | Core |

@@ -1,0 +1,112 @@
+{
+  "status": "formation-contract-vector-not-MLS",
+  "note": "Synthetic MLS evidence; genuine SHA-256 commitments and RFC 9421 Ed25519 signatures using public test-only seeds.",
+  "invitation": {
+    "type": "invite",
+    "formationProfile": "cda-formation-v1",
+    "circleID": "AAECAwQFBgcICQoLDA0ODw",
+    "formationID": "QEFCQ0RFRkdISUpLTE1OTw",
+    "providerOrigin": "https://provider.example",
+    "creatorMemberID": "EBESExQVFhcYGRobHB0eHw",
+    "issuedAt": 1796040000,
+    "expiresAt": 1796126400,
+    "mlsVersion": 1,
+    "cipherSuite": 1
+  },
+  "offers": [
+    {
+      "type": "offer",
+      "invitationCommitment": "snhwKIHK7v6gzQSXspafc0vrumy3wpebuYNpvm24Ktk",
+      "memberID": "EBESExQVFhcYGRobHB0eHw",
+      "authorizationKey": {
+        "keyID": "UFFSU1RVVldYWVpbXF1eXw",
+        "algorithm": "ed25519",
+        "publicKey": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w"
+      },
+      "mlsCredentialDigest": "ztodajQBizKgFbDLBauhZQBVelUk51WY41OGd6n_aTA",
+      "mlsSignatureKeyDigest": "yQEZb_4PCrYslUR0aKbp0uXyl4YNG8jJzjpnIivytDg",
+      "keyPackageDigest": null
+    },
+    {
+      "type": "offer",
+      "invitationCommitment": "snhwKIHK7v6gzQSXspafc0vrumy3wpebuYNpvm24Ktk",
+      "memberID": "ICEiIyQlJicoKSorLC0uLw",
+      "authorizationKey": {
+        "keyID": "YGFiY2RlZmdoaWprbG1ubw",
+        "algorithm": "ed25519",
+        "publicKey": "gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q"
+      },
+      "mlsCredentialDigest": "yNUCZO90Imxb4jabXmc13SAzT9GGVUfh3XasYFRDpCY",
+      "mlsSignatureKeyDigest": "UBYA-o81Bk0N6uC7-LHNP1mfchy_OhOiDAA5YLtm2Uc",
+      "keyPackageDigest": "T4JjPIY3B20kuw3DAfVD5nR9SfAvrZWPolYRezPVpPA"
+    },
+    {
+      "type": "offer",
+      "invitationCommitment": "snhwKIHK7v6gzQSXspafc0vrumy3wpebuYNpvm24Ktk",
+      "memberID": "MDEyMzQ1Njc4OTo7PD0-Pw",
+      "authorizationKey": {
+        "keyID": "cHFyc3R1dnd4eXp7fH1-fw",
+        "algorithm": "ed25519",
+        "publicKey": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E"
+      },
+      "mlsCredentialDigest": "cKqradjO9xHnnDdlUzUCevzSq3wY7cfjTfn6k7db058",
+      "mlsSignatureKeyDigest": "ti4A9R_kXk0DCGHUXt91AElvy7zGMMIcgEQ2YhHwK3A",
+      "keyPackageDigest": "q8yfSqJJDEHdeMs4Y7bL40PJs9teW9BgLLUHsUVUYXQ"
+    }
+  ],
+  "localEvidence": {
+    "mlsGroupID": "AAECAwQFBgcICQoLDA0ODw",
+    "mlsEpoch": "1",
+    "groupContextDigest": "j0ZjkwcLCiUyPST1_ceGJN9Wgqm-ux-0DZAsZ2LJ0Vw",
+    "welcomeDigest": "G6taWCJQW4vYYaywhiHDqNqVL_8ks3Naxg3PE-aCdz4",
+    "epochAuthenticator": "5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-c"
+  },
+  "expected": {
+    "invitationCommitment": "snhwKIHK7v6gzQSXspafc0vrumy3wpebuYNpvm24Ktk",
+    "routingCommitment": "FXZKt7O4d2GKEieHgLr6jKoliUPFzLIG86CKtpveus0",
+    "formationContextCommitment": "Z7fuCHMWaxexl1Bn6G975Vp9NRWlE6OXw0jexr3q0Rg",
+    "rosterCommitment": "VABu9IfLxfIp7M2a0cLa6HWClUzpFFl1AJJmsL7bybI"
+  },
+  "requests": [
+    {
+      "method": "PUT",
+      "suffix": "",
+      "memberID": "EBESExQVFhcYGRobHB0eHw",
+      "nonce": "gIGCg4SFhoeIiYqLjI2Ojw",
+      "contentDigest": "sha-256=:6T+MrusJToEfb8hoMDrb+DH5dpn3r7wibm+XeritJsM=:",
+      "signatureValueBase64": "NsqtUh5ehGfxBrOGoSAg6ki4OWtCI4n9Zy2sEXRvcQTD1G1DLJI6KhzHWhrSOfHCInxID1TSKBK+PVjpSeNCAQ=="
+    },
+    {
+      "method": "POST",
+      "suffix": "/activation",
+      "memberID": "EBESExQVFhcYGRobHB0eHw",
+      "nonce": "kJGSk5SVlpeYmZqbnJ2enw",
+      "contentDigest": "sha-256=:vWr+hUZFVQii+Nf7Eoq24z4AXi7uemo2Vrpm/uiQ/zY=:",
+      "signatureValueBase64": "u6IblR6NxDEhQB7f0rS3Q8oLTLCZVVh/dyoBLUkX7yqDlMNfSdHzDWi8zASLf8BIhY2VuldGMk9eycboMh47Dg=="
+    },
+    {
+      "method": "POST",
+      "suffix": "/activation",
+      "memberID": "ICEiIyQlJicoKSorLC0uLw",
+      "nonce": "oKGio6SlpqeoqaqrrK2urw",
+      "contentDigest": "sha-256=:vWr+hUZFVQii+Nf7Eoq24z4AXi7uemo2Vrpm/uiQ/zY=:",
+      "signatureValueBase64": "rb+QLoUN8SwkeffbeaWWrInX2ltmA4QNCckDpEzl5J8G9ux/mZ2tcIIMj9pHSKCw7HUK+bTQRzm3g0Q8YQ+GDw=="
+    },
+    {
+      "method": "POST",
+      "suffix": "/activation",
+      "memberID": "MDEyMzQ1Njc4OTo7PD0-Pw",
+      "nonce": "sLGys7S1tre4ubq7vL2-vw",
+      "contentDigest": "sha-256=:vWr+hUZFVQii+Nf7Eoq24z4AXi7uemo2Vrpm/uiQ/zY=:",
+      "signatureValueBase64": "cDHIGKEOfQJm3tAObIIIkycyDKVTsnIdgJCrKpFZsQqOPXKLBJDJH3Wm9YDhLIUrtmCdMkPgPKXiZX9iFfVUCw=="
+    },
+    {
+      "method": "POST",
+      "suffix": "/formation-abort",
+      "memberID": "ICEiIyQlJicoKSorLC0uLw",
+      "nonce": "wMHCw8TFxsfIycrLzM3Ozw",
+      "contentDigest": "sha-256=:vWr+hUZFVQii+Nf7Eoq24z4AXi7uemo2Vrpm/uiQ/zY=:",
+      "signatureValueBase64": "37PckOzUrvh5VYcumV1XO0saAU3XSqYdRM5x6nBM5jBfKrEU8hZCgA5lqiAcHjA35Nbmab6/NxDH1Y8dHxEcBg=="
+    }
+  ]
+}
