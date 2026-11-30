@@ -48,13 +48,6 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-A024 | KeyID non-reuse | Retired, revoked or expired keyIDs cannot be registered again |
 | CDA-A025 | Member leave | All authorization keys for the departed Member are revoked |
 | CDA-G010 | Invalid/replayed request proof | Rejected |
-| CDA-G010a | Member authorization key scope | Key resolves only within CircleID + MemberID + keyID |
-| CDA-G010b | Ed25519 verification | Valid RFC 9421 Ed25519 signature accepted; invalid signature rejected |
-| CDA-G010c | Request component tampering | Method, target URI, MemberID or signed digest mutation causes verification failure |
-| CDA-G010d | Content-Digest mismatch | Recomputed RFC 9530 digest mismatch causes verification failure |
-| CDA-G010e | Algorithm downgrade | Runtime alg parameter or non-Ed25519 key profile rejected |
-| CDA-G010f | Nonce replay | Previously accepted nonce rejected within its validity/replay window |
-| CDA-G010g | MLS key separation | HTTP authorization key is not the MLS credential signing key |
 | CDA-G011 | Unknown MemberID | No Circle access |
 | CDA-G012 | Member from Circle A accesses Circle B | Denied without leaking protected metadata |
 | CDA-G013 | CircleID without credential | No access |

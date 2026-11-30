@@ -670,7 +670,7 @@
         "description": "RFC 9530 Content-Digest over the exact HTTP content bytes, using sha-256. The field is covered by the RFC 9421 signature.",
         "schema": {
           "type": "string",
-          "pattern": "^sha-256=:[A-Za-z0-9+/]{43}=: $"
+          "pattern": "^sha-256=:[A-Za-z0-9+/]{43}=:$"
         }
       },
       "MemberID": {
@@ -1363,7 +1363,9 @@
             "type": "string",
             "contentEncoding": "base64url",
             "pattern": "^[A-Za-z0-9_-]{43}$",
-            "description": "Raw 32-octet Ed25519 public verification key encoded as unpadded base64url. Placeholder values in examples are not deployable keys."
+            "description": "Raw 32-octet Ed25519 public verification key encoded as unpadded base64url. Placeholder values in examples are not deployable keys.",
+            "minLength": 43,
+            "maxLength": 43
           }
         },
         "additionalProperties": false

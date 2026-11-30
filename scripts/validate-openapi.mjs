@@ -33,5 +33,8 @@ const confirm=document.paths["/v1/circles/{circleID}/members/{memberID}/authoriz
 if (!put||!confirm) failures.push("Missing two-phase authorization-key rotation operations");
 if (confirm?.requestBody) failures.push("Key rotation confirmation must be bodyless");
 if (document.paths["/v1/capabilities"]?.get?.security?.length!==0) failures.push("Capabilities discovery must remain public");
+const requiredSecurity=document.security?.[0]??{};
+for (const name of ["CDA-Member-ID","Signature-Input","Signature"]) if (!Object.hasOwn(requiredSecurity,name)) failures.push("Global protected-operation security missing "+name);
+if (document.components.parameters.ContentDigest?.schema?.pattern!=="^sha-256=:[A-Za-z0-9+/]{43}=: $".replace(" $","$")) failures.push("Content-Digest schema must require one canonical SHA-256 base64 value");
 if (failures.length) { for (const failure of failures) console.error("FAIL "+failure); process.exitCode=1; }
 else console.log("PASS OpenAPI 3.1; "+operationIDs.size+" unique operations; "+Object.keys(schemas).length+" schemas; refs, path parameters, auth headers and body digests validated.");
