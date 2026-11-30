@@ -52,4 +52,4 @@ When documents disagree, do not silently infer precedence. Record the inconsiste
 
 ## Scope discipline
 
-The accepted Ed25519 authentication architecture is not to be reopened as an HMAC/bearer choice. The remaining OI-01 wire-profile and key-lifecycle details, OI-02 QR formation/roster binding, Welcome lifecycle, retention defaults and resource limits remain open. Do not fill these gaps by guesswork. Do not fill these gaps by guesswork. Resolve them through explicit decision records.
+The accepted Ed25519 authentication architecture is not to be reopened as an HMAC/bearer choice. The remaining OI-01 wire-profile and key-lifecycle details, OI-02 QR formation/roster binding, Welcome lifecycle, retention defaults and resource limits remain open. Do not fill these gaps by guesswork. Resolve them through explicit decision records.
