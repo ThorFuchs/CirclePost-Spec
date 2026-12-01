@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { buildAPNsRequest, buildFcmRequest, PUSH_EVENT, PUSH_HINT_TTL_SECONDS, ALERT_COLLAPSE_ID, WAKEUP_COLLAPSE_ID, ALERT_TITLE_KEY, ALERT_BODY_KEY, ANDROID_CHANNEL_ID } from "../providers/cloudflare/src/push-modes.ts";
+const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
+const fixtures={apnsAlert:await read("protocol/fixtures/push-apns-generic-alert.json"),apnsWake:await read("protocol/fixtures/push-apns-background-wakeup.json"),fcmAlert:await read("protocol/fixtures/push-fcm-generic-alert.json"),fcmWake:await read("protocol/fixtures/push-fcm-background-wakeup.json"),localization:await read("protocol/fixtures/push-mode-localization.json"),cap:await read("protocol/fixtures/capabilities-push.json"),core:await read("protocol/fixtures/capabilities-core.json")};
+const api=await read("specification/openapi/cda-v1.json"),pm=await read("specification/profiles/CDA-PM-001-push-modes.md");
+const now=1796142000,tokenA=fixtures.apnsAlert.deviceToken,tokenF=fixtures.fcmAlert.message.token,topic="com.example.cda";
+const audience="BAQEBAQEBAQEBAQEBAQEBA",id="AQEBAQEBAQEBAQEBAQEBAQ";
+const apnsConfig={audienceID:audience,topic,environment:"production"};
+const fcmConfig={audienceID:audience,projectID:"cda-synthetic-project",androidPackageName:"com.example.cda",androidChannelID:ANDROID_CHANNEL_ID};
+const context=(platform,mode,circleID=id)=>({origin:"https://provider.example",circleID,memberID:"AgICAgICAgICAgICAgICAg",subscriptionID:"AwMDAwMDAwMDAwMDAwMDAw",platform,mode,audienceID:audience,generation:"BQUFBQUFBQUFBQUFBQUFBQ"});
+assert.equal(PUSH_EVENT,"circle.activity");assert.equal(PUSH_HINT_TTL_SECONDS,3600);
+assert.deepEqual(fixtures.cap.push.modes,["generic-alert","background-wakeup"]);
+assert.deepEqual(fixtures.core.push,{supported:false});
+assert.deepEqual(fixtures.localization.keys,{[ALERT_TITLE_KEY]:"New activity",[ALERT_BODY_KEY]:"Open the app to check."});
+assert.deepEqual(fixtures.apnsAlert,buildAPNsRequest(context("apns","generic-alert"),tokenA,now,apnsConfig));
+assert.deepEqual(fixtures.apnsWake,buildAPNsRequest(context("apns","background-wakeup"),tokenA,now,apnsConfig));
+assert.deepEqual(fixtures.fcmAlert,buildFcmRequest(context("fcm","generic-alert"),tokenF,now,fcmConfig));
+assert.deepEqual(fixtures.fcmWake,buildFcmRequest(context("fcm","background-wakeup"),tokenF,now,fcmConfig));
+const pushSchema=api.components.schemas.Capabilities.properties.push;
+assert(pushSchema.properties.modes.items.enum.includes("generic-alert")&&pushSchema.properties.modes.items.enum.includes("background-wakeup"));
+assert(api.components.schemas.PushSubscription.properties.mode.enum.includes("generic-alert")&&api.components.schemas.PushSubscription.properties.mode.enum.includes("background-wakeup"));
+assert.equal(api.info.version,"0.1.0-draft.10");
+assert(pm.includes("apns-push-type: background")&&pm.includes("priority: normal")&&pm.includes("cda-wakeup"));
+assert(!pm.includes("priority: NORMAL"));
+assert.equal(fixtures.apnsAlert.headers["apns-push-type"],"alert");
+assert.equal(fixtures.apnsWake.headers["apns-push-type"],"background");
+assert.equal(fixtures.apnsAlert.headers["apns-priority"],"5");
+assert.equal(fixtures.apnsWake.headers["apns-priority"],"5");
+assert.equal(fixtures.apnsAlert.headers["apns-expiration"],String(now+3600));
+assert.equal(fixtures.apnsWake.headers["apns-expiration"],String(now+3600));
+assert.equal(fixtures.apnsAlert.headers["apns-collapse-id"],ALERT_COLLAPSE_ID);
+assert.equal(fixtures.apnsWake.headers["apns-collapse-id"],WAKEUP_COLLAPSE_ID);
+assert.deepEqual(fixtures.apnsAlert.payload.aps.alert,{"title-loc-key":ALERT_TITLE_KEY,"loc-key":ALERT_BODY_KEY});
+assert.deepEqual(fixtures.apnsWake.payload.aps,{"content-available":1});
+assert.deepEqual(fixtures.fcmAlert.message.data,{event:PUSH_EVENT});
+assert.deepEqual(fixtures.fcmWake.message.data,{event:PUSH_EVENT});
+for(const x of [fixtures.fcmAlert,fixtures.fcmWake]){
+ assert.equal(x.message.android.priority,"normal");
+ assert.equal(x.message.android.ttl,"3600s");
+ assert.equal(x.message.android.restricted_package_name,"com.example.cda");
+}
+assert.deepEqual(fixtures.fcmAlert.message.android.notification,{title_loc_key:ALERT_TITLE_KEY,body_loc_key:ALERT_BODY_KEY,tag:ALERT_COLLAPSE_ID,channel_id:ANDROID_CHANNEL_ID,notification_priority:"PRIORITY_LOW",visibility:"PRIVATE"});
+assert.equal(fixtures.fcmAlert.message.android.collapse_key,undefined);
+assert.equal(fixtures.fcmWake.message.android.collapse_key,WAKEUP_COLLAPSE_ID);
+assert.equal(fixtures.fcmWake.message.android.notification,undefined);
+assert.equal(fixtures.fcmAlert.message.notification,undefined);
+assert.equal(fixtures.fcmWake.message.notification,undefined);
+const forbidden=new Set(["circleID","memberID","subscriptionID","messageID","sender","cursor","sequence","count","content","preview","sound","badge","thread-id","category","click_action","image","event_time","notification_count","url","deepLink"]);
+function scan(v,path="payload"){
+ if(v&&typeof v==="object")for(const [k,x] of Object.entries(v)){assert(!forbidden.has(k),path+" leaks "+k);scan(x,path+"."+k);}
+}
+for(const v of [fixtures.apnsAlert.payload,fixtures.apnsWake.payload,fixtures.fcmAlert.message.data,fixtures.fcmAlert.message.android.notification,fixtures.fcmWake.message.data])scan(v);
+const c1=context("apns","generic-alert",id),c2=context("apns","generic-alert","AgICAgICAgICAgICAgICAgA");
+assert.equal(buildAPNsRequest(c1,tokenA,now,apnsConfig).headers["apns-collapse-id"],buildAPNsRequest(c2,tokenA,now,apnsConfig).headers["apns-collapse-id"]);
+assert.throws(()=>buildAPNsRequest(context("fcm","generic-alert"),tokenA,now,apnsConfig));
+assert.throws(()=>buildFcmRequest(context("apns","generic-alert"),tokenF,now,fcmConfig));
+assert.throws(()=>buildAPNsRequest(context("apns","generic-alert"),tokenA,now,{...apnsConfig,audienceID:id}));
+assert.throws(()=>buildAPNsRequest(context("apns","generic-alert"),tokenA,now,{...apnsConfig,topic:"bad\nheader"}));
+assert.throws(()=>buildAPNsRequest(context("apns","generic-alert"),tokenA,Number.MAX_SAFE_INTEGER,apnsConfig));
+assert.throws(()=>buildFcmRequest(context("fcm","background-wakeup"),tokenF,now,{...fcmConfig,projectID:"../bad"}));
+assert.throws(()=>buildFcmRequest(context("fcm","background-wakeup"),tokenF,now,{...fcmConfig,androidPackageName:"com.example\n"}));
+assert.throws(()=>buildFcmRequest(context("fcm","background-wakeup"),tokenF,now,{...fcmConfig,androidChannelID:"member-selected"}));
+assert.throws(()=>buildFcmRequest(context("fcm","background-wakeup"),"",now,fcmConfig));
+console.log("PASS CDA-PM-001: 2 modes x APNs/FCM exact payload fixtures, 1-hour TTL, non-urgent priorities, app-wide separate collapse groups, localized alert keys, silent data-only wake-up, privacy allowlist, static audience binding and invalid-config negatives.");
+console.log("NOT_RUN actual APNs/FCM sends, device permissions/background callbacks, native error mapping, platform token target migration, real-device Pull reconciliation or production qualification.");

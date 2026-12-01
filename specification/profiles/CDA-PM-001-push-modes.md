@@ -37,7 +37,7 @@ APNs direct mapping:
 - payload `aps.alert` contains only the two localization keys, plus the fixed outer `event` field.
 
 FCM HTTP v1 mapping:
-- Android uses explicit `android.priority: NORMAL`, `android.ttl: 3600s`, and the audience-pinned `restricted_package_name`;
+- Android uses explicit `android.priority: normal`, `android.ttl: 3600s`, and the audience-pinned `restricted_package_name`;
 - Android notification uses `title_loc_key: CDA_ACTIVITY_TITLE`, `body_loc_key: CDA_ACTIVITY_BODY`, `tag: cda-alert`, audience-pinned `channel_id: cda_activity`, `notification_priority: PRIORITY_LOW`, and `visibility: PRIVATE`. It sets no sound, default sound, vibration, badge count, click action, image or event time;
 - Apple mapping uses APNs headers `apns-push-type: alert`, `apns-priority: 5`, one-hour expiration and `apns-collapse-id: cda-alert`, with the same localized `aps.alert` keys;
 - `data`, if present for foreground event handling, contains exactly `event: circle.activity`. No top-level common notification, extra data or user-specific text is required.
@@ -70,10 +70,13 @@ All native endpoints, APNs topic/environment, FCM project, Android package, chan
 
 The adapter receives only the decrypted destination token, selected mode and fixed event, plus its own static credentials/audience. It maps the event according to this profile. Native request and error details are never returned to the Member. Only normalized accepted, definitively-invalid or transient outcomes reach CDA-PT-001 generation handling. APNs/FCM acceptance does not prove receipt/display. An invalid-token outcome is definitive only under the provider-specific response classification; transient, authentication, rate-limit and server errors never delete a subscription.
 
-FCM V1 uses the stable HTTP v1 `android` configuration with explicit NORMAL priority. The AndroidConfigV2 API is not used while it remains a Preview/pre-GA offering; a future adoption requires GA status, a reviewed mapping and new qualification. No FCM HIGH priority or AndroidConfigV2 RemoteNotification urgency bypass. The low Android notification-channel importance is a client-side user-presentation choice, not a transport delivery guarantee.
+FCM V1 uses the stable HTTP v1 `android` configuration with explicit normal priority. The AndroidConfigV2 API is not used while it remains a Preview/pre-GA offering; a future adoption requires GA status, a reviewed mapping and new qualification. No FCM HIGH priority or AndroidConfigV2 RemoteNotification urgency bypass. The low Android notification-channel importance is a client-side user-presentation choice, not a transport delivery guarantee.
 
 Push is optional per platform/mode. iOS/macOS, Android versions, notification permission, background capability, channel setup and power policy vary. The Provider MUST advertise only platform/mode combinations that it has tested on actual supported devices. Unsupported platform/mode returns 422 `cda.push_configuration_unsupported` on registration. Unsupported Push implementation remains 501 `cda.feature_unavailable`; neither changes Core behavior.
 
 ## 5. Qualification
 
 CDA-P013–P024 and CDA-PT-001 witnesses apply. Payload mapper/fixture tests are contract tests, not APNs/FCM network or device qualification. Actual APNs sandbox/production, FCM project credentials, iOS/macOS alert and background callbacks, Android notification permission/channel/Doze behavior, app localization, stale/late/collapsed hints, OS versions, platform error classification and real device Pull reconciliation remain required. No delivery guarantee or production conformance claim follows from a mapper test.
+
+
+**FCM target-selector qualification note:** this draft fixture uses the existing HTTP v1 `message.token` target for an FCM registration token. The current FCM REST reference marks that selector deprecated and documents a Firebase Installation ID alternative. Before a production Android adapter is qualified, the client registration identifier and deployed HTTP v1 target selector MUST be verified together. A future switch to FID changes the client token contract and MUST NOT silently reinterpret stored tokens.

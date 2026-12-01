@@ -1,0 +1,21 @@
+{
+  "mode": "generic-alert",
+  "environment": "production",
+  "deviceToken": "SYNTHETIC_APNS_TOKEN_DO_NOT_USE",
+  "headers": {
+    "apns-topic": "com.example.cda",
+    "apns-push-type": "alert",
+    "apns-priority": "5",
+    "apns-expiration": "1796145600",
+    "apns-collapse-id": "cda-alert"
+  },
+  "payload": {
+    "aps": {
+      "alert": {
+        "title-loc-key": "CDA_ACTIVITY_TITLE",
+        "loc-key": "CDA_ACTIVITY_BODY"
+      }
+    },
+    "event": "circle.activity"
+  }
+}

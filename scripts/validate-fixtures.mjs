@@ -6,6 +6,7 @@ for (const v of [core,push]) { if (JSON.stringify(v?.welcomeDelivery)!=='{"suppo
 if (!core?.supportedCoreFeatures?.includes("ordered-log")) failures.push("Core capabilities missing ordered-log");
 if (core?.push?.supported!==false) failures.push("Core-only fixture must not advertise Push");
 if (push?.push?.supported!==true||!push?.supportedOptionalFeatures?.includes("push")) failures.push("Push fixture must advertise an optional Push capability");
+if (!["generic-alert","background-wakeup"].every(m=>push?.push?.modes?.includes(m))) failures.push("Push fixture must advertise both OI-08 modes");
 if (receipt?.sequence!=="42") failures.push("Append receipt sequence must remain a decimal string");
 if (page?.stateAtRead!=="active" || Object.hasOwn(page??{},"closedAt")) failures.push("Active message page must omit closure timestamp");
 if (page?.messages?.length!==2||page?.messages?.[1]?.sequence!=="42"||page?.nextCursor!=="42"||page?.hasMore!==true) failures.push("Message page fixture invalid");

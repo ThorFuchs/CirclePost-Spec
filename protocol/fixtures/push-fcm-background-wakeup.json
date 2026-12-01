@@ -1,0 +1,16 @@
+{
+  "mode": "background-wakeup",
+  "projectID": "cda-synthetic-project",
+  "message": {
+    "token": "SYNTHETIC_FCM_TOKEN_DO_NOT_USE",
+    "data": {
+      "event": "circle.activity"
+    },
+    "android": {
+      "priority": "normal",
+      "ttl": "3600s",
+      "restricted_package_name": "com.example.cda",
+      "collapse_key": "cda-wakeup"
+    }
+  }
+}

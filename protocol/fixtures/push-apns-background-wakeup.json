@@ -1,0 +1,18 @@
+{
+  "mode": "background-wakeup",
+  "environment": "production",
+  "deviceToken": "SYNTHETIC_APNS_TOKEN_DO_NOT_USE",
+  "headers": {
+    "apns-topic": "com.example.cda",
+    "apns-push-type": "background",
+    "apns-priority": "5",
+    "apns-expiration": "1796145600",
+    "apns-collapse-id": "cda-wakeup"
+  },
+  "payload": {
+    "aps": {
+      "content-available": 1
+    },
+    "event": "circle.activity"
+  }
+}
