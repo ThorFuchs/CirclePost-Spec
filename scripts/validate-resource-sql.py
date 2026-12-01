@@ -180,9 +180,9 @@ with tx(db):
 rejects(db,"INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) VALUES (?,?,'ed25519',?,'pending',?)",(M[0],ident(300000),b"z"*32,str(T)))
 assert db.execute("SELECT count(*) FROM member_authorization_keys WHERE member_id=?",(M[0],)).fetchone()==(64,)
 assert db.execute("SELECT key_state FROM member_authorization_keys WHERE member_id=? AND key_id=?",(M[0],K[0])).fetchone()==("active",)
-with tx(db):db.execute("INSERT INTO push_subscriptions VALUES (?,?, 'apns', ?, 'generic-alert', ?)",(ident(400001),M[0],b"protected",str(T)))
-rejects(db,"INSERT INTO push_subscriptions VALUES (?,?, 'apns', ?, 'generic-alert', ?)",(ident(400002),M[0],b"protected",str(T)))
-with tx(db):db.execute("UPDATE push_subscriptions SET token_protected=? WHERE subscription_id=?",(b"replacement",ident(400001)))
+with tx(db):db.execute("INSERT INTO push_subscriptions VALUES (?,?, 'apns', ?, 'generic-alert', ?,?,1,?)",(ident(400001),M[0],b"\x01"+bytes(4158),str(T),ident(400010),ident(400020)))
+rejects(db,"INSERT INTO push_subscriptions VALUES (?,?, 'apns', ?, 'generic-alert', ?,?,1,?)",(ident(400002),M[0],b"\x01"+bytes(4158),str(T),ident(400011),ident(400020)))
+with tx(db):db.execute("UPDATE push_subscriptions SET token_protected=?,generation=? WHERE subscription_id=?",(b"\x01"+bytes([2])*4158,ident(400012),ident(400001)))
 for data in [b"",b"x"*65537]:rejects(db,"INSERT INTO messages VALUES (?,?,?,?,?,?)",(str(BIG),M[0],mid(T,99),data,"x",T))
 check_counts(db);db.close()
 

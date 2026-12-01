@@ -9,7 +9,7 @@
 | OI-04 | Leave/closure | CDA-CL-001 / CDA-D04 candidate defines terminal first Leave, read-only survivors, further self-departure, receipt recovery and transaction gates; review/qualification pending | Circle lifecycle |
 | OI-05 | Retention and deletion | Owner-approved 90-day transport window and local ownership; CDA-RT-001 / CDA-D05 candidate defines logical expiry, ID replay, prefix cleanup and closed metadata retirement; review/qualification pending | Log and privacy |
 | OI-06 | Resource limits | CDA-RL-001 / CDA-D06 fixed V1 resource envelope, per-Member lanes, atomic append admission and namespace reservations; review/qualification pending | Capabilities and abuse controls |
-| OI-07 | Push token protection | At-rest protection, secret rotation, token correlation and provider adapter isolation | CDA-PUSH |
+| OI-07 | Push token protection | CDA-PT-001 / CDA-D07 candidate defines scope-bound randomized token encryption, key lifecycle, generation-safe dispatch and adapter isolation; review/qualification pending | CDA-PUSH |
 | OI-08 | Push modes | Whether V1 includes generic visible alerts only or also background wake-up | CDA-PUSH |
 | OI-09 | Provider conformance | Exact executable test harness and cross-provider certification procedure | Conformance |
 | OI-10 | MLS profile compatibility | Which MLS version/ciphersuites are required by Circle clients; CDA transports but does not choose group crypto | Client interoperability |
@@ -53,6 +53,10 @@ Cross-platform private-key storage and cryptographic-library qualification remai
 ## OI-06 review candidate
 
 [CDA-D06](decisions/CDA-D06-resource-limits.md) and [CDA-RL-001](profiles/CDA-RL-001-resource-limits.md) define a small, accountless resource profile. All numeric limits and reservation policy are proposed design defaults; actual deployment ceilings, storage overhead, operational cost, infrastructure abuse protection and end-to-end implementation remain to be qualified. No changes to the owner-approved 90-day retention or local data ownership.
+
+## OI-07 review candidate
+
+[CDA-D07](decisions/CDA-D07-push-token-protection.md) and [CDA-PT-001](profiles/CDA-PT-001-push-token-protection.md) specify a proposed AES-256-GCM/HKDF protected-record profile, key rotation and bounded generation-safe Push lifecycle. These are engineering choices for review, not additional owner approvals. Actual secret custody, production rotation/recovery, native APNs/FCM adapters, no-log instrumentation and backup behavior remain qualification gates. OI-08 retains native mode and platform payload decisions. Core remains independent of Push.
 
 ## Decision discipline
 

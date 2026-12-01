@@ -107,7 +107,7 @@ export function keyBudget(existingRecords:number,genuinelyNew:boolean){
 }
 export function pushBudget(existingID:string|undefined,newID:string,token:string){
   const bytes=new TextEncoder().encode(token).length;
-  if(bytes===0)return {status:400,code:"cda.invalid_request"};
+  if(bytes===0||/[\u0000-\u001f\u007f]/.test(token)||new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(new TextEncoder().encode(token))!==token)return {status:400,code:"cda.invalid_request"};
   if(bytes>LIMITS.maxPushTokenBytes)return {status:413,code:"cda.payload_too_large"};
   if(existingID!==undefined&&existingID!==newID)return {status:409,code:"cda.push_subscription_limit"};
   return {status:200};

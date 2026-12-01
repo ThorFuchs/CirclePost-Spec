@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.8 |
+| Version | 0.1.0-draft.9 |
 | Status | Working Draft |
 | Date | 2026-11-30 |
 | API namespace | `/v1` |
@@ -116,7 +116,7 @@ The response MUST describe:
 - the exact V1 resource profile and configured namespace capacity ceilings under CDA-RL-001, including message/page bytes, roster, retained rows/bytes, per-Member request/append budgets and metadata bounds;
 - the fixed V1 time-based retention contract (7776000 seconds from durable message acceptance), including the matching minimum and maximum logical retention and first-admission MessageID window;
 - the explicit V1 negative capability marker `welcomeDelivery: {"supported":false}`;
-- whether CDA-PUSH is supported, including supported platforms and modes.
+- whether CDA-PUSH is supported, including supported platforms, modes and the required token-protection profile cda-push-token-v1 when supported (CDA-PT-001);
 
 For V1, `welcomeDelivery` MUST be present and contain exactly `{"supported":false}`. Neither feature list may contain `welcome-delivery`. There is no optional Welcome extension in this version. A client MUST NOT interpret any conflicting advertisement as authorization to use provider-assisted formation.
 
@@ -400,11 +400,11 @@ Other platforms MAY use Pull without Push.
 
 `PUT /v1/circles/{circleID}/push-subscriptions/{subscriptionID}` registers or updates one technical application installation for generic Circle activity notifications.
 
-The request contains platform, native token and a supported notification mode. Registration MUST be authorized by a current Member of an active Circle.
+The request contains exactly platform, native token and a supported notification mode. Registration MUST be authorized by a current Member of an active Circle. The subscriptionID is a fresh, Circle-local canonical 128-bit base64url identifier. CDA-PT-001 specifies exact token validation, encrypted storage, ownership, revision and dispatch behavior. No token is echoed or retrievable.
 
 A subscription is Circle-scoped and installation-scoped. It is not a global user registration. The same app installation MAY register for multiple Circles; the Provider MUST document that native tokens and subscription metadata may permit cross-Circle correlation.
 
-Token rotation MUST update the existing subscription ID. A stale or invalid native token SHOULD be removed after the native provider reports it invalid.
+Native token replacement MUST update the existing subscription ID. Each accepted PUT creates a fresh internal generation and randomized protected envelope, even for an identical retry; one current subscription remains. A definitively invalid native token MUST be removed only if the dispatched subscription generation is still current, by compare-and-delete; transient or ambiguous errors MUST NOT delete a newer registration. See CDA-PT-001.
 
 ### 7.4 Unregistration
 
@@ -431,7 +431,7 @@ The application MUST identify changed Circles by performing authenticated Pull o
 
 Push is best effort. The Provider MAY coalesce multiple events for one Circle and installation. The Provider MAY omit a Push attempt if the native provider is unavailable or rate-limited.
 
-A failed Push MUST NOT roll back, delay or otherwise affect a successfully committed Circle message. Dispatch eligibility MUST be checked against current active state before dispatch authorization; queued work not yet authorized is discarded after closure. Pull is authoritative for learning closure.
+A failed Push MUST NOT roll back, delay or otherwise affect a successfully committed Circle message. Only a committed new Append can trigger best-effort wake-up work; identical Append retries do not trigger another event. Dispatch eligibility MUST be checked against current active state and exact subscription generation before dispatch authorization; queued work not yet authorized is discarded after closure. No durable plaintext-token queue, and no retry of an old admitted generation. Pull is authoritative for learning closure.
 
 The Provider MUST NOT claim that APNs or FCM acceptance proves device receipt, display, user attention or application processing.
 
@@ -439,11 +439,11 @@ The initial profile SHOULD use ordinary non-urgent platform delivery priorities.
 
 ### 7.7 Privacy and token handling
 
-Native Push tokens are sensitive routing metadata. Providers MUST protect them against unauthorized disclosure and SHOULD minimize retention and logging.
+Native Push tokens are sensitive routing metadata. [CDA-PT-001](profiles/CDA-PT-001-push-token-protection.md) and [CDA-D07](decisions/CDA-D07-push-token-protection.md) define the V1 protection candidate: randomized authenticated encryption at rest, fixed-size padding, deployment-separated root keys, scope-bound encryption, explicit key rotation and compare-and-swap updates, no token-derived index, no raw token/log/response, and narrow native adapter isolation. A Provider MUST NOT advertise Push until this protection and actual platform integration are qualified. Push modes and native payload mappings remain OI-08.
 
-Push payloads SHOULD be identical in semantic content across all members and installations: only generic Circle activity is indicated.
+The logical Push payload MUST contain only the generic circle.activity event; a native adapter receives only destination token, approved mode and the fixed event, never Circle/member/message identifiers, MLS material or application payloads. Platform-required static presentation fields remain OI-08.
 
-CDA does not claim metadata anonymity. A Provider and native Push service may observe subscription, timing and installation metadata.
+CDA does not claim metadata anonymity. A running Provider, native Push service and traffic observer may correlate activity, and the same installation may register the same token across Circles. Randomized protection reduces equality leakage from stored ciphertext, not from a compromised endpoint or live Provider. No global token directory or cross-Circle deduplication.
 
 ### 7.8 Unsupported Push
 

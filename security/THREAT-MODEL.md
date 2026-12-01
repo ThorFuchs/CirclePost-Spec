@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.8**
+**Draft 0.1.0-draft.9**
 
 ## 1. Assets
 
@@ -129,3 +129,7 @@ The 90-day per-message transport window limits online Provider exposure, not loc
 ## 12. OI-06 resource exhaustion (CDA-RL-001 candidate)
 
 Bound framing, roster, page payload, retained rows and bytes, proof admissions, accepted new appends, lifetime keys and Push subscriptions. Count per Circle-local Member rather than key so rotation cannot reset the budget; distinct control lane prevents a data flood from using another Member's lifecycle allowance. No rate rule can guarantee availability against a compromised endpoint or anonymous formation spam. A verified self-generated provisioning proof establishes possession, not trustworthy human identity. Reserve the complete logical Circle envelope and permanent non-reuse slot before first provisioning; namespace/global infrastructure caps remain necessary, including pre-authentication abuse protection, and must not allocate per unauthenticated claimed ID. Reject new data rather than evict retained messages or shorten the promised 90 days. No public occupancy or cross-Circle identity directory. Quota design witnesses do not measure Cloudflare physical overhead, free-tier eligibility, costs, distributed reservation correctness, or adversarial network traffic. Qualification remains mandatory.
+
+## 13. OI-07 Push token protection (CDA-PT-001 candidate)
+
+Treat native tokens as sensitive routing secrets, not user credentials or identity. A store-only observer without root secrets cannot decrypt or compare token values from randomized same-size authenticated envelopes; routing/timing metadata and same installation registration may still correlate. Protect against row substitution by binding origin, Circle, Member, subscription, generation, platform, mode, pinned audience and key version to derivation and AEAD AAD. Separate versioned root secrets from storage/backups, CDA authorization, MLS and platform credentials; no raw token, ciphertext or token-derived fingerprints in logs, metrics, queues or API responses. The running ingress/crypto boundary and selected native adapter can necessarily see a token; compromised live Provider or APNs/FCM is outside this at-rest protection, and token possession is not proof of device control. Generation-safe compare-and-swap/delete prevents stale dispatch feedback or rewrapping from reverting newer registrations or resurrecting deleted ones; no dispatch authorization after closure. A compromised/lost root version disables affected Push and may require re-registration; do not claim cryptographic erasure of prior copies. Push failures must not affect Core; no native mode/credential/restore qualification or production claim follows from design witnesses.

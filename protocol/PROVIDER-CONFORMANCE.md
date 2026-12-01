@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.8**
+**Draft 0.1.0-draft.9**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -179,6 +179,23 @@ Design policy/SQL witnesses are not a live authenticated Durable Object qualific
 | CDA-P010 | Push permission denied | Pull remains fully functional |
 | CDA-P011 | Stale native token | Disabled/removed according to provider response |
 | CDA-P012 | Metadata review | Token and subscription metadata protected and minimized |
+
+### CDA-PT-001 Push token protection witnesses (optional Push conformance)
+
+| ID | Test | Expected result |
+|---|---|---|
+| CDA-T001 | Discovery and registration | Supported Push advertises cda-push-token-v1; canonical subscription ID and exact token bounds; no token echo or read API |
+| CDA-T002 | Authenticated encryption | Independent HKDF-SHA-256/AES-256-GCM witness; fixed 4159-byte envelope, fresh random salt and IV, exact UTF-8 round trip |
+| CDA-T003 | Scope binding | Alter origin, Circle, Member, subscription, generation, platform, mode, audience or key version: reject; corrupt/truncated envelope fails closed |
+| CDA-T004 | Equality and length leakage | Equal tokens in same/different scopes and unequal token lengths yield distinct same-sized protected records; no deterministic token index |
+| CDA-T005 | Root key custody and rotation | Current-only writes, bounded decrypt-only predecessor, unknown key rejection, fresh-salt rewrap preserves generation, no key material in stored rows |
+| CDA-T006 | Generation and stale callbacks | Every PUT creates new generation; CAS rewrap cannot overwrite newer PUT/delete/closure; stale invalid response cannot delete new generation |
+| CDA-T007 | Dispatch boundary | Adapter gets only token, mode and fixed event, platform/app audience pinned; malformed/unknown key drops Push; no identifier or raw provider error returned |
+| CDA-T008 | Lifecycle and isolation | Closure/unregister/replace prevents new dispatch admission for old generation; in-flight native event may arrive; no durable plaintext queue or append rollback |
+| CDA-T009 | Token failure and compromise | Only definitive invalid-token classification deletes current generation; transient error does not; compromised key disables/purges affected subscriptions, Pull works |
+| CDA-T010 | Native qualification | Real secret isolation, log redaction, APNs/FCM credentials, static audience, platform error classification, rotation/restore and device behavior qualified before advertising Push |
+
+Crypto, policy and SQLite witnesses alone do not qualify production secrets, adapters or native notification modes.
 
 ## Evidence record
 

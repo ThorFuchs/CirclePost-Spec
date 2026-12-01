@@ -65,7 +65,7 @@ def seed(db,empty=False):
         for i,m in enumerate(MEMBERS):
             addkey(db,m,PENDING[i],"pending",bytes([i+70])*32)
             db.execute("INSERT INTO authorization_key_rotations(member_id,new_key_id,old_key_id,rotation_state,created_at,expires_at) VALUES (?,?,?,'pending',?,?)",(m,PENDING[i],KEYS[i],str(NOW-30),str(NOW+3570)))
-            db.execute("INSERT INTO push_subscriptions VALUES (?,?, 'apns', ?, 'generic-alert', ?)",(ident(100+i),m,b"protected-synthetic",str(NOW-30)))
+            db.execute("INSERT INTO push_subscriptions VALUES (?,?, 'apns', ?, 'generic-alert', ?,?,1,?)",(ident(100+i),m,b"\x01"+bytes(4158),str(NOW-30),ident(110+i),ident(120)))
         addkey(db,MEMBERS[0],OLD,"retired",bytes([91])*32)
         addkey(db,MEMBERS[0],EXPIRED,"expired",bytes([92])*32)
         db.execute("INSERT INTO authorization_key_rotations(member_id,new_key_id,old_key_id,rotation_state,created_at,expires_at,confirmed_at) VALUES (?,?,?,'confirmed',?,?,?)",(MEMBERS[0],KEYS[0],OLD,str(NOW-7200),str(NOW-3600),str(NOW-7100)))

@@ -32,3 +32,7 @@ Run npm run validate:retention and python3 scripts/validate-retention-sql.py. CD
 ## Resource candidate
 
 Run npm run validate:resources and python3 scripts/validate-resource-sql.py. The fixtures advertise the fixed profile and illustrative namespace ceilings only; design witnesses check exact limits, page selection, per-Member lanes, retry/daily/retained budgets, metadata caps and independent SQLite contention. The namespace reservation policy is modeled, not a deployed coordinator or storage/cost qualification.
+
+## Push token protection candidate
+
+Run npm run validate:push-protection and python3 scripts/validate-push-sql.py. The Web Crypto witness uses synthetic tokens and test-only roots; independent Node HKDF/AES-GCM verification, tampering, fixed-size padding, mock dispatch and SQLite generation/CAS/closure witnesses do not qualify real secret storage, production logging or APNs/FCM delivery. Never use fixture or test secrets in a deployment.

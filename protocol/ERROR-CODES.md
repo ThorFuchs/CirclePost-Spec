@@ -1,6 +1,6 @@
 # CDA Error Code Catalogue
 
-**Draft 0.1.0-draft.8 · Stable machine-readable Problem Details codes**
+**Draft 0.1.0-draft.9 · Stable machine-readable Problem Details codes**
 
 All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
 
@@ -22,6 +22,7 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 409 | cda.authorization_key_rotation_pending | This Circle membership already has a pending key rotation | Complete or allow the existing rotation to expire |
 | 409 | cda.key_budget_exhausted | Lifetime key-record budget reached; a new registration would exceed it | Keep current key; form new Circle if rotation needed; do not retry indefinitely |
 | 409 | cda.push_subscription_limit | A different active Push subscription already exists for this Member | Update the existing ID or unregister it before creating another |
+| 422 | cda.push_configuration_unsupported | Requested platform or mode is not advertised for this Push deployment | Use an advertised platform/mode or Pull only |
 | 409 | cda.authorization_key_rotation_conflict | A keyID was reused with different public key material or conflicts with an existing key | Generate a new 128-bit keyID |
 | 410 | cda.authorization_key_rotation_expired | Pending replacement key expired before confirmation | Start a new rotation with a new keyID |
 | 409 | cda.formation_already_active | Formation abort is no longer permitted | Use ordinary leave if needed |
@@ -36,7 +37,7 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 429 | cda.rate_limited | Per-Member proof-admission lane or daily new-append allowance exhausted | Respect Retry-After; use fresh signature/nonce and original MessageID on eligible retry |
 | 429 | cda.circle_capacity | New Append would exceed retained row or raw-payload byte budget | Respect Retry-After; never replace the MessageID automatically or assume delivery |
 | 501 | cda.feature_unavailable | Optional capability is not implemented | Use the Core Pull path or another provider |
-| 503 | cda.provider_unavailable | Provider unavailable or unable to reserve its full namespace capacity/retention guarantee | Respect Retry-After if supplied; bounded backoff; namespace lifetime exhaustion may require provider operator action |
+| 503 | cda.provider_unavailable | Provider unavailable, unable to reserve capacity, or optional Push protection unavailable for this operation (Core remains independent) | Respect Retry-After if supplied; bounded backoff; namespace lifetime exhaustion may require provider operator action |
 
 ## Provider implementation diagnostic
 

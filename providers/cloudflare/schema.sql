@@ -1,7 +1,7 @@
 -- Design-only schema sketch for one Durable Object per Circle.
 -- Not applied by the current fail-closed scaffold.
 -- V1 auth profile is defined in CDA-AP-001 / CDA-KL-001; this schema is design-only.
--- CDA-RT-001 fixes 90-day logical retention; backup/restore and Push token protection remain open.
+-- CDA-RT-001 fixes 90-day logical retention; CDA-PT-001 defines encrypted Push records. Backup/restore remains open.
 -- Sequence strings are not lexically sortable unless a separate order key is used;
 -- implementation MUST use exact numeric comparison / an order-preserving key, not raw text order.
 
@@ -149,13 +149,19 @@ CREATE INDEX IF NOT EXISTS message_retention_time ON messages(stored_at);
 
 -- CDA-D03 candidate: no bootstrap mailbox, Welcome storage or recipient cursor.
 
+-- Only protected token envelopes. Root secrets and token-derived indexes
+-- MUST NOT be stored here. Generation is replaced on every accepted PUT;
+-- rewrap preserves generation and uses exact old envelope/version CAS.
 CREATE TABLE IF NOT EXISTS push_subscriptions (
-  subscription_id TEXT PRIMARY KEY,
+  subscription_id TEXT PRIMARY KEY CHECK (length(subscription_id)=22 AND subscription_id NOT GLOB '*[^A-Za-z0-9_-]*' AND substr(subscription_id,22,1) IN ('A','Q','g','w')),
   member_id TEXT NOT NULL,
   platform TEXT NOT NULL CHECK (platform IN ('apns', 'fcm')),
-  token_protected BLOB NOT NULL,
-  notification_mode TEXT NOT NULL,
+  token_protected BLOB NOT NULL CHECK (typeof(token_protected)='blob' AND length(token_protected)=4159 AND substr(token_protected,1,1)=X'01'),
+  notification_mode TEXT NOT NULL CHECK (notification_mode IN ('generic-alert','background-wakeup')),
   updated_at TEXT NOT NULL,
+  generation TEXT NOT NULL CHECK (length(generation)=22 AND generation NOT GLOB '*[^A-Za-z0-9_-]*' AND substr(generation,22,1) IN ('A','Q','g','w')),
+  key_version INTEGER NOT NULL CHECK (typeof(key_version)='integer' AND key_version BETWEEN 1 AND 9007199254740991),
+  audience_id TEXT NOT NULL CHECK (length(audience_id)=22 AND audience_id NOT GLOB '*[^A-Za-z0-9_-]*' AND substr(audience_id,22,1) IN ('A','Q','g','w')),
   UNIQUE (member_id, subscription_id),
   FOREIGN KEY (member_id) REFERENCES members(member_id)
 );
@@ -257,4 +263,28 @@ WHEN NEW.minute_bucket<OLD.minute_bucket OR NEW.day_bucket<OLD.day_bucket
   OR (NEW.day_bucket=OLD.day_bucket AND NEW.new_appends<OLD.new_appends)
 BEGIN
   SELECT RAISE(ABORT, 'resource windows must not regress');
+END;
+
+-- Structural backstops only; verify crypto, ownership, active state, current
+-- write version, exact CAS and adapter admission in serialized policy.
+CREATE TRIGGER IF NOT EXISTS push_requires_active_circle_insert
+BEFORE INSERT ON push_subscriptions
+WHEN (SELECT circle_state FROM circle_meta WHERE singleton=1) IS NOT 'active'
+  OR (SELECT member_state FROM members WHERE member_id=NEW.member_id) IS NOT 'active'
+BEGIN
+  SELECT RAISE(ABORT, 'Push requires active Circle and Member');
+END;
+CREATE TRIGGER IF NOT EXISTS push_requires_active_circle_update
+BEFORE UPDATE ON push_subscriptions
+WHEN (SELECT circle_state FROM circle_meta WHERE singleton=1) IS NOT 'active'
+  OR (SELECT member_state FROM members WHERE member_id=NEW.member_id) IS NOT 'active'
+  OR NEW.member_id IS NOT OLD.member_id OR NEW.subscription_id IS NOT OLD.subscription_id
+  OR NEW.key_version<OLD.key_version
+  OR (NEW.generation=OLD.generation AND (
+    NEW.platform IS NOT OLD.platform OR NEW.notification_mode IS NOT OLD.notification_mode
+    OR NEW.audience_id IS NOT OLD.audience_id OR NEW.updated_at IS NOT OLD.updated_at
+    OR NEW.key_version<=OLD.key_version
+  ))
+BEGIN
+  SELECT RAISE(ABORT, 'invalid Push replacement or rewrap');
 END;

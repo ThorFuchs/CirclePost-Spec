@@ -1,18 +1,19 @@
 {
   "name": "circle-delivery-api",
   "private": true,
-  "version": "0.1.0-draft.8",
+  "version": "0.1.0-draft.9",
   "type": "module",
   "scripts": {
     "validate:openapi": "node scripts/validate-openapi.mjs",
     "validate:fixtures": "node scripts/validate-fixtures.mjs",
-    "validate": "npm run validate:openapi && npm run validate:fixtures && npm run validate:signature && npm run validate:profile && npm run validate:formation && npm run validate:welcome-exclusion && npm run validate:closure && npm run validate:retention && npm run validate:resources",
+    "validate": "npm run validate:openapi && npm run validate:fixtures && npm run validate:signature && npm run validate:profile && npm run validate:formation && npm run validate:welcome-exclusion && npm run validate:closure && npm run validate:retention && npm run validate:resources && npm run validate:push-protection",
     "validate:signature": "node scripts/validate-http-signature-vector.mjs",
     "validate:profile": "node scripts/validate-auth-profile.mjs",
     "validate:formation": "node scripts/validate-formation.mjs",
     "validate:welcome-exclusion": "node --experimental-transform-types scripts/validate-welcome-exclusion.mjs",
     "validate:closure": "node --experimental-transform-types scripts/validate-closure.mjs",
     "validate:retention": "node --experimental-transform-types scripts/validate-retention.mjs",
-    "validate:resources": "node --experimental-transform-types scripts/validate-resources.mjs"
+    "validate:resources": "node --experimental-transform-types scripts/validate-resources.mjs",
+    "validate:push-protection": "node --experimental-transform-types scripts/validate-push-protection.mjs"
   }
 }

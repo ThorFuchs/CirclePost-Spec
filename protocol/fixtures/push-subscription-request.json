@@ -1,0 +1,5 @@
+{
+  "platform": "apns",
+  "token": "synthetic-test-only-not-a-native-token",
+  "mode": "generic-alert"
+}

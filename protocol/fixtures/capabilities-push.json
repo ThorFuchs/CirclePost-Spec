@@ -1,6 +1,6 @@
 {
   "protocol": "CDA",
-  "version": "0.1.0-draft.8",
+  "version": "0.1.0-draft.9",
   "limits": {
     "maxMembers": 4,
     "maxMessageBytes": 65536,
@@ -38,7 +38,8 @@
     ],
     "modes": [
       "generic-alert"
-    ]
+    ],
+    "tokenProtectionProfile": "cda-push-token-v1"
   },
   "supportedCoreFeatures": [
     "circle-provisioning",
