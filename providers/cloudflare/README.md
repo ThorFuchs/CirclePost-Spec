@@ -40,3 +40,7 @@ CDA-RL-001 defines fixed logical limits and accountless namespace capacity reser
 ## OI-07 token protection design
 
 CDA-PT-001 defines an internal fixed-width encrypted envelope, versioned root-key custody, CAS rewrap and current-generation dispatch rules. The Web Crypto implementation and mock adapter boundary are executable but not wired into the Worker, Durable Object, secret store, native APNs/FCM transport or logging stack. No real secrets, credentials or resources were created. Do not advertise Push until actual platform, secret/rotation, logging, rollback and backup qualification pass. OI-08 defines native mode/payload mapping.
+
+## OI-08 Push modes
+
+CDA-PM-001 defines the exact APNs/FCM mode mappings, static localization keys, one-hour TTL and app-wide mode collapse IDs. The pure mapper and payload fixtures are design witnesses only; the Worker, credentials and native adapters remain unimplemented. Android V1 uses stable FCM HTTP v1 AndroidConfig NORMAL priority, not the pre-GA AndroidConfigV2. Do not advertise Push until actual devices, permissions, background execution, credentials, expiry and error mapping are qualified.

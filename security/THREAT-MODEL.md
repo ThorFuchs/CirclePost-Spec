@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.9**
+**Draft 0.1.0-draft.10**
 
 ## 1. Assets
 
@@ -133,3 +133,7 @@ Bound framing, roster, page payload, retained rows and bytes, proof admissions, 
 ## 13. OI-07 Push token protection (CDA-PT-001 candidate)
 
 Treat native tokens as sensitive routing secrets, not user credentials or identity. A store-only observer without root secrets cannot decrypt or compare token values from randomized same-size authenticated envelopes; routing/timing metadata and same installation registration may still correlate. Protect against row substitution by binding origin, Circle, Member, subscription, generation, platform, mode, pinned audience and key version to derivation and AEAD AAD. Separate versioned root secrets from storage/backups, CDA authorization, MLS and platform credentials; no raw token, ciphertext or token-derived fingerprints in logs, metrics, queues or API responses. The running ingress/crypto boundary and selected native adapter can necessarily see a token; compromised live Provider or APNs/FCM is outside this at-rest protection, and token possession is not proof of device control. Generation-safe compare-and-swap/delete prevents stale dispatch feedback or rewrapping from reverting newer registrations or resurrecting deleted ones; no dispatch authorization after closure. A compromised/lost root version disables affected Push and may require re-registration; do not claim cryptographic erasure of prior copies. Push failures must not affect Core; no native mode/credential/restore qualification or production claim follows from design witnesses.
+
+## 14. OI-08 Push modes and native delivery (CDA-PM-001 candidate)
+
+Visible generic-alert reveals only that some Circle activity may exist and uses app-bundled localization keys. Silent background-wakeup reveals the same generic event and may be throttled or dropped. Both have a one-hour platform hint lifetime, but APNs may deliver late; neither is an event receipt or ordered signal. Fixed app-wide per-mode collapse groups deliberately reveal only that the same application audience has activity; no Circle-specific collapse identifiers, thread, topic, count, deep link or data payload. A collapsed, lost or duplicated hint cannot corrupt Core because the client always reconciles via Pull. Notification permissions, Android channels, iOS background modes, power management and native services are outside provider control. Never elevate to high priority to compensate for best-effort semantics. Native adapters use only pinned app audience configuration and static localized text; compromised app bundle/platform or live provider may observe activity. No metadata anonymity or immediate-delivery claim.

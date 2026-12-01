@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.9 |
+| Version | 0.1.0-draft.10 |
 | Status | Working Draft |
 | Date | 2026-11-30 |
 | API namespace | `/v1` |
@@ -412,34 +412,42 @@ Native token replacement MUST update the existing subscription ID. Each accepted
 
 A Member MAY disable Push independently of Circle membership while active. The first Leave MUST remove all Push subscriptions for the Circle atomically. No new dispatch authorization may linearize after closure; previously authorized/in-flight native requests may still arrive. Closed Circles cannot register or unregister Push, and no closure notification is guaranteed.
 
-### 7.5 Generic wake-up payload
+### 7.5 Two notification modes
 
-The Provider MUST send only a generic wake-up event. The payload MUST NOT contain:
-- CircleID;
-- MemberID;
-- MessageID;
-- sender identity;
-- application-domain information;
-- MLS ciphertext or group state;
-- message count or message content.
+Every Push Subscription selects exactly one mode at registration. The mode is part of its protected token context and generation. A mode change is a normal authorized PUT of the same subscriptionID, creating a new generation and protected envelope; the previous generation immediately loses new dispatch eligibility.
 
-The recommended logical event is `circle.activity`.
+V1 defines exactly two modes:
 
-The application MUST identify changed Circles by performing authenticated Pull operations. A Push payload MUST NOT be treated as a delivery receipt or authoritative log cursor.
+**generic-alert** — a non-urgent, user-visible, content-free alert. Its only display text is supplied by app-bundled localization resources:
+- `CDA_ACTIVITY_TITLE`: fallback English text "New activity";
+- `CDA_ACTIVITY_BODY`: fallback English text "Open the app to check.".
 
-### 7.6 Delivery semantics
+The Provider sends only localization keys, never Circle-specific or user-authored text. On Apple platforms, the keys map to APNs `title-loc-key` and `loc-key`; on Android, to FCM `title_loc_key` and `body_loc_key`. The client application owns translations and may suppress or replace presentation while foregrounded. In the background, the operating system may display the static generic alert. A tap opens the application normally; there is no deep link, Circle selector, custom action or per-Circle routing. The application then performs authenticated Pull across its locally known Circles.
 
-Push is best effort. The Provider MAY coalesce multiple events for one Circle and installation. The Provider MAY omit a Push attempt if the native provider is unavailable or rate-limited.
+The alert MUST NOT set sound, badge, category, thread ID, image, action, click URL, event time, message count or custom display content. On Android the app MUST create the fixed `cda_activity` notification channel at low importance, without configured sound or vibration; the user may change OS notification settings. The Android alert uses low notification-display priority and private lock-screen visibility. On Apple platforms no sound or badge is requested. User permission and platform settings control whether an alert is shown.
 
-A failed Push MUST NOT roll back, delay or otherwise affect a successfully committed Circle message. Only a committed new Append can trigger best-effort wake-up work; identical Append retries do not trigger another event. Dispatch eligibility MUST be checked against current active state and exact subscription generation before dispatch authorization; queued work not yet authorized is discarded after closure. No durable plaintext-token queue, and no retry of an old admitted generation. Pull is authoritative for learning closure.
+**background-wakeup** — a silent, non-user-visible hint that the application MAY use to schedule a best-effort Pull. It MUST NOT contain an alert, sound, badge, notification channel, image or interaction. Apple background payloads use only `content-available: 1` inside the `aps` dictionary; the fixed logical event is an outer custom key. Android uses a data-only FCM message containing the fixed event and no notification object. The client schedules background work within OS execution limits and performs authenticated Pull when permitted. A callback is not a guarantee of immediate execution, successful fetch or processing.
 
-The Provider MUST NOT claim that APNs or FCM acceptance proves device receipt, display, user attention or application processing.
+Both modes carry only the fixed logical event `circle.activity`. Neither mode conveys which Circle changed, how many messages exist, a cursor, sequence, sender, content or urgency. Duplicate, coalesced, reordered, delayed, stale or missing hints are normal. A client MUST treat every hint as a request to reconcile authoritative Pull state, never as evidence of delivery or log position.
 
-The initial profile SHOULD use ordinary non-urgent platform delivery priorities. High-priority or time-critical notification behavior is outside CDA-PUSH V1.
+### 7.6 Native platform mapping and delivery
+
+The platform mappings are normative in [CDA-PM-001](profiles/CDA-PM-001-push-modes.md) and its fixtures. For both modes the default provider TTL/expiration is one hour (3600 seconds), and platform delivery priority is non-urgent:
+- APNs uses push type `alert` for `generic-alert` and `background` for `background-wakeup`; both use `apns-priority: 5`. Background payloads use `content-available: 1` and require the app's remote-notification background capability.
+- FCM HTTP v1 Android uses explicit `priority: NORMAL` and TTL `3600s`. Visible alerts use an Android notification payload; background wake-ups use data-only payloads and the normal-priority lane. High-priority or time-critical behavior is outside V1. CDA V1 does not depend on the preview AndroidConfigV2 API.
+- APNs uses fixed app-wide collapse IDs `cda-alert` and `cda-wakeup`. FCM background data uses the single fixed collapse key `cda-wakeup`; visible Android notifications use the fixed notification tag `cda-alert`. The notification-message path is inherently collapsible. These identifiers are static across every Circle for the same deployment audience; they MUST NOT encode Circle or Member identity. The two mode groups are separate so a background hint cannot replace a visible alert.
+
+The Provider MUST NOT perform cross-Circle token deduplication or maintain a shared installation index. The native platforms coalesce requests that target the same token and app audience using the static mode-specific identifiers. Coalescing is best effort; a later hint may replace an earlier pending hint. FCM supports a maximum of four simultaneous collapse keys per token; CDA uses only one for data-only background hints. No ordering or one-event-per-message guarantee exists.
+
+APNs expiration and FCM TTL limit how long the services should retain a pending hint; they do not establish an exact delivery deadline. APNs may delay, throttle, reorder or fail to deliver, and may deliver late despite an expiration timestamp. Android normal-priority delivery may be delayed in Doze. Clients MUST reconcile on launch, foreground activation and explicit refresh regardless of Push. A one-hour hint expiry does not change CDA's 90-day message retention.
+
+Push is best effort. The Provider MAY omit a Push attempt if the native provider is unavailable or rate-limited. Only a committed new Append can trigger best-effort wake-up work; identical Append retries do not trigger another event. Dispatch eligibility MUST be checked against current active state and exact subscription generation before dispatch authorization; queued work not yet authorized is discarded after closure. No durable plaintext-token queue, and no retry of an old admitted generation. Pull is authoritative for learning closure.
+
+A failed Push MUST NOT roll back, delay or otherwise affect a successfully committed Circle message. The Provider MUST NOT claim that APNs or FCM acceptance proves device receipt, display, user attention or application processing. Core remains fully functional when permission is denied, background execution is disabled, Push is throttled, delayed, unsupported or lost.
 
 ### 7.7 Privacy and token handling
 
-Native Push tokens are sensitive routing metadata. [CDA-PT-001](profiles/CDA-PT-001-push-token-protection.md) and [CDA-D07](decisions/CDA-D07-push-token-protection.md) define the V1 protection candidate: randomized authenticated encryption at rest, fixed-size padding, deployment-separated root keys, scope-bound encryption, explicit key rotation and compare-and-swap updates, no token-derived index, no raw token/log/response, and narrow native adapter isolation. A Provider MUST NOT advertise Push until this protection and actual platform integration are qualified. Push modes and native payload mappings remain OI-08.
+Native Push tokens are sensitive routing metadata. [CDA-PT-001](profiles/CDA-PT-001-push-token-protection.md) and [CDA-D07](decisions/CDA-D07-push-token-protection.md) define the V1 protection candidate: randomized authenticated encryption at rest, fixed-size padding, deployment-separated root keys, scope-bound encryption, explicit key rotation and compare-and-swap updates, no token-derived index, no raw token/log/response, and narrow native adapter isolation. A Provider MUST NOT advertise Push until this protection and actual platform integration are qualified. The two V1 modes and exact native payload/priority/coalescing mappings are defined by [CDA-PM-001](profiles/CDA-PM-001-push-modes.md) and [CDA-D08](decisions/CDA-D08-push-modes.md); they remain optional and require real platform qualification.
 
 The logical Push payload MUST contain only the generic circle.activity event; a native adapter receives only destination token, approved mode and the fixed event, never Circle/member/message identifiers, MLS material or application payloads. Platform-required static presentation fields remain OI-08.
 

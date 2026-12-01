@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.9**
+**Draft 0.1.0-draft.10**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -179,6 +179,19 @@ Design policy/SQL witnesses are not a live authenticated Durable Object qualific
 | CDA-P010 | Push permission denied | Pull remains fully functional |
 | CDA-P011 | Stale native token | Disabled/removed according to provider response |
 | CDA-P012 | Metadata review | Token and subscription metadata protected and minimized |
+| CDA-P013 | Mode discovery | Exactly the advertised modes/platform combinations; mode is bound to the subscription generation and protected-token AAD |
+| CDA-P014 | Generic alert privacy | Only app-localized generic title/body keys and fixed event; no Circle, Member, Message, cursor, count, sender, image, sound, badge, action or deep link |
+| CDA-P015 | Background wake-up privacy | Silent/data-only payload; no alert, sound, badge or notification; only fixed circle.activity event |
+| CDA-P016 | APNs mapping | Alert/background push type matches mode; priority 5, fixed topic, one-hour expiration, fixed mode-specific collapse ID |
+| CDA-P017 | FCM mapping | Stable HTTP v1; explicit Android NORMAL priority, TTL 3600s; alert uses localized notification and fixed tag, background uses data-only and one fixed collapse key |
+| CDA-P018 | Coalescing isolation | Same-mode events across Circles target one app-wide collapse group; alert and wake-up groups remain separate; no cross-Circle token index |
+| CDA-P019 | Foreground and tap behavior | Foreground presentation is app-controlled; generic alert opens normal app launch, then authenticated Pull; no per-Circle deep link |
+| CDA-P020 | Permission and capability | Denied notification permission, disabled background mode or absent Push never affects Core; capability does not overstate mode support |
+| CDA-P021 | Delayed/duplicate/reordered hints | No ordering, delivery or count assumption; duplicate/stale hint causes harmless Pull; missing hints reconciled on launch/foreground |
+| CDA-P022 | Expiration | Provider sends one-hour APNs expiration / FCM TTL; late platform delivery remains harmless and is not a receipt |
+| CDA-P023 | Android stable API | V1 does not rely on pre-GA AndroidConfigV2; no HIGH priority or time-critical lane |
+| CDA-P024 | User-visible settings | Static app localization keys and low-importance Android channel; no server-controlled sound, badge, category or per-Circle presentation |
+
 
 ### CDA-PT-001 Push token protection witnesses (optional Push conformance)
 

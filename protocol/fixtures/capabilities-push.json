@@ -1,6 +1,6 @@
 {
   "protocol": "CDA",
-  "version": "0.1.0-draft.9",
+  "version": "0.1.0-draft.10",
   "limits": {
     "maxMembers": 4,
     "maxMessageBytes": 65536,
@@ -37,7 +37,8 @@
       "fcm"
     ],
     "modes": [
-      "generic-alert"
+      "generic-alert",
+      "background-wakeup"
     ],
     "tokenProtectionProfile": "cda-push-token-v1"
   },

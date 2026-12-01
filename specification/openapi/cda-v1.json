@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.9",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed logical resource profile and configured namespace reservations. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch."
+    "version": "0.1.0-draft.10",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed logical resource profile and configured namespace reservations. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping."
   },
   "servers": [
     {
@@ -1302,7 +1302,8 @@
                   ]
                 },
                 "minItems": 1,
-                "uniqueItems": true
+                "uniqueItems": true,
+                "description": "Each advertised mode is supported on every advertised platform. V1 modes are generic-alert and background-wakeup; see CDA-PM-001."
               },
               "tokenProtectionProfile": {
                 "const": "cda-push-token-v1"
@@ -1888,7 +1889,8 @@
             "enum": [
               "generic-alert",
               "background-wakeup"
-            ]
+            ],
+            "description": "Exactly one advertised mode for this subscription; changing mode creates a new generation. See CDA-PM-001."
           }
         },
         "additionalProperties": false

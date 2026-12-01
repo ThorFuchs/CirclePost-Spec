@@ -10,7 +10,7 @@
 | OI-05 | Retention and deletion | Owner-approved 90-day transport window and local ownership; CDA-RT-001 / CDA-D05 candidate defines logical expiry, ID replay, prefix cleanup and closed metadata retirement; review/qualification pending | Log and privacy |
 | OI-06 | Resource limits | CDA-RL-001 / CDA-D06 fixed V1 resource envelope, per-Member lanes, atomic append admission and namespace reservations; review/qualification pending | Capabilities and abuse controls |
 | OI-07 | Push token protection | CDA-PT-001 / CDA-D07 candidate defines scope-bound randomized token encryption, key lifecycle, generation-safe dispatch and adapter isolation; review/qualification pending | CDA-PUSH |
-| OI-08 | Push modes | Whether V1 includes generic visible alerts only or also background wake-up | CDA-PUSH |
+| OI-08 | Push modes | CDA-PM-001 / CDA-D08 defines generic-alert and background-wakeup, APNs/FCM mapping, one-hour hint expiry, app-wide mode coalescing and Pull behavior; review/qualification pending | CDA-PUSH |
 | OI-09 | Provider conformance | Exact executable test harness and cross-provider certification procedure | Conformance |
 | OI-10 | MLS profile compatibility | Which MLS version/ciphersuites are required by Circle clients; CDA transports but does not choose group crypto | Client interoperability |
 | OI-11 | Welcome bootstrap location | CDA-D03 candidate makes out-of-band formation exclusive for V1; review together with OI-03. Real MLS and local transfer qualification remain OI-02/OI-10 gates | Formation scope review |
@@ -57,6 +57,10 @@ Cross-platform private-key storage and cryptographic-library qualification remai
 ## OI-07 review candidate
 
 [CDA-D07](decisions/CDA-D07-push-token-protection.md) and [CDA-PT-001](profiles/CDA-PT-001-push-token-protection.md) specify a proposed AES-256-GCM/HKDF protected-record profile, key rotation and bounded generation-safe Push lifecycle. These are engineering choices for review, not additional owner approvals. Actual secret custody, production rotation/recovery, native APNs/FCM adapters, no-log instrumentation and backup behavior remain qualification gates. OI-08 retains native mode and platform payload decisions. Core remains independent of Push.
+
+## OI-08 review candidate
+
+[CDA-D08](decisions/CDA-D08-push-modes.md) and [CDA-PM-001](profiles/CDA-PM-001-push-modes.md) propose exactly two modes: non-urgent localized generic-alert and silent background-wakeup. Both are optional and content-free. One-hour TTL, localization keys, Android channel/priority, APNs priority, static mode collapse IDs and the FCM stable HTTP v1 mapping are candidate defaults, not separately approved product choices. Actual device permission/background behavior, platform adapter delivery/error classification, FCM/APNs credentials and independent native qualification remain open. No Core behavior depends on either mode.
 
 ## Decision discipline
 

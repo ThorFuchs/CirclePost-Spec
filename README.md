@@ -5,7 +5,7 @@
 | Item | Current value |
 |---|---|
 | Specification | CDA |
-| Draft | 0.1.0-draft.9 |
+| Draft | 0.1.0-draft.10 |
 | API namespace | `/v1` |
 | Status | Working Draft; not an approved standard |
 | Reference provider | CircleCloudflare |
@@ -31,6 +31,8 @@ CDA defines a minimal server-side delivery contract for small, explicitly formed
 - [CDA-D06 Resource limits decision](specification/decisions/CDA-D06-resource-limits.md)
 - [CDA-PT-001 Push Token Protection candidate](specification/profiles/CDA-PT-001-push-token-protection.md)
 - [CDA-D07 Push token protection decision](specification/decisions/CDA-D07-push-token-protection.md)
+- [CDA-PM-001 Push Modes & Native Mapping](specification/profiles/CDA-PM-001-push-modes.md)
+- [CDA-D08 Push modes decision](specification/decisions/CDA-D08-push-modes.md)
 - [CDA-01A authentication design study](specification/design-notes/CDA-01A-http-authentication.md)
 - [OpenAPI 3.1 document](specification/openapi/cda-v1.json)
 - [Provider conformance catalogue](protocol/PROVIDER-CONFORMANCE.md)
@@ -56,4 +58,4 @@ This repository is the normative home for the CDA specification and its provider
 
 The existing Apache-2.0 LICENSE is retained. Third-party dependencies and cryptographic libraries require separate license and security review.
 
-CDA-D07 / CDA-PT-001 proposes protected native tokens, isolated adapters and generation-safe Push operations (OI-07 review pending). Push is optional, not implemented or advertised by the scaffold; OI-08 still owns mode mapping.
+CDA-D07 / CDA-PT-001 proposes protected native tokens, isolated adapters and generation-safe Push operations (OI-07 review pending). CDA-D08 / CDA-PM-001 proposes two optional modes and exact APNs/FCM mappings (OI-08 review pending). Push is not implemented or advertised by the scaffold.

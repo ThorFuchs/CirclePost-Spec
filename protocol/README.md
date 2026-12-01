@@ -36,3 +36,7 @@ Run npm run validate:resources and python3 scripts/validate-resource-sql.py. The
 ## Push token protection candidate
 
 Run npm run validate:push-protection and python3 scripts/validate-push-sql.py. The Web Crypto witness uses synthetic tokens and test-only roots; independent Node HKDF/AES-GCM verification, tampering, fixed-size padding, mock dispatch and SQLite generation/CAS/closure witnesses do not qualify real secret storage, production logging or APNs/FCM delivery. Never use fixture or test secrets in a deployment.
+
+## Push modes candidate
+
+Run npm run validate:push-modes. The four APNs/FCM payload fixtures cover the two modes, fixed one-hour expiry, app-wide collapse identifiers and privacy allowlist. The mapper and fixtures do not qualify actual APNs/FCM credentials, device permissions, background scheduling, native presentation or platform error classification.
