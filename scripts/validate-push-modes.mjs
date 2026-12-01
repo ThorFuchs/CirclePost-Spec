@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { buildAPNsRequest, buildFcmRequest, PUSH_EVENT, PUSH_HINT_TTL_SECONDS, ALERT_COLLAPSE_ID, WAKEUP_COLLAPSE_ID, ALERT_TITLE_KEY, ALERT_BODY_KEY, ANDROID_CHANNEL_ID } from "../providers/cloudflare/src/push-modes.ts";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
 const fixtures={apnsAlert:await read("protocol/fixtures/push-apns-generic-alert.json"),apnsWake:await read("protocol/fixtures/push-apns-background-wakeup.json"),fcmAlert:await read("protocol/fixtures/push-fcm-generic-alert.json"),fcmWake:await read("protocol/fixtures/push-fcm-background-wakeup.json"),localization:await read("protocol/fixtures/push-mode-localization.json"),cap:await read("protocol/fixtures/capabilities-push.json"),core:await read("protocol/fixtures/capabilities-core.json")};
-const api=await read("specification/openapi/cda-v1.json"),pm=await read("specification/profiles/CDA-PM-001-push-modes.md");
+const api=await read("specification/openapi/cda-v1.json"),pm=await readFile(new URL("../specification/profiles/CDA-PM-001-push-modes.md",import.meta.url),"utf8");
 const now=1796142000,tokenA=fixtures.apnsAlert.deviceToken,tokenF=fixtures.fcmAlert.message.token,topic="com.example.cda";
 const audience="BAQEBAQEBAQEBAQEBAQEBA",id="AQEBAQEBAQEBAQEBAQEBAQ";
 const apnsConfig={audienceID:audience,topic,environment:"production"};
