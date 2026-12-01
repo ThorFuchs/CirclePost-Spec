@@ -13,16 +13,17 @@ assert.equal(PUSH_EVENT,"circle.activity");assert.equal(PUSH_HINT_TTL_SECONDS,36
 assert.deepEqual(fixtures.cap.push.modes,["generic-alert","background-wakeup"]);
 assert.deepEqual(fixtures.core.push,{supported:false});
 assert.deepEqual(fixtures.localization.keys,{[ALERT_TITLE_KEY]:"New activity",[ALERT_BODY_KEY]:"Open the app to check."});
-assert.deepEqual(fixtures.apnsAlert,buildAPNsRequest(context("apns","generic-alert"),tokenA,now,apnsConfig));
-assert.deepEqual(fixtures.apnsWake,buildAPNsRequest(context("apns","background-wakeup"),tokenA,now,apnsConfig));
-assert.deepEqual(fixtures.fcmAlert,buildFcmRequest(context("fcm","generic-alert"),tokenF,now,fcmConfig));
-assert.deepEqual(fixtures.fcmWake,buildFcmRequest(context("fcm","background-wakeup"),tokenF,now,fcmConfig));
+const {mode:apnsAlertMode,...apnsAlertRequest}=fixtures.apnsAlert;assert.equal(apnsAlertMode,"generic-alert");assert.deepEqual(apnsAlertRequest,buildAPNsRequest(context("apns","generic-alert"),tokenA,now,apnsConfig));
+const {mode:apnsWakeMode,...apnsWakeRequest}=fixtures.apnsWake;assert.equal(apnsWakeMode,"background-wakeup");assert.deepEqual(apnsWakeRequest,buildAPNsRequest(context("apns","background-wakeup"),tokenA,now,apnsConfig));
+const {mode:fcmAlertMode,...fcmAlertRequest}=fixtures.fcmAlert;assert.equal(fcmAlertMode,"generic-alert");assert.deepEqual(fcmAlertRequest,buildFcmRequest(context("fcm","generic-alert"),tokenF,now,fcmConfig));
+const {mode:fcmWakeMode,...fcmWakeRequest}=fixtures.fcmWake;assert.equal(fcmWakeMode,"background-wakeup");assert.deepEqual(fcmWakeRequest,buildFcmRequest(context("fcm","background-wakeup"),tokenF,now,fcmConfig));
 const pushSchema=api.components.schemas.Capabilities.properties.push;
 assert(pushSchema.properties.modes.items.enum.includes("generic-alert")&&pushSchema.properties.modes.items.enum.includes("background-wakeup"));
 assert(api.components.schemas.PushSubscription.properties.mode.enum.includes("generic-alert")&&api.components.schemas.PushSubscription.properties.mode.enum.includes("background-wakeup"));
 assert.equal(api.info.version,"0.1.0-draft.10");
 assert(pm.includes("apns-push-type: background")&&pm.includes("priority: normal")&&pm.includes("cda-wakeup"));
 assert(!pm.includes("priority: NORMAL"));
+assert(pm.includes("message.token")&&pm.includes("deprecated")&&pm.includes("Firebase Installation ID"));
 assert.equal(fixtures.apnsAlert.headers["apns-push-type"],"alert");
 assert.equal(fixtures.apnsWake.headers["apns-push-type"],"background");
 assert.equal(fixtures.apnsAlert.headers["apns-priority"],"5");
@@ -51,7 +52,7 @@ function scan(v,path="payload"){
  if(v&&typeof v==="object")for(const [k,x] of Object.entries(v)){assert(!forbidden.has(k),path+" leaks "+k);scan(x,path+"."+k);}
 }
 for(const v of [fixtures.apnsAlert.payload,fixtures.apnsWake.payload,fixtures.fcmAlert.message.data,fixtures.fcmAlert.message.android.notification,fixtures.fcmWake.message.data])scan(v);
-const c1=context("apns","generic-alert",id),c2=context("apns","generic-alert","AgICAgICAgICAgICAgICAgA");
+const c1=context("apns","generic-alert",id),c2=context("apns","generic-alert","AgICAgICAgICAgICAgICAg");
 assert.equal(buildAPNsRequest(c1,tokenA,now,apnsConfig).headers["apns-collapse-id"],buildAPNsRequest(c2,tokenA,now,apnsConfig).headers["apns-collapse-id"]);
 assert.throws(()=>buildAPNsRequest(context("fcm","generic-alert"),tokenA,now,apnsConfig));
 assert.throws(()=>buildFcmRequest(context("apns","generic-alert"),tokenF,now,fcmConfig));

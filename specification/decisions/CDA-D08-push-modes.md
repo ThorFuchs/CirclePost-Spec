@@ -14,7 +14,7 @@ Exactly two modes, each fixed per subscription:
 1. `generic-alert`: non-urgent visible OS notification with only app-bundled generic localized title/body keys. No sound, badge, Circle-specific title, sender, preview, count, action or deep link. Tap launches the application; it Pulls all relevant Circles.
 2. `background-wakeup`: silent data-only event to schedule a best-effort Pull. No notification object or visible presentation. No immediate-execution promise.
 
-Both use a 3600-second native hint lifetime and non-urgent priority. APNs alert/background priority 5; FCM Android stable HTTP v1 AndroidConfig NORMAL priority. FCM AndroidConfigV2 is not adopted while preview/pre-GA. iOS background requires the app remote-notification capability and can be throttled; Android normal priority may be delayed in Doze.
+Both use a 3600-second native hint lifetime and non-urgent priority. APNs alert/background priority 5; FCM Android stable HTTP v1 AndroidConfig normal priority. FCM AndroidConfigV2 is not adopted while preview/pre-GA. iOS background requires the app remote-notification capability and can be throttled; Android normal priority may be delayed in Doze.
 
 Two fixed app-wide collapse groups: `cda-alert` and `cda-wakeup`. No per-Circle collapse IDs, notification threads, topics, routes or token index. Platforms may replace pending hints within one mode; the application always Pulls. Keep modes separate to avoid a silent wake-up replacing a visible alert. One low-importance Android channel, app-owned localized resources and user settings control visible presentation.
 

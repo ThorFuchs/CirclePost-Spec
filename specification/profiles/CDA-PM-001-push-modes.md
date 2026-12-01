@@ -57,7 +57,7 @@ APNs direct mapping:
 - The app must have the remote-notification background capability enabled. OS policy, Low Power Mode, user force-quit and system throttling can delay or suppress delivery/execution.
 
 FCM HTTP v1 mapping:
-- Android uses explicit `android.priority: NORMAL`, `android.ttl: 3600s`, the pinned `restricted_package_name` and `android.collapse_key: cda-wakeup`;
+- Android uses explicit `android.priority: normal`, `android.ttl: 3600s`, the pinned `restricted_package_name` and `android.collapse_key: cda-wakeup`;
 - Android is data-only: `data` contains exactly `event: circle.activity`; there MUST NOT be an `android.notification` or common `notification` object;
 - Apple mapping uses APNs push type `background`, priority `5`, one-hour expiration and collapse ID `cda-wakeup`; `aps` contains only `content-available: 1`, with the fixed event delivered as data;
 - Android background callbacks MUST perform only bounded immediate work and schedule durable background work as allowed by the platform; do not hold the FCM callback open for an unbounded Pull.
