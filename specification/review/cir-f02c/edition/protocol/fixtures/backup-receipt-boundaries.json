@@ -1,0 +1,40 @@
+{
+  "status": "synthetic-design-contract-not-provider-qualification",
+  "logicalRetentionSeconds": 7776000,
+  "cleanupMaximumOperationalIntervalSeconds": 86400,
+  "cloudflareDocumentedPITRDays": 30,
+  "physicalDeletionDeadline": null,
+  "applicationManagedHistoricalBackups": false,
+  "productionPITR": false,
+  "uncertainContinuity": "quarantine",
+  "recoveryRequires": [
+    "external-fence",
+    "exact-latest-complete-cut",
+    "authoritative-namespace-ledger",
+    "trusted-nondecreasing-time",
+    "cleanup-and-current-authority-commit"
+  ],
+  "destructiveRecoveryPush": "discard-all-and-register-fresh",
+  "receiptFeaturesForbidden": [
+    "delivery-receipts",
+    "delivery-receipt",
+    "read-receipts",
+    "read-receipt",
+    "endpoint-receipts",
+    "acknowledgements",
+    "cursors"
+  ],
+  "unassignedReceiptSegments": [
+    "receipts",
+    "delivery-receipts",
+    "read-receipts",
+    "endpoint-receipts",
+    "acknowledgements",
+    "acks",
+    "cursors",
+    "read-markers"
+  ],
+  "endpointReceiptCapability": false,
+  "wireOperations": 12,
+  "wireSchemas": 15
+}

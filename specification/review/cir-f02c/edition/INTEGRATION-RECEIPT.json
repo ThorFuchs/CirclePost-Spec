@@ -1,0 +1,608 @@
+{
+  "status": "INTEGRATED_REVIEW_CANDIDATE_STRUCTURAL_CHECKS_ONLY",
+  "edition": "0.1.0-draft.19",
+  "profile": "cda-formation-async-v1",
+  "baseline": "48fbd1985b72363482c49d00e0ec1860c587e50c",
+  "reviewInput": "e56160a2f8097473f04df454cb40900a56d9a272",
+  "checks": {
+    "profileCount": 12,
+    "publicationDocumentCount": 21,
+    "publicationDocumentPathsResolve": true,
+    "openapiTestReplacePaths": 12,
+    "paths": 10,
+    "operations": 12,
+    "schemas": 15,
+    "requiredProviderFieldSetsConserved": true,
+    "capabilityFixturesMatchedAllLimitConsts": 2,
+    "provisionFieldsAndTimeMatched": true,
+    "provisionCanonicalASCIIBytes": 747,
+    "priorF02AByteCheckpointMatched": true,
+    "baselineCaseCount": 236,
+    "successorCaseCount": 236,
+    "caseIDsConservedExactly": true,
+    "revisedCases": 19,
+    "retiredIDsConserved": [
+      "CDA-W001",
+      "CDA-W002",
+      "CDA-W003",
+      "CDA-W004",
+      "CDA-W005"
+    ],
+    "designSuiteInventory": 30,
+    "FORM": 28,
+    "CFW": 32,
+    "activeStaleProfileScan": "Targeted core/FP/MLS/RL literals: PASS"
+  },
+  "artifactInventory": [
+    {
+      "path": "design-projections/mls-policy.mjs",
+      "sha": "9dce0d96eec42a07932d0e82e4c35ea17d09d41f",
+      "source": "protocol/conformance/mls-policy.mjs",
+      "kind": "transformed"
+    },
+    {
+      "path": "design-projections/README.md",
+      "sha": "68fc418721c015cb854bc0522f11a38bb6ac1c61",
+      "source": null,
+      "kind": "new-review-document"
+    },
+    {
+      "path": "design-projections/resource-policy.ts",
+      "sha": "d564b87a87cbec4a680a740e4c8a654faf13d34b",
+      "source": "providers/cloudflare/src/resource-policy.ts",
+      "kind": "transformed"
+    },
+    {
+      "path": "design-projections/schema.sql",
+      "sha": "abaf958bc3cee63e3a414c8d751fb433c131af2f",
+      "source": "providers/cloudflare/schema.sql",
+      "kind": "transformed"
+    },
+    {
+      "path": "design-projections/wire-policy.mjs",
+      "sha": "f30c2caa1986a992a9b0f2f118014226d2da53c4",
+      "source": "protocol/conformance/wire-policy.mjs",
+      "kind": "transformed"
+    },
+    {
+      "path": "LICENSE",
+      "sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "source": "LICENSE",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/conformance/formation-crosswalk.md",
+      "sha": "cd531fc1b9f4fc3d9a75f492c1d7111eb41e94b0",
+      "source": "F01B-A FORM/CFW mapping",
+      "kind": "transformed"
+    },
+    {
+      "path": "protocol/conformance/manifest.json",
+      "sha": "aa21283322a27a14d5c24bf4d9ba5e4a867c4397",
+      "source": "protocol/conformance/manifest.json",
+      "kind": "transformed"
+    },
+    {
+      "path": "protocol/conformance/qualification-status.json",
+      "sha": "1d5ca2cdf79d05c8a2f6acd0a87667d0a3ec70e6",
+      "source": "baseline manifest and F02A crosswalk",
+      "kind": "transformed"
+    },
+    {
+      "path": "protocol/conformance/README.md",
+      "sha": "300a1966848773d7a3d097052cba8178b3bd9389",
+      "source": null,
+      "kind": "new-review-document"
+    },
+    {
+      "path": "protocol/conformance/wire-contract.json",
+      "sha": "6411b991f58f1dbd2a7903587bd61eae0545e5a8",
+      "source": "protocol/conformance/wire-contract.json",
+      "kind": "transformed"
+    },
+    {
+      "path": "protocol/ERROR-CODES.md",
+      "sha": "4b753bd7e690c714ca5f2ef52ccbf03967a82888",
+      "source": "protocol/ERROR-CODES.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/append-receipt.json",
+      "sha": "0d625e33d3a63e3745ab80dbacf46b73c46e8dcf",
+      "source": "protocol/fixtures/append-receipt.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/authorization-key-rotation-confirmed.json",
+      "sha": "f5cfa1718a0296325a9573befd197330475ff67f",
+      "source": "protocol/fixtures/authorization-key-rotation-confirmed.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/authorization-key-rotation-expired.json",
+      "sha": "1955c4e196c4bd20a938caea60f518bbe8bccc61",
+      "source": "protocol/fixtures/authorization-key-rotation-expired.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/authorization-key-rotation-pending.json",
+      "sha": "8b5e71eaecde8e8ca4389eb455e4d543c1ea3e0e",
+      "source": "protocol/fixtures/authorization-key-rotation-pending.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/backup-receipt-boundaries.json",
+      "sha": "cad7c6f86ca4e5d1cc3106aa7360025bd0a70b1b",
+      "source": "protocol/fixtures/backup-receipt-boundaries.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/capabilities-core.json",
+      "sha": "461f93b357b06ad01300f1c83e9afac2d4ec0b15",
+      "source": "protocol/fixtures/capabilities-core.json",
+      "kind": "transformed"
+    },
+    {
+      "path": "protocol/fixtures/capabilities-push.json",
+      "sha": "d46950d8b5ef8fa63f0f1fe57d8a71230782532e",
+      "source": "protocol/fixtures/capabilities-push.json",
+      "kind": "transformed"
+    },
+    {
+      "path": "protocol/fixtures/circle-mls-profile.json",
+      "sha": "5b3a36d73bbd3b84cd3ffc9a03db775db0a0e66d",
+      "source": "protocol/fixtures/circle-mls-profile.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/circle-provision.jcs.json",
+      "sha": "526a6820738ded6c580c738e1a9ac9b2db6b49b7",
+      "source": "F02A complete two-member graph and checkpoint fixture",
+      "kind": "transformed"
+    },
+    {
+      "path": "protocol/fixtures/circle-provision.json",
+      "sha": "cec6b1ccb227c30105675f059befd1860a4f7dcc",
+      "source": "F02A complete two-member graph and checkpoint fixture",
+      "kind": "transformed"
+    },
+    {
+      "path": "protocol/fixtures/cursor-expired.json",
+      "sha": "ca1bdcc0282da100d722765fd055936dc397d152",
+      "source": "protocol/fixtures/cursor-expired.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/formation-async-v1.json",
+      "sha": "92113545b45a41add51ccff78f29d1d8bd5551c3",
+      "source": "F02A complete two-member graph and checkpoint fixture",
+      "kind": "transformed"
+    },
+    {
+      "path": "protocol/fixtures/http-policy-boundaries.json",
+      "sha": "87aaa960fe8789956bdf0924f0ad0b12c88d5733",
+      "source": "protocol/fixtures/http-policy-boundaries.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/http-signature-request.json",
+      "sha": "2c924b3998e32bb44e04b22408ce548533540424",
+      "source": "protocol/fixtures/http-signature-request.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/leave-receipt-first.json",
+      "sha": "264d7b3c6fdc57a33bd75731ebd2b4af81666a9c",
+      "source": "protocol/fixtures/leave-receipt-first.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/leave-receipt-later.json",
+      "sha": "d7411852649b8e26aedcbbd86f9bfcd4d58f797e",
+      "source": "protocol/fixtures/leave-receipt-later.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/log-head-closed.json",
+      "sha": "4045edbbd87e66cb46c70c8b780941270979ed6f",
+      "source": "protocol/fixtures/log-head-closed.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/message-page-closed.json",
+      "sha": "79c74322fe87e107e5441e1f85ecf9e8e706bc77",
+      "source": "protocol/fixtures/message-page-closed.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/message-page.json",
+      "sha": "363b8377483b133b8b761cd71a792f996c1276ee",
+      "source": "protocol/fixtures/message-page.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/push-apns-background-wakeup.json",
+      "sha": "f0a7f510dbcea992123501dfdbc3731ee3128eee",
+      "source": "protocol/fixtures/push-apns-background-wakeup.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/push-apns-generic-alert.json",
+      "sha": "869c0e851f652a0239556fb3511940231b81e5f2",
+      "source": "protocol/fixtures/push-apns-generic-alert.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/push-fcm-background-wakeup.json",
+      "sha": "4c7325e946a044574065e813d24a68d14992cb15",
+      "source": "protocol/fixtures/push-fcm-background-wakeup.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/push-fcm-generic-alert.json",
+      "sha": "215b557c73db61d3612eae53f21de1f19e033af8",
+      "source": "protocol/fixtures/push-fcm-generic-alert.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/push-mode-localization.json",
+      "sha": "0f9d4371eef62a1fff50cd06233d7db7c0c93de8",
+      "source": "protocol/fixtures/push-mode-localization.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/push-subscription-request.json",
+      "sha": "c27cdd22865f1ec3380fb23ef6814ffb78c1f12c",
+      "source": "protocol/fixtures/push-subscription-request.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/push-token-protection-vector.json",
+      "sha": "0e84f24ab749a7a86049349006eadee6098a5851",
+      "source": "protocol/fixtures/push-token-protection-vector.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/push-wakeup.json",
+      "sha": "6c7726ce86df0cd23463069a3c6191af5d170464",
+      "source": "protocol/fixtures/push-wakeup.json",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "protocol/fixtures/README.md",
+      "sha": "330c7a582101a81c7c5556cb586520095f17f62c",
+      "source": null,
+      "kind": "new-review-document"
+    },
+    {
+      "path": "protocol/formation/cir-f02a/CIR-F02A-check.py",
+      "sha": "a73b5bdae8af594a08725567a00dca0ea026d1a9",
+      "source": "specification/review/cir-f02a/CIR-F02A-check.py",
+      "kind": "historical-design-recipe"
+    },
+    {
+      "path": "protocol/formation/cir-f02a/CIR-F02A-graph-policy.mjs",
+      "sha": "f8ed898eb93655f12f069848ca694bac612ab58e",
+      "source": "specification/review/cir-f02a/CIR-F02A-graph-policy.mjs",
+      "kind": "historical-design-recipe"
+    },
+    {
+      "path": "protocol/formation/cir-f02a/CIR-F02A-two-member-graph.json",
+      "sha": "0b57a8ba38f16a0390282ed34be2e7ad22b9a903",
+      "source": "specification/review/cir-f02a/CIR-F02A-two-member-graph.json",
+      "kind": "historical-design-recipe"
+    },
+    {
+      "path": "protocol/formation/cir-f02a/CIR-F02A-vectors.json",
+      "sha": "7cdb129cc8790e26178970b425cc670b158cd004",
+      "source": "specification/review/cir-f02a/CIR-F02A-vectors.json",
+      "kind": "historical-design-recipe"
+    },
+    {
+      "path": "protocol/formation/cir-f02a/CIR-F02A-verify.mjs",
+      "sha": "38e1bee78d76f1a51d0d02e34b83f0cbf726ce88",
+      "source": "specification/review/cir-f02a/CIR-F02A-verify.mjs",
+      "kind": "historical-design-recipe"
+    },
+    {
+      "path": "protocol/formation/cir-f02a/CIR-F02A-wire-schema.json",
+      "sha": "f1f767d486b76ff68f097276adeb5dc93310b4c1",
+      "source": "specification/review/cir-f02a/CIR-F02A-wire-schema.json",
+      "kind": "historical-design-recipe"
+    },
+    {
+      "path": "protocol/formation/cir-f02b/CIR-F02B-check.py",
+      "sha": "68b1b9dfc4d5dde21d0fef2157899168d20d13b0",
+      "source": "specification/review/cir-f02b/CIR-F02B-check.py",
+      "kind": "historical-design-recipe"
+    },
+    {
+      "path": "protocol/formation/cir-f02b/CIR-F02B-schema-check.py",
+      "sha": "c08531e19fe875fb5fb5427a1f0fd42e059a1fbd",
+      "source": "specification/review/cir-f02b/CIR-F02B-schema-check.py",
+      "kind": "historical-design-recipe"
+    },
+    {
+      "path": "protocol/formation/cir-f02b/CIR-F02B-vectors.json",
+      "sha": "718261ac04cbf9b3c92bf46daa05da2eeb270aa1",
+      "source": "specification/review/cir-f02b/CIR-F02B-vectors.json",
+      "kind": "historical-design-recipe"
+    },
+    {
+      "path": "protocol/formation/cir-f02b/CIR-F02B-wire-schema.json",
+      "sha": "8b74d71b6c73760ac195352a733419ddbeedfddf",
+      "source": "specification/review/cir-f02b/CIR-F02B-wire-schema.json",
+      "kind": "historical-design-recipe"
+    },
+    {
+      "path": "protocol/formation/README.md",
+      "sha": "8954383ab065383401c0f00f77af02759eadbff2",
+      "source": null,
+      "kind": "new-review-document"
+    },
+    {
+      "path": "protocol/MLS-ENGINE-QUALIFICATION.md",
+      "sha": "686e363a3100a0ca63a8673b040ea23794d8ac52",
+      "source": "protocol/MLS-ENGINE-QUALIFICATION.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "protocol/PROVIDER-CONFORMANCE.md",
+      "sha": "13b33e554fe46b34d21cd3dbec219b56aa0458e1",
+      "source": "protocol/PROVIDER-CONFORMANCE.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "README.md",
+      "sha": "f21c5e29b91d3dd6b341a9cc191583ee7de38247",
+      "source": null,
+      "kind": "new-review-document"
+    },
+    {
+      "path": "security/THREAT-MODEL.md",
+      "sha": "fc2a4a68536d9b7dcf243801f73e69f7cf38b904",
+      "source": "security/THREAT-MODEL.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/CDA-0001-circle-delivery-api.md",
+      "sha": "e355a4155140925d45d4b42a928b75d7c1af043e",
+      "source": "specification/CDA-0001-circle-delivery-api.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/decisions/CDA-AC02-http-authorization.md",
+      "sha": "67ba3835e91c3f69036126d7a7422b3094015c40",
+      "source": "specification/decisions/CDA-AC02-http-authorization.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/decisions/CDA-AC03-offline-cryptographic-continuity.md",
+      "sha": "6f8801ce8e5465eb961a0c84c8500ba077fa89e5",
+      "source": "specification/decisions/CDA-AC03-offline-cryptographic-continuity.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/decisions/CDA-AC04-operational-native-boundaries.md",
+      "sha": "9d84997e3444eb57ed0f984b95b65c5d5a668745",
+      "source": "specification/decisions/CDA-AC04-operational-native-boundaries.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/decisions/CDA-AC05-wire-and-conformance.md",
+      "sha": "65e366699d86891301fa05cde20b3b0953355f4a",
+      "source": "specification/decisions/CDA-AC05-wire-and-conformance.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/decisions/CDA-D01-http-endpoint-authentication.md",
+      "sha": "dcc4b7894fa1f9c82a319fb4d7760d8acf8db86c",
+      "source": "specification/decisions/CDA-D01-http-endpoint-authentication.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/decisions/CDA-D02-circle-formation.md",
+      "sha": "ed0538c0ede4b2e6cbf30d82d86bda4dc2c42bf9",
+      "source": "specification/decisions/CDA-D02-circle-formation.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/decisions/CDA-D03-welcome-bootstrap-boundary.md",
+      "sha": "10cc06c8f27ee0dfcec65e209b4a6b0a4a40aa35",
+      "source": "specification/decisions/CDA-D03-welcome-bootstrap-boundary.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/decisions/CDA-D04-circle-leave-and-closure.md",
+      "sha": "4c4970f4a1bce727db9c63c20bde80c6a5c1934b",
+      "source": "specification/decisions/CDA-D04-circle-leave-and-closure.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/decisions/CDA-D05-retention-and-local-ownership.md",
+      "sha": "692af7bda72a65ea14f0a1426a7fee4dc185a40c",
+      "source": "specification/decisions/CDA-D05-retention-and-local-ownership.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/decisions/CDA-D06-resource-limits.md",
+      "sha": "9e87dd20bb30bf19d1200d42ca71d4d05ce2387a",
+      "source": "specification/decisions/CDA-D06-resource-limits.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/decisions/CDA-D07-push-token-protection.md",
+      "sha": "3f0ec5ecaabd24f4f0ebbec6f2357e0ad1b959b1",
+      "source": "specification/decisions/CDA-D07-push-token-protection.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/decisions/CDA-D08-push-modes.md",
+      "sha": "d96b7cf5b23861b3ae7c6ec10ebcf7cd886e7080",
+      "source": "specification/decisions/CDA-D08-push-modes.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/decisions/CDA-D09-provider-conformance.md",
+      "sha": "41859d0cafe73d716ea265e0549084d042af4b93",
+      "source": "specification/decisions/CDA-D09-provider-conformance.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/decisions/CDA-D10-circle-mls-profile.md",
+      "sha": "82c1e1a7d029178b69e6ac1725620ba517dd2859",
+      "source": "specification/decisions/CDA-D10-circle-mls-profile.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/decisions/CDA-D12-backup-and-recovery.md",
+      "sha": "fe61810da08f3fc1403c5e7b2d7ca9a35e4a2b70",
+      "source": "specification/decisions/CDA-D12-backup-and-recovery.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/decisions/CDA-D13-delivery-receipts-boundary.md",
+      "sha": "fae116b50e9bcd10e5d7caacb3b4e200b92371a4",
+      "source": "specification/decisions/CDA-D13-delivery-receipts-boundary.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/decisions/CIR-D22-D26-integrated-formation.md",
+      "sha": "cad181617e4583a98e74d1862764e0682976ad48",
+      "source": null,
+      "kind": "new-review-document"
+    },
+    {
+      "path": "specification/OPEN-ISSUES.md",
+      "sha": "ad4f767ed03988d7b21e91ad158f1b4c0572ce86",
+      "source": "specification/OPEN-ISSUES.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/openapi/cda-v1.json",
+      "sha": "1bf8f95566913f07806e14efe76a2e7d3d9b5da7",
+      "source": "specification/openapi/cda-v1.json",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/openapi/README.md",
+      "sha": "efca34aa28305293d759235ac8d79d3067841d4a",
+      "source": "specification/openapi/README.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+      "sha": "d7dfadf9a361624f0a3ea3f20b4a556c837073d5",
+      "source": "specification/profiles/CDA-AP-001-http-authentication.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+      "sha": "8fe127ce373f04c079827f2fabe84166bb78a84b",
+      "source": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/profiles/CDA-CF-001-provider-conformance.md",
+      "sha": "0a26cd07615eb8799137b77ba9fb9cc115b2254e",
+      "source": "specification/profiles/CDA-CF-001-provider-conformance.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/profiles/CDA-CL-001-circle-closure.md",
+      "sha": "9287f81f10ae4451d12f720702cb13b89806636b",
+      "source": "specification/profiles/CDA-CL-001-circle-closure.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+      "sha": "cc5b78afed1e1dadb6ed33252f30a1c12c558282",
+      "source": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+      "sha": "4599d9067f9f1ad90cb6fdbde79187721537cc1c",
+      "source": "specification/profiles/CDA-FP-001-circle-formation.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+      "sha": "9a6158460182afaf2e08619069698891984a46a8",
+      "source": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
+      "sha": "91cd9d7912faa0a76904d0cba58fc7a1e6c58acb",
+      "source": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/profiles/CDA-PM-001-push-modes.md",
+      "sha": "35bc996fa844e58c0ed3a4aa02673ec04654be40",
+      "source": "specification/profiles/CDA-PM-001-push-modes.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+      "sha": "df21c663312d6b7fadc3c546ad40c9568626e4ea",
+      "source": "specification/profiles/CDA-PT-001-push-token-protection.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+      "sha": "23f275e054488c5b798a30b19455ecf0f46302a9",
+      "source": "specification/profiles/CDA-RL-001-resource-limits.md",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+      "sha": "5db40535847381fa186e1ff8724745db8a454fe1",
+      "source": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/publication/edition.json",
+      "sha": "bbd3ba73b14164262a05527eeb4eeebcb7d6d851",
+      "source": "specification/publication/edition.json",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/publication/README.md",
+      "sha": "f4a29206c4e961f19ae318d9d1edb56570d05567",
+      "source": null,
+      "kind": "new-review-document"
+    },
+    {
+      "path": "specification/publication/requirement-families.json",
+      "sha": "f31337f34012a828d1869e8de96be96b8d54b2c5",
+      "source": "specification/publication/requirement-families.json",
+      "kind": "transformed"
+    },
+    {
+      "path": "specification/publication/requirements.txt",
+      "sha": "73bd461403ae1a4558995500307966080c847fec",
+      "source": "specification/publication/requirements.txt",
+      "kind": "byte-identical"
+    },
+    {
+      "path": "specification/REVIEW-GATES.md",
+      "sha": "582d77d41ad2c5e33c0765ed83bdff5a65bcc4b6",
+      "source": null,
+      "kind": "new-review-document"
+    },
+    {
+      "path": "specification/review/AC-01-architecture-review.md",
+      "sha": "d5dda69d013fbadfbd068ac320c095761ae0575e",
+      "source": "specification/review/AC-01-architecture-review.md",
+      "kind": "historical"
+    }
+  ],
+  "limitations": [
+    "Candidate directory only; effective root edition, provider, CI and SDK unchanged.",
+    "No full JSON Schema validator, publication builder, link/anchor sweep, or SQL/harness tests executed. File inventory, exact guarded replacements and structural/shape checks only.",
+    "No crypto/native/provider or repository CI rerun; historical witness bytes conserved, not promoted.",
+    "Legacy harness and actual source admission remain gated; all actual successor cases NOT_RUN."
+  ]
+}

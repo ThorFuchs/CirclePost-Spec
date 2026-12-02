@@ -1,0 +1,3 @@
+# Successor conformance review inventory
+
+The [manifest](manifest.json) preserves 236 CDA cases and five retired IDs, revises 19 expectations for the candidate and retains the 30 original design-suite entries as historical inventory. All actual successor case statuses are [NOT_RUN](qualification-status.json). The [formation crosswalk](formation-crosswalk.md) retains FORM-01–28 and CFW01–32. Existing runner/script paths refer to the [pinned repository baseline](https://github.com/ThorFuchs/Circle-Delivery-API/tree/e56160a2f8097473f04df454cb40900a56d9a272/scripts); adapters, fixtures, validators and evidence acceptance must be reconciled before the successor is executable. No design or historical result promotes to product conformance.
