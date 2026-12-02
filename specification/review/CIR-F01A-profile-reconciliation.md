@@ -12,13 +12,13 @@ The canonical CDA protocol remains [CDA-0001](../CDA-0001-circle-delivery-api.md
 
 The existing [CDA-FP-001](../profiles/CDA-FP-001-circle-formation.md) and [CDA-MLS-001](../profiles/CDA-MLS-001-circle-mls-profile.md) describe the co-present candidate. This document proposes review of a successor asynchronous profile, not a second authoritative protocol. Until a coordinated specification amendment is approved, the existing draft controls CDA; do not advertise async compatibility, weaken admission, or accept new wire data on the basis of this review.
 
-CIR-F00 recovered the 46-file CIR-00 source seed (archive SHA-256 `553e842c5f42da7b4183bb33577025dd128860b7f4aa849b2d0b3f80c617371a`; reconstructed archive tree `bed00984a16f8e9175d5e77a662e0c4fb0ca2ed6`; not a remote commit). No accessible independent Circle-SDK remote was identified. The F00 return archive used here has SHA-256 `30ad41540576beead445af16ba1c747d5a81a40bb09bcefbee3a70e035eeb286`. The external owner handover has SHA-256 `e3cc4eeb83a69d0b087d94631e4bff09609228e5ed39802b8bda919662abe869`. These digests identify the reviewed inputs, not an external attestation; the input archives are not imported here.
+CIR-F00 recovered the 46-file CIR-00 source seed (archive SHA-256 `553e842c5f42da7b4183bb33577025dd128860b7f4aa849b2d0b3f80c617371a`; reconstructed archive tree `bed00984a16f8e9175d5e77a662e0c4fb0ca2ed6`; not a remote commit). At F00 no accessible independent Circle-SDK remote was identified. This was historical discovery evidence; the owner has since created the SDK repository, verified below. The F00 return archive used here has SHA-256 `30ad41540576beead445af16ba1c747d5a81a40bb09bcefbee3a70e035eeb286`. The external owner handover has SHA-256 `e3cc4eeb83a69d0b087d94631e4bff09609228e5ed39802b8bda919662abe869`. These digests identify the reviewed inputs, not an external attestation; the input archives are not imported here.
 
 ### Repository topology — CIR-D26 (owner-confirmed direction, 2026-12-02)
 
-Use two repositories with one authoritative specification. Retain the existing private `ThorFuchs/Circle-Delivery-API` repository as the specification and API home; create or identify a separate SDK implementation repository only when the implementation phase is explicitly authorized. `Circle-SDK` is a provisional working name, not a claim that the repository exists or an authorization to create it now.
+Use two repositories with one authoritative specification. Retain the existing private [ThorFuchs/Circle-Delivery-API](https://github.com/ThorFuchs/Circle-Delivery-API) repository as the specification and API home. The owner has established the separate private [ThorFuchs/Circle-SDK](https://github.com/ThorFuchs/Circle-SDK) implementation repository; repository access and initial main were verified on 2026-12-02. SDK initial main commit as reported by GitHub: `70cd18ddcc9e598c757b4130e38308876c5691c2eb29869feca81bcbb22cbf0b`. A documentation-only [SDK PR #1](https://github.com/ThorFuchs/Circle-SDK/pull/1) records the boundary and gated roadmap. No runtime bootstrap or implementation is authorized merely by repository creation.
 
-| Responsibility | Circle-Delivery-API | Future Circle-SDK |
+| Responsibility | Circle-Delivery-API | Circle-SDK |
 |---|---|---|
 | Protocol authority | Normative language-independent Circle formation, trust, lifecycle and recovery profiles; CDA protocol and OpenAPI; MLS profile restrictions | Implements explicitly selected, pinned specification editions; no independent normative protocol fork |
 | Interoperability evidence | Portable wire fixtures, requirement IDs, conformance cases, versioned specification artefacts | Native Swift/Kotlin consumer APIs, portable crypto adapter, native UI and execution evidence linked to the shared requirements |
@@ -27,7 +27,7 @@ Use two repositories with one authoritative specification. Retain the existing p
 
 The two repositories are release and ownership boundaries, not two competing specifications. Proposed changes to interoperability behavior MUST enter the specification review process first. Every implementation qualification record MUST identify the exact specification commit/edition, fixture revision or digest and SDK commit, plus the platform/engine under test. Specification tests, provider tests and SDK/native tests remain distinct; no test result is promoted across those scopes. Compatible implementation bug fixes do not require a specification change.
 
-Keep the reference provider in the existing repository. No SDK runtime modules, EquiVetica domain semantics, second repository creation, code implementation, public release, or deployment is authorized by this decision. The owner has confirmed the repository topology, not the remaining technical profile choices O1–O3 or an effective amendment of draft.18. Keep those review gates open. The future SDK repository naming and module/package decisions remain separate implementation-phase work.
+Keep the reference provider in the specification repository. No SDK runtime modules, EquiVetica domain semantics, additional repository creation, code implementation, public release, or deployment is authorized by this decision. The owner has confirmed the repository topology and established its two repositories, not explicitly resolved O1–O3 or authorized an effective amendment of draft.18. Keep the remaining review gates open. SDK module/package and engine decisions remain separate implementation-phase work.
 
 ## 2. Decision register — proposals for explicit owner review
 
@@ -49,6 +49,23 @@ Recommend separate maximum lifetimes: human formation 7 days, individual authent
 ### O3 — Bootstrap carrier
 
 Prefer a qualified encrypted/authenticated, recipient-bound out-of-band carrier following direct personal QR pairing, e.g. native share/import of opaque formation artifacts. This is a carrier candidate, not an admitted crypto design or UI workflow. Use reviewed existing pairing facilities and admitted standard cryptographic primitives; no plaintext fallback or forwarded QR as proof of direct personal identity. Test late acceptance, retries, loss, reordering, revocation, expired invitations, usability and platform interoperability. If it cannot meet the multi-day requirement, return a separately bounded transport/profile proposal. No CDA bootstrap mailbox, preactivation Append/Fetch/Push, formation registry or global account.
+
+### F01A decision review — concrete amendment boundary
+
+The following is the review recommendation, not an accepted edition change.
+
+| Item | Proposed disposition | Evidence/limit that must be reconciled |
+|---|---|---|
+| O1 | Adopt 2–8 human memberships, initially one technical Member per human | [CDA-RL-001](../profiles/CDA-RL-001-resource-limits.md) maxMembers=4; OpenAPI Capabilities.limits.maxMembers.const=4, CircleProvision.roster.maxItems=4, CircleStatus.rosterSize.maximum=4. Review all roster/confirmation validation, per-Member and namespace reservation cost, fixtures and published limits before admitting 5–8. |
+| O2 | Separate human formation, individual pairing and finalization clocks | CDA-FP-001 §§3–6 currently uses a single 1800-second physical ceremony and 86400-second fixed invitation deadline; CDA-RL-001 pendingFormationSeconds=86400. Preserve the existing pending-provider window rather than extending it to a week. |
+| O3 | Prefer protected asynchronous out-of-band artifact exchange for the first profile | CDA-D03, CDA-0001 §6.6 and CDA-MLS-001 exclude provider-assisted bootstrap. A manual share/import carrier is a feasibility candidate; no new CDA route or advertised feature is needed unless review demonstrates necessity. |
+| D23 | One successor profile before V1 freeze | OpenAPI Capabilities.formationProfiles contains cda-formation-v1 and CircleProvision.formationProfile is fixed to cda-formation-v1; draft.18 requires exact edition admission. Any successor name or changed meaning requires coordinated normative, OpenAPI and evidence updates. |
+
+**Proposed O2 timing semantics for decision:** freeze the intended roster and start its non-sliding seven-day acceptance window when the first invitation becomes externally usable. Each individual pairing session must complete within 1800 seconds measured under qualified clock/continuity rules; an unused expired or revoked invitation does not silently change the intended roster. After all slots are qualified, start finalization before the human acceptance deadline, and commit its single fixed 86400-second deadline before any readiness evidence escapes. This yields a proposed maximum elapsed duration of eight days from initial freeze, not a sliding renewal and not eight days of CDA pending storage. All finalization and provider confirmations must satisfy the committed cutoff. Define exact timestamp fields, clock and recovery semantics during normative integration; no new field names are approved here. KeyPackages have their own independently checked lifetime; obtain or refresh eligible material before final context lock, never by substituting a bound human identity or reusing uncertain private state.
+
+**Proposed O3 qualification boundary:** compare the original co-present ceremony (does not meet multi-day formation), protected OOB share/import (preferred minimal candidate), and a separately reviewed asynchronous transport extension (fallback design only if needed). The OOB candidate must carry the actual final manifest/MLS Welcome and authenticated readiness evidence to each required client, support recipient binding, expiry and replay-safe duplicate handling, and allow each client to obtain the complete independent evidence set. Pairing alone is not activation; multiple artifact transfers may still be necessary. Users must not inspect or manually synchronize keys. Demonstrate a three-person multi-day journey, five-person journey, interrupted and late imports, nonactivation on incomplete or conflicting evidence, and native Apple/Android feasibility. If the flow cannot satisfy the user experience or security contract, stop and return a bounded alternative rather than adding a hidden mailbox or using the ordinary Circle Log early.
+
+**Scope conservation:** no change to the current twelve CDA operations, fifteen schemas, 90-day per-message retention, fixed active membership, first-Leave closure, conditional Append, exact UInt64 string domain or strict edition admission is made by this decision review. The schema constraints named above remain effective for the existing draft. Review candidate scope and evidence are distinct from normative amendment and actual qualification.
 
 ## 3. Candidate normative client profile — CIR-FP-001
 
@@ -88,7 +105,7 @@ Swift-JSON 1.10.0 at commit `564ca8ce5ea057edc847666c4223da20084fc59c` is the ca
 
 | Gate | Required result | Current status |
 |---|---|---|
-| F01A-01 | Owner decides O1/O2/O3 and confirms D22–D25 direction, with residual technical gates visible | REVIEW_READY |
+| F01A-01 | Owner decides O1/O2/O3 and confirms D22–D25 direction, with residual technical gates visible | REVIEW_READY; D26 repository topology separately confirmed |
 | F01A-02 | Approve exact successor profile name/edition and map all CDA source and catalogue dependencies | OPEN |
 | F01A-03 | Specify qualified OOB transport, renewal, readiness proof, conflict and rollback assumptions | OPEN |
 | F01A-04 | Specify local abandonment versus authoritative terminal outcome and failure recovery | OPEN |
