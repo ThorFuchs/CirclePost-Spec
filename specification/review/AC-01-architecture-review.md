@@ -80,3 +80,7 @@ AC-F005 and AC-F006 have candidate contract resolutions in CDA-MLS-001 draft.2, 
 ## 8. AC-04 follow-up status (2026-12-02)
 
 AC-F008–F010 have candidate remedies in CDA-AC04, CDA-BR-001 section 7, CDA-PT-001 section 6 and CDA-PM-001 section 6: independent current-cut ticket protocol, no timeout takeover, FID-only direct Android addressing, narrow mapper, typed conservative invalidation, bounded reconciliation and no live-state native restore. Actual independent gate/authority, platform credentials, raw transport, real alarm/deletion/rollback, native SDK/device and independent review remain NOT_RUN. All original 14 finding IDs remain open pending closure review. The previous table is historical baseline evidence.
+
+## 9. AC-05 follow-up status (2026-12-02)
+
+AC-F011–F013 have candidate remedies in CDA-AC05 and CDA-0001 Appendix G: exact bounded sequence/time domains, strict JSON and byte/page limits, exact compatibility policy, operation/status inventory and detached independently reviewed evidence custody. Design/schema-subset checks and synthetic signatures do not establish live conformance. All 14 original findings remain open pending independent review and appropriate implementation evidence. Full obligation-level traceability and publication rights remain AC-F014/AC-06.

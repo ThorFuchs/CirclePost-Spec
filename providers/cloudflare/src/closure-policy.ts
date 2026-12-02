@@ -4,7 +4,7 @@
  * Call against the current serialized state/snapshot, never cached authorization.
  * This module grants no HTTP/DB access by itself.
  */
-import { closedAccessDeadline } from "./retention-policy.ts";
+import { closedAccessDeadline, MAX_UTC_SECOND, MAX_SEQUENCE } from "./retention-policy.ts";
 
 export type CircleState = "pending" | "active" | "closed";
 export type FormationOutcome = "pending" | "activated" | "aborted" | "expired";
@@ -58,14 +58,16 @@ export function validBodylessLeaveShape(request: Request, circleID: string): boo
 
 export function decideClosure(scope: ClosureScope, proof: VerifiedProof, op: ClosureOperation, now: number): Decision {
   if (proof.circleID!==scope.circleID || proof.memberID!==scope.memberID) return missing();
-  if (!Number.isSafeInteger(now) || now<0) return deny(503,"cda.provider_unavailable");
+  if (!Number.isSafeInteger(now) || now<0 || now>MAX_UTC_SECOND) return deny(503,"cda.provider_unavailable");
   const current = scope.memberState==="active" && proof.keyState==="active" && scope.currentKeyID===proof.keyID;
   if (scope.state==="pending" || scope.formationOutcome!=="activated") {
     return op==="leave" ? inactive() : {kind:"defer"};
   }
   if (scope.state==="active") {
     if (op!=="leave") return {kind:"defer"};
-    return current ? {kind:"depart"} : inactive();
+    if(!current)return inactive();
+    try{closedAccessDeadline(now);}catch{return deny(503,"cda.provider_unavailable");}
+    return {kind:"depart"};
   }
   let cutoff: number;
   try { cutoff=closedAccessDeadline(scope.closedAt ?? -1); }
@@ -84,13 +86,13 @@ export function decideClosure(scope: ClosureScope, proof: VerifiedProof, op: Clo
   if (now>=cutoff) return missing();
   if (!current) return inactive();
   if (op==="head" || op==="fetch") return {kind:"read"};
-  if (op==="leave") return {kind:"depart"};
+  if (op==="leave") return now+LEAVE_RECEIPT_SECONDS<=MAX_UTC_SECOND?{kind:"depart"}:deny(503,"cda.provider_unavailable");
   return deny(410,"cda.circle_closed");
 }
 
 export function createLeaveReceipt(circleID: string, memberID: string, closedAt: number, finalHead: string, departedAt: number): LeaveReceipt {
   const receiptExpiresAt=departedAt+LEAVE_RECEIPT_SECONDS;
-  if (![closedAt,departedAt,receiptExpiresAt].every(t=>Number.isSafeInteger(t)&&t>=0) || departedAt<closedAt ||
-      !/^(0|[1-9][0-9]*)$/.test(finalHead)) throw new Error("invalid closure facts");
+  if (![closedAt,departedAt,receiptExpiresAt].every(t=>Number.isSafeInteger(t)&&t>=0&&t<=MAX_UTC_SECOND) || departedAt<closedAt ||
+      typeof finalHead!=="string" || finalHead.length>20 || !/^(0|[1-9][0-9]*)$/.test(finalHead) || finalHead!==finalHead.trim() || BigInt(finalHead)>MAX_SEQUENCE) throw new Error("invalid closure facts");
   return {circleID,memberID,state:"closed",closedAt,finalHead,departedAt,receiptExpiresAt};
 }

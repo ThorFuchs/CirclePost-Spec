@@ -13,24 +13,24 @@ CREATE TABLE IF NOT EXISTS circle_meta (
   formation_profile TEXT NOT NULL CHECK (formation_profile = 'cda-formation-v1'),
   provider_origin TEXT NOT NULL,
   creator_member_id TEXT NOT NULL,
-  formation_issued_at INTEGER NOT NULL,
-  formation_expires_at INTEGER NOT NULL CHECK (formation_expires_at - formation_issued_at = 86400),
+  formation_issued_at INTEGER NOT NULL CHECK (typeof(formation_issued_at)='integer' AND formation_issued_at BETWEEN 0 AND 253402214399),
+  formation_expires_at INTEGER NOT NULL CHECK (typeof(formation_expires_at)='integer' AND formation_expires_at BETWEEN 86400 AND 253402300799 AND formation_expires_at - formation_issued_at = 86400),
   formation_outcome TEXT NOT NULL CHECK (formation_outcome IN ('pending','activated','aborted','expired')),
   formation_abort_member_id TEXT,
   formation_context_commitment TEXT NOT NULL,
   formation_descriptor_jcs BLOB NOT NULL,
   roster_commitment TEXT NOT NULL,
-  head_sequence TEXT NOT NULL DEFAULT '0',
-  retention_floor TEXT NOT NULL DEFAULT '1',
+  head_sequence TEXT NOT NULL DEFAULT '0' CHECK (typeof(head_sequence)='text' AND length(head_sequence) BETWEEN 1 AND 20 AND head_sequence NOT GLOB '*[^0-9]*' AND (head_sequence='0' OR substr(head_sequence,1,1) BETWEEN '1' AND '9') AND (length(head_sequence)<20 OR head_sequence<='18446744073709551614')),
+  retention_floor TEXT NOT NULL DEFAULT '1' CHECK (typeof(retention_floor)='text' AND length(retention_floor) BETWEEN 1 AND 20 AND retention_floor NOT GLOB '*[^0-9]*' AND (substr(retention_floor,1,1) BETWEEN '1' AND '9') AND (length(retention_floor)<20 OR retention_floor<='18446744073709551615')),
   created_at TEXT NOT NULL,
   closed_at INTEGER,
   final_head TEXT,
   retained_message_count INTEGER NOT NULL DEFAULT 0 CHECK (typeof(retained_message_count)='integer' AND retained_message_count BETWEEN 0 AND 10000),
   retained_payload_bytes INTEGER NOT NULL DEFAULT 0 CHECK (typeof(retained_payload_bytes)='integer' AND retained_payload_bytes BETWEEN 0 AND 16777216),
-  last_retention_second INTEGER NOT NULL DEFAULT 0 CHECK (typeof(last_retention_second)='integer' AND last_retention_second BETWEEN 0 AND 9007199246964991),
+  last_retention_second INTEGER NOT NULL DEFAULT 0 CHECK (typeof(last_retention_second)='integer' AND last_retention_second BETWEEN 0 AND 253402300799),
   CHECK (
     (circle_state='closed' AND formation_outcome='activated'
-     AND closed_at IS NOT NULL AND closed_at BETWEEN 0 AND 9007199254740991
+     AND closed_at IS NOT NULL AND closed_at BETWEEN 0 AND 253394524799
      AND final_head IS NOT NULL AND final_head=head_sequence
      AND (final_head='0' OR (substr(final_head,1,1) BETWEEN '1' AND '9' AND final_head NOT GLOB '*[^0-9]*')))
     OR
@@ -129,7 +129,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_pending_authorization_key_rotation_per_mem
 CREATE TABLE IF NOT EXISTS leave_receipts (
   member_id TEXT PRIMARY KEY,
   authorizing_key_id TEXT NOT NULL,
-  departed_at INTEGER NOT NULL CHECK (departed_at BETWEEN 0 AND 9007199254654591),
+  departed_at INTEGER NOT NULL CHECK (departed_at BETWEEN 0 AND 253402214399),
   receipt_expires_at INTEGER NOT NULL CHECK (receipt_expires_at=departed_at+86400),
   FOREIGN KEY (member_id, authorizing_key_id) REFERENCES member_authorization_keys(member_id, key_id)
 );
@@ -147,13 +147,13 @@ CREATE TABLE IF NOT EXISTS request_nonces (
 CREATE INDEX IF NOT EXISTS request_nonce_expiry ON request_nonces(expires_at);
 
 CREATE TABLE IF NOT EXISTS messages (
-  sequence TEXT PRIMARY KEY,
+  sequence TEXT PRIMARY KEY NOT NULL CHECK (typeof(sequence)='text' AND length(sequence) BETWEEN 1 AND 20 AND sequence NOT GLOB '*[^0-9]*' AND (substr(sequence,1,1) BETWEEN '1' AND '9') AND (length(sequence)<20 OR sequence<='18446744073709551614')),
   sender_member_id TEXT NOT NULL,
   message_id TEXT NOT NULL,
   payload BLOB NOT NULL CHECK (typeof(payload)='blob' AND length(payload) BETWEEN 1 AND 65536),
   payload_sha256 TEXT NOT NULL,
   -- Integer UTC acceptance second; wire uses canonical RFC 3339 UTC.
-  stored_at INTEGER NOT NULL CHECK (typeof(stored_at)='integer' AND stored_at BETWEEN 0 AND 9007199246964991),
+  stored_at INTEGER NOT NULL CHECK (typeof(stored_at)='integer' AND stored_at BETWEEN 0 AND 253394524799),
   UNIQUE (sender_member_id, message_id),
   FOREIGN KEY (sender_member_id) REFERENCES members(member_id)
 );

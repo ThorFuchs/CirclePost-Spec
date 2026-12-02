@@ -1,6 +1,6 @@
 # OpenAPI document
 
-cda-v1.json is the machine-readable OpenAPI 3.1 representation of CDA Draft 0.1.0-draft.17.
+cda-v1.json is the machine-readable OpenAPI 3.1 representation of CDA Draft 0.1.0-draft.18.
 
 Protected operations use the accepted Ed25519-per-Circle-membership direction with RFC 9421 HTTP Message Signatures. OpenAPI models the `CDA-Member-ID`, `Signature-Input` and `Signature` headers as header security schemes. Requests carrying content also require the RFC 9530 `Content-Digest` header.
 
@@ -31,3 +31,5 @@ AC-02: each operation declares request Cache-Control: no-store, no-cache and eve
 AC-03 changes required Append query to atHead, signed by @target-uri; response 409 distinguishes cda.head_changed and cda.message_id_conflict. Existing response schemas unchanged. Core advertises mandatory conditional-append; earlier draft clients are incompatible. Strict key validation and lifetime uniqueness are behavioral requirements, not proved by schema shape.
 
 AC-04 adds required positive Push targetProfile=cda-native-target-v1, with no change to the 12 operations/15 schemas or negative Push shape. The existing token field denotes canonical APNs device token or FCM-registered FID; no silent legacy conversion. Internal continuity gate and native result classification have no public wire resources.
+
+AC-05 exact candidate edition, closed capabilities/Problem and bounded fields; all operation/status/body pairs are inventoried in protocol/conformance/wire-contract.json and checked against OpenAPI. Schema validity cannot prove exact raw syntax, payload decode, calendar semantics, cross-field invariants or actual implementation; design subset checks fail unknown keywords. No added operation or named schema.

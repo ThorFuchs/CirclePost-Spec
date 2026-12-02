@@ -1,7 +1,7 @@
 # CDA-MLS-001 — Circle MLS Profile
 
 **Status:** Normative client-profile candidate, OI-10 review pending  
-**Version:** 1.0-draft.3  
+**Version:** 1.0-draft.4  
 **Profile ID:** circle-mls-v1  
 **Date:** 2026-12-02
 
@@ -35,7 +35,7 @@ No separate administrator/sequencer, clock priority, per-epoch Provider state or
 
 ## 5. Receiving and exact cursor semantics
 
-Process entries strictly by contiguous exact decimal CDA sequence (BigInt/uint64-capable storage as appropriate; CDA sequences are arbitrary-precision, MLS epochs uint64). Do not use floating-point arithmetic. Check page head/floor/state and sticky closure; an older active snapshot never reopens a closed Circle. Before moving cursor, persist engine state, application effect or explicit disposition, and outbox changes atomically (or with verified crash-recoverable equivalent). Never apply a later entry before an unresolved earlier entry.
+Process entries strictly by contiguous exact decimal CDA sequence (exact UInt64-capable storage; CDA sequence has a reserved final value for floor, MLS epochs are separate uint64). Do not use floating-point arithmetic. Check page head/floor/state and sticky closure; an older active snapshot never reopens a closed Circle. Before moving cursor, persist engine state, application effect or explicit disposition, and outbox changes atomically (or with verified crash-recoverable equivalent). Never apply a later entry before an unresolved earlier entry.
 
 - Current epoch: full RFC engine authentication and decryption, exact AAD, sender and profile checks; integrate application once or merge allowed Commit. Own messages may not be decryptable by the sender engine; exact locally authenticated/created durable outbox identity, bytes, digest, epoch and staged state are required for an own echo. Sender metadata or receipt alone is insufficient. No missing local own-echo witness may be assumed valid.
 - Old epoch: no previous epoch secrets retained. A stale record in a conditional log is a protocol deviation, not ordinary offline behavior. Record a local diagnostic/incomplete-history flag and block at the prior durable cursor, without claiming cryptographic validation or advancing state. Do not silently skip a stale application or Commit, reopen prior epoch state or retry a losing ciphertext at a different slot.
@@ -73,3 +73,5 @@ Within each current-epoch sending lane track the next generation following the l
 ## 10. Native persistence and recovery boundary (AC-04 candidate)
 
 Store live membership/private keys, MLS state, consumed-generation/outbox state and cursor in device-bound protected storage, with one serialized writer per Circle. Exclude live operational state from migratable OS/app backups and cross-device sync; a platform secure store or backup exclusion by itself is not a nonrollback proof. A restored installation MUST NOT resume an old membership unless the exact latest live state, single-writer ownership and nonrollback continuity are independently established by a qualified mechanism. Initial SDK candidate has no live-state restore or migration path: on reinstall/device loss/uncertain rollback, preserve only separately backed-up local application history, mark prior Circle communication unavailable and form a fresh Circle explicitly if desired. Never re-send old uncertain intent automatically in a successor. Do not clone a live membership across devices. Lock/unavailable keys or OS suspension defer work; no plaintext key export or weaker storage fallback. Local history backup/export is user-controlled and distinct from live MLS state. Native job interruption before durable integration leaves prior cursor; after commit restart from current state. Coordinate with CDA-PM-001 bounded Pull scheduling; no background job may bypass conditional Append or current-state checks. Actual Keychain/Keystore, platform backup exclusion, faulted transaction and device-loss evidence remain required.
+
+AC-05: verify exact edition, Core feature set, fixed limits and optional target profiles before private communication under CDA-0001 Appendix G. Preserve local information and unresolved prepared bytes on compatibility or wire failure; no fallback. Bound decimal sequences/cursors and timestamps before interpretation. No change to conditional Append, MLS AAD or epoch progression.

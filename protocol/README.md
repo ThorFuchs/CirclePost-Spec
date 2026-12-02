@@ -58,3 +58,5 @@ AC-01: message-page and rotation witness identifiers use canonical 128-bit base6
 AC-03: the legacy HTTP signature fixture tests the original RFC 9421 primitive encoding only (not the current assigned request grammar); the portable harness signs an atHead target and rejects its modification. Do not treat old draft fixtures or independent earlier storage submodels as complete AC-03 provider execution. See continuity and continuity-sql design suites.
 
 AC-04: native target fixtures are synthetic and use message.fid (never send them); the token-envelope primitive fixture is not a native registration witness. Operational and native response models are design evidence only.
+
+AC-05 wire-contract.json and review-evidence.md define exact status/body and independent review package boundaries. Review verifier is offline, accepts only independently pinned context; no synthetic/probe promotion or automatic certification.

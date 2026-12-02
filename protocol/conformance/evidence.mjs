@@ -18,16 +18,16 @@ export function parseCatalogue(text){
 export function validateManifest(m,catalogue){
  assert.equal(m.schemaVersion,1);
  assert.match(m.protocolVersion,/^0\.1\.0-draft\.\d+$/);
- assert.equal(m.harnessVersion,"0.1.5");
+ assert.equal(m.harnessVersion,"0.1.6");
  assert.equal(m.catalogue,"protocol/PROVIDER-CONFORMANCE.md");
  const rows=parseCatalogue(catalogue);
- assert.equal(rows.length,224);
+ assert.equal(rows.length,236);
  assert.deepEqual(m.cases.map(({id,title,expected})=>({id,title,expected})),rows);
  assert.equal(new Set(m.cases.map(x=>x.id)).size,rows.length);
  assert.deepEqual(m.retiredIDs,["CDA-W001","CDA-W002","CDA-W003","CDA-W004","CDA-W005"]);
  assert(!m.cases.some(x=>m.retiredIDs.includes(x.id)));
  const ids=m.designSuites.map(x=>x.id);
- assert.equal(ids.length,27);assert.equal(new Set(ids).size,27);
+ assert.equal(ids.length,30);assert.equal(new Set(ids).size,30);
  for(const x of m.designSuites){
    assert(["node","python3"].includes(x.runtime));
    assert.match(x.path,/^scripts\/validate-[a-z0-9-]+\.(mjs|py)$/);
@@ -40,7 +40,7 @@ export function validateManifest(m,catalogue){
    assert(Array.isArray(x.relatedDesignSuites));assert(x.relatedDesignSuites.every(id=>ids.includes(id)));
    if(x.automatedProbe){assert.equal(x.suite,"core");assert.equal(x.evidenceRequired,"provider-http");assert(PROBES.includes(x.automatedProbe));assert(!["discovery","cleanup","welcome-negative"].includes(x.automatedProbe));}
  }
- assert.deepEqual(Object.fromEntries(GROUPS.map(g=>[g,m.cases.filter(c=>c.suite===g).length])),{core:157,push:40,"client-mls":27});
+ assert.deepEqual(Object.fromEntries(GROUPS.map(g=>[g,m.cases.filter(c=>c.suite===g).length])),{core:167,push:40,"client-mls":29});
 }
 export function notRun(id,reason){return {id,status:"NOT_RUN",reason};}
 export function summarize(rows){
@@ -52,10 +52,13 @@ export function caseResults(manifest,mode,probes){
  const lookup=new Map(probes.map(p=>[p.id,p]));
  return manifest.cases.map(c=>{
    if(mode==="design")return {...notRun(c.id,"design evidence is not normative provider/client case execution"),suite:c.suite};
-   if(c.id==="CDA-G001"&&lookup.get("discovery")?.status==="FAIL")return {id:c.id,suite:c.suite,status:"FAIL",reason:"public capability discovery failed",probe:"discovery"};
-   const p=c.automatedProbe?lookup.get(c.automatedProbe):undefined;
-   if(p&&p.status!=="NOT_RUN")return {id:c.id,suite:c.suite,status:p.status,reason:p.status==="PASS"?"implemented HTTP assertions passed":"implemented HTTP assertions failed",probe:p.id};
-   return {...notRun(c.id,p?.reason??(c.id==="CDA-G001"?"discovery shape observed only; truth of declared capabilities unqualified":"required case adapter or independent evidence not executed")),suite:c.suite};
+   const probeID=c.id==="CDA-G001"?"discovery":c.automatedProbe;
+   const p=probeID?lookup.get(probeID):undefined;
+   // AC-05: even a successful mapped probe is a partial observation, not
+   // independent accepted case evidence. Transport failure is not proof of
+   // semantic nonconformance. Preserve observations without promotion.
+   if(p&&p.status!=="NOT_RUN")return {...notRun(c.id,"portable observation; independent case review required"),suite:c.suite,observedProbe:p.id,observedStatus:p.status};
+   return {...notRun(c.id,p?.reason??"required case adapter or independent evidence not executed"),suite:c.suite};
  });
 }
 export function assemble(manifest,{mode,provenance,target,designResults,probes,startedAt,finishedAt}){

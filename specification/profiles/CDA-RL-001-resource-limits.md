@@ -1,7 +1,7 @@
 # CDA-RL-001 — Bounded, accountless resource profile
 
 **Status:** Normative candidate for CDA V1; OI-06 review pending.  
-**Version:** 1.0-draft.4  
+**Version:** 1.0-draft.5  
 **Date:** 2026-11-30
 
 The design preserves local long-term ownership and the fixed CDA-RT-001 90-day transport promise. All numeric resource limits below are candidate engineering choices. They are not IETF requirements, measured cloud costs, a free-tier guarantee or additional owner-approved product decisions.
@@ -72,3 +72,5 @@ Each provider advertises static configured namespaceCapacity.maxLiveCircles and 
 ## 7. Qualification
 
 CDA-Q001–Q012 and all prior witnesses apply. Pure policy and independent SQLite tests check exact limits/atomicity but do not qualify authenticated dispatch, a distributed namespace coordinator, pre-auth abuse limits, physical backup/free-page retention, actual CPU/bandwidth/storage/price, native Push, or MLS/client storage. The Worker remains fail-closed. OI-07/08, OI-09, OI-10 and OI-12 remain independent. Actual deployment configuration and safety margins require evidence before any production claim.
+
+AC-05 bounds the wire representations and response bytes in CDA-0001 Appendix G, including 1 MiB MessagePage and 16 KiB other JSON responses. Clamp oversized positive limit by digits before conversion. These serialization caps do not lower the existing normal page/retention budgets or establish measured physical capacity. All origin 429s carry canonical positive Retry-After; other intermediary failures are not CDA evidence.

@@ -1,7 +1,12 @@
 import {createHash,generateKeyPairSync,randomBytes,sign} from "node:crypto";
 import {isDeepStrictEqual} from "node:util";
 import {PROBES,notRun} from "./evidence.mjs";
-const MAX_RESPONSE=2*1024*1024,MAX_REQUESTS=40;
+import {readFileSync} from "node:fs";
+import {strictJSON,compatibility,responseContract,validateNamed,PAGE_BYTES,OTHER_BYTES} from "./wire-policy.mjs";
+import {rawRoute} from "./http-policy.mjs";
+const api=JSON.parse(readFileSync(new URL("../../specification/openapi/cda-v1.json",import.meta.url),"utf8"));
+const contract=JSON.parse(readFileSync(new URL("wire-contract.json",import.meta.url),"utf8"));
+const MAX_REQUESTS=40;
 const now=()=>Math.floor(Date.now()/1000);
 const randomID=()=>randomBytes(16).toString("base64url");
 const hash=b=>createHash("sha256").update(b).digest("base64url");
@@ -48,35 +53,35 @@ export function signedRequest(origin,path,method,who,body=null,messageID=null,t=
  headers.Signature="cda=:"+sign(null,Buffer.from(lines.join("\n"),"utf8"),who.privateKey).toString("base64")+":";
  return {url,method,headers,body};
 }
+const operationNames={discovery:"getCapabilities",provision:"provisionCircle",activate:"confirmCircleActivation",abort:"abortCircleFormation",head:"getCircleHead",append:"appendMessage",fetch:"fetchMessages",leave:"leaveCircle","rotation-register":"registerAuthorizationKeyRotation","rotation-confirm":"confirmAuthorizationKeyRotation","push-register":"registerPushSubscription","push-unregister":"unregisterPushSubscription"};
 export function makeHttpTransport(origin){
  canonicalOrigin(origin);
  return async req=>{
    if(new URL(req.url).origin!==origin||!req.url.startsWith(origin+"/v1/"))throw new Error("request scope rejected");
+   const route=rawRoute(req.method,req.url.slice(origin.length)),operation=operationNames[route.operation];
    const res=await fetch(req.url,{method:req.method,headers:req.headers,body:req.body??undefined,redirect:"error",signal:AbortSignal.timeout(10000),cache:"no-store"});
-   const type=(res.headers.get("content-type")??"").split(";")[0].trim();
+   const type=res.headers.get("content-type");
+   const declared=contract.operations.find(o=>o.id===operation)?.responses[String(res.status)];
+   const cap=declared?.schema==="MessagePage"?PAGE_BYTES:OTHER_BYTES;
+   // Fetch presents normalized headers; this is a portable response bound,
+   // not a raw occurrence/HTTP parser conformance claim.
+   const headerBytes=[...res.headers].reduce((n,[k,v])=>n+Buffer.byteLength(k)+Buffer.byteLength(v),0);
+   if(headerBytes>16384||res.headers.has("content-encoding")){await res.body?.cancel();throw new Error("response framing bound");}
    const reader=res.body?.getReader(),chunks=[];let total=0;
    if(reader)try{
-      while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_RESPONSE){await reader.cancel();throw new Error("response bound exceeded");}chunks.push(Buffer.from(value));}
+      while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>cap){await reader.cancel();throw new Error("response bound exceeded");}chunks.push(Buffer.from(value));}
    }finally{reader.releaseLock();}
-   let json=null;if(total>0&&["application/json","application/problem+json"].includes(type))json=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)));
-   return {status:res.status,type,json,cacheControl:res.headers.get("cache-control"),challenge:res.headers.get("www-authenticate"),etag:res.headers.get("etag"),lastModified:res.headers.get("last-modified")};
+   let json=null;if(total>0&&["application/json","application/problem+json"].includes(type))json=strictJSON(Buffer.concat(chunks),{maxBytes:cap});
+   const info={bytes:total,cacheControl:res.headers.get("cache-control"),challenge:res.headers.get("www-authenticate"),retryAfter:res.headers.get("retry-after"),after:route.after,limit:route.limit};
+   if(operation)responseContract(api,contract,operation,res.status,type,json,info);
+   else {
+     check(res.status===404&&type==="application/problem+json"&&json?.status===404&&json?.code==="cda.resource_not_found"&&info.cacheControl==="no-store"&&!info.challenge);
+     validateNamed(api,"Problem",json);
+   }
+   return {status:res.status,type,json,cacheControl:info.cacheControl,challenge:info.challenge,etag:res.headers.get("etag"),lastModified:res.headers.get("last-modified")};
  };
 }
-export function checkDiscovery(data,fixture,version){
- const unique=x=>Array.isArray(x)&&x.every(v=>typeof v==="string")&&new Set(x).size===x.length;
- check(data&&data.protocol==="CDA"&&data.version===version);
- check(same(data.limits,fixture.limits)&&same(data.retention,fixture.retention)&&same(data.welcomeDelivery,{supported:false}));
- check(unique(data.supportedCoreFeatures)&&fixture.supportedCoreFeatures.every(v=>data.supportedCoreFeatures.includes(v)));
- check(unique(data.supportedOptionalFeatures)&&!data.supportedCoreFeatures.includes("welcome-delivery")&&!data.supportedOptionalFeatures.includes("welcome-delivery"));
- check(!Object.hasOwn(data,"deliveryReceipts")&&![...data.supportedCoreFeatures,...data.supportedOptionalFeatures].some(x=>["delivery-receipts","delivery-receipt","read-receipts","read-receipt","endpoint-receipts","acknowledgements","cursors"].includes(x)));
- check(unique(data.formationProfiles)&&data.formationProfiles.includes("cda-formation-v1"));
- const n=data.namespaceCapacity;check(n&&Number.isSafeInteger(n.maxLiveCircles)&&Number.isSafeInteger(n.maxLifetimeCircleIDs)&&n.maxLiveCircles>0&&n.maxLiveCircles<=n.maxLifetimeCircleIDs);
- const p=data.push;if(p?.supported===true){
-    check(data.supportedOptionalFeatures.includes("push")&&p.tokenProtectionProfile==="cda-push-token-v1"&&p.targetProfile==="cda-native-target-v1");
-    check(unique(p.platforms)&&p.platforms.length>0&&p.platforms.every(x=>["apns","fcm"].includes(x)));
-    check(unique(p.modes)&&p.modes.length>0&&p.modes.every(x=>["generic-alert","background-wakeup"].includes(x)));
- }else check((p===undefined||same(p,{supported:false}))&&!data.supportedOptionalFeatures.includes("push"));
-}
+export function checkDiscovery(data,fixture,version){return compatibility(data,fixture,version,api);}
 function ok(r,status){check(r.status===status&&r.type==="application/json"&&r.json&&typeof r.json==="object");return r.json;}
 function problem(r,status,code){check(r.status===status&&r.type==="application/problem+json"&&r.json?.status===status&&r.json?.code===code&&typeof r.json.type==="string"&&typeof r.json.title==="string");}
 function status(s,b,state,n){

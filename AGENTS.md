@@ -73,3 +73,5 @@ AC-02 candidate: never authorize normalized request targets; prove first trusted
 AC-03 candidate: every Append uses the immutable signed predecessor; no retargeting or automatic uncertain resubmission; receiver validates predecessor in MLS AAD. Circle-local public-key material is immutable and unique across lifetime records. Keep existing fail-closed provider, distinguish design vs actual evidence, and never deploy an unqualified MLS/HTTP/DB implementation.
 
 AC-04: preserve independent authority and exclusive execution fence; no automatic recovery of unresolved ticket. Only finalized current cut permits effects. Push adapter dynamic input only token/mode/fixed event; FCM FID-only, direct APNs, no native retry/raw error, conservative qualified invalidation. Do not enable provider or native features from design evidence.
+
+AC-05 candidate: bounded exact UInt64 sequence, reserved floor, representable UTC time, strict decoded duplicate-free JSON and bounded response bytes. No implicit edition fallback, unknown mandatory features or evidence promotion. Independent review packages bind exact inputs and scopes; never manufacture actual PASS.

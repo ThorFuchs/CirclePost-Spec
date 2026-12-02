@@ -49,8 +49,8 @@ assert p.h1==1 and p.headings==e["headings"]
 ids=set(p.ids);assert len(ids)==len(p.ids)
 assert p.docs==[d["path"] for d in edition["documents"]]
 assert e["renderedDocuments"]==len(p.docs)==19
-assert e["companionProfiles"]==12 and e["requirementFamilies"]==len(families)==13
-assert {x["id"].lower() for x in manifest["cases"]}<=ids and e["catalogueCases"]==224
+assert e["companionProfiles"]==12 and e["requirementFamilies"]==len(families)==14
+assert {x["id"].lower() for x in manifest["cases"]}<=ids and e["catalogueCases"]==236
 assert {x["id"].lower() for x in families}<=ids
 assert {"ac-f"+str(i).zfill(3) for i in range(1,15)}<=ids
 assert e["openReviewFindings"]==14 and e["operations"]==12 and e["schemas"]==15

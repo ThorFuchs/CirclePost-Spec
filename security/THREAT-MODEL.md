@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.17**
+**Draft 0.1.0-draft.18**
 
 ## 1. Assets
 
@@ -165,3 +165,7 @@ Immutable signed predecessor plus authenticated MLS position prevents conforming
 ## 21. AC-04 operational and native candidate
 
 Exclusive independently durable current-cut authority and actual execution fence required before private service. Outstanding/uncertain ticket cannot time out into serving; local commit without finalization is not success. No production historical PITR. Push is isolated, volatile, direct APNs or registered FID only, conservative same-generation/time invalidation, no vendor response leak or automatic retry. Platform callbacks can be missing, coalesced or late; bounded local Pull scheduler and no live-state backup migration. Core independence from Push; not independence from required Core authority. Actual runtime, external fencing, vendor/device and local backup evidence remain open.
+
+## 22. AC-05 wire and evidence candidate
+
+Bounded exact UInt64 sequence domain with reserved floor, canonical representable UTC seconds, duplicate-rejecting strict UTF-8 JSON, stream and response limits prevent ambiguous conversion/parse amplification. Strict discovery edition and feature contract; no automatic fallback. Separate signed executor/reviewer evidence, out-of-band trust roots and hash-bound artifacts, all scoped cells, no design promotion or automatic certification. Actual parser, semantic evidence, independence and deployment remain gates.

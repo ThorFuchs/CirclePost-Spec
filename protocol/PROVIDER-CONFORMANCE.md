@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.17**
+**Draft 0.1.0-draft.18**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -8,7 +8,7 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 
 | ID | Test | Expected result |
 |---|---|---|
-| CDA-G001 | Public capability discovery | No authentication required; accurate feature and limit declaration |
+| CDA-G001 | Public capability discovery | Public no-auth discovery; exact edition and mandatory features, accurate fixed limits/profiles and scoped optional declarations |
 | CDA-G002 | Core feature declaration | Every mandatory feature is implemented; no false capability advertisement |
 | CDA-G003 | Provision Circle | Pending Circle and exact roster commitment persisted |
 | CDA-G004 | Identical provisioning retry | Same Circle returned; no duplicate |
@@ -61,7 +61,7 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-G016 | Append receipt | Correct MessageID, sequence=atHead+1 and payload digest |
 | CDA-G017 | Identical append retry | Original receipt for exact ID/bytes/predecessor; no duplicate after head advances |
 | CDA-G018 | Same MessageID, different bytes | 409 conflict for retained ID reused with different bytes or predecessor |
-| CDA-G019 | Concurrent appends | Unique monotonically increasing sequence; same-predecessor contenders cannot both append |
+| CDA-G019 | Concurrent appends | Unique monotonically increasing bounded exact sequence, no wrap; same-predecessor contenders cannot both append |
 | CDA-G020 | Provider byte preservation | Stored bytes equal submitted bytes |
 | CDA-G021 | Provider opacity | No MLS decryption or semantic parsing |
 | CDA-G022 | Append to pending Circle | Rejected |
@@ -314,7 +314,7 @@ These candidate Core requirements need real HTTP, intermediary and provider tran
 | CDA-H003 | Fixed private HTTP challenge | All CDA 401 responses carry exactly CDA-Signature realm=cda-v1; fixed realm, no other challenges or fallback; no registry claim |
 | CDA-H004 | Uniform invalid-proof denial | Malformed, partial, unknown-scope, wrong-key or invalid proof yields same generic 401; no distinct unknown-key/tombstone diagnostic; missing proof separate |
 | CDA-H005 | Trusted raw ingress | Raw origin-form target, trusted external authority, no untrusted forwarded identity; reject ambiguous raw target/headers before normalization |
-| CDA-H006 | Canonical route and query grammar | Exact assigned paths/IDs, Fetch after then optional limit, Append exactly atHead; reject percent, dot, duplicate/unknown/reordered query, wrong method and slash aliases without lookup |
+| CDA-H006 | Canonical route and query grammar | Exact assigned paths/IDs, bounded UInt64 Fetch after and Append atHead; positive limit clamps before conversion; reject percent, dot, duplicate/unknown/reordered query, wrong method and slash aliases without lookup |
 | CDA-H007 | Bounded header and body framing | Reject ambiguous duplicate/framing, forbidden credential/conditional/range fields, noncanonical content media and trailer misuse without protected disclosure |
 | CDA-H008 | Admission-time proof freshness | Resample trustworthy time before nonce lookup and atomically admit only eligible proof; replay before quota; expiry/denial spends neither |
 | CDA-H009 | Operation-time freshness and state | Revalidate trusted time/fence/current eligibility before mutation/snapshot; spent nonce/lane conserved on expiry, conflict, closure, role change and rollback |
@@ -359,3 +359,22 @@ These candidate requirements need actual independent authority, execution-fence,
 | CDA-P028 | Current-generation native invalidation | Exact current generation/active Circle and APNs comparable clock plus registration interval and qualified clock-uncertainty bound; no stale delete, reactivation or cross-Circle effect |
 | CDA-P029 | Bounded optional reconciliation | App-wide dirty and fair bounded local Circle sweep, single writer, 4 visits/4 pages/20s monotonic-time candidate limits, interruption and hint during pass retained; foreground/manual Pull independent of Push |
 | CDA-P030 | Actual platform registration and loss | Pinned native SDK, registered FID and APNs token lifecycle, opt-in and unregister, device permissions/background/force-quit/Doze/late/coalesced/missing hints, actual credentials and no Core dependency |
+
+## AC-05 wire and independent evidence gates
+
+These candidate requirements need actual parser/serialization, provider and independently reviewed native execution evidence; restricted schema/design/signature witnesses are not live case PASS.
+
+| ID | Test | Expected result |
+|---|---|---|
+| CDA-V001 | Strict wire JSON | Bounded UTF-8 before parse; no BOM, malformed surrogate, decoded duplicate name, negative/fraction/exponent/unsafe integer, excessive depth/member/array counts |
+| CDA-V002 | Exact sequence domain | Canonical decimal UInt64 strings, maximum assignable sequence UINT64_MAX-1 and reserved empty floor; no overflow, truncation or sequence reuse; retained retry remains eligible |
+| CDA-V003 | UTC and deadline domain | Strict 1970–9999 Gregorian UTC and representable checked integer deadlines; reject impossible dates, leap-second/offset/fraction forms and out-of-domain admissions without shortening retention |
+| CDA-V004 | Canonical payload encoding and byte limits | Exact unpadded base64url decode/re-encode, raw payload limits, bounded response headers/JSON and no content encoding or bodyless success body |
+| CDA-V005 | Bounded page and snapshot | Maximal contiguous prefix within row and decoded byte limits; exact floor/head/next/hasMore and timestamps; compact upper bound; large limits clamp before conversion |
+| CDA-V006 | Exact edition compatibility | Exact candidate edition and explicit client allowlist; no version-prefix or major-path inference, no fallback on incompatible discovery |
+| CDA-V007 | Discovery feature contract | Exact Core set, closed shape, unique bounded lists, fixed limits/retention, namespace inequality, forbidden aliases, positive/negative Push and qualified profiles; unknown optional names ignored only |
+| CDA-V008 | Operation status and schema contract | All assigned operations exact allowed status/code/media/schema/header rules; no unknown fields, mismatched Problem or bodyless success bytes; raw syntax and cross-field semantics qualified |
+| CDA-V009 | Evidence provenance and custody | Distinct out-of-band trusted executor/reviewer keys, exact manifest/source/build/config/environment scope binding, signature and artifact hash/byte verification, no model/probe promotion |
+| CDA-V010 | Evidence coverage and independent review | All required scoped cells exactly once, explicit applicability and reviewed discovery, actual evidence per method and accepted independent decisions; failure/incomplete blocks; no certification |
+| CDA-M021 | Native exact wire compatibility | Real Swift/Kotlin bounded parser/serialization, exact UInt64 and UTC roundtrip, payload and malformed JSON negatives, incompatible discovery stops private traffic and preserves unresolved local intent |
+| CDA-M022 | Native scoped evidence | Actual native/MLS build and device/runtime scope bound to independently reviewed artifacts and complete cases; no synthetic promotion or unreviewed compatibility assertion |

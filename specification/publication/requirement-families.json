@@ -6,11 +6,14 @@
       "id": "REQ-DISCOVERY",
       "title": "Version and discovery",
       "anchors": [
-        "cda-0001--3"
+        "cda-0001--3",
+        "cda-0001--appendix-g"
       ],
       "caseIDs": [
         "CDA-G001",
-        "CDA-G002"
+        "CDA-G002",
+        "CDA-V006",
+        "CDA-V007"
       ],
       "findings": [
         "AC-F012"
@@ -242,7 +245,8 @@
       "title": "Resource bounds and admission",
       "anchors": [
         "cda-0001--9",
-        "cda-rl-001"
+        "cda-rl-001",
+        "cda-0001--appendix-g"
       ],
       "caseIDs": [
         "CDA-Q001",
@@ -256,7 +260,13 @@
         "CDA-Q009",
         "CDA-Q010",
         "CDA-Q011",
-        "CDA-Q012"
+        "CDA-Q012",
+        "CDA-V001",
+        "CDA-V002",
+        "CDA-V003",
+        "CDA-V004",
+        "CDA-V005",
+        "CDA-V008"
       ],
       "findings": [
         "AC-F003",
@@ -369,12 +379,17 @@
         "CDA-M017",
         "CDA-M018",
         "CDA-M019",
-        "CDA-M020"
+        "CDA-M020",
+        "CDA-M021",
+        "CDA-M022"
       ],
       "findings": [
         "AC-F005",
         "AC-F006",
-        "AC-F008"
+        "AC-F008",
+        "AC-F011",
+        "AC-F012",
+        "AC-F013"
       ]
     },
     {
@@ -423,6 +438,20 @@
       ],
       "findings": [
         "AC-F007"
+      ]
+    },
+    {
+      "id": "REQ-EVIDENCE",
+      "title": "Independent evidence and scope custody",
+      "anchors": [
+        "cda-cf-001--6"
+      ],
+      "caseIDs": [
+        "CDA-V009",
+        "CDA-V010"
+      ],
+      "findings": [
+        "AC-F013"
       ]
     }
   ]

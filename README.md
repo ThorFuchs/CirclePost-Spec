@@ -5,7 +5,7 @@
 | Item | Current value |
 |---|---|
 | Specification | CDA |
-| Draft | 0.1.0-draft.17 |
+| Draft | 0.1.0-draft.18 |
 | API namespace | `/v1` |
 | Status | Working Draft; not an approved standard |
 | Reference provider | CircleCloudflare |
@@ -85,3 +85,5 @@ AC-02 draft.15 specifies HTTP cache isolation, private CDA-Signature challenge, 
 AC-03 draft.16 proposes a mandatory immutable Append predecessor to prevent honest offline epoch races while keeping the Provider opaque. Local application intent precedes cryptographic submission; no previous-epoch secret cache or automatic uncertain resubmission. Lifetime authorization public keys are unique within each Circle. See CDA-AC03; no deployment or actual engine qualification.
 
 AC-04 draft.17 proposes independent continuity tickets, no production historical restore, FID-only FCM with explicit target profile, native credential/adapter isolation and bounded client reconciliation/no live-state backup migration. No actual provider/device qualification.
+
+AC-05 draft.18 proposes bounded exact wire representations and edition compatibility, explicit status/body inventory, and independent signed evidence custody. All design results remain distinct from live/native qualification; see CDA-AC05 and Appendix G.

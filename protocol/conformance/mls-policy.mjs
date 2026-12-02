@@ -17,10 +17,10 @@ function require(ok,msg){if(!ok)throw new Error(msg);}
 function b64(v,n){
  return typeof v==="string"&&Buffer.from(v,"base64url").toString("base64url")===v&&(n===undefined||Buffer.from(v,"base64url").length===n);
 }
-function dec(v){require(typeof v==="string"&&/^(0|[1-9][0-9]*)$/.test(v)&&v===v.trim(),"noncanonical decimal");return BigInt(v);}
+function dec(v){require(typeof v==="string"&&v.length<=20&&/^(0|[1-9][0-9]*)$/.test(v)&&v===v.trim()&&BigInt(v)<=18446744073709551615n,"noncanonical or out-of-domain decimal");return BigInt(v);}
 function epoch(v){const x=dec(v);require(x>=1n&&x<=U64,"epoch range");return x;}
 function nextEpoch(v){const x=epoch(v);require(x<U64,"epoch exhausted");return String(x+1n);}
-function second(v){return Number.isSafeInteger(v)&&v>=0;}
+function second(v){return Number.isSafeInteger(v)&&v>=0&&v<=253402300799;}
 function origin(v){try{return typeof v==="string"&&/^https:\/\/[\x21-\x7e]+$/.test(v)&&new URL(v).origin===v;}catch{return false;}}
 function messageID(v){
  if(typeof v!=="string")return false;
@@ -28,7 +28,7 @@ function messageID(v){
 }
 export function authenticatedData({origin:o,circleID,memberID,messageID:id,atHead}){
  require(origin(o)&&b64(circleID,16)&&b64(memberID,16)&&messageID(id),"invalid binding scope");
- dec(atHead);return Buffer.from(JSON.stringify(["CDA/1/MLS-log",o,circleID,memberID,id,atHead]),"utf8");
+ require(dec(atHead)<U64,"reserved floor is not a predecessor");return Buffer.from(JSON.stringify(["CDA/1/MLS-log",o,circleID,memberID,id,atHead]),"utf8");
 }
 export function validKeyPackageWindow({notBefore,notAfter,invitationExpiresAt,now,clockTrusted}){
  return clockTrusted===true&&[notBefore,notAfter,invitationExpiresAt,now].every(second)&&notBefore<=now&&now<notAfter&&notAfter<=invitationExpiresAt&&notAfter-notBefore<=PROFILE.maxKeyPackageLifetimeSeconds;
@@ -61,6 +61,7 @@ export function observeHead(s,h){
  try{
    require(h&&["active","closed"].includes(h.state),"invalid head state");
    const head=dec(h.head),floor=dec(h.retentionFloor),cursor=dec(s.cursor);
+   require(head<U64,"reserved floor is not a head");
    require(floor>=1n&&floor<=head+1n,"invalid floor");
    if(s.closure&&h.state==="active")return copy(s); // stale active response cannot reopen
    if(h.state==="active")require(!Object.hasOwn(h,"closedAt"),"active closure timestamp");

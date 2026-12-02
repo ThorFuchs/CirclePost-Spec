@@ -1,12 +1,12 @@
 {
   "name": "circle-delivery-api",
   "private": true,
-  "version": "0.1.0-draft.17",
+  "version": "0.1.0-draft.18",
   "type": "module",
   "scripts": {
     "validate:openapi": "node scripts/validate-openapi.mjs",
     "validate:fixtures": "node scripts/validate-fixtures.mjs",
-    "validate": "npm run validate:openapi && npm run validate:fixtures && npm run validate:signature && npm run validate:profile && npm run validate:formation && npm run validate:welcome-exclusion && npm run validate:closure && npm run validate:retention && npm run validate:resources && npm run validate:push-protection && npm run validate:push-modes && npm run validate:mls-policy && npm run validate:backup-policy && npm run validate:receipt-exclusion && npm run validate:http-policy && npm run validate:continuity && npm run validate:operational-policy && npm run validate:native-response && npm run validate:conformance",
+    "validate": "npm run validate:openapi && npm run validate:fixtures && npm run validate:signature && npm run validate:profile && npm run validate:formation && npm run validate:welcome-exclusion && npm run validate:closure && npm run validate:retention && npm run validate:resources && npm run validate:push-protection && npm run validate:push-modes && npm run validate:mls-policy && npm run validate:backup-policy && npm run validate:receipt-exclusion && npm run validate:http-policy && npm run validate:continuity && npm run validate:operational-policy && npm run validate:native-response && npm run validate:wire-policy && npm run validate:review-evidence && npm run validate:conformance",
     "validate:signature": "node scripts/validate-http-signature-vector.mjs",
     "validate:profile": "node scripts/validate-auth-profile.mjs",
     "validate:formation": "node scripts/validate-formation.mjs",
@@ -25,6 +25,9 @@
     "validate:http-policy": "node --experimental-transform-types scripts/validate-http-policy.mjs",
     "validate:continuity": "node --experimental-transform-types scripts/validate-continuity.mjs",
     "validate:operational-policy": "node scripts/validate-operational-policy.mjs",
-    "validate:native-response": "node --experimental-transform-types scripts/validate-native-response.mjs"
+    "validate:native-response": "node --experimental-transform-types scripts/validate-native-response.mjs",
+    "validate:wire-policy": "node --experimental-transform-types scripts/validate-wire-policy.mjs",
+    "validate:review-evidence": "node scripts/validate-review-evidence.mjs",
+    "conformance:verify-review": "node scripts/verify-review-evidence.mjs"
   }
 }

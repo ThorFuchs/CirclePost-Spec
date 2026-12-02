@@ -5,8 +5,8 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.17 |
-| Status | Independent Specification Draft — AC-04 review |
+| Version | 0.1.0-draft.18 |
+| Status | Independent Specification Draft — AC-05 review |
 | Date | 2026-12-02 |
 | API namespace | `/v1` |
 | Optional module | CDA-PUSH |
@@ -109,7 +109,7 @@ All network operations MUST use HTTPS. TLS 1.2 is the minimum deployment baselin
 `GET /v1/capabilities` is public and MUST NOT require Member authentication.
 
 The response MUST describe:
-- CDA protocol and supported major version;
+- CDA protocol and exact supported edition identifier, with the compatibility rules in section 3.3 and Appendix G;
 - supported Core features in `supportedCoreFeatures`;
 - supported optional features in `supportedOptionalFeatures`;
 - implemented formation profiles in `formationProfiles` (CDA-FP-001 candidate requires cda-formation-v1);
@@ -126,9 +126,7 @@ A Core-conformant Provider MUST advertise all mandatory Core features, including
 
 ### 3.3 Version compatibility
 
-The major version is encoded in the URL path. Additive optional fields MAY be introduced within a major version if older clients can safely ignore them. A change that alters required behavior, field meaning, authentication semantics or cursor semantics requires a new major version.
-
-Unknown required features MUST cause a client to fail closed. Unknown optional features MAY be ignored.
+The major version is encoded in the URL path. The current review edition is 0.1.0-draft.18; /v1 denotes the proposed major, not a released protocol. A client MUST require an explicitly implemented and qualified edition from its local allowlist, not infer compatibility from /v1 or a version prefix. During this pre-release series require exact edition equality. No implicit upgrade, downgrade, fallback or automatic retry to another version. A released V1 will use 1.0.0 after freeze; later explicitly approved compatible editions MAY be added to the client allowlist only after contract/evidence review. A change in required behavior, field meaning, authentication or cursor semantics after release requires a new major. See Appendix G for feature and discovery compatibility. Unknown required features or inconsistent capability facts fail closed; bounded unknown optional feature names may be ignored, never used as permission to invoke unknown endpoints.
 
 ## 4. Circle identity, provisioning and activation
 
@@ -334,7 +332,7 @@ A client MUST NOT advance its durable local cursor beyond verified application i
 
 ### 6.3 Sequence semantics
 
-Sequences start at 1 and increase monotonically within a Circle. Sequence values MUST be serialized as decimal strings in JSON to avoid integer precision loss across platforms.
+Sequences start at 1 and increase monotonically within a Circle. Sequence values MUST be canonical decimal strings in JSON, never JSON numbers, bounded as specified in Appendix G. Exact UInt64 arithmetic is required, including beyond 2^53. The maximum assignable sequence reserves one final value for an empty retained floor; no wrap or sequence reuse.
 
 Sequence numbers MUST NOT be reused, even after retention deletes old entries.
 
@@ -613,3 +611,28 @@ See [CDA-AC03](decisions/CDA-AC03-offline-cryptographic-continuity.md), CDA-MLS-
 [CDA-AC04](decisions/CDA-AC04-operational-native-boundaries.md), CDA-BR-001 section 7, CDA-PT-001 section 6 and CDA-PM-001 section 6 define the candidate internal continuity gate, restricted native adapter, conservative invalidation, FID-only Android target and bounded client reconciliation. No historical production restore, no timeout takeover, no external effect before current authority acknowledges an exact committed cut. A separate authority and execution gate MUST be qualified before private service is enabled. No public recovery API or additional protocol state. Native Push remains optional; target-profile capability is mandatory only for positive Push. The 12 operations, 15 schemas, retention, conditional Append and MLS AAD stay unchanged.
 
 Native networking and credential availability MUST NOT hold a Core continuity ticket or be required to finalize a Core append. Failure of shared authoritative storage or continuity itself is a Core safety incident, even if discovered during an optional Push-row mutation; such uncertainty cannot be ignored to claim Core availability. Pure native send failure does not alter Core.
+
+## Appendix G. Wire representation and compatibility (AC-05 candidate)
+
+### G.1 Exact representation
+
+CDA JSON bodies are a bounded interoperable subset of RFC 8259 and RFC 7493. UTF-8 only, no BOM, no invalid UTF-8 or unpaired UTF-16 surrogate escapes, no duplicate object member names after JSON unescaping, no normalization of strings. JSON object order is immaterial except for explicitly JCS-canonical formation requests/commitments (RFC 8785). All wire JSON numeric tokens MUST be canonical nonnegative integer decimal tokens (0 or nonzero digit followed by digits), at most 9007199254740991, not fractions, exponent notation, negative zero, NaN or Infinity. Validate before conversion to a host numeric type. Exact required fields, types and bounds are specified by OpenAPI 3.1, JSON Schema 2020-12 and these behavioral rules; schema validity alone is insufficient. Verify exact signed body bytes before trusting content. Reject duplicate names, malformed syntax, excess nesting (>16 value levels), more than 128 members per object or more than 128 items per array before protected semantic processing; honor prior ingress/framing/proof error precedence. Reject invalid control JSON with generic 400, invalid schema/semantic content with applicable 400/422 (see operation/error matrix). No opaque Append payload parsing.
+
+CDA sequence, head, floor, cursor and atHead are ASCII canonical unsigned decimal strings of 1..20 digits, exact values in 0..18446744073709551615. Assignable log sequences are 1..18446744073709551614; head/atHead are at most that value. The final UInt64 value is reserved for an empty retained floor, never assigned as sequence. after may express the full UInt64 domain; ahead remains 400 cursor_ahead. Reject invalid/out-of-domain representations before lookup; perform exact comparison/addition, no overflow/wrap, no implicit conversion through binary64 or signed SQLite INTEGER. Exhausted head returns generic 503 for new Append only; a still-retained exact retry remains eligible under prior rules. Floor in 1..head+1, empty suffix at floor=head+1. A Fetch limit may be a longer positive decimal within the original request-target byte limit: clamp to 100 by digit length/lexicographic comparison BEFORE numeric conversion, not unbounded BigInt construction. No silently shortened page.
+
+All CDA UTC Unix-second timestamps (including MessageID issuedAt, HTTP signature timestamps, formation, rotation, receipt and watermark) are in 0..253402300799, corresponding to 1970-01-01T00:00:00Z through 9999-12-31T23:59:59Z. Use proleptic Gregorian UTC calendar and Unix-second arithmetic; no leap-second :60, offsets, lowercase t/z, fractional seconds, 24:00 or impossible calendar dates in RFC 3339 strings. Serialize dates exactly 20 ASCII characters and parse with calendar round-trip checks. Validate every computed deadline before new admission or mutation, including retention, formation, rotation, closure ordinary access, receipt and replay grace. If current time or a promised future deadline is unrepresentable or uncertain, fail closed with generic 503 (invalid input timestamp follows its prior syntax/semantic rule); do not shorten an accepted window. Plan operator service retirement before the calendar limit, preserve already committed deadlines and permit safe expiry/cleanup and authorized retained reads/retries as long as all relevant facts remain representable. Native APNs invalidation milliseconds and monotonic elapsed scheduler values have their separately specified safe-integer domains. Namespace ceilings and root versions remain safe integers, not timestamps. MLS epoch is its existing exact uint64, independent of CDA sequence.
+
+### G.2 Byte and response limits
+
+Maintain existing 4096-octet original request-target and 16384-octet request-header limits; for JSON control body <=16384 octets, Append <=65536 opaque octets, logical page <=100 rows and <=524288 decoded payload octets. Origin-generated response headers <=16384 aggregate name/value octets, MessagePage JSON <=1048576 content octets, all other CDA JSON/Problem responses <=16384 content octets, bodyless success exactly zero. Use no Content-Encoding, including on CDA responses; count streamed bytes and reject oversize before parsing. No response truncation or silent reduction of the required longest contiguous page. Compact JSON UTF-8 serialization suffices: for 100 rows, sum of unpadded base64url lengths <= floor(4*524288/3)+100 = 699150; each row's other fixed fields, quotes, delimiters and keys fit <=256 ASCII octets, page envelope <=512, hence compact upper bound 725262 <1048576. A payload must decode and re-encode exactly, be nonempty and <=65536 octets; bounds on individual encodings, metadata and array length apply before allocation. JSON escaping/whitespace cannot justify exceeding the byte cap. Verify decoded page total, contiguous sequence from after+1, floor/head, nextCursor, hasMore, nondecreasing storedAt and exact closed-state timestamp presence. Empty page permitted only at head. All missing needed history remains an error. Real parser/streaming, worst-case resource and native SDK qualification are separate gates.
+
+### G.3 Discovery compatibility
+
+Canonical edition grammar is major.minor.patch with canonical nonnegative decimal components <=9999; prerelease review identifiers only 0.1.0-draft.N (N in 1..9999). Current candidate exact 0.1.0-draft.18 and /v1; no production 1.0.0 advertisement by a scaffold. Feature/profile lists are unique, <=32 items, canonical lowercase ASCII identifiers 1..64 bytes; order immaterial. Required Core feature set is exactly circle-provisioning, circle-activation, member-authorization, ordered-log, append-idempotency, non-destructive-fetch, retention-gap-detection, circle-leave, formation-abort, conditional-append. Unknown/missing/duplicate required feature fails compatibility. FormationProfiles must include cda-formation-v1; client uses only that explicitly qualified profile, no downgrade. Compare fixed limits/retention by exact named values, not JSON object ordering; namespaceCapacity is positive safe integers with live<=lifetime. No overlapping Core/optional names. Required negative Welcome marker exact, prohibited receipt/bootstrap feature aliases and marker stay forbidden. Positive Push requires optional push name, exact tokenProtectionProfile and targetProfile, nonempty unique qualified platform/mode sets; negative/absent Push forbids push name. Unknown optional names may be ignored only when not prohibited and without unknown fields in the closed discovery object; adding a new field requires explicit compatibility review. No unknown capability can enlarge authorization or permit alternative targets. Fetch current discovery with no-store before formation, resumption/first private request per app session and after compatibility/credential/deployment changes; incompatibility stops network preparation/transmission, preserves local data and unresolved attempt. Discovery is a declaration, not proof of actual conformance.
+
+### G.4 Status and body contract
+
+[wire-contract.json](../protocol/conformance/wire-contract.json) inventories all 12 operation IDs, their allowed origin-generated status/code pairs, request/response body schemas/media types, and generic bounded ingress errors. All assigned routes use that matrix, prior authorization precedence and the owning lifecycle profiles. Every Problem has exact HTTP status, known allowed code, bounded type/title and optional safe fields; only cursor_expired may carry the three cursor fields, which are required together. Unknown fields in wire objects (including discovery/Problem) are rejected in this edition. Never use an unknown error or incompatible response as proof of acceptance or nonacceptance; stop/reconcile. Legacy key-unknown and scaffold-incomplete codes are not conformant. Bounded malformed ingress may use generic 400/413/414/431 independently of protected lookup; non-CDA intermediary errors remain untrusted failures, never success or lifecycle evidence. Origin 429 has positive canonical Retry-After seconds; 503 may include it. Preserve all AC-02 no-store and 401 challenge rules. No added route or named schema. Review exact field/status matrix against actual independently implemented clients/providers before freeze.
+
+
+The restricted schema validator is a local executable witness for the 15 named schemas and the explicit status inventory, not a general JSON Schema 2020-12 implementation. Actual independent standards validator, raw occurrence parser and native wire qualification remain required.

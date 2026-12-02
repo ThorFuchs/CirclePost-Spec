@@ -1,6 +1,6 @@
 # CDA Error Code Catalogue
 
-**Draft 0.1.0-draft.17 · Stable machine-readable Problem Details codes**
+**Draft 0.1.0-draft.18 · Stable machine-readable Problem Details codes**
 
 All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
 
@@ -33,6 +33,8 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 410 | cda.cursor_expired | Requested log range is no longer retained | Treat history as incomplete; do not silently continue MLS state |
 | 410 | cda.circle_closed | Authenticated remaining reader requested an operation disallowed after ordinary closure, including Append/rotation retry | Stop write/rotation/Push retries; reconcile retained history via Pull or form a new Circle |
 | 413 | cda.payload_too_large | Message exceeds advertised maximum | Reduce payload or use another qualified transfer mechanism |
+| 414 | cda.invalid_request | Original request target exceeds bounded ingress | Correct request |
+| 431 | cda.invalid_request | Original header occurrences exceed bounded ingress | Correct request |
 | 415 | cda.unsupported_media_type | Content-Type is unsupported | Use the media type defined by CDA |
 | 422 | cda.semantic_error | Request shape is valid but violates a protocol invariant | Correct semantic content; do not retry unchanged |
 | 429 | cda.rate_limited | Per-Member proof-admission lane or daily new-append allowance exhausted | Respect Retry-After; use fresh signature/nonce and original MessageID on eligible retry |
@@ -52,3 +54,5 @@ A Problem response MUST include type, title, status and code. It SHOULD include 
 AC-02: every /v1 response MUST carry Cache-Control: no-store. Every CDA 401 MUST carry fixed WWW-Authenticate: CDA-Signature realm="cda-v1" (private scheme; no registration claim). Missing all required proof fields is authentication_required; partial/invalid/unknown-scope proof is authentication_failed. Verified expiry and eligible nonce replay have their own codes. After metadata retirement do not distinguish tombstone from unknown scope. See CDA-AP-001 sections 13–16 for precedence.
 
 AC-04: uncertain current-cut authority or execution fence is generic 503 under the applicable proof/non-disclosure ordering. No exposed internal ticket/fence information. Unsupported native target contract is not permission to fall back; optional Push errors do not modify Core outcomes.
+
+AC-05: exact status/code allowlist per assigned operation and bounded generic ingress in protocol/conformance/wire-contract.json. Problem fields and byte limits follow CDA-0001 Appendix G; unknown code or response shape is not proof of mutation/nonmutation. Legacy reserved diagnostic remains forbidden. No new public resource.

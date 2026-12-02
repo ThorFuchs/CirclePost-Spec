@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "protocolVersion": "0.1.0-draft.17",
-  "harnessVersion": "0.1.5",
+  "protocolVersion": "0.1.0-draft.18",
+  "harnessVersion": "0.1.6",
   "catalogue": "protocol/PROVIDER-CONFORMANCE.md",
   "retiredIDs": [
     "CDA-W001",
@@ -145,13 +145,28 @@
       "id": "native-response",
       "runtime": "node",
       "path": "scripts/validate-native-response.mjs"
+    },
+    {
+      "id": "wire-policy",
+      "runtime": "node",
+      "path": "scripts/validate-wire-policy.mjs"
+    },
+    {
+      "id": "wire-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-wire-sql.py"
+    },
+    {
+      "id": "review-evidence",
+      "runtime": "node",
+      "path": "scripts/validate-review-evidence.mjs"
     }
   ],
   "cases": [
     {
       "id": "CDA-G001",
       "title": "Public capability discovery",
-      "expected": "No authentication required; accurate feature and limit declaration",
+      "expected": "Public no-auth discovery; exact edition and mandatory features, accurate fixed limits/profiles and scoped optional declarations",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": []
@@ -600,7 +615,7 @@
     {
       "id": "CDA-G019",
       "title": "Concurrent appends",
-      "expected": "Unique monotonically increasing sequence; same-predecessor contenders cannot both append",
+      "expected": "Unique monotonically increasing bounded exact sequence, no wrap; same-predecessor contenders cannot both append",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": []
@@ -2174,7 +2189,7 @@
     {
       "id": "CDA-H006",
       "title": "Canonical route and query grammar",
-      "expected": "Exact assigned paths/IDs, Fetch after then optional limit, Append exactly atHead; reject percent, dot, duplicate/unknown/reordered query, wrong method and slash aliases without lookup",
+      "expected": "Exact assigned paths/IDs, bounded UInt64 Fetch after and Append atHead; positive limit clamps before conversion; reject percent, dot, duplicate/unknown/reordered query, wrong method and slash aliases without lookup",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -2508,6 +2523,135 @@
         "push-protection",
         "push-modes",
         "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-V001",
+      "title": "Strict wire JSON",
+      "expected": "Bounded UTF-8 before parse; no BOM, malformed surrogate, decoded duplicate name, negative/fraction/exponent/unsafe integer, excessive depth/member/array counts",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V002",
+      "title": "Exact sequence domain",
+      "expected": "Canonical decimal UInt64 strings, maximum assignable sequence UINT64_MAX-1 and reserved empty floor; no overflow, truncation or sequence reuse; retained retry remains eligible",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V003",
+      "title": "UTC and deadline domain",
+      "expected": "Strict 1970–9999 Gregorian UTC and representable checked integer deadlines; reject impossible dates, leap-second/offset/fraction forms and out-of-domain admissions without shortening retention",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V004",
+      "title": "Canonical payload encoding and byte limits",
+      "expected": "Exact unpadded base64url decode/re-encode, raw payload limits, bounded response headers/JSON and no content encoding or bodyless success body",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V005",
+      "title": "Bounded page and snapshot",
+      "expected": "Maximal contiguous prefix within row and decoded byte limits; exact floor/head/next/hasMore and timestamps; compact upper bound; large limits clamp before conversion",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V006",
+      "title": "Exact edition compatibility",
+      "expected": "Exact candidate edition and explicit client allowlist; no version-prefix or major-path inference, no fallback on incompatible discovery",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V007",
+      "title": "Discovery feature contract",
+      "expected": "Exact Core set, closed shape, unique bounded lists, fixed limits/retention, namespace inequality, forbidden aliases, positive/negative Push and qualified profiles; unknown optional names ignored only",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V008",
+      "title": "Operation status and schema contract",
+      "expected": "All assigned operations exact allowed status/code/media/schema/header rules; no unknown fields, mismatched Problem or bodyless success bytes; raw syntax and cross-field semantics qualified",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V009",
+      "title": "Evidence provenance and custody",
+      "expected": "Distinct out-of-band trusted executor/reviewer keys, exact manifest/source/build/config/environment scope binding, signature and artifact hash/byte verification, no model/probe promotion",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "review-evidence"
+      ]
+    },
+    {
+      "id": "CDA-V010",
+      "title": "Evidence coverage and independent review",
+      "expected": "All required scoped cells exactly once, explicit applicability and reviewed discovery, actual evidence per method and accepted independent decisions; failure/incomplete blocks; no certification",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "review-evidence"
+      ]
+    },
+    {
+      "id": "CDA-M021",
+      "title": "Native exact wire compatibility",
+      "expected": "Real Swift/Kotlin bounded parser/serialization, exact UInt64 and UTC roundtrip, payload and malformed JSON negatives, incompatible discovery stops private traffic and preserves unresolved local intent",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-M022",
+      "title": "Native scoped evidence",
+      "expected": "Actual native/MLS build and device/runtime scope bound to independently reviewed artifacts and complete cases; no synthetic promotion or unreviewed compatibility assertion",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "review-evidence"
       ]
     }
   ]

@@ -1,7 +1,7 @@
 # CDA-RT-001 — Bounded Transport Retention and Local Ownership
 
 **Status:** Normative candidate for CDA V1; OI-05 review pending.  
-**Version:** 1.0-draft.5  
+**Version:** 1.0-draft.6  
 **Date:** 2026-11-30
 
 The owner-approved decision is local primary long-term information ownership and a 90-day Provider transport window. The detailed clock, identifier and metadata retirement rules below are review candidates. The Provider is an MLS Delivery Service, not a user archive, shared application database or recovery authority.
@@ -24,7 +24,7 @@ After current authorization, active-state gate and logical prefix expiry, look u
 
 ## 4. Prefix expiry and snapshots
 
-Head and floor are canonical arbitrary-precision decimal strings. The log contains exactly the contiguous logically retained suffix [floor, head], or no entries and floor=head+1. A never-written Circle has head=0/floor=1. Expiry is prefix-only because accepted timestamps are nondecreasing. Compute the expired prefix against trusted now; delete expired live message rows (payload, ID, digest and row metadata) and advance floor atomically, never decrement head, never reuse sequence, never change closedAt/finalHead. An implementation MAY perform bounded internal batches only if no partial/inconsistent snapshot is exposed and all expired rows are logically inaccessible at the boundary. Do not use JavaScript Number or raw lexical sort for sequence arithmetic; use exact numeric comparison or length then ASCII digit order. Internal holes, out-of-order storedAt, regressed floor/head or inconsistent storage fail closed, not silently repaired or skipped.
+Head and floor are canonical exact decimal strings bounded by the UInt64 and reserved-floor rules in CDA-0001 Appendix G. The log contains exactly the contiguous logically retained suffix [floor, head], or no entries and floor=head+1. A never-written Circle has head=0/floor=1. Expiry is prefix-only because accepted timestamps are nondecreasing. Compute the expired prefix against trusted now; delete expired live message rows (payload, ID, digest and row metadata) and advance floor atomically, never decrement head, never reuse sequence, never change closedAt/finalHead. An implementation MAY perform bounded internal batches only if no partial/inconsistent snapshot is exposed and all expired rows are logically inaccessible at the boundary. Do not use JavaScript Number or raw lexical sort for sequence arithmetic; use exact numeric comparison or length then ASCII digit order. Internal holes, out-of-order storedAt, regressed floor/head or inconsistent storage fail closed, not silently repaired or skipped.
 
 Before successful Append lookup, Head or Fetch, serialize the logical retention update with authorization, closure and read snapshot. A snapshot selected before expiry may finish transmitting after expiry; no later snapshot may expose expired bytes. If after>head return 400 cda.cursor_ahead; if after+1<floor return 410 cda.cursor_expired with exact requestedCursor, floor and head. At after=floor-1 serve first retained row if any; after=head returns empty page. Retention can advance between pages, so every page rechecks; no durable cursor on server, no peer acknowledgement gates expiry. A gap does not authorize advancing local MLS state past missing messages.
 
@@ -39,3 +39,5 @@ All payloads must have expired by C because closure serializes after the last ap
 ## 6. Discovery and qualification
 
 Capabilities MUST report retention.policy=time-based, minimumSeconds=maximumSeconds=7776000, firstAdmissionSeconds=86400 and maximumFutureIssuedSeconds=60. limits.minimumRetentionSeconds and LogHead.minimumRetentionSeconds equal R. No capacity-based/hybrid claims. There are no new routes. Wire retention metadata does not prove physical deletion. CDA-R001–R011 plus prior Core, authentication, closure, formation and Push witnesses apply. Design policy and independent SQLite witnesses are not a live authenticated Provider, real clock or storage engine/backup qualification. CDA-RL-001 sets quotas; CDA-BR-001 specifies the recovery boundary; actual safe restoration and physical residual-copy evidence remain unqualified. Worker remains fail-closed until qualified.
+
+AC-05: all protocol time values and computed deadlines must fit CDA-0001 Appendix G's Gregorian UTC Unix-second range; fail closed rather than shorten retention. New Append at maximum assignable head is unavailable; a retained exact retry remains eligible. No arithmetic wrap, no change to 90 days or expired-ID nonresurrection.

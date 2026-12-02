@@ -4,6 +4,8 @@ export const CHALLENGE='CDA-Signature realm="cda-v1"';
 const id=s=>typeof s==="string"&&s.length===22&&/^[A-Za-z0-9_-]{21}[AQgw]$/.test(s);
 const receipts=new Set(["receipts","delivery-receipts","read-receipts","endpoint-receipts","acknowledgements","acks","cursors","read-markers"]);
 const R=7776000;
+const MAX_SECOND=253402300799;
+function uint64(s,head=false){return typeof s==="string"&&s.length<=20&&/^(0|[1-9][0-9]*)$/.test(s)&&s===s.trim()&&BigInt(s)<=(head?18446744073709551614n:18446744073709551615n);}
 const unavailable=()=>deny(503,"provider_unavailable");
 const invalid=()=>deny(400,"invalid_request");
 const unknown=()=>deny(401,"authentication_failed");
@@ -42,11 +44,12 @@ export function rawRoute(method,target){
   if(operation==="fetch"){
    const match=/^after=(0|[1-9][0-9]*)(?:&limit=([1-9][0-9]*))?$/.exec(query??"");
    if(!match||match[0]!==query)return invalid();
-   const limit=match[2]===undefined?100n:BigInt(match[2]);return {kind:"route",operation,params,after:match[1],limit:Number(limit>100n?100n:limit)};
+   if(!uint64(match[1]))return invalid();
+   const digits=match[2]??"100";const limit=digits.length>3?100:Math.min(100,Number(digits));return {kind:"route",operation,params,after:match[1],limit};
   }
   if(operation==="append"){
    const match=/^atHead=(0|[1-9][0-9]*)$/.exec(query??"");
-   if(!match||match[0]!==query)return invalid();
+   if(!match||match[0]!==query||!uint64(match[1],true))return invalid();
    return {kind:"route",operation,params,atHead:match[1]};
   }
   if(query!==undefined)return invalid();
@@ -95,7 +98,7 @@ export function checkHeaders(op,headers,bodyBytes){
 }
 export function timeValid(proof,t){
  const {created,expires}=proof;
- return [created,expires,t].every(x=>Number.isSafeInteger(x)&&x>=0)&&
+ return [created,expires,t].every(x=>Number.isSafeInteger(x)&&x>=0&&x<=MAX_SECOND)&&
  created<=t+60&&created>=t-300&&expires>t&&expires>created&&expires-created<=300&&expires-t<=300;
 }
 const eligible=cls=>({kind:"eligible",class:cls});
@@ -103,7 +106,7 @@ export function classify(s,p,op,t){
  if(p.presence==="missing")return deny(401,"authentication_required");
  if(p.verified!==true||p.exactScope!==true||p.pathMatches!==true)return unknown();
  if(s.state==="retired"||s.state==="unknown")return unknown();
- if(!s.authority||!s.clockTrusted||!Number.isSafeInteger(t)||t<s.clock)return unavailable();
+ if(!s.authority||!s.clockTrusted||!Number.isSafeInteger(t)||t>MAX_SECOND||t<s.clock)return unavailable();
  if(!timeValid(p,t))return deny(401,"signature_expired");
  if(s.state==="never-reserved"){
    if(!s.namespaceCertain)return unavailable();

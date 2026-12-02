@@ -2,9 +2,9 @@
   "document": "CDA-0001",
   "title": "Circle Delivery API",
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
-  "edition": "0.1.0-draft.17",
+  "edition": "0.1.0-draft.18",
   "date": "2026-12-02",
-  "status": "Independent Specification Draft — AC-04 review",
+  "status": "Independent Specification Draft — AC-05 review",
   "apiNamespace": "/v1",
   "normativeFreeze": false,
   "certification": "NONE",
@@ -230,6 +230,21 @@
         "id": "RFC9111",
         "title": "HTTP Caching",
         "url": "https://www.rfc-editor.org/rfc/rfc9111"
+      },
+      {
+        "id": "RFC8259",
+        "title": "The JavaScript Object Notation (JSON) Data Interchange Format",
+        "url": "https://www.rfc-editor.org/rfc/rfc8259.html"
+      },
+      {
+        "id": "RFC7493",
+        "title": "The I-JSON Message Format",
+        "url": "https://www.rfc-editor.org/rfc/rfc7493.html"
+      },
+      {
+        "id": "JSONSCHEMA202012",
+        "title": "JSON Schema Draft 2020-12",
+        "url": "https://json-schema.org/draft/2020-12/"
       }
     ],
     "informative": [

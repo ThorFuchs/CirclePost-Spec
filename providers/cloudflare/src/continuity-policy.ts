@@ -4,9 +4,9 @@
  * serialized transaction. No MLS parsing, crypto validation or DB access.
  * The decision to admit is not a commit or authorization.
  */
-import {decideAppendID, trustedSecond} from "./retention-policy.ts";
+import {decideAppendID, trustedSecond, deadline, RETENTION_SECONDS, MAX_SEQUENCE, MAX_UTC_SECOND} from "./retention-policy.ts";
 import {LIMITS} from "./resource-policy.ts";
-const canonical=(s:string)=>typeof s==="string"&&/^(0|[1-9][0-9]*)$/.test(s)&&s===s.trim();
+const canonical=(s:string)=>typeof s==="string"&&s.length<=20&&/^(0|[1-9][0-9]*)$/.test(s)&&s===s.trim()&&BigInt(s)<=MAX_SEQUENCE;
 const deny=(status:number,code:string)=>({kind:"deny" as const,status,code:"cda."+code});
 export function conditionalAppend({state,head,atHead,id,body,now,last,clockTrusted,retained}:{
  state:string;head:string;atHead:string;id:string;body:Uint8Array;now:number;last:number;clockTrusted:boolean;
@@ -30,6 +30,8 @@ export function conditionalAppend({state,head,atHead,id,body,now,last,clockTrust
   }
   if(a<h)return deny(409,"head_changed");
   if(a>h)return deny(400,"invalid_request");
+  if(h===MAX_SEQUENCE)return deny(503,"provider_unavailable");
+  deadline(now,RETENTION_SECONDS);
   return {kind:"admit" as const,sequence:String(a+1n)};
  }catch{return deny(503,"provider_unavailable");}
 }
@@ -46,7 +48,7 @@ export function rotationRegistration({state,memberID,oldKeyID,newKeyID,publicKey
 }){
  if(state==="closed")return deny(410,"circle_closed");
  if(state!=="active")return deny(403,"member_not_authorized");
- if(!Number.isSafeInteger(now)||now<0||now>Number.MAX_SAFE_INTEGER-3600||records.length>4*64)return deny(503,"provider_unavailable");
+ if(!Number.isSafeInteger(now)||now<0||now>MAX_UTC_SECOND-3600||records.length>4*64)return deny(503,"provider_unavailable");
  if(records.some(x=>!canonicalKey(x.publicKey)||!canonicalID(x.keyID)||!canonicalID(x.memberID))||
     new Set(records.map(x=>x.publicKey)).size!==records.length||
     new Set(records.map(x=>x.memberID+":"+x.keyID)).size!==records.length)return deny(503,"provider_unavailable");

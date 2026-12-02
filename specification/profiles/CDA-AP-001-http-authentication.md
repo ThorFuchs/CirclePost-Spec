@@ -1,7 +1,7 @@
 # CDA-AP-001 — HTTP Authentication Profile
 
 **Status:** OI-01 accepted signature primitives; AC-02 HTTP consolidation candidate, review pending  
-**Version:** 1.1-draft.2  
+**Version:** 1.1-draft.3  
 **Applies to:** Every protected CDA V1 HTTP request
 
 ## 1. Scope
@@ -182,3 +182,5 @@ Apply only after verified exact scoped proof, canonical request, trusted time an
 All codes in table have cda. prefix. At now >= expiresAt resolve pending formation expiry before evaluating historical row. For expired rotation, retained exact expired key record and matching confirmation allow only narrow error proof within active Circle lifetime/key budget; never activate. Closed denial overrides expired-rotation diagnostics. Current-key confirmation for another rotation is not eligible. No automatic replay. These choices refine prior profiles for AC-02 review; actual parser, proxy, cache, real transaction races and privacy qualification remain mandatory.
 
 References: RFC 9110 sections 7, 9.1, 11.3, 11.6.1, 15.5.2, 16.4; RFC 9111 sections 3, 3.5, 5.2; RFC 9421 sections 2.2.1–2.2.2, 3.2; IANA HTTP Authentication Scheme Registry (https://www.iana.org/assignments/http-authschemes/).
+
+AC-05: apply the exact wire domains, strict UTF-8 JSON, decoded duplicate-name rejection, canonical numeric token and bounded representations from CDA-0001 Appendix G. All signature timestamps must be representable; invalid syntax/domain is generic invalid proof. Do not construct an unbounded BigInt from Fetch limit, use digit-length clamping. Actual raw parser and stream qualification remain open.

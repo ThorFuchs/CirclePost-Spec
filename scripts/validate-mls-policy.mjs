@@ -15,8 +15,8 @@ assert.equal(authenticatedData(aadVector).toString("hex"),aadVector.expectedHex)
 assert.equal(PROFILE.maxPastEpochs,0);assert.equal(PROFILE.maxSkippedGenerationKeys,0);
 const core=await read("protocol/fixtures/capabilities-core.json");assert.equal(PROFILE.maxMessageBytes,core.limits.maxMessageBytes);
 assert.equal(PROFILE.maxKeyPackageLifetimeSeconds,core.limits.pendingFormationSeconds);
-assert.equal(manifest.cases.filter(c=>c.suite==="client-mls").length,27);
-assert.equal(manifest.cases.filter(c=>c.id.startsWith("CDA-M")&&c.evidenceRequired==="client-integration"&&!c.automatedProbe).length,20);
+assert.equal(manifest.cases.filter(c=>c.suite==="client-mls").length,29);
+assert.equal(manifest.cases.filter(c=>c.id.startsWith("CDA-M")&&c.evidenceRequired==="client-integration"&&!c.automatedProbe).length,22);
 
 const id=n=>Buffer.alloc(16,n).toString("base64url"),key=n=>Buffer.alloc(32,n).toString("base64url");
 const origin="https://provider.example",circleID=id(99),A=id(1),B=id(2),C=id(3),D=id(4);

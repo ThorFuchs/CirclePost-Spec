@@ -4,12 +4,15 @@
  * Full-suffix validation here is a witness, not a production scan strategy.
  */
 export const RETENTION_SECONDS = 7776000;
+export const MAX_UTC_SECOND = 253402300799;
+export const MAX_SEQUENCE = 18446744073709551614n;
+export const MAX_FLOOR_CURSOR = MAX_SEQUENCE+1n;
 export const FIRST_ADMISSION_SECONDS = 86400;
 export const FUTURE_ISSUED_SECONDS = 60;
-export const MESSAGE_ID_PATTERN = /^m1\.(0|[1-9][0-9]{0,15})\.([A-Za-z0-9_-]{21}[AQgw])$/;
+export const MESSAGE_ID_PATTERN = /^m1\.(0|[1-9][0-9]{0,11})\.([A-Za-z0-9_-]{21}[AQgw])$/;
 const sequence = /^(0|[1-9][0-9]*)$/;
 export function checkedSecond(value:number):number {
-  if (!Number.isSafeInteger(value)||value<0) throw new Error("invalid UTC second");
+  if (!Number.isSafeInteger(value)||value<0||value>MAX_UTC_SECOND) throw new Error("invalid UTC second");
   return value;
 }
 export function deadline(start:number,seconds:number):number {
@@ -17,7 +20,6 @@ export function deadline(start:number,seconds:number):number {
 }
 export function trustedSecond(now:number,last:number,trustworthy:boolean):number {
   if (!trustworthy||checkedSecond(now)<checkedSecond(last)) throw new Error("untrusted or regressed clock");
-  deadline(now,RETENTION_SECONDS);
   return now;
 }
 export function closedAccessDeadline(closedAt:number):number { return deadline(closedAt,RETENTION_SECONDS); }
@@ -40,19 +42,19 @@ export function decideAppendID(id:string,now:number,body:Uint8Array,retainedPayl
     return retainedPayload.length===body.length&&retainedPayload.every((v,i)=>v===body[i])
       ? {kind:"retry"} : {kind:"deny",status:409,code:"cda.message_id_conflict"};
   }
-  if (issued>deadline(now,FUTURE_ISSUED_SECONDS)) return {kind:"deny",status:400,code:"cda.invalid_request"};
+  if (issued>now+FUTURE_ISSUED_SECONDS) return {kind:"deny",status:400,code:"cda.invalid_request"};
   if (now>=deadline(issued,FIRST_ADMISSION_SECONDS)) return {kind:"deny",status:410,code:"cda.message_id_expired"};
   return {kind:"admit"};
 }
 function seq(value:string):bigint {
-  if (!sequence.test(value)||sequence.exec(value)?.[0]!==value) throw new Error("invalid sequence");
+  if (typeof value!=="string"||value.length>20||!sequence.test(value)||sequence.exec(value)?.[0]!==value||BigInt(value)>MAX_FLOOR_CURSOR) throw new Error("invalid sequence");
   return BigInt(value);
 }
 export interface RetainedRow {sequence:string;storedAt:number}
 export function planRetention(head:string,floor:string,rows:readonly RetainedRow[],now:number,last:number,trustworthy:boolean) {
   trustedSecond(now,last,trustworthy);
   const h=seq(head), f=seq(floor);
-  if(f<1n||f>h+1n||BigInt(rows.length)!==h-f+1n) throw new Error("incoherent retained suffix");
+  if(h>MAX_SEQUENCE||f<1n||f>h+1n||BigInt(rows.length)!==h-f+1n) throw new Error("incoherent retained suffix");
   let next=f, previous=-1, newFloor=f;
   const expired:string[]=[];
   for(const row of rows){
@@ -66,7 +68,7 @@ export function planRetention(head:string,floor:string,rows:readonly RetainedRow
 }
 export function cursorDecision(after:string,head:string,floor:string) {
   const a=seq(after),h=seq(head),f=seq(floor);
-  if(f<1n||f>h+1n)throw new Error("incoherent floor");
+  if(h>MAX_SEQUENCE||f<1n||f>h+1n)throw new Error("incoherent floor");
   if(a>h)return {status:400,code:"cda.cursor_ahead"};
   if(a+1n<f)return {status:410,code:"cda.cursor_expired",requestedCursor:after,retentionFloor:floor,head};
   return {status:200};
