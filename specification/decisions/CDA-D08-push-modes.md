@@ -19,3 +19,5 @@ Both use a 3600-second native hint lifetime and non-urgent priority. APNs alert/
 Two fixed app-wide collapse groups: `cda-alert` and `cda-wakeup`. No per-Circle collapse IDs, notification threads, topics, routes or token index. Platforms may replace pending hints within one mode; the application always Pulls. Keep modes separate to avoid a silent wake-up replacing a visible alert. One low-importance Android channel, app-owned localized resources and user settings control visible presentation.
 
 These are proposed defaults, not separately owner-approved choices or native delivery guarantees. Actual platform and device behavior, notification permissions, background modes, credentials, FCM/APNs error classification and real Pull reconciliation require qualification. No additional Push mode or urgency class in V1.
+
+**AC-01 clarification (2026-12-02):** the two fixed mode identifiers remain distinct, but native offline storage and delivery may displace either mode. CDA-PM-001 draft.2 corrects the earlier separation wording using current vendor documentation; no mapping field or TTL changed. This is not a native qualification claim.

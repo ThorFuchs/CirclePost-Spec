@@ -5,7 +5,7 @@
 | Item | Current value |
 |---|---|
 | Specification | CDA |
-| Draft | 0.1.0-draft.13 |
+| Draft | 0.1.0-draft.14 |
 | API namespace | `/v1` |
 | Status | Working Draft; not an approved standard |
 | Reference provider | CircleCloudflare |
@@ -75,3 +75,7 @@ OI-09 adds a unified evidence runner; `npm run conformance:design -- --out /tmp/
 OI-10 proposes the client-only circle-mls-v1 profile. The Provider remains opaque and fail-closed. No MLS engine, Swift/Kotlin bridge or native device test is qualified by this draft.
 
 OI-12/13 complete the candidate decisions for all 13 issue topics: fail-closed recovery with no automatic historical restore and no Provider delivery/read acknowledgement extension. Independent review, actual provider and native integration qualification remain open.
+
+## Independent specification publication
+
+AC-01 introduces a versioned W3C-style **Independent Specification Draft**, generated from the existing normative Markdown sources, with stable section/requirement-family/test anchors, explicit status, categorized references and a source inventory. It is not a W3C document, IETF Internet-Draft or RFC. See [publication workflow](specification/publication/README.md) and [AC-01 review findings](specification/review/AC-01-architecture-review.md). No public publishing, license change, freeze, merge or deployment is authorized by the build.

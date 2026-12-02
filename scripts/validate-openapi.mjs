@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 const document = JSON.parse(await readFile(new URL("../specification/openapi/cda-v1.json", import.meta.url), "utf8"));
 const failures = [];
 if (document.openapi !== "3.1.0") failures.push("OpenAPI version must be 3.1.0");
-if (document.info?.version !== "0.1.0-draft.13") failures.push("OpenAPI draft version must be 0.1.0-draft.13");
+if (document.info?.version !== "0.1.0-draft.14") failures.push("OpenAPI draft version must be 0.1.0-draft.14");
 if (!document.paths || typeof document.paths !== "object") failures.push("Missing paths");
 const operationIDs = new Set(), schemas = document.components?.schemas ?? {};
 function resolveRef(ref) { if (!ref.startsWith("#/")) return undefined; return ref.slice(2).split("/").reduce((v,k)=>v&&Object.hasOwn(v,k)?v[k]:undefined,document); }
@@ -43,10 +43,24 @@ const pp=schemas.Capabilities?.properties?.push;
 if (pp?.properties?.tokenProtectionProfile?.const!=="cda-push-token-v1"||!pp?.allOf?.some(v=>v.then?.required?.includes("tokenProtectionProfile"))) failures.push("Missing conditional positive Push protection profile");
 if (!["generic-alert","background-wakeup"].every(m=>pp?.properties?.modes?.items?.enum?.includes(m)) ||
     !["generic-alert","background-wakeup"].every(m=>schemas.PushSubscription?.properties?.mode?.enum?.includes(m))) failures.push("Missing OI-08 V1 Push modes");
+// AC-01: conserve the existing canonical encodings, including unused bits.
+const id128="^[A-Za-z0-9_-]{21}[AQgw]$",key256="^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$";
+const exact=(x,p,n)=>x?.pattern===p&&x?.minLength===n&&x?.maxLength===n;
+for (const x of [schemas.EndpointAuthorizationKey?.properties?.keyID, schemas.AuthorizationKeyRotationStatus?.properties?.memberID, schemas.AuthorizationKeyRotationStatus?.properties?.oldKeyID, schemas.AuthorizationKeyRotationStatus?.properties?.newKeyID, schemas.LogMessage?.properties?.senderMemberID])
+  if(!exact(x,id128,22)) failures.push("Noncanonical 128-bit identifier schema");
+for (const x of [schemas.EndpointAuthorizationKey?.properties?.publicKey, schemas.AuthorizationKeyRotationRequest?.properties?.publicKey, schemas.AppendReceipt?.properties?.payloadDigest?.properties?.value])
+  if(!exact(x,key256,43)) failures.push("Noncanonical 256-bit encoding schema");
+const idrx=new RegExp(id128),keyrx=new RegExp(key256);
+for(const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"){
+ if(idrx.test("A".repeat(21)+c)!=="AQgw".includes(c)) failures.push("128-bit unused-bit witness");
+ if(keyrx.test("A".repeat(42)+c)!=="AEIMQUYcgkosw048".includes(c)) failures.push("256-bit unused-bit witness");
+}
+for (const methods of Object.values(document.paths)) for (const op of Object.values(methods))
+  if (op.requestBody&&!op.responses["415"]) failures.push("Missing documented 415: "+op.operationId);
 const schemes=document.components?.securitySchemes??{};
 if (!schemes["CDA-Member-ID"]||!schemes["Signature-Input"]||!schemes.Signature) failures.push("Missing CDA HTTP signature security schemes");
 if (schemes["CDA-Authorization"]) failures.push("Obsolete CDA-Authorization scheme must not be present");
-if (schemas.EndpointAuthorizationKey?.properties?.keyID?.pattern!=="^[A-Za-z0-9_-]{22}$") failures.push("KeyID must be a 128-bit canonical base64url identifier");
+if (schemas.EndpointAuthorizationKey?.properties?.keyID?.pattern!=="^[A-Za-z0-9_-]{21}[AQgw]$") failures.push("KeyID must be a 128-bit canonical base64url identifier");
 if (schemas.EndpointAuthorizationKey?.properties?.algorithm?.const!=="ed25519") failures.push("Ed25519 must be pinned in key schema");
 const put=document.paths["/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}"]?.put;
 const confirm=document.paths["/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm"]?.post;
@@ -58,6 +72,6 @@ if (confirm?.requestBody) failures.push("Key rotation confirmation must be bodyl
 if (document.paths["/v1/capabilities"]?.get?.security?.length!==0) failures.push("Capabilities discovery must remain public");
 const requiredSecurity=document.security?.[0]??{};
 for (const name of ["CDA-Member-ID","Signature-Input","Signature"]) if (!Object.hasOwn(requiredSecurity,name)) failures.push("Global protected-operation security missing "+name);
-if (document.components.parameters.ContentDigest?.schema?.pattern!=="^sha-256=:[A-Za-z0-9+/]{43}=: $".replace(" $","$")) failures.push("Content-Digest schema must require one canonical SHA-256 base64 value");
+if (document.components.parameters.ContentDigest?.schema?.pattern!=="^sha-256=:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=:$") failures.push("Content-Digest schema must require one canonical SHA-256 base64 value");
 if (failures.length) { for (const failure of failures) console.error("FAIL "+failure); process.exitCode=1; }
 else console.log("PASS OpenAPI 3.1; "+operationIDs.size+" unique operations; "+Object.keys(schemas).length+" schemas; refs, path parameters, auth headers and body digests validated.");

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "protocolVersion": "0.1.0-draft.13",
+  "protocolVersion": "0.1.0-draft.14",
   "harnessVersion": "0.1.2",
   "catalogue": "protocol/PROVIDER-CONFORMANCE.md",
   "retiredIDs": [
@@ -1390,7 +1390,7 @@
     {
       "id": "CDA-P018",
       "title": "Coalescing isolation",
-      "expected": "Same-mode events across Circles target one app-wide collapse group; alert and wake-up groups remain separate; no cross-Circle token index",
+      "expected": "Fixed app-wide mode-specific identifiers across Circles; distinct mappings do not guarantee separate native offline storage or delivery; no cross-Circle token index",
       "suite": "push",
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [

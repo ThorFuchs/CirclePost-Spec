@@ -1,6 +1,6 @@
 # OpenAPI document
 
-cda-v1.json is the machine-readable OpenAPI 3.1 representation of CDA Draft 0.1.0-draft.13.
+cda-v1.json is the machine-readable OpenAPI 3.1 representation of CDA Draft 0.1.0-draft.14.
 
 Protected operations use the accepted Ed25519-per-Circle-membership direction with RFC 9421 HTTP Message Signatures. OpenAPI models the `CDA-Member-ID`, `Signature-Input` and `Signature` headers as header security schemes. Requests carrying content also require the RFC 9530 `Content-Digest` header.
 
@@ -23,3 +23,5 @@ CDA-CF-001 adds no wire route or schema. The separate conformance manifest is no
 CDA-MLS-001 adds no Provider schema or endpoint. The cda-formation-v1 client profile pins MLS version/suite inside the existing local invitation commitment; the Provider receives only the existing opaque formationContextCommitment. MLSMessage content remains opaque application/octet-stream.
 
 OI-12 adds no wire recovery route or protocol state. Quarantine uses existing generic 503. OI-13 prohibits positive receipt/cursor feature names, no deliveryReceipts marker, no recipient tracking; existing AppendReceipt and LeaveReceipt schemas and 12 operations are unchanged.
+
+AC-01 draft.14 aligns canonical unused-bit constraints on fixed-size identifiers, public keys and digest values, and includes the already specified 415 response on content-bearing operations. These are schema conservation corrections, not new wire fields or cryptographic behavior. The remaining HTTP caching, challenge, denial-order and capability questions are recorded in AC-01, not silently decided by OpenAPI.

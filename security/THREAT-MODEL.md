@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.13**
+**Draft 0.1.0-draft.14**
 
 ## 1. Assets
 
@@ -149,3 +149,7 @@ The provider is not a trusted source of MLS sender identity or local group state
 ## 17. Recovery and receipt boundaries
 
 Historical images can resurrect authorization, nonces, quota, terminal state or expired payload. A restored database is not an authority; isolate the scope, externally fence previous executions and require a verified complete latest cut before access. Uncertain continuity is an availability failure, not a reason to synthesize closure or clear reservations. Discard optional Push subscriptions after destructive recovery; no root rollback. Physical deletion is distinct from logical expiry and must be truthfully disclosed. An HTTP receipt, Fetch, local cursor or native acceptance is not evidence that a remote endpoint integrated content, or a human read/agreed. Do not persist shared acknowledgement state or inspect opaque application acknowledgements.
+
+## 18. Consolidation review (informative)
+
+AC-01 identifies remaining cross-profile and deployment risks, including custom-signature HTTP caching, authentication challenge semantics, proof/denial ordering, rotation-key continuity, native Push limitations and MLS availability trade-offs. See specification/review/AC-01-architecture-review.md. These observations are not an independent security approval or new normative policy.

@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.13**
+**Draft 0.1.0-draft.14**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -184,7 +184,7 @@ Design policy/SQL witnesses are not a live authenticated Durable Object qualific
 | CDA-P015 | Background wake-up privacy | Silent/data-only payload; no alert, sound, badge or notification; only fixed circle.activity event |
 | CDA-P016 | APNs mapping | Alert/background push type matches mode; priority 5, fixed topic, one-hour expiration, fixed mode-specific collapse ID |
 | CDA-P017 | FCM mapping | Stable HTTP v1; explicit Android NORMAL priority, TTL 3600s; alert uses localized notification and fixed tag, background uses data-only and one fixed collapse key |
-| CDA-P018 | Coalescing isolation | Same-mode events across Circles target one app-wide collapse group; alert and wake-up groups remain separate; no cross-Circle token index |
+| CDA-P018 | Coalescing isolation | Fixed app-wide mode-specific identifiers across Circles; distinct mappings do not guarantee separate native offline storage or delivery; no cross-Circle token index |
 | CDA-P019 | Foreground and tap behavior | Foreground presentation is app-controlled; generic alert opens normal app launch, then authenticated Pull; no per-Circle deep link |
 | CDA-P020 | Permission and capability | Denied notification permission, disabled background mode or absent Push never affects Core; capability does not overstate mode support |
 | CDA-P021 | Delayed/duplicate/reordered hints | No ordering, delivery or count assumption; duplicate/stale hint causes harmless Pull; missing hints reconciled on launch/foreground |

@@ -74,6 +74,10 @@ Cross-platform private-key storage and cryptographic-library qualification remai
 
 [CDA-D12](decisions/CDA-D12-backup-and-recovery.md) / [CDA-BR-001](profiles/CDA-BR-001-backup-and-recovery.md) propose a fail-closed recovery and backup boundary. Physical platform retention, external fencing and actual recovery continuity are not qualified. [CDA-D13](decisions/CDA-D13-delivery-receipts-boundary.md) / [CDA-DR-001](profiles/CDA-DR-001-delivery-receipts-boundary.md) propose no Provider endpoint acknowledgement extension in V1. Both preserve prior persistence/Leave receipts and user-local ownership. All 13 original issue topics now have a decision record or review candidate; this is not sealing or production conformance.
 
+## AC-01 consolidated review
+
+All original OI topics have a decision record or review candidate, but only OI-01 is resolved. [AC-01 findings](review/AC-01-architecture-review.md) are an additional, explicitly open review ledger. No specification RC, decision seal or production enablement follows from a successful publication or design build.
+
 ## Decision discipline
 
 An issue is not resolved by an implementation convenience or an undocumented default. Resolve it by:

@@ -2,14 +2,14 @@
   "messages": [
     {
       "messageID": "m1.1796039940.BBBBBBBBBBBBBBBBBBBBBA",
-      "senderMemberID": "member-a",
+      "senderMemberID": "EBESExQVFhcYGRobHB0eHw",
       "sequence": "41",
       "storedAt": "2026-11-30T11:59:00Z",
       "payload": "AQIDBA"
     },
     {
       "messageID": "m1.1796040000.AAAAAAAAAAAAAAAAAAAAAA",
-      "senderMemberID": "member-b",
+      "senderMemberID": "ICEiIyQlJicoKSorLC0uLw",
       "sequence": "42",
       "storedAt": "2026-11-30T12:00:00Z",
       "payload": "BQYHCA"

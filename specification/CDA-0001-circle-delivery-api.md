@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.13 |
-| Status | Working Draft |
-| Date | 2026-11-30 |
+| Version | 0.1.0-draft.14 |
+| Status | Independent Specification Draft — AC-01 review |
+| Date | 2026-12-02 |
 | API namespace | `/v1` |
 | Optional module | CDA-PUSH |
 | Reference provider | CircleCloudflare |
@@ -19,7 +19,7 @@
 
 The Circle Delivery API (CDA) specifies a minimal HTTPS REST service for private, end-to-end encrypted Communication Circles.
 
-A Circle is a deliberately established group of two or more cryptographically authenticated endpoints. Each Circle has a Circle-scoped membership roster and a persistent, ordered message log. Members retrieve messages non-destructively using independent local cursors.
+A Circle is a deliberately established group of two to four cryptographically authenticated endpoints in the V1 profile. Each Circle has a Circle-scoped membership roster and a persistent, ordered message log. Members retrieve messages non-destructively using independent local cursors.
 
 CDA defines Circle provisioning and activation, endpoint authorization, append-only message delivery, ordered retrieval, log-head and retention-gap reporting, and Circle leave/closure behavior. Initial MLS KeyPackage and Welcome exchange is exclusively out of band under CDA-FP-001; provider-assisted bootstrap is outside V1 (CDA-D03 candidate).
 
@@ -29,7 +29,7 @@ The Delivery Provider is an MLS Delivery Service. It MUST treat MLS messages as 
 
 ## 1. Conventions and terminology
 
-The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **NOT RECOMMENDED**, **MAY** and **OPTIONAL** are to be interpreted as normative requirements.
+The capitalized requirement terms **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **NOT RECOMMENDED**, **MAY** and **OPTIONAL** have the meanings defined by BCP 14 (RFC 2119 and RFC 8174). Lowercase uses do not carry the special BCP 14 meanings. Normative algorithms and constraints also apply where their meaning is stated without these keywords.
 
 ### 1.1 Definitions
 
@@ -167,7 +167,7 @@ A Circle closed by ordinary leave MUST continue to serve retained history and it
 
 ### 5.1 Member identity and scope
 
-All Circle-specific operations MUST authenticate a Member and authorize that Member for the requested Circle and operation.
+All assigned protected Circle-specific operations MUST authenticate a Member and authorize that Member for the requested Circle and operation. Unassigned paths covered by CDA-D03 and CDA-DR-001 return their prescribed generic 404 without Member authentication or Circle lookup.
 
 The request identifies the Member using the `CDA-Member-ID` header. This value is an opaque MemberID scoped to the Circle addressed by the request target. It is not secret and MUST NOT be accepted as proof of authorization by itself.
 
@@ -231,7 +231,7 @@ A signature failing any one condition MUST be rejected with `401 cda.signature_e
 
 The Provider MUST resolve the verification key only by `(CircleID, MemberID, keyid)`. It MUST verify the signature, key state, timestamp rules and request content digest before consuming the nonce.
 
-After successful cryptographic and policy verification, the Provider MUST atomically insert the nonce into a replay store whose uniqueness scope is `(CircleID, MemberID, keyid, nonce)`. Only one concurrent request using a given nonce may be accepted. A duplicate MUST be rejected with `401 cda.nonce_replayed`. The replay record MUST be retained through the signature's `expires` time and MAY be deleted only after that time. A nonce is consumed before the protected operation executes; a failed operation does not make the nonce reusable.
+After successful cryptographic and policy verification, the Provider MUST follow the proof-admission transaction defined by CDA-AP-001 section 9 and CDA-RL-001 section 3: atomically insert the nonce into a replay store whose uniqueness scope is `(CircleID, MemberID, keyid, nonce)` and charge the applicable Member request lane. A pre-admission quota rejection consumes neither nonce nor budget. Only one concurrent request using a given nonce may be accepted. A duplicate MUST be rejected with `401 cda.nonce_replayed`. The replay record MUST be retained through the signature's `expires` time and MAY be deleted only after that time. A nonce is consumed before the protected operation executes; a failed operation does not make the nonce reusable.
 
 A retry after a lost response MUST use a new nonce and a new HTTP signature. For an Append retry, the client MUST reuse the original `CDA-Message-ID` and exact payload bytes. While the Circle remains active and the idempotency record is retained, Append idempotency returns the original receipt without appending a duplicate. Closure takes precedence over all Append retries.
 
@@ -289,7 +289,7 @@ The Provider MUST NOT inspect the MLS message body.
 
 While the Circle is active and the message remains logically retained, if the same authenticated Member retries the same CDA-Message-ID with byte-identical content, the Provider MUST return the original append receipt and MUST NOT append a duplicate or refresh expiry. If no retained entry exists, require a fresh first-admission MessageID under CDA-RT-001; an expired identifier is rejected with 410 cda.message_id_expired, not reinserted. No indefinite per-message deduplication index is retained. After closure even an otherwise identical retry MUST NOT succeed; an authorized remaining Member receives 410 cda.circle_closed and can reconcile via Pull, subject to retention. No receipt is implied by a failed retry.
 
-If the same Member reuses a CDA-Message-ID with different bytes, the Provider MUST return `409 Conflict` with `cda.message_id_conflict`.
+If the same currently authorized Member reuses a retained CDA-Message-ID with different bytes in an active Circle, the Provider MUST return `409 Conflict` with `cda.message_id_conflict`. Closure and logical expiry take precedence under CDA-CL-001 and CDA-RT-001.
 
 The unique idempotency scope is `(CircleID, MemberID, CDA-Message-ID)`.
 
@@ -348,7 +348,7 @@ The response contains:
 - fixed minimum retention guarantee (7776000 seconds);
 - `closedAt` (UTC Unix seconds), exactly when state is closed. The head of a closed Circle is its immutable final head.
 
-For an empty Circle Log, `head` is `0` and `retentionFloor` is `1`.
+For a never-written Circle Log, `head` is `0` and `retentionFloor` is `1`.
 
 If no messages remain retained but historical sequences existed, `retentionFloor` is `head + 1`.
 
@@ -435,9 +435,9 @@ Both modes carry only the fixed logical event `circle.activity`. Neither mode co
 The platform mappings are normative in [CDA-PM-001](profiles/CDA-PM-001-push-modes.md) and its fixtures. For both modes the default provider TTL/expiration is one hour (3600 seconds), and platform delivery priority is non-urgent:
 - APNs uses push type `alert` for `generic-alert` and `background` for `background-wakeup`; both use `apns-priority: 5`. Background payloads use `content-available: 1` and require the app's remote-notification background capability.
 - FCM HTTP v1 Android uses explicit `priority: normal` and TTL `3600s`. Visible alerts use an Android notification payload; background wake-ups use data-only payloads and the normal-priority lane. High-priority or time-critical behavior is outside V1. CDA V1 does not depend on the preview AndroidConfigV2 API.
-- APNs uses fixed app-wide collapse IDs `cda-alert` and `cda-wakeup`. FCM background data uses the single fixed collapse key `cda-wakeup`; visible Android notifications use the fixed notification tag `cda-alert`. The notification-message path is inherently collapsible. These identifiers are static across every Circle for the same deployment audience; they MUST NOT encode Circle or Member identity. The two mode groups are separate so a background hint cannot replace a visible alert.
+- APNs uses fixed app-wide collapse IDs `cda-alert` and `cda-wakeup`. FCM background data uses the single fixed collapse key `cda-wakeup`; visible Android notifications use the fixed notification tag `cda-alert`. The notification-message path is inherently collapsible. These identifiers are static across every Circle for the same deployment audience; they MUST NOT encode Circle or Member identity. The mode-specific identifiers are distinct; they are not a guarantee of separate native offline storage. A background hint may displace a visible alert or vice versa under native platform storage and scheduling policy.
 
-The Provider MUST NOT perform cross-Circle token deduplication or maintain a shared installation index. The native platforms coalesce requests that target the same token and app audience using the static mode-specific identifiers. Coalescing is best effort; a later hint may replace an earlier pending hint. FCM supports a maximum of four simultaneous collapse keys per token; CDA uses only one for data-only background hints. No ordering or one-event-per-message guarantee exists.
+The Provider MUST NOT perform cross-Circle token deduplication or maintain a shared installation index. Native platforms may coalesce requests targeting the same token and app audience; the fixed identifiers do not override platform-specific storage limits. Coalescing is best effort; a later hint may replace an earlier pending hint. FCM supports a maximum of four simultaneous collapse keys per token; CDA uses only one for data-only background hints. No ordering or one-event-per-message guarantee exists.
 
 APNs expiration and FCM TTL limit how long the services should retain a pending hint; they do not establish an exact delivery deadline. APNs may delay, throttle, reorder or fail to deliver, and may deliver late despite an expiration timestamp. Android normal-priority delivery may be delayed in Doze. Clients MUST reconcile on launch, foreground activation and explicit refresh regardless of Push. A one-hour hint expiry does not change CDA's 90-day message retention.
 
@@ -449,7 +449,7 @@ A failed Push MUST NOT roll back, delay or otherwise affect a successfully commi
 
 Native Push tokens are sensitive routing metadata. [CDA-PT-001](profiles/CDA-PT-001-push-token-protection.md) and [CDA-D07](decisions/CDA-D07-push-token-protection.md) define the V1 protection candidate: randomized authenticated encryption at rest, fixed-size padding, deployment-separated root keys, scope-bound encryption, explicit key rotation and compare-and-swap updates, no token-derived index, no raw token/log/response, and narrow native adapter isolation. A Provider MUST NOT advertise Push until this protection and actual platform integration are qualified. The two V1 modes and exact native payload/priority/coalescing mappings are defined by [CDA-PM-001](profiles/CDA-PM-001-push-modes.md) and [CDA-D08](decisions/CDA-D08-push-modes.md); they remain optional and require real platform qualification.
 
-The logical Push payload MUST contain only the generic circle.activity event; a native adapter receives only destination token, approved mode and the fixed event, never Circle/member/message identifiers, MLS material or application payloads. Platform-required static presentation fields remain OI-08.
+The logical Push payload MUST contain only the generic circle.activity event; a native adapter receives only destination token, approved mode and the fixed event, never Circle/member/message identifiers, MLS material or application payloads. Platform-required static presentation fields are specified in CDA-PM-001.
 
 CDA does not claim metadata anonymity. A running Provider, native Push service and traffic observer may correlate activity, and the same installation may register the same token across Circles. Randomized protection reduces equality leakage from stored ciphertext, not from a compromised endpoint or live Provider. No global token directory or cross-Circle deduplication.
 
@@ -493,7 +493,7 @@ Errors MUST follow RFC 9457 Problem Details. The CDA `code` extension is stable 
 | 501 | Optional capability unavailable |
 | 503 | Provider temporarily unavailable |
 
-A Provider SHOULD include `Retry-After` for 429 and 503 responses.
+For CDA-RL-001 rate and Circle-capacity rejections, a 429 response MUST include `Retry-After` as a positive canonical decimal delay in seconds. A 503 response MAY include it when a reliable retry opportunity is known. Infrastructure-level pre-authentication rejections are a distinct boundary; see CDA-RL-001.
 
 The Provider MUST NOT return cryptographic secrets or detailed authorization diagnostics in error bodies.
 
@@ -542,6 +542,7 @@ In particular:
 
 ## 13. References
 
+- BCP 14 (RFC 2119 and RFC 8174), normative requirement vocabulary.
 - RFC 9420, *The Messaging Layer Security (MLS) Protocol*.
 - RFC 9750, *The Messaging Layer Security (MLS) Architecture*.
 - RFC 9110, *HTTP Semantics*.
@@ -590,3 +591,8 @@ In particular:
 
 13. Recovery must not roll back security, retention, committed sequence or namespace non-reuse state. Uncertain continuity fails closed; no automatic historical restoration.
 14. No Provider endpoint-delivery, processing or human-read receipt extension in V1. Local cursor is not a shared acknowledgement.
+
+
+## Appendix C. Editorial publication and review status (informative)
+
+The consolidated independent publication is generated from this text and the companion profiles listed in [the edition inventory](publication/edition.json). [AC-01 Architecture and Security Consolidation](review/AC-01-architecture-review.md) records unresolved release blockers and proposed remedies. This is a review draft, not a normative freeze, an implementation-ready security approval or a claim of independent certification. A conflict identified in the review MUST NOT be silently resolved by guessing precedence. The published HTML, OpenAPI and source bundle are tied to the same revision.

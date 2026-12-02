@@ -1,7 +1,7 @@
 # CDA-PM-001 — Push modes and native platform mapping
 
 **Status:** Normative candidate for optional CDA-PUSH V1; OI-08 review pending.  
-**Version:** 1.0-draft.1  
+**Version:** 1.0-draft.2  
 **Date:** 2026-12-01
 
 CDA-PUSH is a disposable hint over a native platform service. Core Pull is authoritative. This profile defines exactly two modes and their native mappings; it does not promise device delivery, display, execution, ordering or a read receipt. A Provider MAY omit Push entirely. Positive capability advertises the exact platform/mode combinations it has implemented and qualified; the `platforms` × `modes` lists denote the supported Cartesian product. A client MUST NOT register an unadvertised combination.
@@ -16,7 +16,7 @@ Two fixed, deployment-wide collapse groups exist:
 - `cda-alert` for generic-alert;
 - `cda-wakeup` for background-wakeup.
 
-They are identical across every Circle and subscription for the same native app audience. They MUST NOT contain Circle/member identity or be configurable by a Member. A platform may replace an undelivered prior hint in the same mode group; this is intended. The two groups remain separate so a background wake-up does not replace a visible generic alert. The Provider does not compare/de-duplicate tokens across Circles. Native platform coalescing operates on each target token. FCM uses one collapse key for background data and one Android notification tag for displayed alerts; it stays below the four-collapse-key limit.
+They are identical across every Circle and subscription for the same native app audience. They MUST NOT contain Circle/member identity or be configurable by a Member. A platform may replace an undelivered prior hint in the same mode group; this is intended. The two identifiers remain distinct, but native offline storage is not guaranteed to be separated by mode. APNs documents one stored notification per app bundle ID/device when immediate delivery is unavailable. FCM notification tags replace displayed notifications and do not establish an independent pending-message queue. Either mode may be displaced, delayed or dropped. Both are hints only. The Provider does not compare/de-duplicate tokens across Circles. Native platform coalescing operates on each target token. FCM uses one collapse key for background data and one Android notification tag for displayed alerts; it stays below the four-collapse-key limit.
 
 The application MUST also Pull on launch, foreground activation and explicit refresh. It MUST NOT depend on receiving every Push. Duplicate, reordered, delayed, coalesced or absent hints are normal. On receipt the client schedules a bounded Pull/reconciliation; it MUST NOT infer which Circle changed. For generic-alert a tap opens the normal application launch, without a deep link or Circle selection. The app decides what Circle-specific information to show only after local state and Pull are reconciled.
 
@@ -80,3 +80,5 @@ CDA-P013–P024 and CDA-PT-001 witnesses apply. Payload mapper/fixture tests are
 
 
 **FCM target-selector qualification note:** this draft fixture uses the existing HTTP v1 `message.token` target for an FCM registration token. The current FCM REST reference marks that selector deprecated and documents a Firebase Installation ID alternative. Before a production Android adapter is qualified, the client registration identifier and deployed HTTP v1 target selector MUST be verified together. A future switch to FID changes the client token contract and MUST NOT silently reinterpret stored tokens.
+
+**Platform limitation clarification (AC-01):** https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns and https://firebase.google.com/docs/cloud-messaging/customize-messages/collapsible-message-types (reviewed 2026-12-02). No native coalescing isolation or delivery guarantee is made; mappings and TTL unchanged.

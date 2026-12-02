@@ -31,3 +31,28 @@ jobs:
           path: ${{ runner.temp }}/cda-design.json
           if-no-files-found: error
           retention-days: 30
+
+  specification-publication:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install hash-pinned publication renderer
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cda-pub-venv"
+          "$RUNNER_TEMP/cda-pub-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r specification/publication/requirements.txt
+      - name: Build and verify independent specification
+        run: |
+          py="$RUNNER_TEMP/cda-pub-venv/bin/python"
+          "$py" scripts/build-specification.py --out "$RUNNER_TEMP/cda-specification"
+          "$py" scripts/validate-specification-publication.py "$RUNNER_TEMP/cda-specification"
+          "$py" scripts/build-specification.py --out "$RUNNER_TEMP/cda-specification-repeat"
+          "$py" scripts/validate-specification-publication.py "$RUNNER_TEMP/cda-specification-repeat"
+          diff -qr "$RUNNER_TEMP/cda-specification" "$RUNNER_TEMP/cda-specification-repeat"
+          sha256sum "$RUNNER_TEMP/cda-specification/index.html" "$RUNNER_TEMP/cda-specification/publication-evidence.json"
+      - name: Preserve private specification bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: cda-independent-specification
+          path: ${{ runner.temp }}/cda-specification/
+          if-no-files-found: error
+          retention-days: 30

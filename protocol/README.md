@@ -52,3 +52,5 @@ Run `npm run validate:mls-policy` for the synthetic client policy witness. The f
 ## Backup and receipt boundary candidates
 
 Run npm run validate:backup-policy, python3 scripts/validate-backup-sql.py and npm run validate:receipt-exclusion. These test a synthetic recovery admission policy, independent SQLite backup/rollback witnesses and the actual fail-closed scaffold route exclusions. No cloud PITR, live restore, production log/deletion or receipt behavior is qualified.
+
+AC-01: message-page and rotation witness identifiers use canonical 128-bit base64url. The three rotation fixtures are state-model witness records with extra fields, not literal wire responses; append-receipt contains an illustrative digest placeholder. Primitive fixtures may intentionally use synthetic inputs. Full schema-valid examples and genuine end-to-end cryptographic vectors are separate gates.
