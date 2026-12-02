@@ -1,6 +1,6 @@
 {
   "protocol": "CDA",
-  "version": "0.1.0-draft.15",
+  "version": "0.1.0-draft.16",
   "limits": {
     "maxMembers": 4,
     "maxMessageBytes": 65536,
@@ -51,7 +51,8 @@
     "non-destructive-fetch",
     "retention-gap-detection",
     "circle-leave",
-    "formation-abort"
+    "formation-abort",
+    "conditional-append"
   ],
   "supportedOptionalFeatures": [
     "push"

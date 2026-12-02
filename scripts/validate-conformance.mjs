@@ -24,12 +24,12 @@ assert.deepEqual(c.D.roster.map(x=>x.memberID),c.D.roster.map(x=>x.memberID).sor
 const {formationContextCommitment:C,rosterCommitment:R,...D}=c.provision;
 assert.equal(R,createHash("sha256").update("CDA/1/roster-commitment\0"+canonical({descriptor:D,formationContextCommitment:C})).digest("base64url"));
 const body=Buffer.from([1,0,255]),messageID="m1.1796190000."+c.D.circleID;
-const req=signedRequest(origin,c.path+"/messages","POST",c.a,body,messageID,1796190000);
+const req=signedRequest(origin,c.path+"/messages?atHead=0","POST",c.a,body,messageID,1796190000);
 const params=req.headers["Signature-Input"].slice(4);
 const pub=createPublicKey({type:"spki",format:"der",key:Buffer.concat([Buffer.from("302a300506032b6570032100","hex"),Buffer.from(c.a.authorizationKey.publicKey,"base64url")])});
 const base=['"@method": POST','"@target-uri": '+req.url,'"cda-member-id": '+c.a.memberID,'"content-digest";sf: '+req.headers["Content-Digest"],'"content-type": application/octet-stream','"cda-message-id": '+messageID,'"@signature-params": '+params].join("\n");
 const sig=Buffer.from(req.headers.Signature.slice(5,-1),"base64");
-assert(verify(null,Buffer.from(base),pub,sig));assert(!verify(null,Buffer.from(base.replace(messageID,messageID+"x")),pub,sig));
+assert(verify(null,Buffer.from(base),pub,sig));assert(!verify(null,Buffer.from(base.replace("?atHead=0","?atHead=1")),pub,sig));assert(!verify(null,Buffer.from(base.replace(messageID,messageID+"x")),pub,sig));
 assert.equal(req.headers["Content-Digest"],"sha-256=:"+createHash("sha256").update(body).digest("base64")+":");
 const head=signedRequest(origin,c.path+"/head","GET",c.a,null,null,1796190000);
 assert(!Object.hasOwn(head.headers,"Content-Type"));assert(!Object.hasOwn(head.headers,"Content-Digest"));
@@ -77,7 +77,11 @@ function syntheticTransport({badReceipt=false}={}){
    if(suffix==="messages"&&r.method==="POST"){
       if(closed)return problem(410,"cda.circle_closed");
       const id=r.headers["CDA-Message-ID"],prior=log.find(x=>x.messageID===id&&x.senderMemberID===who);
-      if(prior)return prior.payload===payload.toString("base64url")?good(200,prior.receipt):problem(409,"cda.message_id_conflict");
+      const atHead=u.searchParams.get("atHead");
+      if(atHead===null||!/^(0|[1-9][0-9]*)$/.test(atHead))return problem(400,"cda.invalid_request");
+      if(prior)return prior.payload===payload.toString("base64url")&&BigInt(atHead)===BigInt(prior.sequence)-1n?good(200,prior.receipt):problem(409,"cda.message_id_conflict");
+      if(BigInt(atHead)<BigInt(log.length))return problem(409,"cda.head_changed");
+      if(BigInt(atHead)>BigInt(log.length))return problem(400,"cda.invalid_request");
       const sequence=String(log.length+1),storedAt="2026-12-02T10:00:00Z";
       const receipt={messageID:id,sequence,payloadDigest:{algorithm:"sha-256",value:createHash("sha256").update(payload).digest("base64url")},storedAt};
       log.push({messageID:id,senderMemberID:who,sequence,storedAt,payload:payload.toString("base64url"),receipt});
@@ -115,5 +119,5 @@ for(const mutate of [r=>r.cases.pop(),r=>r.cases[0].status="PASS",r=>r.gates.cor
 }
 const pr=assemble(manifest,{...paramsReport,mode:"provider",target:{origin,build:"synthetic-test",environment:"isolated-sandbox",buildBinding:"operator-declared-not-independently-verified"},designResults:manifest.designSuites.map(s=>notRun(s.id,"provider mode")),probes:scaffold});
 validateReport(pr,manifest);assert.equal(pr.gates.core.status,"FAIL");assert.equal(pr.certification,"NONE");
-console.log("PASS CDA-CF-001: 200 exact catalogue IDs (146 Core, 34 Push, 20 client/MLS), 22 design commands, 19 HTTP probe slots, 13 mapped observable cases; manifest/report negatives, fresh Ed25519/JCS test signing, read-only gate, synthetic success/failure/cleanup, actual local fail-closed Worker rejected; no model promotion.");
+console.log("PASS CDA-CF-001: 212 exact catalogue IDs (152 Core, 34 Push, 26 client/MLS), 24 design commands, 19 HTTP probe slots, 13 mapped observable cases; manifest/report negatives, fresh Ed25519/JCS test signing, read-only gate, synthetic success/failure/cleanup, actual local fail-closed Worker rejected; no model promotion.");
 console.log("NOT_RUN full external Provider, instrumented operations, native Push, independent review, MLS and restore qualification.");

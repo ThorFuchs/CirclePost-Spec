@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS member_authorization_keys (
   member_id TEXT NOT NULL,
   key_id TEXT NOT NULL,
   algorithm TEXT NOT NULL CHECK (algorithm = 'ed25519'),
-  public_key BLOB NOT NULL CHECK (length(public_key) = 32),
+  public_key BLOB NOT NULL CHECK (typeof(public_key)='blob' AND length(public_key) = 32),
   key_state TEXT NOT NULL CHECK (key_state IN ('pending', 'active', 'retired', 'revoked', 'expired')),
   registered_at TEXT NOT NULL,
   activated_at TEXT,
@@ -75,6 +75,19 @@ CREATE TABLE IF NOT EXISTS member_authorization_keys (
 
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_authorization_key_per_member
   ON member_authorization_keys(member_id) WHERE key_state = 'active';
+
+-- AC-03: one Circle database; uniqueness across every retained lifetime key,
+-- not a global index. Strict Ed25519 point validation belongs to the provider.
+CREATE UNIQUE INDEX IF NOT EXISTS unique_circle_authorization_public_key
+  ON member_authorization_keys(public_key);
+CREATE TRIGGER IF NOT EXISTS authorization_key_identity_immutable
+BEFORE UPDATE ON member_authorization_keys
+WHEN NEW.member_id IS NOT OLD.member_id OR NEW.key_id IS NOT OLD.key_id OR
+     NEW.public_key IS NOT OLD.public_key OR NEW.algorithm IS NOT OLD.algorithm OR
+     NEW.registered_at IS NOT OLD.registered_at
+BEGIN
+  SELECT RAISE(ABORT, 'authorization key identity/material immutable');
+END;
 
 -- Initial confirmation is distinct from mutable key lifecycle.
 CREATE TABLE IF NOT EXISTS formation_confirmations (

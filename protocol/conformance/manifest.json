@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "protocolVersion": "0.1.0-draft.15",
-  "harnessVersion": "0.1.3",
+  "protocolVersion": "0.1.0-draft.16",
+  "harnessVersion": "0.1.4",
   "catalogue": "protocol/PROVIDER-CONFORMANCE.md",
   "retiredIDs": [
     "CDA-W001",
@@ -120,6 +120,16 @@
       "id": "http-policy",
       "runtime": "node",
       "path": "scripts/validate-http-policy.mjs"
+    },
+    {
+      "id": "continuity",
+      "runtime": "node",
+      "path": "scripts/validate-continuity.mjs"
+    },
+    {
+      "id": "continuity-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-continuity-sql.py"
     }
   ],
   "cases": [
@@ -356,7 +366,7 @@
     {
       "id": "CDA-A014",
       "title": "Idempotent signed retry",
-      "expected": "Same MessageID and bytes with a fresh nonce returns original receipt without duplicate append",
+      "expected": "Same MessageID, exact bytes and immutable predecessor with a fresh nonce returns original receipt without duplicate append",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -404,7 +414,7 @@
     {
       "id": "CDA-A018",
       "title": "Rotation idempotency",
-      "expected": "Same new keyID and same public bytes returns original pending rotation; conflicting bytes return 409",
+      "expected": "Exact still-pending same new keyID/public bytes returns original pending rotation; other reused ID or public bytes returns 409",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -476,7 +486,7 @@
     {
       "id": "CDA-A024",
       "title": "KeyID non-reuse",
-      "expected": "Retired, revoked or expired keyIDs cannot be registered again",
+      "expected": "Never reuse keyID in membership or canonical public key anywhere in Circle lifetime records",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -540,7 +550,7 @@
     {
       "id": "CDA-G015",
       "title": "Append valid opaque bytes",
-      "expected": "Exact bytes persisted before receipt",
+      "expected": "Exact opaque bytes and expected predecessor conserved at durable acceptance; sequence is predecessor plus one",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": []
@@ -548,7 +558,7 @@
     {
       "id": "CDA-G016",
       "title": "Append receipt",
-      "expected": "Correct MessageID, sequence and payload digest",
+      "expected": "Correct MessageID, sequence=atHead+1 and payload digest",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [],
@@ -557,7 +567,7 @@
     {
       "id": "CDA-G017",
       "title": "Identical append retry",
-      "expected": "Original receipt; no duplicate",
+      "expected": "Original receipt for exact ID/bytes/predecessor; no duplicate after head advances",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [],
@@ -566,7 +576,7 @@
     {
       "id": "CDA-G018",
       "title": "Same MessageID, different bytes",
-      "expected": "409 conflict",
+      "expected": "409 conflict for retained ID reused with different bytes or predecessor",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [],
@@ -575,7 +585,7 @@
     {
       "id": "CDA-G019",
       "title": "Concurrent appends",
-      "expected": "Unique, monotonically increasing sequence",
+      "expected": "Unique monotonically increasing sequence; same-predecessor contenders cannot both append",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": []
@@ -753,7 +763,7 @@
     {
       "id": "CDA-R005",
       "title": "Dedup after purge",
-      "expected": "Retained exact retry returns original receipt; conflicting bytes 409; absent expired MessageID 410, no new append",
+      "expected": "Retained exact ID/bytes/predecessor retry returns original receipt; conflicting bytes/predecessor 409; absent expired MessageID 410, no new append",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -764,7 +774,7 @@
     {
       "id": "CDA-R006",
       "title": "Fresh ID admission",
-      "expected": "Canonical timestamp/random encoding; strict 24h past window, <=60s future skew; retry with new signature and identical ID; no indefinite per-message tombstones",
+      "expected": "Canonical timestamp/random encoding; strict 24h past window, <=60s future skew; retry with new signature and identical ID/bytes/predecessor; no indefinite per-message tombstones",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -1807,7 +1817,7 @@
     {
       "id": "CDA-M004",
       "title": "Authenticated transport binding",
-      "expected": "Verify MLS sender and exact authenticated_data binding to pinned origin, CircleID, MemberID and MessageID; reject relabel, substitution or unverified sender metadata",
+      "expected": "Verify MLS sender and exact authenticated_data binding to pinned origin, CircleID, MemberID, MessageID and predecessor=sequence-1; reject relabel, substitution or unverified sender metadata",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -1837,7 +1847,7 @@
     {
       "id": "CDA-M007",
       "title": "Competing epoch changes",
-      "expected": "First fully verified admissible Commit in common log order wins; own staged Commit merges only on exact echo, loser discarded, no branch merge or rollback reuse",
+      "expected": "One conditional successor-slot winner in common order; first fully verified admissible Commit applies; own staged Commit merges only on exact echo, loser discarded after verified peer slot evidence, no branch merge or rollback reuse",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -1847,7 +1857,7 @@
     {
       "id": "CDA-M008",
       "title": "Stale, future and missing log entries",
-      "expected": "No old-epoch secret cache; durable explicit unverified stale rejection and incomplete-history status; future/invalid current or missing sequence blocks cursor and sends",
+      "expected": "No old-epoch secret cache; stale/future/invalid or missing entry blocks cursor and sends; preserve diagnostic and incomplete history without skipping",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -1857,7 +1867,7 @@
     {
       "id": "CDA-M009",
       "title": "Outbox and generation durability",
-      "expected": "Allocate MessageID before protection; persist exact bytes, staged state and burned send ratchet before I/O; retry identical bytes with fresh HTTP proof; no silent replacement or generation reuse",
+      "expected": "Allocate MessageID and predecessor before protection; persist exact bytes, staged state and burned send ratchet before I/O; retry identical ID/bytes/predecessor with fresh HTTP proof; no silent replacement or generation reuse",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -1877,7 +1887,7 @@
     {
       "id": "CDA-M011",
       "title": "Ratchet limits and epoch erasure",
-      "expected": "Per-lane generation and forward-distance bounds, no skipped-key cache; old/forked secrets erased as soon as safe, no unqualified PCS or backup rollback claim",
+      "expected": "Per-lane generation and sender/receiver forward-distance bounds including burned attempts, no skipped-key cache; old/forked secrets erased as soon as safe, no unqualified PCS or backup rollback claim",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -2149,7 +2159,7 @@
     {
       "id": "CDA-H006",
       "title": "Canonical route and query grammar",
-      "expected": "Exact assigned paths/IDs and Fetch after then optional limit; reject percent, dot, duplicate/unknown/reordered query, wrong method and slash aliases without lookup",
+      "expected": "Exact assigned paths/IDs, Fetch after then optional limit, Append exactly atHead; reject percent, dot, duplicate/unknown/reordered query, wrong method and slash aliases without lookup",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -2214,6 +2224,132 @@
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
         "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-C001",
+      "title": "Signed conditional Append",
+      "expected": "Mandatory canonical atHead signed in target; reject missing/aliased/malformed value; discovery requires conditional-append",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "continuity",
+        "continuity-sql"
+      ]
+    },
+    {
+      "id": "CDA-C002",
+      "title": "Atomic predecessor comparison",
+      "expected": "Current authorized active exact predecessor admits sequence=atHead+1; competing same-slot requests at most one new commit; >2^53 exact arithmetic",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "continuity",
+        "continuity-sql"
+      ]
+    },
+    {
+      "id": "CDA-C003",
+      "title": "Conditional Append retry and conflict precedence",
+      "expected": "Original retained ID/bytes/predecessor returns same receipt after head advances; altered predecessor/bytes conflict; absent stale head 409, ahead 400, expired ID 410 first",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "continuity",
+        "continuity-sql"
+      ]
+    },
+    {
+      "id": "CDA-C004",
+      "title": "Conditional transaction conservation",
+      "expected": "Concurrent conflict/rollback does not consume new-message budget, sequence or Push; admitted proof remains spent; retention/closure/recovery gates prevail",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "continuity",
+        "continuity-sql"
+      ]
+    },
+    {
+      "id": "CDA-C005",
+      "title": "Lifetime Circle-local public-key uniqueness",
+      "expected": "Initial and replacement strictly validated canonical nonidentity prime-order Ed25519 public keys; no duplicate across Members/all states; no MLS/global key index",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "continuity",
+        "continuity-sql"
+      ]
+    },
+    {
+      "id": "CDA-C006",
+      "title": "Rotation material continuity",
+      "expected": "Exact still-pending retry first; used ID or public key conflicts; pending/budget precedence; concurrent claims atomic; immutable material and no early deletion/restore reuse",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "continuity",
+        "continuity-sql"
+      ]
+    },
+    {
+      "id": "CDA-M014",
+      "title": "Offline local intent",
+      "expected": "Local durable intent without MessageID or MLS generation; catch up ordered retained log across epochs before preparing; immutable intent revision",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M015",
+      "title": "Immutable prepared predecessor",
+      "expected": "Durably bind atHead in HTTP and MLS authenticated_data; exact sequence minus one on receive, exact ID/bytes/predecessor on retry; reject retarget and prior draft AAD",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M016",
+      "title": "Successor-slot reconciliation",
+      "expected": "Own echo settles attempt; different fully verified peer record at exact successor slot proves nonacceptance under consistent log; no reprepare on generic conflict/timeout, invalid or missing evidence",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M017",
+      "title": "Offline retry and generation safety",
+      "expected": "Fresh protection only after durable losing-slot evidence, catch-up and still-valid intent; burned generations never reused; enforce sender forward bound and bounded contention scheduling",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M018",
+      "title": "Closure, gaps and contradictory evidence",
+      "expected": "Stale/future/gap blocks cursor; conflicting receipt blocks even after losing slot; cancellation cannot recall accepted/in-flight record; no auto successor/resend",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M019",
+      "title": "Actual offline native interoperability",
+      "expected": "Real two/four peer mixed-engine catch-up across epochs, slot races, faulted native outbox/receipt reconciliation, erasure and rollback tests; measure contention and availability",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
       ]
     }
   ]

@@ -90,3 +90,5 @@ An issue is not resolved by an implementation convenience or an undocumented def
 The Cloudflare provider MUST remain fail-closed until OI-02 formation/roster binding and the required implementation security qualification are complete.
 
 AC-02 draft.15 adds candidate HTTP formalization for AC-F001–F004/F007. See [CDA-AC02](decisions/CDA-AC02-http-authorization.md) and CDA-AP-001 sections 13–16. Findings remain open pending actual HTTP/gateway/cache/transaction and independent review; no RC or production enablement.
+
+AC-03 draft.16 candidate: conditional Append, offline intent and lifetime Circle-local authorization public-key uniqueness; [CDA-AC03](decisions/CDA-AC03-offline-cryptographic-continuity.md). AC-F005/F006 remain open pending review and live evidence.

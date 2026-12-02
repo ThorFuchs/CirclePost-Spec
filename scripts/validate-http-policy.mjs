@@ -9,7 +9,7 @@ const A="AAECAwQFBgcICQoLDA0ODw",B="EBESExQVFhcYGRobHB0eHw",C="ICEiIyQlJicoKSorL
 const targetCases=[];
 for(const [path,methods] of Object.entries(api.paths))for(const [method,op] of Object.entries(methods)){
  const p=path.replace(/\{circleID\}/g,A).replace(/\{memberID\}/g,B).replace(/\{newKeyID\}/g,C).replace(/\{subscriptionID\}/g,C);
- const target=p+(op.operationId==="fetchMessages"?"?after=0&limit=100":"");
+ const target=p+(op.operationId==="fetchMessages"?"?after=0&limit=100":op.operationId==="appendMessage"?"?atHead=0":"");
  assert.equal(rawRoute(method.toUpperCase(),target).kind,"route",target);targetCases.push(target);
  assert(op.parameters.some(p=>p.name==="Cache-Control"&&p.schema.const===f.requestCacheControl));
  for(const [status,response] of Object.entries(op.responses)){
@@ -19,6 +19,8 @@ for(const [path,methods] of Object.entries(api.paths))for(const [method,op] of O
  }
 }
 assert.equal(targetCases.length,12);
+assert.equal(rawRoute("POST",base+"/messages?atHead=9007199254740993").atHead,"9007199254740993");
+for(const q of ["","?atHead=00","?atHead=-1","?atHead=0&atHead=1","?atHead=%30","?after=0","?atHead=1&x=2"])assert.equal(rawRoute("POST",base+"/messages"+q).status,400);
 let routeNeg=0;
 for(const [method,path,status] of [
  ["GET",base+"/head/",404],["HEAD",base+"/head",404],["get",base+"/head",404],["GET",base+"/head?x=1",400],

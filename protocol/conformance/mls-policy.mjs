@@ -26,9 +26,9 @@ function messageID(v){
  if(typeof v!=="string")return false;
  const a=v.split(".");return a.length===3&&a[0]==="m1"&&/^(0|[1-9][0-9]*)$/.test(a[1])&&a[1]===a[1].trim()&&second(Number(a[1]))&&b64(a[2],16);
 }
-export function authenticatedData({origin:o,circleID,memberID,messageID:id}){
+export function authenticatedData({origin:o,circleID,memberID,messageID:id,atHead}){
  require(origin(o)&&b64(circleID,16)&&b64(memberID,16)&&messageID(id),"invalid binding scope");
- return Buffer.from(JSON.stringify(["CDA/1/MLS-log",o,circleID,memberID,id]),"utf8");
+ dec(atHead);return Buffer.from(JSON.stringify(["CDA/1/MLS-log",o,circleID,memberID,id,atHead]),"utf8");
 }
 export function validKeyPackageWindow({notBefore,notAfter,invitationExpiresAt,now,clockTrusted}){
  return clockTrusted===true&&[notBefore,notAfter,invitationExpiresAt,now].every(second)&&notBefore<=now&&now<notAfter&&notAfter<=invitationExpiresAt&&notAfter-notBefore<=PROFILE.maxKeyPackageLifetimeSeconds;
@@ -46,14 +46,14 @@ function sorted(roster){return [...roster].sort((a,b)=>a.memberID<b.memberID?-1:
 export function createState(scope,roster){
  require(origin(scope.origin)&&b64(scope.circleID,16)&&b64(scope.memberID,16)&&rosterValid(roster,scope.memberID),"invalid pinned scope");
  return {scope:structuredClone(scope),roster:structuredClone(sorted(roster)),epoch:"1",cursor:"0",head:"0",closure:null,blocked:null,
-  liveSecrets:true,incomplete:false,send:{application:0,commit:0},receive:{},outbox:null,outcomes:[]};
+  liveSecrets:true,incomplete:false,send:{application:0,commit:0},echoNext:{application:0,commit:0},receive:{},outbox:null,outcomes:[],intent:null};
 }
 const copy=s=>structuredClone(s);
 function fail(s,reason){const x=copy(s);x.blocked=x.blocked??reason;return x;}
 function eraseIfDrained(s){
  if(s.closure&&s.cursor===s.closure.finalHead){
    if(s.outbox)s.outcomes.push({kind:"unresolved-at-drain",messageID:s.outbox.messageID});
-   s.outbox=null;s.liveSecrets=false;s.send={};s.receive={};
+   s.outbox=null;s.liveSecrets=false;s.send={};s.echoNext={};s.receive={};
  }
  return s;
 }
@@ -80,7 +80,7 @@ function validOuter(s,e){
   Buffer.from(e.payload,"base64url").length>=1&&Buffer.from(e.payload,"base64url").length<=PROFILE.maxMessageBytes&&
   messageID(e.messageID)&&s.roster.some(x=>x.memberID===e.senderMemberID);
 }
-function expectedAAD(s,e){return authenticatedData({origin:s.scope.origin,circleID:s.scope.circleID,memberID:e.senderMemberID,messageID:e.messageID}).toString("utf8");}
+function expectedAAD(s,e){return authenticatedData({origin:s.scope.origin,circleID:s.scope.circleID,memberID:e.senderMemberID,messageID:e.messageID,atHead:s.cursor}).toString("utf8");}
 function verifiedResult(s,e,v){
  const pinned=s.roster.find(x=>x.memberID===e.senderMemberID);
  return v&&v.verified===true&&v.senderMemberID===e.senderMemberID&&v.signatureKey===pinned?.mlsSignatureKey&&
@@ -94,22 +94,23 @@ function digest(e){return createHash("sha256").update(Buffer.from(e.payload,"bas
 function ownMatch(s,e){
  const o=s.outbox;
  return o&&e.senderMemberID===s.scope.memberID&&o.messageID===e.messageID&&o.payload===e.payload&&equal(o.wire,e.wire)&&
-  (!o.receiptSequence||o.receiptSequence===e.sequence);
+  dec(e.sequence)===dec(o.atHead)+1n&&(!o.receiptSequence||o.receiptSequence===e.sequence);
 }
 export function prepareOutbound(s,e,v){
  // Caller may expose bytes only after this complete state is committed
  // durably. A failed/uncertain real engine preparation requires recovery.
  require(!s.blocked&&!s.closure&&s.liveSecrets&&!s.outbox&&s.head===s.cursor,"outbound not eligible");
  require(validOuter(s,e)&&e.senderMemberID===s.scope.memberID&&e.wire.epoch===s.epoch&&verifiedResult(s,e,v),"unverified local preparation");
- const lane=e.wire.kind;require(generationAllowed(s.send[lane],v.generation)&&v.generation===s.send[lane],"invalid sending generation");
+ const lane=e.wire.kind;require(generationAllowed(s.echoNext[lane],v.generation)&&v.generation===s.send[lane],"invalid sending generation or burned-generation gap");
+ require(!s.outcomes.some(o=>o.messageID===e.messageID&&(o.kind.startsWith("own-")||o.kind==="slot-lost")),"reused prepared MessageID");
  if(lane==="commit")require(commitAllowed(s,v),"invalid staged Commit");
  const x=copy(s);x.send[lane]=v.generation+1;
- x.outbox={messageID:e.messageID,payload:e.payload,wire:copy(e.wire),digest:digest(e),generation:v.generation,stagedCommit:lane==="commit",receiptSequence:null};
+ x.outbox={messageID:e.messageID,atHead:s.cursor,payload:e.payload,wire:copy(e.wire),digest:digest(e),generation:v.generation,stagedCommit:lane==="commit",receiptSequence:null,intentID:null};
  return x;
 }
 export function retryBytes(s){
- if(s.blocked||s.closure||!s.liveSecrets||!s.outbox||s.outbox.wire.epoch!==s.epoch)return null;
- return {messageID:s.outbox.messageID,payload:s.outbox.payload};
+ if(s.blocked||s.closure||!s.liveSecrets||!s.outbox||s.outbox.wire.epoch!==s.epoch||(s.outbox.intentID!==null&&s.intent?.cancelRequested))return null;
+ return {messageID:s.outbox.messageID,atHead:s.outbox.atHead,payload:s.outbox.payload};
 }
 export function acceptReceipt(s,r){
  try{
@@ -119,10 +120,10 @@ export function acceptReceipt(s,r){
      // Never recreate pending state, merge a Commit or advance the cursor.
      const previous=s.outcomes.find(x=>x.messageID===r.messageID&&["own-application","own-commit"].includes(x.kind));
      if(previous){require(previous.sequence===r.sequence&&previous.digest===r.digest,"conflicting late receipt");return copy(s);}
-     if(s.outcomes.some(x=>x.messageID===r.messageID&&["superseded-uncertain","abandoned-uncertain","unresolved-at-drain"].includes(x.kind)))return copy(s);
+     if(s.outcomes.some(x=>x.messageID===r.messageID&&["abandoned-uncertain","unresolved-at-drain"].includes(x.kind)))return copy(s);
      require(false,"receipt has no durable witness");
    }
-   require(r.messageID===o.messageID&&r.digest===o.digest&&dec(r.sequence)>dec(s.cursor)&&(!o.receiptSequence||o.receiptSequence===r.sequence),"receipt mismatch");
+   require(r.messageID===o.messageID&&r.digest===o.digest&&dec(r.sequence)===dec(o.atHead)+1n&&dec(r.sequence)>dec(s.cursor)&&(!o.receiptSequence||o.receiptSequence===r.sequence),"receipt mismatch");
    const x=copy(s);x.outbox.receiptSequence=r.sequence;return x;
  }catch{return fail(s,"invalid-receipt");}
 }
@@ -134,10 +135,7 @@ export function integrate(s,e,v){
    require(!s.closure||dec(e.sequence)<=dec(s.closure.finalHead),"past final head");
    require(validOuter(s,e),"invalid outer framing");
    const current=epoch(s.epoch),entryEpoch=epoch(e.wire.epoch),x=copy(s);
-   if(entryEpoch<current){
-     x.incomplete=true;x.outcomes.push({kind:"stale-unverified",sequence:e.sequence,messageID:e.messageID,authenticated:false});
-     x.cursor=e.sequence;return eraseIfDrained(x);
-   }
+   if(entryEpoch<current){x.incomplete=true;return fail(x,"stale-epoch-deviation");}
    require(entryEpoch===current,"future epoch");
    const lane=e.wire.kind,own=e.senderMemberID===s.scope.memberID;
    if(own){
@@ -151,15 +149,40 @@ export function integrate(s,e,v){
       x.receive[e.senderMemberID]={...x.receive[e.senderMemberID],[lane]:v.generation+1};
    }
    x.outcomes.push({kind:(own?"own-":"peer-")+lane,sequence:e.sequence,messageID:e.messageID,digest:digest(e),authenticated:true});
-   if(own)x.outbox=null;
+   if(own){
+      x.echoNext[lane]=s.outbox.generation+1;
+      if(s.outbox.intentID!==null){require(x.intent?.id===s.outbox.intentID,"intent mismatch");x.intent.status="accepted";}
+      x.outbox=null;
+   }else if(s.outbox){
+      // A fully authenticated *different* Member occupies the only possible
+      // successor slot. A known positive receipt would contradict this.
+      require(dec(e.sequence)===dec(s.outbox.atHead)+1n&&!s.outbox.receiptSequence,"contradictory successor evidence");
+      x.outcomes.push({kind:"slot-lost",messageID:s.outbox.messageID,atHead:s.outbox.atHead,winnerSequence:e.sequence,winnerDigest:digest(e)});
+      if(s.outbox.intentID!==null){require(x.intent?.id===s.outbox.intentID,"intent mismatch");x.intent.status=x.intent.cancelRequested?"cancelled":"pending";}
+      x.outbox=null;
+   }
    if(lane==="commit"){
-      if(x.outbox){x.outcomes.push({kind:"superseded-uncertain",messageID:x.outbox.messageID});x.outbox=null;}
-      x.epoch=nextEpoch(s.epoch);x.send={application:0,commit:0};x.receive={};
+      x.epoch=nextEpoch(s.epoch);x.send={application:0,commit:0};x.echoNext={application:0,commit:0};x.receive={};
    }
    x.cursor=e.sequence;return eraseIfDrained(x);
  }catch{return fail(s,"blocked-entry");}
 }
 export function abandon(s){
  const x=copy(s);if(x.outbox)x.outcomes.push({kind:"abandoned-uncertain",messageID:x.outbox.messageID});
- x.outbox=null;x.liveSecrets=false;x.send={};x.receive={};x.blocked=x.blocked??"local-abandonment";return x;
+ x.outbox=null;x.liveSecrets=false;x.send={};x.echoNext={};x.receive={};x.blocked=x.blocked??"local-abandonment";return x;
+}
+
+// Separate local application intent witness. The revision is an opaque local
+// immutable reference, not wire content or proof of actual secure storage.
+export function queueIntent(s,id,revision){
+ require(typeof id==="string"&&id.length>0&&typeof revision==="string"&&revision.length>0&&!s.outbox&&(!s.intent||["accepted","cancelled"].includes(s.intent.status)),"unresolved local intent");
+ const x=copy(s);x.intent={id,revision,status:"pending",cancelRequested:false};return x;
+}
+export function prepareIntent(s,e,v){
+ require(s.intent?.status==="pending"&&!s.intent.cancelRequested&&e.wire.kind==="application","no pending application intent");
+ const x=prepareOutbound(s,e,v);x.outbox.intentID=x.intent.id;x.intent.status="prepared";return x;
+}
+export function cancelIntent(s){
+ const x=copy(s);if(!x.intent||["accepted","cancelled"].includes(x.intent.status))return x;
+ x.intent.cancelRequested=true;if(!x.outbox)x.intent.status="cancelled";return x;
 }

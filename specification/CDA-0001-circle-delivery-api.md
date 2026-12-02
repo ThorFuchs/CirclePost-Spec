@@ -5,8 +5,8 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.15 |
-| Status | Independent Specification Draft — AC-02 review |
+| Version | 0.1.0-draft.16 |
+| Status | Independent Specification Draft — AC-03 review |
 | Date | 2026-12-02 |
 | API namespace | `/v1` |
 | Optional module | CDA-PUSH |
@@ -122,7 +122,7 @@ For V1, `welcomeDelivery` MUST be present and contain exactly `{"supported":fals
 
 A Provider MUST NOT advertise a feature that it has not implemented and qualified. A client MUST NOT assume an optional feature that the Provider has not advertised.
 
-A Core-conformant Provider MUST advertise all mandatory Core features. A development scaffold MUST NOT advertise Core conformance.
+A Core-conformant Provider MUST advertise all mandatory Core features, including conditional-append under AC-03. Before preparing or retrying any outbound MLS record, a client MUST establish compatibility with that contract; earlier unconditional drafts are not interoperable. This mandatory change is proposed before the first V1 release, not as a compatible upgrade to a released V1. A development scaffold MUST NOT advertise Core conformance.
 
 ### 3.3 Version compatibility
 
@@ -233,7 +233,7 @@ The Provider MUST resolve the verification key only by `(CircleID, MemberID, key
 
 After successful cryptographic and policy verification, the Provider MUST follow the proof-admission transaction defined by CDA-AP-001 section 9 and CDA-RL-001 section 3: atomically insert the nonce into a replay store whose uniqueness scope is `(CircleID, MemberID, keyid, nonce)` and charge the applicable Member request lane. A pre-admission quota rejection consumes neither nonce nor budget. Only one concurrent request using a given nonce may be accepted. A duplicate MUST be rejected with `401 cda.nonce_replayed`. The replay record MUST be retained through the signature's `expires` time and MAY be deleted only after that time. A nonce is consumed before the protected operation executes; a failed operation does not make the nonce reusable.
 
-A retry after a lost response MUST use a new nonce and a new HTTP signature. For an Append retry, the client MUST reuse the original `CDA-Message-ID` and exact payload bytes. While the Circle remains active and the idempotency record is retained, Append idempotency returns the original receipt without appending a duplicate. Closure takes precedence over all Append retries.
+A retry after a lost response MUST use a new nonce and a new HTTP signature. For an Append retry, the client MUST reuse the original `CDA-Message-ID`, exact payload bytes and immutable signed `atHead` query value. While the Circle remains active and the idempotency record is retained, Append idempotency returns the original receipt without appending a duplicate. Closure takes precedence over all Append retries.
 
 ### 5.6 Authorization-key rotation and recovery
 
@@ -269,27 +269,30 @@ CDA-AP-001 sections 13–16 define the AC-02 candidate canonical ingress, cache 
 
 ### 6.1 Append
 
-`POST /v1/circles/{circleID}/messages`
+`POST /v1/circles/{circleID}/messages?atHead={expectedHead}`
 
 The request body is the exact opaque MLS message byte sequence with media type `application/octet-stream`. Conforming V1 clients send one RFC 9420 MLSMessage carrying PrivateMessage, either application data or an allowed self-update Commit, with the authenticated-data binding of CDA-MLS-001. This is a client obligation only; the Provider MUST NOT parse or validate those bytes as MLS.
 
 The request MUST include `CDA-Message-ID`, a sender-generated canonical `m1.<issuedAt>.<random>` identifier scoped to `(CircleID, MemberID)`. CDA-RT-001 defines exact encoding, first-admission freshness, and why expired IDs cannot recreate a purged message.
 
+The required atHead query is the canonical nonnegative decimal string of the last durably integrated log sequence (0 for a never-written log), bound by the existing RFC 9421 @target-uri. It is an immutable predecessor, not an epoch, cursor registration, clock or additional credential. Compare exact integers, never floating point.
+
 The Provider MUST:
-1. authenticate and authorize the sender;
-2. verify that the Circle is active;
-3. enforce CDA-RL-001 message-size and request-admission limits; for a genuinely new append, reserve the retained-row, raw-payload-byte and per-Member daily append budget atomically with the append (no early eviction);
-4. compute SHA-256 over the exact request-body bytes;
-5. atomically assign the next sequence and persist the exact bytes and required transport metadata;
-6. return an append receipt only after durable commit.
+1. authenticate, admit proof and revalidate current authorization, trustworthy time, active Circle and recovery authority under CDA-AP-001;
+2. enforce existing body limits and logical prefix expiry;
+3. classify retained idempotency before first-admission freshness, then compare the predecessor under CDA-RT-001;
+4. for a genuinely new Append, require atHead=current head in the same serialized transaction that reserves the daily and retained-row/byte budget, assigns sequence=atHead+1, computes/records the digest and persists exact bytes and original acceptance time;
+5. return 201 only after durable commit; a prior exact retained retry returns original 200 receipt even after head has advanced. No new append, daily charge or Push for a conflict/retry; previously admitted proof nonce/lane remains spent.
+
+An absent fresh ID with atHead < current head returns 409 cda.head_changed; atHead > head returns 400 cda.invalid_request. No head value is disclosed in the error. A new prepared record MUST NOT be retargeted to another head. See CDA-MLS-001 for verified slot reconciliation before re-preparation. No Provider MLS parser or epoch state is introduced.
 
 The Provider MUST NOT inspect the MLS message body.
 
 #### 6.1.1 Idempotency
 
-While the Circle is active and the message remains logically retained, if the same authenticated Member retries the same CDA-Message-ID with byte-identical content, the Provider MUST return the original append receipt and MUST NOT append a duplicate or refresh expiry. If no retained entry exists, require a fresh first-admission MessageID under CDA-RT-001; an expired identifier is rejected with 410 cda.message_id_expired, not reinserted. No indefinite per-message deduplication index is retained. After closure even an otherwise identical retry MUST NOT succeed; an authorized remaining Member receives 410 cda.circle_closed and can reconcile via Pull, subject to retention. No receipt is implied by a failed retry.
+While the Circle is active and the message remains logically retained, if the same authenticated Member retries the same CDA-Message-ID with byte-identical content and the original predecessor (retained sequence minus one), the Provider MUST return the original append receipt and MUST NOT append a duplicate or refresh expiry. If no retained entry exists, require a fresh first-admission MessageID under CDA-RT-001; an expired identifier is rejected with 410 cda.message_id_expired, not reinserted. No indefinite per-message deduplication index is retained. After closure even an otherwise identical retry MUST NOT succeed; an authorized remaining Member receives 410 cda.circle_closed and can reconcile via Pull, subject to retention. No receipt is implied by a failed retry.
 
-If the same currently authorized Member reuses a retained CDA-Message-ID with different bytes in an active Circle, the Provider MUST return `409 Conflict` with `cda.message_id_conflict`. Closure and logical expiry take precedence under CDA-CL-001 and CDA-RT-001.
+If the same currently authorized Member reuses a retained CDA-Message-ID with different bytes or a different predecessor in an active Circle, the Provider MUST return `409 Conflict` with `cda.message_id_conflict`. Closure and logical expiry take precedence under CDA-CL-001 and CDA-RT-001.
 
 The unique idempotency scope is `(CircleID, MemberID, CDA-Message-ID)`.
 
@@ -327,7 +330,7 @@ The Provider MUST take a consistent snapshot of the authorized Member, Circle st
 
 Retrieval is non-destructive. Repeating a fetch MUST NOT change the log or make a message unavailable to another Member.
 
-A client MUST NOT advance its durable local cursor beyond entries with a durable, complete CDA-MLS-001 processing disposition: verified application integration, verified epoch change, exact own echo, or the explicitly permitted unverified stale-epoch rejection with incomplete-history evidence. A gap, future epoch, unresolved current-epoch validation failure or uncertain local storage blocks progress; no silent skip.
+A client MUST NOT advance its durable local cursor beyond verified application integration, verified epoch change or exact own echo under CDA-MLS-001. A gap, stale or future epoch, unresolved authentication/position validation failure or uncertain local storage blocks progress; no silent skip. Conditional append prevents honest stale-epoch commits or application records entering a consistent log; a stale record is now a protocol deviation, not an admissible rejection disposition.
 
 ### 6.3 Sequence semantics
 
@@ -566,7 +569,7 @@ In particular:
 | POST | `/v1/circles/{circleID}/activation` | Core |
 | POST | `/v1/circles/{circleID}/formation-abort` | Core |
 | GET | `/v1/circles/{circleID}/head` | Core |
-| POST | `/v1/circles/{circleID}/messages` | Core |
+| POST | `/v1/circles/{circleID}/messages?atHead={expectedHead}` | Core |
 | GET | `/v1/circles/{circleID}/messages` | Core |
 | POST | `/v1/circles/{circleID}/leave` | Core |
 | PUT | `/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}` | Core |
@@ -600,3 +603,7 @@ The consolidated independent publication is generated from this text and the com
 ## Appendix D. HTTP security consolidation (AC-02 candidate)
 
 Every /v1 response, including discovery, negative routes, errors and bodyless successes, MUST carry Cache-Control: no-store; every CDA client request MUST bypass caches and send Cache-Control: no-store, no-cache. No conditional or range requests or automatic redirect replay. Every CDA-generated 401 MUST carry the single challenge WWW-Authenticate: CDA-Signature realm="cda-v1"; this private scheme is not IANA-registered and signals the existing RFC 9421 profile, not an Authorization credential. Canonical request-target grammar and error precedence are specified in CDA-AP-001 sections 13–16. These sections refine all lifecycle profiles for the candidate. See [CDA-AC02](decisions/CDA-AC02-http-authorization.md). No signature-base change, new route or bearer credential.
+
+## Appendix E. Offline and cryptographic continuity (AC-03 candidate)
+
+See [CDA-AC03](decisions/CDA-AC03-offline-cryptographic-continuity.md), CDA-MLS-001 and CDA-KL-001. Offline application intent is local, independent of transport submission. Every prepared MLS record binds its immutable predecessor in both the HTTP target and MLS authenticated_data. The Provider remains opaque. Live and historical CDA authorization public keys are unique within a Circle's lifetime records, not across Circles. No old-epoch secret cache, no automatic re-encryption of uncertain sends, no key reuse or rollback. The 90-day logical retention, 12 operations and 15 schemas remain; draft.16 changes required Append query/AAD and discovery before V1 freeze.

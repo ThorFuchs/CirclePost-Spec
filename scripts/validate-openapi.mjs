@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 const document = JSON.parse(await readFile(new URL("../specification/openapi/cda-v1.json", import.meta.url), "utf8"));
 const failures = [];
 if (document.openapi !== "3.1.0") failures.push("OpenAPI version must be 3.1.0");
-if (document.info?.version !== "0.1.0-draft.15") failures.push("OpenAPI draft version must be 0.1.0-draft.15");
+if (document.info?.version !== "0.1.0-draft.16") failures.push("OpenAPI draft version must be 0.1.0-draft.16");
 if (!document.paths || typeof document.paths !== "object") failures.push("Missing paths");
 const operationIDs = new Set(), schemas = document.components?.schemas ?? {};
 function resolveRef(ref) { if (!ref.startsWith("#/")) return undefined; return ref.slice(2).split("/").reduce((v,k)=>v&&Object.hasOwn(v,k)?v[k]:undefined,document); }
@@ -66,6 +66,9 @@ for(const methods of Object.values(document.paths)) for(const op of Object.value
     if(status==="401"&&response?.headers?.["WWW-Authenticate"]?.schema?.const!=='CDA-Signature realm="cda-v1"') failures.push("Missing private challenge");
   }
 }
+const atHead=document.paths["/v1/circles/{circleID}/messages"]?.post?.parameters?.find(p=>p.name==="atHead");
+if(atHead?.in!=="query"||atHead.required!==true||atHead.schema?.pattern!=="^(0|[1-9][0-9]*)$") failures.push("Missing conditional Append predecessor");
+if(schemas.Capabilities?.properties?.supportedCoreFeatures?.contains?.const!=="conditional-append") failures.push("Missing conditional Append capability");
 const schemes=document.components?.securitySchemes??{};
 if (!schemes["CDA-Member-ID"]||!schemes["Signature-Input"]||!schemes.Signature) failures.push("Missing CDA HTTP signature security schemes");
 if (schemes["CDA-Authorization"]) failures.push("Obsolete CDA-Authorization scheme must not be present");

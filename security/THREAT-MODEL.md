@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.15**
+**Draft 0.1.0-draft.16**
 
 ## 1. Assets
 
@@ -157,3 +157,7 @@ AC-01 identifies remaining cross-profile and deployment risks, including custom-
 ## 19. AC-02 HTTP security candidate
 
 Explicit no-store plus controlled cache bypass, private fixed CDA-Signature challenge, uniform unknown/unverifiable proof, bounded canonical raw routing and two serialized eligibility/time rechecks. Cache control is not erasure; timing indistinguishability and original raw edge metadata require real qualification. Generic errors do not establish terminal state. Never trust normalized URLs alone, untrusted forwarding headers or historical proof as authority.
+
+## 20. AC-03 conditional append and key continuity
+
+Immutable signed predecessor plus authenticated MLS position prevents conforming stale sends under the common nonregressing log; no epoch parsing by Provider. No automatic retransformation on uncertainty, no previous epoch cache, consumed generation never restored. Local pending application data is protected and separate from attempts; loss/gap/closure and malicious equivocation remain limitations. Head contention trades throughput/availability for deterministic position. Circle-local canonical public-key uniqueness across all authorization records, strict crypto-library validation and immutable key identity; no global key correlation. Actual MLS engines, durable state, runtime transactions, point-validation and independent review remain NOT_RUN.

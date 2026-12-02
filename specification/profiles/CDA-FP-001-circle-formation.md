@@ -1,7 +1,7 @@
 # CDA-FP-001 — Circle Formation and Roster Binding
 
 **Status:** Normative candidate for CDA V1; OI-02 review pending.
-**Version:** 1.0-draft.6
+**Version:** 1.0-draft.7
 **Date:** 2026-11-30
 
 This profile defines the initial fixed-roster Circle formation ceremony and its binding to CDA provisioning and activation. It does not replace RFC 9420, select a production MLS engine, or qualify a native QR implementation. The Provider remains an opaque Delivery Service, not an Authentication Service for human identity or an MLS endpoint.
@@ -21,7 +21,7 @@ The key words MUST, MUST NOT, SHOULD and MAY have the meanings of BCP 14 (RFC 21
 
 Use RFC 8785 JCS, UTF-8 without BOM. The schema below uses only ASCII strings, nonnegative safe integers, null, arrays and objects. Reject duplicate properties, unknown properties, invalid UTF-8, invalid field types and noncanonical binary encodings before comparison. Local QR and formation request bodies MUST contain the exact JCS bytes of the respective object, not re-encoded display text. A JSON parser that discards duplicates without checking canonical byte equality is insufficient. Array order is not normalized by JCS: the roster and offers MUST be sorted by ASCII MemberID, strictly increasing; duplicates and noncanonical array order are rejected.
 
-All CircleID, formationID, MemberID and keyID values are canonical unpadded base64url encodings of 16 fresh CSPRNG octets (22 characters). CircleID and formationID are distinct random values. Each Member independently generates its own MemberID and keyID. An authorizationKey is exactly {keyID, algorithm, publicKey}; algorithm is ed25519 and publicKey is canonical unpadded base64url of 32 raw Ed25519 octets. Decode and re-encode to check unused bits as well as length. All digest strings below are canonical unpadded base64url of 32 SHA-256 octets.
+All CircleID, formationID, MemberID and keyID values are canonical unpadded base64url encodings of 16 fresh CSPRNG octets (22 characters). CircleID and formationID are distinct random values. Each Member independently generates its own MemberID and keyID. An authorizationKey is exactly {keyID, algorithm, publicKey}; algorithm is ed25519 and publicKey is canonical unpadded base64url of 32 raw Ed25519 octets. Decode and re-encode to check unused bits as well as length. Provider MUST strictly validate authorization public keys and reject duplicate canonical key bytes across the entire initial roster under CDA-KL-001 section 8 before first reservation/commit; no MLS-key parsing at Provider. All digest strings below are canonical unpadded base64url of 32 SHA-256 octets.
 
 Provider origin is the exact canonical ASCII HTTPS origin (RFC 6454; lower-case ASCII host, no default port, no path, trailing slash, userinfo, query or fragment). The origin is explicitly selected/approved by each participant and pinned; no cross-origin redirects, rebinding or silently substituted provider is allowed. A Circle cannot be moved to another origin by changing a URL in the client.
 

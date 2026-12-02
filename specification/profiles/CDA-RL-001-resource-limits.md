@@ -1,7 +1,7 @@
 # CDA-RL-001 — Bounded, accountless resource profile
 
 **Status:** Normative candidate for CDA V1; OI-06 review pending.  
-**Version:** 1.0-draft.3  
+**Version:** 1.0-draft.4  
 **Date:** 2026-11-30
 
 The design preserves local long-term ownership and the fixed CDA-RT-001 90-day transport promise. All numeric resource limits below are candidate engineering choices. They are not IETF requirements, measured cloud costs, a free-tier guarantee or additional owner-approved product decisions.
@@ -48,7 +48,7 @@ Data saturation MUST NOT charge any control lane or another Member's lane. A mal
 
 ## 4. New Append budget, idempotency and retention
 
-After proof admission, recheck authorization, active state and trusted time; enforce CDA-RT-001 prefix expiry before storage/ID lookup. A retained identical ID and exact bytes returns its original receipt without new allowance or storage charge; conflicting bytes return 409. An absent stale/invalid MessageID remains a 410/400 as specified by CDA-RT-001 before new-message quota checks. A newly admissible ID requires all of:
+After proof admission, recheck authorization, active state and trusted time; enforce CDA-RT-001 prefix expiry before storage/ID lookup. A retained identical ID, exact bytes and original atHead returns its original receipt without new allowance or storage charge; conflicting bytes or predecessor return 409 message_id_conflict. An absent stale/invalid MessageID remains a 410/400 as specified by CDA-RT-001 before new-message quota checks. For an absent fresh ID, enforce exact atHead=current head before daily or retained budget admission in the same serialized transaction; stale predecessor is 409 head_changed, ahead is 400 invalid_request. A conflict consumes already-admitted proof only. A newly admissible ID requires all of:
 
 - fewer than 120 newly committed messages by this Member in UTC day floor(now/86400);
 - retained row count + 1 <= 10000;

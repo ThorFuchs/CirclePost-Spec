@@ -72,3 +72,7 @@ AC-01 is a reviewable editorial baseline, not a sealed RC. Before specification 
 ## 6. AC-02 follow-up status (2026-12-02)
 
 AC-F001, AC-F002, AC-F003, AC-F004 and AC-F007 have candidate contract resolutions in CDA-AP-001 sections 13–16 and CDA-AC02. Status: DESIGN_CANDIDATE, actual edge/cache/parser/transaction/privacy evidence and independent review NOT_RUN. All 14 original finding IDs remain open for closure review; no silent ratification. The original AC-01 table records baseline evidence, not a statement that these clauses remain missing in draft.15.
+
+## 7. AC-03 follow-up status (2026-12-02)
+
+AC-F005 and AC-F006 have candidate contract resolutions in CDA-MLS-001 draft.2, CDA-KL-001 1.1-draft.2 and CDA-AC03. Mandatory conditional append and authenticated predecessor replace the earlier normal stale-epoch discard policy before V1 freeze; local offline intent is separate, verified successor-slot evidence permits safe new preparation, no old epoch cache. Circle-local lifetime public-key uniqueness prevents alias rotation. These are substantive review choices, not owner-ratified or actual native/provider evidence. All 14 original findings remain open pending closure review; AC-F011/12 bounds and compatibility remain independent. AC-01 records historical baseline evidence.

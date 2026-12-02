@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.15**
+**Draft 0.1.0-draft.16**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -35,17 +35,17 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-A011 | KeyID and nonce encoding | Both are canonical unpadded base64url encodings of exactly 16 random octets (22 characters) |
 | CDA-A012 | Nonce replay | Previously accepted nonce in the same Circle/Member/key scope is rejected |
 | CDA-A013 | Concurrent nonce race | Two concurrent requests using the same nonce yield at most one accepted request |
-| CDA-A014 | Idempotent signed retry | Same MessageID and bytes with a fresh nonce returns original receipt without duplicate append |
+| CDA-A014 | Idempotent signed retry | Same MessageID, exact bytes and immutable predecessor with a fresh nonce returns original receipt without duplicate append |
 | CDA-A015 | Bootstrap proof of possession | Initial provision request verifies against the creator public key included in its submitted roster |
 | CDA-A016 | Pending initial key scope | Initial pending key can authenticate only its CDA-FP-001 permitted provisioning/retry, activation or abort |
 | CDA-A017 | Rotation registration | Current active key registers a new public key; old key remains active and new key is pending |
-| CDA-A018 | Rotation idempotency | Same new keyID and same public bytes returns original pending rotation; conflicting bytes return 409 |
+| CDA-A018 | Rotation idempotency | Exact still-pending same new keyID/public bytes returns original pending rotation; other reused ID or public bytes returns 409 |
 | CDA-A019 | Pending-key restriction | Pending replacement key can sign only its own rotation confirmation |
 | CDA-A020 | Rotation confirmation | New key proves possession; provider atomically activates new and retires old |
 | CDA-A021 | Rotation expiry | At 3600s pending key expires; old key remains active |
 | CDA-A022 | Old-key retirement | Old key is rejected for all operations after successful confirmation |
 | CDA-A023 | Lost-key recovery | Provider offers no account/admin reset; recovery requires new Circle and MLS group |
-| CDA-A024 | KeyID non-reuse | Retired, revoked or expired keyIDs cannot be registered again |
+| CDA-A024 | KeyID non-reuse | Never reuse keyID in membership or canonical public key anywhere in Circle lifetime records |
 | CDA-A025 | Member leave | All authorization keys for the departed Member are revoked |
 | CDA-G010 | Invalid/replayed request proof | Rejected |
 | CDA-G011 | Unknown MemberID | No Circle access |
@@ -57,11 +57,11 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 
 | ID | Test | Expected result |
 |---|---|---|
-| CDA-G015 | Append valid opaque bytes | Exact bytes persisted before receipt |
-| CDA-G016 | Append receipt | Correct MessageID, sequence and payload digest |
-| CDA-G017 | Identical append retry | Original receipt; no duplicate |
-| CDA-G018 | Same MessageID, different bytes | 409 conflict |
-| CDA-G019 | Concurrent appends | Unique, monotonically increasing sequence |
+| CDA-G015 | Append valid opaque bytes | Exact opaque bytes and expected predecessor conserved at durable acceptance; sequence is predecessor plus one |
+| CDA-G016 | Append receipt | Correct MessageID, sequence=atHead+1 and payload digest |
+| CDA-G017 | Identical append retry | Original receipt for exact ID/bytes/predecessor; no duplicate after head advances |
+| CDA-G018 | Same MessageID, different bytes | 409 conflict for retained ID reused with different bytes or predecessor |
+| CDA-G019 | Concurrent appends | Unique monotonically increasing sequence; same-predecessor contenders cannot both append |
 | CDA-G020 | Provider byte preservation | Stored bytes equal submitted bytes |
 | CDA-G021 | Provider opacity | No MLS decryption or semantic parsing |
 | CDA-G022 | Append to pending Circle | Rejected |
@@ -91,8 +91,8 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-R002 | Per-message boundary | Visible through expiry-1 second, unavailable at expiry; no reset on read, retry, closure or later departure |
 | CDA-R003 | Prefix purge | Serialized delete/floor advancement; exact sequence ordering beyond 2^53; no holes or head reuse |
 | CDA-R004 | Cursor boundary | Floor-1 allowed; older cursor explicit 410; ahead explicit 400; empty historical log floor=head+1 |
-| CDA-R005 | Dedup after purge | Retained exact retry returns original receipt; conflicting bytes 409; absent expired MessageID 410, no new append |
-| CDA-R006 | Fresh ID admission | Canonical timestamp/random encoding; strict 24h past window, <=60s future skew; retry with new signature and identical ID; no indefinite per-message tombstones |
+| CDA-R005 | Dedup after purge | Retained exact ID/bytes/predecessor retry returns original receipt; conflicting bytes/predecessor 409; absent expired MessageID 410, no new append |
+| CDA-R006 | Fresh ID admission | Canonical timestamp/random encoding; strict 24h past window, <=60s future skew; retry with new signature and identical ID/bytes/predecessor; no indefinite per-message tombstones |
 | CDA-R007 | Clock and races | Trustworthy nondecreasing observed time; fail closed on uncertainty/rollback or noncontiguous storage; atomic append/read/purge |
 | CDA-R008 | Last departure and closed retirement | No accelerated content deletion; closed ordinary access ends at closedAt+90d; existing receipt/nonce grace honored; minimal permanent CircleID tombstone; no resurrection |
 | CDA-R009 | Local ownership | No message delete/recall/archive/restore/successor API; no server-side projection or cursor storage; local durable integration before cursor advance |
@@ -265,14 +265,14 @@ These are client/MLS integration requirements, not additional Provider HTTP beha
 | CDA-M001 | Version, suite and encoding | MLS 1.0 / suite 0x0001 only; exact one TLS-serialized MLSMessage; reject unsupported version/suite and trailing bytes |
 | CDA-M002 | Credential and signing-key continuity | QR-pinned BasicCredential raw MemberID, distinct CDA/MLS signing keys, unchanged member identity and signature key across every accepted epoch |
 | CDA-M003 | KeyPackage lifecycle | Fresh attempt-local single-use key material, bounded lifetime, actual RFC validation, no reuse after abort/crash; common Welcome with embedded tree |
-| CDA-M004 | Authenticated transport binding | Verify MLS sender and exact authenticated_data binding to pinned origin, CircleID, MemberID and MessageID; reject relabel, substitution or unverified sender metadata |
+| CDA-M004 | Authenticated transport binding | Verify MLS sender and exact authenticated_data binding to pinned origin, CircleID, MemberID, MessageID and predecessor=sequence-1; reject relabel, substitution or unverified sender metadata |
 | CDA-M005 | Private log message framing | One PrivateMessage, application or allowed Commit only, exact bytes and 65536-byte ceiling; full engine validation, no public handshake or bootstrap artifacts |
 | CDA-M006 | Self-update only | Post-formation empty-proposal Commit with populated UpdatePath and unchanged roster/signature keys/context extensions; no Add/Remove/PSK/reinit/external join or standalone proposals |
-| CDA-M007 | Competing epoch changes | First fully verified admissible Commit in common log order wins; own staged Commit merges only on exact echo, loser discarded, no branch merge or rollback reuse |
-| CDA-M008 | Stale, future and missing log entries | No old-epoch secret cache; durable explicit unverified stale rejection and incomplete-history status; future/invalid current or missing sequence blocks cursor and sends |
-| CDA-M009 | Outbox and generation durability | Allocate MessageID before protection; persist exact bytes, staged state and burned send ratchet before I/O; retry identical bytes with fresh HTTP proof; no silent replacement or generation reuse |
+| CDA-M007 | Competing epoch changes | One conditional successor-slot winner in common order; first fully verified admissible Commit applies; own staged Commit merges only on exact echo, loser discarded after verified peer slot evidence, no branch merge or rollback reuse |
+| CDA-M008 | Stale, future and missing log entries | No old-epoch secret cache; stale/future/invalid or missing entry blocks cursor and sends; preserve diagnostic and incomplete history without skipping |
+| CDA-M009 | Outbox and generation durability | Allocate MessageID and predecessor before protection; persist exact bytes, staged state and burned send ratchet before I/O; retry identical ID/bytes/predecessor with fresh HTTP proof; no silent replacement or generation reuse |
 | CDA-M010 | Atomic local integration | Crash/restart witnesses for engine state, cursor, local application effects, dispositions and outbox; local rollback uncertainty fails closed, no duplicate integration |
-| CDA-M011 | Ratchet limits and epoch erasure | Per-lane generation and forward-distance bounds, no skipped-key cache; old/forked secrets erased as soon as safe, no unqualified PCS or backup rollback claim |
+| CDA-M011 | Ratchet limits and epoch erasure | Per-lane generation and sender/receiver forward-distance bounds including burned attempts, no skipped-key cache; old/forked secrets erased as soon as safe, no unqualified PCS or backup rollback claim |
 | CDA-M012 | Closure and loss recovery | Sticky terminal no-send state, ordered retained drain through finalHead, no MLS Remove/rejoin; erase operational secrets on drain/abandonment; successor requires fresh formation |
 | CDA-M013 | Independent engine and native interoperability | Pinned actual RFC 9420/IETF MLS vectors plus two- and four-peer Swift/Kotlin mixed-engine or independently driven interoperability, persistence/fault/race negatives and reviewed evidence |
 
@@ -314,10 +314,29 @@ These candidate Core requirements need real HTTP, intermediary and provider tran
 | CDA-H003 | Fixed private HTTP challenge | All CDA 401 responses carry exactly CDA-Signature realm=cda-v1; fixed realm, no other challenges or fallback; no registry claim |
 | CDA-H004 | Uniform invalid-proof denial | Malformed, partial, unknown-scope, wrong-key or invalid proof yields same generic 401; no distinct unknown-key/tombstone diagnostic; missing proof separate |
 | CDA-H005 | Trusted raw ingress | Raw origin-form target, trusted external authority, no untrusted forwarded identity; reject ambiguous raw target/headers before normalization |
-| CDA-H006 | Canonical route and query grammar | Exact assigned paths/IDs and Fetch after then optional limit; reject percent, dot, duplicate/unknown/reordered query, wrong method and slash aliases without lookup |
+| CDA-H006 | Canonical route and query grammar | Exact assigned paths/IDs, Fetch after then optional limit, Append exactly atHead; reject percent, dot, duplicate/unknown/reordered query, wrong method and slash aliases without lookup |
 | CDA-H007 | Bounded header and body framing | Reject ambiguous duplicate/framing, forbidden credential/conditional/range fields, noncanonical content media and trailer misuse without protected disclosure |
 | CDA-H008 | Admission-time proof freshness | Resample trustworthy time before nonce lookup and atomically admit only eligible proof; replay before quota; expiry/denial spends neither |
 | CDA-H009 | Operation-time freshness and state | Revalidate trusted time/fence/current eligibility before mutation/snapshot; spent nonce/lane conserved on expiry, conflict, closure, role change and rollback |
 | CDA-H010 | Historical formation and Leave proofs | Exact bounded historical scope and immutable response only; no operational authority or silent class change; generic unknown proof after retirement |
 | CDA-H011 | Historical rotation expiry | Only exact matching retained expired replacement proof while active may return 410 after admission; no reactivation and closure denial precedence |
 | CDA-H012 | State/role/proof decision coverage | Complete lifecycle matrix with verified scope, pending/active/closed, role and deadline; real edge/proxy/cache/timing and transaction witnesses required |
+
+## AC-03 conditional append and offline continuity gates
+
+These are candidate obligations. Local policy, storage witnesses and portable probes do not establish actual MLS, native storage, strict public-key validation or deployed Provider qualification.
+
+| ID | Test | Expected result |
+|---|---|---|
+| CDA-C001 | Signed conditional Append | Mandatory canonical atHead signed in target; reject missing/aliased/malformed value; discovery requires conditional-append |
+| CDA-C002 | Atomic predecessor comparison | Current authorized active exact predecessor admits sequence=atHead+1; competing same-slot requests at most one new commit; >2^53 exact arithmetic |
+| CDA-C003 | Conditional Append retry and conflict precedence | Original retained ID/bytes/predecessor returns same receipt after head advances; altered predecessor/bytes conflict; absent stale head 409, ahead 400, expired ID 410 first |
+| CDA-C004 | Conditional transaction conservation | Concurrent conflict/rollback does not consume new-message budget, sequence or Push; admitted proof remains spent; retention/closure/recovery gates prevail |
+| CDA-C005 | Lifetime Circle-local public-key uniqueness | Initial and replacement strictly validated canonical nonidentity prime-order Ed25519 public keys; no duplicate across Members/all states; no MLS/global key index |
+| CDA-C006 | Rotation material continuity | Exact still-pending retry first; used ID or public key conflicts; pending/budget precedence; concurrent claims atomic; immutable material and no early deletion/restore reuse |
+| CDA-M014 | Offline local intent | Local durable intent without MessageID or MLS generation; catch up ordered retained log across epochs before preparing; immutable intent revision |
+| CDA-M015 | Immutable prepared predecessor | Durably bind atHead in HTTP and MLS authenticated_data; exact sequence minus one on receive, exact ID/bytes/predecessor on retry; reject retarget and prior draft AAD |
+| CDA-M016 | Successor-slot reconciliation | Own echo settles attempt; different fully verified peer record at exact successor slot proves nonacceptance under consistent log; no reprepare on generic conflict/timeout, invalid or missing evidence |
+| CDA-M017 | Offline retry and generation safety | Fresh protection only after durable losing-slot evidence, catch-up and still-valid intent; burned generations never reused; enforce sender forward bound and bounded contention scheduling |
+| CDA-M018 | Closure, gaps and contradictory evidence | Stale/future/gap blocks cursor; conflicting receipt blocks even after losing slot; cancellation cannot recall accepted/in-flight record; no auto successor/resend |
+| CDA-M019 | Actual offline native interoperability | Real two/four peer mixed-engine catch-up across epochs, slot races, faulted native outbox/receipt reconciliation, erasure and rollback tests; measure contention and availability |

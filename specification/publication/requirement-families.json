@@ -26,7 +26,8 @@
         "cda-ap-001--13",
         "cda-ap-001--14",
         "cda-ap-001--15",
-        "cda-ap-001--16"
+        "cda-ap-001--16",
+        "cda-kl-001--8"
       ],
       "caseIDs": [
         "CDA-A001",
@@ -71,7 +72,9 @@
         "CDA-H009",
         "CDA-H010",
         "CDA-H011",
-        "CDA-H012"
+        "CDA-H012",
+        "CDA-C005",
+        "CDA-C006"
       ],
       "findings": [
         "AC-F001",
@@ -151,11 +154,16 @@
         "CDA-G020",
         "CDA-G021",
         "CDA-G022",
-        "CDA-G023"
+        "CDA-G023",
+        "CDA-C001",
+        "CDA-C002",
+        "CDA-C003",
+        "CDA-C004"
       ],
       "findings": [
         "AC-F003",
-        "AC-F011"
+        "AC-F011",
+        "AC-F005"
       ]
     },
     {
@@ -322,7 +330,8 @@
       "title": "Client cryptographic profile and local state",
       "anchors": [
         "cda-mls-001",
-        "cda-engine-qualification"
+        "cda-engine-qualification",
+        "cda-mls-001--9"
       ],
       "caseIDs": [
         "CDA-F101",
@@ -344,7 +353,13 @@
         "CDA-M010",
         "CDA-M011",
         "CDA-M012",
-        "CDA-M013"
+        "CDA-M013",
+        "CDA-M014",
+        "CDA-M015",
+        "CDA-M016",
+        "CDA-M017",
+        "CDA-M018",
+        "CDA-M019"
       ],
       "findings": [
         "AC-F005",

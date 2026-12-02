@@ -121,19 +121,19 @@ export async function runProviderProbes({origin,transport,fixture,version,allowW
    if(!a.ok)return;
    await step("missing-auth",async()=>problem(await publicGet(c.path+"/head"),401,"cda.authentication_required"));
    await step("empty-log",async()=>check(same(ok(await call(c.a,"GET","/head"),200),{state:"active",head:"0",retentionFloor:"1",minimumRetentionSeconds:7776000})));
-   const req=s(c.a,"POST","/messages",first.body,first.id);
+   const req=s(c.a,"POST","/messages?atHead=0",first.body,first.id);
    const one=await step("append-receipt",async()=>{const r=ok(await send(req),201);receipt(r,first.id,"1",first.body);first.receipt=r;});
    if(!one.ok)return;
    await step("replay-nonce",async()=>problem(await send(req),401,"cda.nonce_replayed"));
-   await step("append-conflict",async()=>problem(await call(c.a,"POST","/messages",Buffer.from([9]),first.id),409,"cda.message_id_conflict"));
-   const two=await step("second-append",async()=>{const r=ok(await call(c.b,"POST","/messages",second.body,second.id),201);receipt(r,second.id,"2",second.body);second.receipt=r;});
+   await step("append-conflict",async()=>{problem(await call(c.a,"POST","/messages?atHead=0",Buffer.from([9]),first.id),409,"cda.message_id_conflict");problem(await call(c.a,"POST","/messages?atHead=1",first.body,first.id),409,"cda.message_id_conflict");});
+   const two=await step("second-append",async()=>{const contender="m1."+now()+"."+randomID();problem(await call(c.b,"POST","/messages?atHead=0",second.body,contender),409,"cda.head_changed");problem(await call(c.b,"POST","/messages?atHead=2",second.body,contender),400,"cda.invalid_request");const r=ok(await call(c.b,"POST","/messages?atHead=1",second.body,second.id),201);receipt(r,second.id,"2",second.body);second.receipt=r;});
    if(!two.ok)return;
    let initial;
    await step("initial-fetch",async()=>{const p=ok(await call(c.b,"GET","/messages?after=0&limit=100"),200);page(p,[first,second],"0");initial=p;});
    await step("exclusive-fetch",async()=>page(ok(await call(c.a,"GET","/messages?after=1&limit=100"),200),[second],"1"));
    if(initial)await step("repeat-fetch",async()=>check(same(ok(await call(c.b,"GET","/messages?after=0&limit=100"),200),initial)));
    await step("append-retry",async()=>{
-      check(same(ok(await call(c.a,"POST","/messages",first.body,first.id),200),first.receipt));
+      check(same(ok(await call(c.a,"POST","/messages?atHead=0",first.body,first.id),200),first.receipt));
       page(ok(await call(c.b,"GET","/messages?after=0&limit=100"),200),[first,second],"0");
    });
    await step("cursor-ahead",async()=>problem(await call(c.b,"GET","/messages?after=3&limit=100"),400,"cda.cursor_ahead"));
@@ -143,7 +143,7 @@ export async function runProviderProbes({origin,transport,fixture,version,allowW
       leaveConfirmed=true;
    });
    if(l.ok){
-      await step("append-after-leave",async()=>problem(await call(c.b,"POST","/messages",Buffer.from([8]),"m1."+now()+"."+randomID()),410,"cda.circle_closed"));
+      await step("append-after-leave",async()=>problem(await call(c.b,"POST","/messages?atHead=2",Buffer.from([8]),"m1."+now()+"."+randomID()),410,"cda.circle_closed"));
       await step("departed-fetch",async()=>problem(await call(c.a,"GET","/messages?after=0&limit=100"),404,"cda.resource_not_found"));
    }
  }

@@ -1,6 +1,6 @@
 # CDA Error Code Catalogue
 
-**Draft 0.1.0-draft.15 · Stable machine-readable Problem Details codes**
+**Draft 0.1.0-draft.16 · Stable machine-readable Problem Details codes**
 
 All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
 
@@ -18,7 +18,8 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 404 | cda.resource_not_found | Circle or resource is unknown, intentionally undiscoverable, the former Welcome or reserved receipt/cursor path is unassigned in V1, or closed-resource ordinary access has expired | Treat as unavailable; never fall back to provider-assisted bootstrap; a lost Leave response alone does not establish departure |
 | 409 | cda.circle_conflict | CircleID already exists with different provisioning content | Do not overwrite; create/reconcile another CircleID |
 | 409 | cda.roster_commitment_conflict | Member confirmed a different roster commitment | Stop activation and restart formation review |
-| 409 | cda.message_id_conflict | Same sender-scoped MessageID was reused with different bytes | Generate a new MessageID only for a genuinely new message |
+| 409 | cda.message_id_conflict | Same retained sender-scoped MessageID was reused with different bytes or predecessor | Stop and reconcile; never retarget a prepared record |
+| 409 | cda.head_changed | Absent fresh MessageID names a predecessor below the current head; no append | Pull and durably verify exact successor-slot evidence before preparing another attempt; no blind retry with a changed predecessor |
 | 409 | cda.authorization_key_rotation_pending | This Circle membership already has a pending key rotation | Complete or allow the existing rotation to expire |
 | 409 | cda.key_budget_exhausted | Lifetime key-record budget reached; a new registration would exceed it | Keep current key; form new Circle if rotation needed; do not retry indefinitely |
 | 409 | cda.push_subscription_limit | A different active Push subscription already exists for this Member | Update the existing ID or unregister it before creating another |

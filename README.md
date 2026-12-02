@@ -5,7 +5,7 @@
 | Item | Current value |
 |---|---|
 | Specification | CDA |
-| Draft | 0.1.0-draft.15 |
+| Draft | 0.1.0-draft.16 |
 | API namespace | `/v1` |
 | Status | Working Draft; not an approved standard |
 | Reference provider | CircleCloudflare |
@@ -81,3 +81,5 @@ OI-12/13 complete the candidate decisions for all 13 issue topics: fail-closed r
 AC-01 introduces a versioned W3C-style **Independent Specification Draft**, generated from the existing normative Markdown sources, with stable section/requirement-family/test anchors, explicit status, categorized references and a source inventory. It is not a W3C document, IETF Internet-Draft or RFC. See [publication workflow](specification/publication/README.md) and [AC-01 review findings](specification/review/AC-01-architecture-review.md). No public publishing, license change, freeze, merge or deployment is authorized by the build.
 
 AC-02 draft.15 specifies HTTP cache isolation, private CDA-Signature challenge, canonical raw ingress and an ordered authorization/lifecycle matrix in CDA-AP-001. Model tests and scaffold headers are not real authenticated provider, raw proxy or cache qualification.
+
+AC-03 draft.16 proposes a mandatory immutable Append predecessor to prevent honest offline epoch races while keeping the Provider opaque. Local application intent precedes cryptographic submission; no previous-epoch secret cache or automatic uncertain resubmission. Lifetime authorization public keys are unique within each Circle. See CDA-AC03; no deployment or actual engine qualification.

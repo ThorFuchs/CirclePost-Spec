@@ -44,6 +44,11 @@ export function rawRoute(method,target){
    if(!match||match[0]!==query)return invalid();
    const limit=match[2]===undefined?100n:BigInt(match[2]);return {kind:"route",operation,params,after:match[1],limit:Number(limit>100n?100n:limit)};
   }
+  if(operation==="append"){
+   const match=/^atHead=(0|[1-9][0-9]*)$/.exec(query??"");
+   if(!match||match[0]!==query)return invalid();
+   return {kind:"route",operation,params,atHead:match[1]};
+  }
   if(query!==undefined)return invalid();
   return {kind:"route",operation,params};
  }

@@ -1,7 +1,7 @@
 # CDA-KL-001 — Authorization Key Lifecycle
 
 **Status:** Normative CDA V1 profile  
-**Version:** 1.1-draft.1  
+**Version:** 1.1-draft.2  
 **Applies to:** Circle-scoped Ed25519 HTTP authorization keys
 
 ## 1. Key states
@@ -46,7 +46,7 @@ The Provider MUST verify that:
 - the request signature resolves to the current active key for the path Member;
 - the CDA-Member-ID header matches the memberID path parameter;
 - the new keyID has never been used in this membership;
-- the new public key is correctly encoded and exactly 32 octets;
+- the new public key is correctly encoded and exactly 32 octets, is a qualified strictly validated Ed25519 public key, and is distinct from every authorization public key already recorded in this Circle (all Members and all key states), except the exact pending retry below;
 - no other pending rotation exists for this Member;
 - a genuinely new key registration does not exceed the lifetime 64-key-record budget (including initial key, retired, expired, revoked and pending keys) defined by CDA-RL-001. An exact retained pending-registration retry does not allocate another key.
 
@@ -55,9 +55,10 @@ On success, the Provider creates the new key in pending state and a pending rota
 The old key remains active and continues to authorize ordinary operations. The pending new key MUST NOT authorize any operation other than its matching confirmation endpoint.
 
 The registration operation MUST be idempotent:
-- the same newKeyID and byte-identical public key return the original pending rotation and expiry;
-- the same newKeyID with different public-key bytes returns 409 cda.authorization_key_rotation_conflict;
-- a different newKeyID while another rotation is pending returns 409 cda.authorization_key_rotation_pending.
+- after current authorization, active-state/deadline recheck and proof admission, classify an exact still-pending same Member/newKeyID/public key retry first: return original pending result/expiry, no new key slot;
+- otherwise an already used keyID in this membership OR already recorded public key in this Circle (regardless of state or Member) returns 409 cda.authorization_key_rotation_conflict, with no identity or historical-key disclosure;
+- then a different fresh ID/key while another rotation is pending returns 409 cda.authorization_key_rotation_pending;
+- then enforce lifetime budget; if permitted, atomically insert the new immutable record and rotation. Concurrent duplicate public-key claims across Members: at most one registration commits. An expired/confirmed/cancelled registration is not a pending retry. No reset of deadline or budget.
 
 ### 3.2 Phase 2 — prove possession of replacement key
 
@@ -122,4 +123,10 @@ The Provider MUST enforce:
 - CDA-AP-001 — HTTP Authentication Profile.
 - RFC 9421 — HTTP Message Signatures.
 - RFC 8032 — Edwards-Curve Digital Signature Algorithm (EdDSA).
+
+## 8. Lifetime authorization public-key continuity (AC-03 candidate)
+
+Every authorization public key in a Circle, including formation and replacement keys, MUST be a strictly validated canonical Ed25519 public key (canonical point encoding, valid nonidentity prime-order point), distinct from every other authorization key record in that Circle, including across Members and pending, retired, expired and revoked records. This is a Circle-local invariant, not a global lookup or identity index. Actual point validation MUST use a qualified cryptographic library; length and encoding checks, SQL uniqueness and a synthetic validation fact do not establish point validity. Clients MUST generate fresh independent key material and MUST NOT reuse known MLS signing or other Circle keys. The Provider does not inspect MLS keys.
+
+After applicable proof and active-state checks, an exact still-pending same Member/newKeyID/public key registration retry returns its original result, without consuming another key slot or renewing expiry. All genuinely new registrations require a never-used keyID within that Member and a public key never recorded in the Circle. Reused keyID or public key returns 409 cda.authorization_key_rotation_conflict, before checking a different pending rotation and the lifetime key budget. Invalid public-key encoding or invalid public point in a rotation request returns 422 cda.semantic_error after applicable proof checks. Strict point validation remains an actual crypto-library qualification gate. Atomically claim the immutable identity and key material across competing Member registrations. Historical records remain until permitted Circle retirement; no early deletion, material change, reactivation or restore rollback. This does not secure an already compromised active signing key. Require native key custody, real point-validation negative vectors, transactional race and nonrollback recovery evidence before qualification.
 

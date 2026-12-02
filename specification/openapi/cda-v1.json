@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.15",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed logical resource profile and configured namespace reservations. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. Existing append and leave receipts unchanged. AC-01 aligns existing canonical encoding and media-type contracts; unresolved review findings are recorded separately. No new operation or schema. AC-02 defines raw ingress, no-store, private challenge and ordered eligibility/admission; no new operation/schema."
+    "version": "0.1.0-draft.16",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed logical resource profile and configured namespace reservations. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. Existing append and leave receipts unchanged. AC-01 aligns existing canonical encoding and media-type contracts; unresolved review findings are recorded separately. No new operation or schema. AC-02 defines raw ingress, no-store, private challenge and ordered eligibility/admission; no new operation/schema. AC-03 introduces mandatory conditional Append, authenticated predecessor and Circle-local key continuity before first V1 release."
   },
   "servers": [
     {
@@ -465,6 +465,16 @@
               "const": "no-store, no-cache"
             },
             "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          },
+          {
+            "name": "atHead",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            },
+            "description": "Immutable canonical decimal predecessor; exact original value on every retry. Signed via @target-uri. New Append requires atHead=current head in its durable transaction."
           }
         ],
         "requestBody": {
@@ -481,7 +491,7 @@
         },
         "responses": {
           "200": {
-            "description": "Identical idempotent retry while active and retained; original receipt",
+            "description": "Identical idempotent retry with original atHead while active and retained; original receipt even after head advances",
             "content": {
               "application/json": {
                 "schema": {
@@ -500,7 +510,7 @@
             }
           },
           "201": {
-            "description": "Message durably appended",
+            "description": "Message durably appended at sequence=atHead+1",
             "content": {
               "application/json": {
                 "schema": {
@@ -547,7 +557,23 @@
             "$ref": "#/components/responses/NotFound"
           },
           "409": {
-            "$ref": "#/components/responses/Conflict"
+            "description": "cda.head_changed (absent fresh ID, stale predecessor) or cda.message_id_conflict (retained ID with different bytes or predecessor); no head disclosure or new append",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
           },
           "410": {
             "description": "cda.circle_closed or cda.message_id_expired (absent retained entry and first-admission window elapsed)",
@@ -597,7 +623,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Active Circle only, including identical idempotent retry. Closure wins over idempotency; an authenticated remaining reader receives 410. Fixed logical retention; no expired MessageID may be re-admitted. Exact retained retries never refresh storedAt. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 atomic daily/retained quota; exact retained retries do not charge new-message budgets. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+        "description": "Active Circle only, including identical idempotent retry. Closure wins over idempotency; an authenticated remaining reader receives 410. Fixed logical retention; no expired MessageID may be re-admitted. Exact retained retries never refresh storedAt. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 atomic daily/retained quota; exact retained retries do not charge new-message budgets. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply. AC-03: mandatory predecessor CAS after retained retry and freshness classification, before quota. atHead ahead is 400; stale is 409 head_changed. Exact bytes/ID/predecessor never retargeted."
       },
       "get": {
         "operationId": "fetchMessages",
@@ -1958,6 +1984,9 @@
                   }
                 }
               ]
+            },
+            "contains": {
+              "const": "conditional-append"
             }
           },
           "supportedOptionalFeatures": {
@@ -2569,7 +2598,7 @@
             "minLength": 43,
             "maxLength": 43,
             "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
-            "description": "Raw 32-octet Ed25519 public key encoded as canonical unpadded base64url."
+            "description": "Raw 32-octet Ed25519 public key encoded as canonical unpadded base64url. Strictly validated canonical Ed25519 public key, unique across all Circle lifetime authorization key records; exact pending retry excepted."
           }
         },
         "additionalProperties": false
