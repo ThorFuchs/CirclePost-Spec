@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "protocolVersion": "0.1.0-draft.11",
-  "harnessVersion": "0.1.0",
+  "protocolVersion": "0.1.0-draft.12",
+  "harnessVersion": "0.1.1",
   "catalogue": "protocol/PROVIDER-CONFORMANCE.md",
   "retiredIDs": [
     "CDA-W001",
@@ -95,6 +95,11 @@
       "id": "harness-selftest",
       "runtime": "node",
       "path": "scripts/validate-conformance.mjs"
+    },
+    {
+      "id": "mls-policy",
+      "runtime": "node",
+      "path": "scripts/validate-mls-policy.mjs"
     }
   ],
   "cases": [
@@ -1748,6 +1753,136 @@
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-M001",
+      "title": "Version, suite and encoding",
+      "expected": "MLS 1.0 / suite 0x0001 only; exact one TLS-serialized MLSMessage; reject unsupported version/suite and trailing bytes",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M002",
+      "title": "Credential and signing-key continuity",
+      "expected": "QR-pinned BasicCredential raw MemberID, distinct CDA/MLS signing keys, unchanged member identity and signature key across every accepted epoch",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M003",
+      "title": "KeyPackage lifecycle",
+      "expected": "Fresh attempt-local single-use key material, bounded lifetime, actual RFC validation, no reuse after abort/crash; common Welcome with embedded tree",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M004",
+      "title": "Authenticated transport binding",
+      "expected": "Verify MLS sender and exact authenticated_data binding to pinned origin, CircleID, MemberID and MessageID; reject relabel, substitution or unverified sender metadata",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M005",
+      "title": "Private log message framing",
+      "expected": "One PrivateMessage, application or allowed Commit only, exact bytes and 65536-byte ceiling; full engine validation, no public handshake or bootstrap artifacts",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M006",
+      "title": "Self-update only",
+      "expected": "Post-formation empty-proposal Commit with populated UpdatePath and unchanged roster/signature keys/context extensions; no Add/Remove/PSK/reinit/external join or standalone proposals",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M007",
+      "title": "Competing epoch changes",
+      "expected": "First fully verified admissible Commit in common log order wins; own staged Commit merges only on exact echo, loser discarded, no branch merge or rollback reuse",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M008",
+      "title": "Stale, future and missing log entries",
+      "expected": "No old-epoch secret cache; durable explicit unverified stale rejection and incomplete-history status; future/invalid current or missing sequence blocks cursor and sends",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M009",
+      "title": "Outbox and generation durability",
+      "expected": "Allocate MessageID before protection; persist exact bytes, staged state and burned send ratchet before I/O; retry identical bytes with fresh HTTP proof; no silent replacement or generation reuse",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M010",
+      "title": "Atomic local integration",
+      "expected": "Crash/restart witnesses for engine state, cursor, local application effects, dispositions and outbox; local rollback uncertainty fails closed, no duplicate integration",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M011",
+      "title": "Ratchet limits and epoch erasure",
+      "expected": "Per-lane generation and forward-distance bounds, no skipped-key cache; old/forked secrets erased as soon as safe, no unqualified PCS or backup rollback claim",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M012",
+      "title": "Closure and loss recovery",
+      "expected": "Sticky terminal no-send state, ordered retained drain through finalHead, no MLS Remove/rejoin; erase operational secrets on drain/abandonment; successor requires fresh formation",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M013",
+      "title": "Independent engine and native interoperability",
+      "expected": "Pinned actual RFC 9420/IETF MLS vectors plus two- and four-peer Swift/Kotlin mixed-engine or independently driven interoperability, persistence/fault/race negatives and reviewed evidence",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
     }
   ]
 }

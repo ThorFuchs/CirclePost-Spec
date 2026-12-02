@@ -1,6 +1,6 @@
 {
   "protocol": "CDA",
-  "version": "0.1.0-draft.11",
+  "version": "0.1.0-draft.12",
   "limits": {
     "maxMembers": 4,
     "maxMessageBytes": 65536,

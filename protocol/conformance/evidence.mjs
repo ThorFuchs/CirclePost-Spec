@@ -18,29 +18,29 @@ export function parseCatalogue(text){
 export function validateManifest(m,catalogue){
  assert.equal(m.schemaVersion,1);
  assert.match(m.protocolVersion,/^0\.1\.0-draft\.\d+$/);
- assert.equal(m.harnessVersion,"0.1.0");
+ assert.equal(m.harnessVersion,"0.1.1");
  assert.equal(m.catalogue,"protocol/PROVIDER-CONFORMANCE.md");
  const rows=parseCatalogue(catalogue);
- assert.equal(rows.length,157);
+ assert.equal(rows.length,170);
  assert.deepEqual(m.cases.map(({id,title,expected})=>({id,title,expected})),rows);
  assert.equal(new Set(m.cases.map(x=>x.id)).size,rows.length);
  assert.deepEqual(m.retiredIDs,["CDA-W001","CDA-W002","CDA-W003","CDA-W004","CDA-W005"]);
  assert(!m.cases.some(x=>m.retiredIDs.includes(x.id)));
  const ids=m.designSuites.map(x=>x.id);
- assert.equal(ids.length,17);assert.equal(new Set(ids).size,17);
+ assert.equal(ids.length,18);assert.equal(new Set(ids).size,18);
  for(const x of m.designSuites){
    assert(["node","python3"].includes(x.runtime));
    assert.match(x.path,/^scripts\/validate-[a-z0-9-]+\.(mjs|py)$/);
    assert.equal(x.runtime==="node",x.path.endsWith(".mjs"));
  }
  for(const x of m.cases){
-   const expected=x.id.startsWith("CDA-F1")?"client-mls":/^CDA-[PT]/.test(x.id)?"push":"core";
+   const expected=x.id.startsWith("CDA-F1")||x.id.startsWith("CDA-M")?"client-mls":/^CDA-[PT]/.test(x.id)?"push":"core";
    assert.equal(x.suite,expected);
    assert(["provider-http","instrumented-provider","independent-review","native-integration","client-integration"].includes(x.evidenceRequired));
    assert(Array.isArray(x.relatedDesignSuites));assert(x.relatedDesignSuites.every(id=>ids.includes(id)));
    if(x.automatedProbe){assert.equal(x.suite,"core");assert.equal(x.evidenceRequired,"provider-http");assert(PROBES.includes(x.automatedProbe));assert(!["discovery","cleanup","welcome-negative"].includes(x.automatedProbe));}
  }
- assert.deepEqual(Object.fromEntries(GROUPS.map(g=>[g,m.cases.filter(c=>c.suite===g).length])),{core:116,push:34,"client-mls":7});
+ assert.deepEqual(Object.fromEntries(GROUPS.map(g=>[g,m.cases.filter(c=>c.suite===g).length])),{core:116,push:34,"client-mls":20});
 }
 export function notRun(id,reason){return {id,status:"NOT_RUN",reason};}
 export function summarize(rows){
@@ -51,7 +51,7 @@ export function summarize(rows){
 export function caseResults(manifest,mode,probes){
  const lookup=new Map(probes.map(p=>[p.id,p]));
  return manifest.cases.map(c=>{
-   if(mode==="design")return {...notRun(c.id,"design evidence is not Provider case execution"),suite:c.suite};
+   if(mode==="design")return {...notRun(c.id,"design evidence is not normative provider/client case execution"),suite:c.suite};
    if(c.id==="CDA-G001"&&lookup.get("discovery")?.status==="FAIL")return {id:c.id,suite:c.suite,status:"FAIL",reason:"public capability discovery failed",probe:"discovery"};
    const p=c.automatedProbe?lookup.get(c.automatedProbe):undefined;
    if(p&&p.status!=="NOT_RUN")return {id:c.id,suite:c.suite,status:p.status,reason:p.status==="PASS"?"implemented HTTP assertions passed":"implemented HTTP assertions failed",probe:p.id};

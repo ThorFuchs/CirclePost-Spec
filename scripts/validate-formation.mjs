@@ -24,7 +24,7 @@ function route(i,offers){
   assert.notEqual(i.circleID,i.formationID);
   assert(i.providerOrigin.startsWith("https://")&&new URL(i.providerOrigin).origin===i.providerOrigin);
   assert(Number.isSafeInteger(i.issuedAt)&&Number.isSafeInteger(i.expiresAt)&&i.expiresAt-i.issuedAt===86400);
-  assert.equal(i.mlsVersion,1);assert(Number.isInteger(i.cipherSuite)&&i.cipherSuite>0&&i.cipherSuite<=65535);
+  assert.equal(i.mlsVersion,1);assert.equal(i.cipherSuite,1); // CDA-MLS-001 candidate, no suite negotiation
   const I=hash("CDA/1/invitation",i);assert(offers.length>=2);
   for(const o of offers){
     fields(o,["type","invitationCommitment","memberID","authorizationKey","mlsCredentialDigest","mlsSignatureKeyDigest","keyPackageDigest"]);

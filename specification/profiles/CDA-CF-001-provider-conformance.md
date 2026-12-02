@@ -1,14 +1,14 @@
 # CDA-CF-001 — Provider Conformance and Evidence
 
 **Status:** Normative candidate, OI-09 review pending  
-**Version:** 1.0-draft.1  
+**Version:** 1.0-draft.2  
 **Date:** 2026-12-02
 
 ## 1. Inventory and scope
 
-The catalogue in protocol/PROVIDER-CONFORMANCE.md is preserved in protocol/conformance/manifest.json, with stable case IDs, exact titles and expected outcomes. The manifest contains 157 active cases: 116 Core, 34 optional Push, and 7 explicitly separate client/MLS formation gates. CDA-W001 through W005 are retired and cannot be reused. Every run MUST account for every active case exactly once. Scope and evidence requirements are conservative: where a Core or Push catalogue case includes client or operational behavior, that aspect needs independent evidence as well; the seven explicitly native MLS cases are separately tracked. Evidence classifications in the manifest indicate the principal required evidence, not permission to omit other aspects of the expected result.
+The catalogue in protocol/PROVIDER-CONFORMANCE.md is preserved in protocol/conformance/manifest.json, with stable case IDs, exact titles and expected outcomes. The manifest contains 170 active cases: 116 Core, 34 optional Push, and 20 explicitly separate client/MLS gates (7 formation, 13 ordered MLS integration). CDA-W001 through W005 are retired and cannot be reused. Every run MUST account for every active case exactly once. Scope and evidence requirements are conservative: where a Core or Push catalogue case includes client or operational behavior, that aspect needs independent evidence as well; the twenty explicitly native MLS cases are separately tracked. Evidence classifications in the manifest indicate the principal required evidence, not permission to omit other aspects of the expected result.
 
-The 16 existing design commands and one harness self-test form a separate executable inventory. Their results are design evidence only. Related suite pointers are not case coverage assertions. Running a fixture, pure policy, local scaffold, or independent SQLite model MUST NOT turn a normative Provider case into PASS.
+The 16 pre-OI-09 design commands, one harness self-test and one MLS policy design witness form a separate executable inventory. Their results are design evidence only. Related suite pointers are not case coverage assertions. Running a fixture, pure policy, local scaffold, or independent SQLite model MUST NOT turn a normative Provider or client/MLS case into PASS.
 
 ## 2. Evidence layers
 

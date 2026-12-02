@@ -1,7 +1,7 @@
 # CDA-FP-001 — Circle Formation and Roster Binding
 
 **Status:** Normative candidate for CDA V1; OI-02 review pending.
-**Version:** 1.0-draft.4
+**Version:** 1.0-draft.5
 **Date:** 2026-11-30
 
 This profile defines the initial fixed-roster Circle formation ceremony and its binding to CDA provisioning and activation. It does not replace RFC 9420, select a production MLS engine, or qualify a native QR implementation. The Provider remains an opaque Delivery Service, not an Authentication Service for human identity or an MLS endpoint.
@@ -36,7 +36,7 @@ Invitation fields:
 - formationProfile: cda-formation-v1
 - circleID, formationID, providerOrigin, creatorMemberID
 - issuedAt and expiresAt: integer UTC Unix seconds, expiresAt = issuedAt + 86400, within JSON safe integer range; future-issued tolerance at most 60 seconds; expiry strict.
-- mlsVersion: 1 (MLS 1.0); cipherSuite: a single numeric RFC 9420 CipherSuite value, selected before offers from the separately qualified Circle MLS profile. No automatic downgrade or negotiation after scanning. OI-10 still gates the selected suite/engine.
+- mlsVersion: 1 (MLS 1.0); cipherSuite: 1 (0x0001), exactly, under CDA-MLS-001 / circle-mls-v1. The existing cda-formation-v1 identifier binds this candidate profile; no extra negotiation field, alternate suite, downgrade or fallback. Reject any other value even if all offers would support it. Engine and native qualification remain open.
 
 I = H("CDA/1/invitation", invitation).
 
@@ -58,9 +58,9 @@ Every client constructs identical descriptor D with exactly the following fields
 
 R0 = H("CDA/1/routing-roster", D).
 
-The creator initializes an MLS group at epoch 0 with group_id equal to the raw 16 CircleID octets. It adds all other verified members in one Commit (no external joins, PSK, preexisting groups or other membership operations). All peers MUST reach epoch 1, using the invitation's version and suite. The creator supplies the same exact MLSMessage Welcome bytes to every joining Member, including the ratchet_tree extension in GroupInfo. Each joining client validates its Welcome and tree using RFC 9420 and verifies the exact set of nonblank leaves against its locally pinned offers: the identity and signature key of every leaf, including its own and the creator's, must match. The creator performs the same roster check on its resulting state. The creator's sole initial leaf and resulting leaf MUST preserve its pinned credential and signature key.
+The creator initializes an MLS group at epoch 0 with group_id equal to the raw 16 CircleID octets. It adds all other verified members in one Commit with all Add proposals by value and a populated UpdatePath (CDA-MLS-001; no external joins, PSK, preexisting groups or other membership operations). All peers MUST reach epoch 1, using the invitation's version and suite. The creator supplies the same exact MLSMessage Welcome bytes to every joining Member, including the ratchet_tree extension in GroupInfo. Each joining client validates its Welcome and tree using RFC 9420 and verifies the exact set of nonblank leaves against its locally pinned offers: the identity and signature key of every leaf, including its own and the creator's, must match. The creator performs the same roster check on its resulting state. The creator's sole initial leaf and resulting leaf MUST preserve its pinned credential and signature key.
 
-The exact KeyPackage and Welcome objects MUST be consumed/validated by the MLS engine; a matching digest alone is insufficient. Require single-use KeyPackage private state; if the attempt aborts, discard it and the unfinished group. The chosen MLS engine MUST expose enough verified state to perform all these checks (OI-10/MLS-00 qualification gate).
+The exact KeyPackage and Welcome objects MUST be consumed/validated by the MLS engine; a matching digest alone is insufficient. Require single-use KeyPackage private state; if the attempt aborts, discard it and the unfinished group. The chosen MLS engine MUST expose enough verified state to perform all these checks (CDA-MLS-001 engine admission and native qualification gates).
 
 Each client independently constructs local transcript T with exactly:
 - invitation (the exact verified object);

@@ -5,7 +5,7 @@
 | Item | Current value |
 |---|---|
 | Specification | CDA |
-| Draft | 0.1.0-draft.11 |
+| Draft | 0.1.0-draft.12 |
 | API namespace | `/v1` |
 | Status | Working Draft; not an approved standard |
 | Reference provider | CircleCloudflare |
@@ -35,6 +35,9 @@ CDA defines a minimal server-side delivery contract for small, explicitly formed
 - [CDA-D08 Push modes decision](specification/decisions/CDA-D08-push-modes.md)
 - [CDA-CF-001 Provider Conformance](specification/profiles/CDA-CF-001-provider-conformance.md)
 - [CDA-D09 Conformance decision](specification/decisions/CDA-D09-provider-conformance.md)
+- [CDA-MLS-001 Circle MLS Profile](specification/profiles/CDA-MLS-001-circle-mls-profile.md)
+- [CDA-D10 MLS profile decision](specification/decisions/CDA-D10-circle-mls-profile.md)
+- [Client MLS engine admission and qualification](protocol/MLS-ENGINE-QUALIFICATION.md)
 - [Conformance runner and manifest](protocol/conformance/README.md)
 - [CDA-01A authentication design study](specification/design-notes/CDA-01A-http-authentication.md)
 - [OpenAPI 3.1 document](specification/openapi/cda-v1.json)
@@ -64,3 +67,5 @@ The existing Apache-2.0 LICENSE is retained. Third-party dependencies and crypto
 CDA-D07 / CDA-PT-001 proposes protected native tokens, isolated adapters and generation-safe Push operations (OI-07 review pending). CDA-D08 / CDA-PM-001 proposes two optional modes and exact APNs/FCM mappings (OI-08 review pending). Push is not implemented or advertised by the scaffold.
 
 OI-09 adds a unified evidence runner; `npm run conformance:design -- --out /tmp/cda-design.json` executes the design suites. No design report is a provider conformance certificate. The optional portable HTTP sandbox probes require explicit authorization; see the runner documentation.
+
+OI-10 proposes the client-only circle-mls-v1 profile. The Provider remains opaque and fail-closed. No MLS engine, Swift/Kotlin bridge or native device test is qualified by this draft.

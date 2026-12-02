@@ -44,3 +44,7 @@ Run npm run validate:push-modes. The four APNs/FCM payload fixtures cover the tw
 ## Unified conformance (OI-09)
 
 See [conformance/README.md](conformance/README.md), the [machine-readable manifest](conformance/manifest.json) and CDA-CF-001. The design runner executes the previous Node and SQLite tests unchanged in meaning, plus harness self-tests, and emits structured results without marking normative Provider cases PASS. Portable HTTP probes are separately invoked for a named, explicitly authorized isolated endpoint.
+
+## Circle MLS profile candidate (OI-10)
+
+Run `npm run validate:mls-policy` for the synthetic client policy witness. The fixture binds exact authenticated_data bytes, candidate limits, and ordered state decisions; it does not create, decrypt or verify an MLSMessage. See CDA-MLS-001 and [MLS-ENGINE-QUALIFICATION.md](MLS-ENGINE-QUALIFICATION.md). Actual native client gates remain NOT_RUN.

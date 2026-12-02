@@ -37,7 +37,7 @@ async function provenance(manifestBytes){
  const tracked=git(["ls-files","-z"]).split("\0").filter(Boolean);
  const paths=(await readdir(resolve(root,"protocol/fixtures"))).filter(x=>x.endsWith(".json")).map(x=>"protocol/fixtures/"+x).sort();
  const inventory=async paths=>Promise.all(paths.map(async path=>({path,sha256:sha(await file(path))})));
- const sources=tracked.filter(p=>/^(scripts\/|protocol\/conformance\/|specification\/|providers\/cloudflare\/|\.github\/workflows\/)/.test(p)||["package.json","protocol/PROVIDER-CONFORMANCE.md","protocol/ERROR-CODES.md"].includes(p)).sort();
+ const sources=tracked.filter(p=>/^(scripts\/|protocol\/conformance\/|specification\/|providers\/cloudflare\/|\.github\/workflows\/)/.test(p)||["package.json","protocol/PROVIDER-CONFORMANCE.md","protocol/ERROR-CODES.md","protocol/MLS-ENGINE-QUALIFICATION.md"].includes(p)).sort();
  const py=spawnSync("python3",["--version"],{encoding:"utf8",timeout:10000});
  return {gitCommit:commit,gitTree:tree,dirty,manifestSHA256:sha(manifestBytes),fixtures:await inventory(paths),sources:await inventory(sources),runtime:{node:process.version,python:py.status===0?(py.stdout||py.stderr).trim():"unavailable",platform:process.platform,arch:process.arch}};
 }

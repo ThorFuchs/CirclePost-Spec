@@ -1,14 +1,14 @@
 # CDA-CL-001 — Circle Leave and Terminal Closure
 
 **Status:** Normative candidate for CDA V1; OI-04 review pending.  
-**Version:** 1.0-draft.2  
+**Version:** 1.0-draft.3  
 **Date:** 2026-11-30
 
 The owner-approved fixed-roster principle is that one Member's self-Leave ends active communication for everyone. This profile specifies the transport and authorization consequences. It does not change MLS cryptography or application-domain permissions. BCP 14 terms apply.
 
 ## 1. State and invariants
 
-A Circle progresses from pending to active or terminal formation abort/expiry, and from active to terminal closed/activated through the first Leave. No closed Circle can reopen, add a Member, change the original roster/formation commitment, or reuse its ID. Ordinary closure preserves formationOutcome=activated and distinct formation confirmations. The immutable closure facts are closedAt (server UTC Unix seconds) and finalHead (current exact decimal-string head at first closure, including 0). All subsequent retention and self-departure operations preserve them. The current head equals finalHead forever. No new sequence or MLS Remove Commit is created by Leave. A changed roster or renewed communication requires a new CircleID, fresh keys and new MLS group via CDA-FP-001. No automatic history migration. Ordinary closure is distinct from pending formation abort/expiry.
+A Circle progresses from pending to active or terminal formation abort/expiry, and from active to terminal closed/activated through the first Leave. No closed Circle can reopen, add a Member, change the original roster/formation commitment, or reuse its ID. Ordinary closure preserves formationOutcome=activated and distinct formation confirmations. The immutable closure facts are closedAt (server UTC Unix seconds) and finalHead (current exact decimal-string head at first closure, including 0). All subsequent retention and self-departure operations preserve them. The current head equals finalHead forever. No new sequence or MLS Remove Commit is created by Leave. CDA-MLS-001 forbids further local MLS sends after verified closure and permits remaining readers only ordered processing of already accepted retained entries through finalHead. Erase live group secrets after completed drain or explicit local abandonment; local application history remains individually owned. A departure receipt is not cryptographic eviction. A changed roster or renewed communication requires a new CircleID, fresh keys and new MLS group via CDA-FP-001. No automatic history migration. Ordinary closure is distinct from pending formation abort/expiry.
 
 ## 2. Wire contract
 

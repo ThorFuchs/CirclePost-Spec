@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.11**
+**Draft 0.1.0-draft.12**
 
 ## 1. Assets
 
@@ -141,3 +141,7 @@ Visible generic-alert reveals only that some Circle activity may exist and uses 
 ## 15. OI-09 qualification evidence
 
 A green design CI does not establish a deployed Provider's security. A forged, stale or partial report, a permissive mock, unchecked advertised feature, omitted mandatory case or reused fixture credential can produce misleading evidence. Keep model/synthetic/provider/client evidence distinct. The runner binds the catalogue, harness source and fixtures, retains explicit missing cases, refuses automatic certification, and performs only bounded explicit sandbox probes with fresh synthetic identities and no redirects. Live diagnostics contain no request/response body, private key, signature or token. An independently reviewed build/configuration binding, underlying evidence and actual provider/device/restore execution are required. No test hooks in public production endpoints.
+
+## 16. OI-10 Circle MLS client profile
+
+The provider is not a trusted source of MLS sender identity or local group state. Verify authenticated MLS sender, pinned roster and exact transport binding in MLS authenticated_data. This field and MLS framing headers are visible; no content or global identity is added. A conforming common order resolves competing Commits; a malicious equivocating provider can fork or withhold and cannot be made consistent by a local policy. Strict current-epoch processing explicitly records stale items as unverified, not delivered; a gap or unresolved current-epoch validation failure blocks progress. A malicious participant can deny service. Do not retain previous/forked secrets beyond safe transition, reuse burned generations, restore old live state or claim compromise recovery after signing-key exposure. Local plaintext history remains separate from operational secrets. No automatic rejoin or MLS removal on transport closure. Real engine, device, persistence and independent security evidence are mandatory.

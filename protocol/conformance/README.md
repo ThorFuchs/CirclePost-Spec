@@ -8,7 +8,7 @@ This is the OI-09 review candidate, not an official certification program. Use a
 npm run conformance:design -- --out /tmp/cda-design.json
 ```
 
-Executes all 16 previous validators (11 Node, five SQLite/Python) plus the harness self-test. Exit 0 means the design commands passed; it never means a Provider is conformant. The report inventories 157 normative cases, all NOT_RUN in design mode. The local real Worker must fail the public discovery self-test; a synthetic test double exercises runner branches only. The output path must not already exist. The design report captures bounded synthetic command output and hashes, including warnings; no live request body is logged.
+Executes all 16 previous validators (11 Node, five SQLite/Python), the harness self-test and the MLS policy design witness (18 total). Exit 0 means the design commands passed; it never means a Provider is conformant. The report inventories 170 normative cases, all NOT_RUN in design mode. The local real Worker must fail the public discovery self-test; a synthetic test double exercises runner branches only. The output path must not already exist. The design report captures bounded synthetic command output and hashes, including warnings; no live request body is logged.
 
 ## Portable provider probes
 
@@ -24,4 +24,6 @@ Provider mode exit 1 = an observed probe failed; exit 2 = no observed failure, b
 
 ## Evidence custody
 
-Preserve the report with its exact harness Git commit/tree, dirty status, manifest hash, fixture/source inventories, tool versions, timestamps, build/configuration binding and independent reviewer evidence. No unverified external PASS ingestion. A dirty checkout or unverifiable target binding is not release evidence. CI uploads the design report as a workflow artifact. All 157 catalogue IDs are checked against the manifest; retired W001–W005 are never reused. Full actual provider certification remains open until all applicable gates pass and are independently reviewed.
+Preserve the report with its exact harness Git commit/tree, dirty status, manifest hash, fixture/source inventories, tool versions, timestamps, build/configuration binding and independent reviewer evidence. No unverified external PASS ingestion. A dirty checkout or unverifiable target binding is not release evidence. CI uploads the design report as a workflow artifact. All 170 catalogue IDs are checked against the manifest; retired W001–W005 are never reused. Full actual provider certification remains open until all applicable gates pass and are independently reviewed.
+
+The 13 OI-10 CDA-M001–M013 cases are separate client/MLS integration gates, never promoted by the model. The report inventories 20 client/MLS cases in all. See CDA-MLS-001 and the native engine qualification plan; no engine is selected or executed here.

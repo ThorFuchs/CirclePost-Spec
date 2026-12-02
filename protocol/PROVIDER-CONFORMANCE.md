@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.11**
+**Draft 0.1.0-draft.12**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -255,3 +255,25 @@ Client/MLS gates (NOT_RUN until real native and MLS qualification):
 | CDA-F107 | Native interop | Swift/Kotlin physical formation and genuine MLS state equality in circles of two and four peers |
 
 The formation fixture validates canonical hashing and genuine HTTP signatures with synthetic MLS inputs, not these native/MLS or deployed-provider gates.
+
+## OI-10 client MLS integration gates (CDA-MLS-001)
+
+These are client/MLS integration requirements, not additional Provider HTTP behavior. All remain NOT_RUN until actual engine/native evidence exists.
+
+| ID | Test | Expected result |
+|---|---|---|
+| CDA-M001 | Version, suite and encoding | MLS 1.0 / suite 0x0001 only; exact one TLS-serialized MLSMessage; reject unsupported version/suite and trailing bytes |
+| CDA-M002 | Credential and signing-key continuity | QR-pinned BasicCredential raw MemberID, distinct CDA/MLS signing keys, unchanged member identity and signature key across every accepted epoch |
+| CDA-M003 | KeyPackage lifecycle | Fresh attempt-local single-use key material, bounded lifetime, actual RFC validation, no reuse after abort/crash; common Welcome with embedded tree |
+| CDA-M004 | Authenticated transport binding | Verify MLS sender and exact authenticated_data binding to pinned origin, CircleID, MemberID and MessageID; reject relabel, substitution or unverified sender metadata |
+| CDA-M005 | Private log message framing | One PrivateMessage, application or allowed Commit only, exact bytes and 65536-byte ceiling; full engine validation, no public handshake or bootstrap artifacts |
+| CDA-M006 | Self-update only | Post-formation empty-proposal Commit with populated UpdatePath and unchanged roster/signature keys/context extensions; no Add/Remove/PSK/reinit/external join or standalone proposals |
+| CDA-M007 | Competing epoch changes | First fully verified admissible Commit in common log order wins; own staged Commit merges only on exact echo, loser discarded, no branch merge or rollback reuse |
+| CDA-M008 | Stale, future and missing log entries | No old-epoch secret cache; durable explicit unverified stale rejection and incomplete-history status; future/invalid current or missing sequence blocks cursor and sends |
+| CDA-M009 | Outbox and generation durability | Allocate MessageID before protection; persist exact bytes, staged state and burned send ratchet before I/O; retry identical bytes with fresh HTTP proof; no silent replacement or generation reuse |
+| CDA-M010 | Atomic local integration | Crash/restart witnesses for engine state, cursor, local application effects, dispositions and outbox; local rollback uncertainty fails closed, no duplicate integration |
+| CDA-M011 | Ratchet limits and epoch erasure | Per-lane generation and forward-distance bounds, no skipped-key cache; old/forked secrets erased as soon as safe, no unqualified PCS or backup rollback claim |
+| CDA-M012 | Closure and loss recovery | Sticky terminal no-send state, ordered retained drain through finalHead, no MLS Remove/rejoin; erase operational secrets on drain/abandonment; successor requires fresh formation |
+| CDA-M013 | Independent engine and native interoperability | Pinned actual RFC 9420/IETF MLS vectors plus two- and four-peer Swift/Kotlin mixed-engine or independently driven interoperability, persistence/fault/race negatives and reviewed evidence |
+
+The ordered-state policy witness and synthetic fixture are not an MLS implementation or cryptographic/interop qualification.

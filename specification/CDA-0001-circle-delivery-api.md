@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.11 |
+| Version | 0.1.0-draft.12 |
 | Status | Working Draft |
 | Date | 2026-11-30 |
 | API namespace | `/v1` |
@@ -70,7 +70,7 @@ CDA separates three responsibilities:
 
 ### 2.2 Delivery Service boundary
 
-The Provider acts as an MLS Delivery Service as described by RFC 9750.
+The Provider acts as an MLS Delivery Service as described by RFC 9750. [CDA-MLS-001](profiles/CDA-MLS-001-circle-mls-profile.md) defines the proposed V1 client cryptographic/interoperability profile, MLS 1.0 suite 0x0001, and ordered client processing. It adds no Provider parsing, cryptographic state, route or MLS capability advertisement.
 
 The Provider MUST NOT:
 - possess MLS group secrets, MLS client private keys or CDA HTTP authorization private keys;
@@ -88,7 +88,7 @@ The Provider MUST assign each accepted Circle message one unique, monotonically 
 
 The sequence order is the Provider's serialization order. It MUST NOT be represented as the sender's event time, human causality, or a globally synchronized wall-clock order.
 
-A Circle Log provides a common transport order to all Members. Each Member's local application and MLS state remains independent.
+A conforming Circle Log provides a common transport order to all Members. Under CDA-MLS-001 clients resolve concurrent epoch updates by processing the first fully verified admissible Commit in this order; never apply a locally staged Commit merely because Append returned success. A malicious equivocating Provider is outside the consistency guarantee. Each Member's local application and MLS state remains independent.
 
 ### 2.4 Pull-first model
 
@@ -271,7 +271,7 @@ A Provider SHOULD return indistinguishable `404 Not Found` responses for an unkn
 
 `POST /v1/circles/{circleID}/messages`
 
-The request body is the exact opaque MLS message byte sequence with media type `application/octet-stream`.
+The request body is the exact opaque MLS message byte sequence with media type `application/octet-stream`. Conforming V1 clients send one RFC 9420 MLSMessage carrying PrivateMessage, either application data or an allowed self-update Commit, with the authenticated-data binding of CDA-MLS-001. This is a client obligation only; the Provider MUST NOT parse or validate those bytes as MLS.
 
 The request MUST include `CDA-Message-ID`, a sender-generated canonical `m1.<issuedAt>.<random>` identifier scoped to `(CircleID, MemberID)`. CDA-RT-001 defines exact encoding, first-admission freshness, and why expired IDs cannot recreate a purged message.
 
@@ -327,7 +327,7 @@ The Provider MUST take a consistent snapshot of the authorized Member, Circle st
 
 Retrieval is non-destructive. Repeating a fetch MUST NOT change the log or make a message unavailable to another Member.
 
-A client MUST NOT advance its durable local cursor beyond messages whose MLS processing and local persistence have completed successfully.
+A client MUST NOT advance its durable local cursor beyond entries with a durable, complete CDA-MLS-001 processing disposition: verified application integration, verified epoch change, exact own echo, or the explicitly permitted unverified stale-epoch rejection with incomplete-history evidence. A gap, future epoch, unresolved current-epoch validation failure or uncertain local storage blocks progress; no silent skip.
 
 ### 6.3 Sequence semantics
 
@@ -356,7 +356,7 @@ If no messages remain retained but historical sequences existed, `retentionFloor
 
 The V1 Provider is a temporary delivery buffer, not a shared long-term data store. Each accepted message MUST be logically available for exactly 90 days (7,776,000 seconds) from its durable server acceptance timestamp, subject to authorization and service availability; at its expiry it MUST NOT be returned or treated as retained. Reads, retries, Circle closure, last departure, device inactivity or quota pressure MUST NOT reset or shorten its normal storage window. Refuse admission before accepting a message that cannot be retained as promised. Enforce CDA-RL-001 independently of retention; never shorten retention to reclaim quota. No ordinary delete, recall, per-user receipt-based purge, archival tier or history restoration API exists.
 
-The Provider MUST serialize expiry of a contiguous prefix and advancement of the retention floor with append and read snapshots. No sequence reuse, internal holes or silent cursor advancement is permitted. If after + 1 < floor return 410 cda.cursor_expired with requestedCursor, retentionFloor and head; if after > head return 400 cda.cursor_ahead. An authorized client MUST durably commit local MLS processing, application data and cursor progress together (or via an equivalent crash-recoverable protocol); a gap is an explicit incomplete history, not permission to skip possibly required MLS messages.
+The Provider MUST serialize expiry of a contiguous prefix and advancement of the retention floor with append and read snapshots. No sequence reuse, internal holes or silent cursor advancement is permitted. If after + 1 < floor return 410 cda.cursor_expired with requestedCursor, retentionFloor and head; if after > head return 400 cda.cursor_ahead. An authorized client MUST durably commit local MLS processing disposition, application data and cursor progress together (or via an equivalent crash-recoverable protocol) as CDA-MLS-001 specifies; a gap is an explicit incomplete history, not permission to skip possibly required MLS messages.
 
 Primary long-term copies, their deletion, organization, export and backup are solely local application/user responsibilities. A future local projection of several independently formed Circles is allowed but outside CDA. No successor linkage, cross-Circle query, identity reuse or history copying exists at the Provider.
 
