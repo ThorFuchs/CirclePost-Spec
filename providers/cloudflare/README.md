@@ -52,3 +52,7 @@ The common runner executes the existing design suite and produces a machine-read
 ## OI-12/13 deployment boundary
 
 Cloudflare's SQLite storage documentation (reviewed 2026-12-02) describes a 30-day PITR restore window for entire object SQL/KV state, unavailable in local development: https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/ . This is a rollback capability, not a physical-deletion warranty. Initial CDA deployment MUST NOT use production PITR or create app-managed historical exports/backups of Circle data. A separately qualified external fence/continuity authority is required for any future destructive recovery path. No recovery facility is wired; no cloud resources, privileges or configuration were changed. No receipt/acknowledgement storage or route in V1.
+
+## AC-04 operational deployment gate
+
+CDA-BR-001 section 7 defines the proposed external current-cut authority/ticket protocol for all private work, including alarms and proof admission, and rejects automatic lease takeover. A separate file or DO is not evidence of independence. Initial deployment forbids historical PITR and cannot enable private service until actual independent authority and execution gate, clock, alarms, commit/failure and cost are qualified. No external authority service selected or deployed. Optional Push uses CDA-PT-001/PM-001 targetProfile cda-native-target-v1 (direct APNs and registered FID-only Android); narrow mapper, conservative error policy and bounded local scheduling are design witnesses only.

@@ -5,8 +5,8 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.16 |
-| Status | Independent Specification Draft — AC-03 review |
+| Version | 0.1.0-draft.17 |
+| Status | Independent Specification Draft — AC-04 review |
 | Date | 2026-12-02 |
 | API namespace | `/v1` |
 | Optional module | CDA-PUSH |
@@ -116,7 +116,7 @@ The response MUST describe:
 - the exact V1 resource profile and configured namespace capacity ceilings under CDA-RL-001, including message/page bytes, roster, retained rows/bytes, per-Member request/append budgets and metadata bounds;
 - the fixed V1 time-based retention contract (7776000 seconds from durable message acceptance), including the matching minimum and maximum logical retention and first-admission MessageID window;
 - the explicit V1 negative capability marker `welcomeDelivery: {"supported":false}`;
-- whether CDA-PUSH is supported, including supported platforms, modes and the required token-protection profile cda-push-token-v1 when supported (CDA-PT-001);
+- whether CDA-PUSH is supported, including supported platforms, modes and required token-protection and target profiles cda-push-token-v1 and cda-native-target-v1 when supported (CDA-PT-001);
 
 For V1, `welcomeDelivery` MUST be present and contain exactly `{"supported":false}`. Neither feature list may contain `welcome-delivery`. There is no optional Welcome extension in this version. A client MUST NOT interpret any conflicting advertisement as authorization to use provider-assisted formation.
 
@@ -387,7 +387,7 @@ A 200 LeaveReceipt acknowledges durable departure and closure, not human consent
 
 CDA-PUSH is OPTIONAL and belongs to the same CDA protocol, API origin, `/v1` namespace, authorization model and error model.
 
-A Provider without Push remains fully conformant to mandatory CDA Core. A client MUST discover Push capability before using Push operations.
+A Provider without Push remains fully conformant to mandatory CDA Core. A client MUST discover Push capability before using Push operations and require both cda-push-token-v1 and cda-native-target-v1 as defined in CDA-PT-001. Earlier draft FCM registration-token semantics are incompatible.
 
 Push MUST NOT be a dependency of Circle formation, append, fetch, MLS processing or application correctness.
 
@@ -437,7 +437,7 @@ Both modes carry only the fixed logical event `circle.activity`. Neither mode co
 
 The platform mappings are normative in [CDA-PM-001](profiles/CDA-PM-001-push-modes.md) and its fixtures. For both modes the default provider TTL/expiration is one hour (3600 seconds), and platform delivery priority is non-urgent:
 - APNs uses push type `alert` for `generic-alert` and `background` for `background-wakeup`; both use `apns-priority: 5`. Background payloads use `content-available: 1` and require the app's remote-notification background capability.
-- FCM HTTP v1 Android uses explicit `priority: normal` and TTL `3600s`. Visible alerts use an Android notification payload; background wake-ups use data-only payloads and the normal-priority lane. High-priority or time-critical behavior is outside V1. CDA V1 does not depend on the preview AndroidConfigV2 API.
+- FCM HTTP v1 Android targets the FCM-registered Firebase Installation ID using message.fid (never the deprecated message.token), and uses explicit `priority: normal` and TTL `3600s`. Visible alerts use an Android notification payload; background wake-ups use data-only payloads and the normal-priority lane. High-priority or time-critical behavior is outside V1. CDA V1 does not depend on the preview AndroidConfigV2 API.
 - APNs uses fixed app-wide collapse IDs `cda-alert` and `cda-wakeup`. FCM background data uses the single fixed collapse key `cda-wakeup`; visible Android notifications use the fixed notification tag `cda-alert`. The notification-message path is inherently collapsible. These identifiers are static across every Circle for the same deployment audience; they MUST NOT encode Circle or Member identity. The mode-specific identifiers are distinct; they are not a guarantee of separate native offline storage. A background hint may displace a visible alert or vice versa under native platform storage and scheduling policy.
 
 The Provider MUST NOT perform cross-Circle token deduplication or maintain a shared installation index. Native platforms may coalesce requests targeting the same token and app audience; the fixed identifiers do not override platform-specific storage limits. Coalescing is best effort; a later hint may replace an earlier pending hint. FCM supports a maximum of four simultaneous collapse keys per token; CDA uses only one for data-only background hints. No ordering or one-event-per-message guarantee exists.
@@ -607,3 +607,9 @@ Every /v1 response, including discovery, negative routes, errors and bodyless su
 ## Appendix E. Offline and cryptographic continuity (AC-03 candidate)
 
 See [CDA-AC03](decisions/CDA-AC03-offline-cryptographic-continuity.md), CDA-MLS-001 and CDA-KL-001. Offline application intent is local, independent of transport submission. Every prepared MLS record binds its immutable predecessor in both the HTTP target and MLS authenticated_data. The Provider remains opaque. Live and historical CDA authorization public keys are unique within a Circle's lifetime records, not across Circles. No old-epoch secret cache, no automatic re-encryption of uncertain sends, no key reuse or rollback. The 90-day logical retention, 12 operations and 15 schemas remain; draft.16 changes required Append query/AAD and discovery before V1 freeze.
+
+## Appendix F. Operational and native boundaries (AC-04 candidate)
+
+[CDA-AC04](decisions/CDA-AC04-operational-native-boundaries.md), CDA-BR-001 section 7, CDA-PT-001 section 6 and CDA-PM-001 section 6 define the candidate internal continuity gate, restricted native adapter, conservative invalidation, FID-only Android target and bounded client reconciliation. No historical production restore, no timeout takeover, no external effect before current authority acknowledges an exact committed cut. A separate authority and execution gate MUST be qualified before private service is enabled. No public recovery API or additional protocol state. Native Push remains optional; target-profile capability is mandatory only for positive Push. The 12 operations, 15 schemas, retention, conditional Append and MLS AAD stay unchanged.
+
+Native networking and credential availability MUST NOT hold a Core continuity ticket or be required to finalize a Core append. Failure of shared authoritative storage or continuity itself is a Core safety incident, even if discovered during an optional Push-row mutation; such uncertainty cannot be ignored to claim Core availability. Pure native send failure does not alter Core.

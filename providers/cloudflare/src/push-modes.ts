@@ -3,7 +3,7 @@
  * It does not perform HTTP, hold credentials, or implement a native adapter.
  * Config is trusted, deployment-pinned CDA-PT-001 audience configuration.
  */
-import type { PushContext, Mode } from "./push-protection.ts";
+import type { NativeDispatchInput, Mode } from "./push-protection.ts";
 
 export const PUSH_HINT_TTL_SECONDS=3600;
 export const PUSH_EVENT="circle.activity" as const;
@@ -22,13 +22,18 @@ function time(now:number):string{
   if(!Number.isSafeInteger(expires))throw new Error("invalid Push expiry");
   return String(expires);
 }
-function base(c:PushContext,platform:"apns"|"fcm",token:string,now:number,audienceID:string){
+/** Only narrow native input is accepted; the upstream coordinator validates
+ * the snapshot's audience, root, generation and exclusive admission.
+ * This pure mapper is not an egress/credential isolation mechanism. */
+function base(input:NativeDispatchInput,now:number,audienceID:string){
   const expires=time(now);
-  if(c.platform!==platform||c.audienceID!==audienceID||!ID.test(audienceID)||
-     ![c.circleID,c.memberID,c.subscriptionID,c.generation].every(v=>typeof v==="string"&&ID.test(v))||
-     !token||typeof token!=="string"||/[\u0000-\u001f\u007f]/.test(token))throw new Error("invalid Push mapping context");
-  if(c.mode!=="generic-alert"&&c.mode!=="background-wakeup")throw new Error("unsupported Push mode");
-  return {expires,mode:c.mode as Mode};
+  if(!input||Object.keys(input).sort().join(",")!=="event,mode,token"||
+     !input.event||Object.keys(input.event).join(",")!=="event"||input.event.event!==PUSH_EVENT||
+     !ID.test(audienceID)||typeof input.token!=="string"||!input.token||
+     /[\u0000-\u001f\u007f]/.test(input.token)||new TextEncoder().encode(input.token).length>4096||
+     new TextDecoder("utf-8",{fatal:true}).decode(new TextEncoder().encode(input.token))!==input.token)throw new Error("invalid native input");
+  if(input.mode!=="generic-alert"&&input.mode!=="background-wakeup")throw new Error("unsupported Push mode");
+  return {expires,mode:input.mode as Mode};
 }
 export interface APNsAudienceConfig {audienceID:string;topic:string;environment:"sandbox"|"production"}
 export interface FcmAudienceConfig {audienceID:string;projectID:string;androidPackageName:string;androidChannelID:string}
@@ -41,8 +46,10 @@ export interface FcmRequest {
   projectID:string;
   message:Record<string,unknown>;
 }
-export function buildAPNsRequest(c:PushContext,deviceToken:string,now:number,config:APNsAudienceConfig):APNsRequest{
-  const {expires,mode}=base(c,"apns",deviceToken,now,config.audienceID);
+export function buildAPNsRequest(input:NativeDispatchInput,now:number,config:APNsAudienceConfig):APNsRequest{
+  const {expires,mode}=base(input,now,config.audienceID);
+  const deviceToken=input.token;
+  if(!/^(?:[0-9a-f]{2})+$/.test(deviceToken)||deviceToken!==deviceToken.trim())throw new Error("invalid APNs target");
   if(!TOPIC.test(config.topic)||!(config.environment==="sandbox"||config.environment==="production"))throw new Error("invalid APNs audience config");
   const visible=mode==="generic-alert";
   const headers={
@@ -57,8 +64,8 @@ export function buildAPNsRequest(c:PushContext,deviceToken:string,now:number,con
     : {aps:{"content-available":1},event:PUSH_EVENT};
   return {environment:config.environment,deviceToken,headers,payload};
 }
-export function buildFcmRequest(c:PushContext,registrationToken:string,now:number,config:FcmAudienceConfig):FcmRequest{
-  const {mode}=base(c,"fcm",registrationToken,now,config.audienceID);
+export function buildFcmRequest(input:NativeDispatchInput,now:number,config:FcmAudienceConfig):FcmRequest{
+  const {mode}=base(input,now,config.audienceID);
   if(!PROJECT.test(config.projectID)||!PACKAGE.test(config.androidPackageName)||config.androidChannelID!==ANDROID_CHANNEL_ID)throw new Error("invalid FCM audience config");
   const android:Record<string,unknown>={
     priority:"normal",
@@ -79,6 +86,6 @@ export function buildFcmRequest(c:PushContext,registrationToken:string,now:numbe
   }
   return {
     projectID:config.projectID,
-    message:{token:registrationToken,data:{event:PUSH_EVENT},android}
+    message:{fid:input.token,data:{event:PUSH_EVENT},android}
   };
 }

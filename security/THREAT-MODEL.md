@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.16**
+**Draft 0.1.0-draft.17**
 
 ## 1. Assets
 
@@ -161,3 +161,7 @@ Explicit no-store plus controlled cache bypass, private fixed CDA-Signature chal
 ## 20. AC-03 conditional append and key continuity
 
 Immutable signed predecessor plus authenticated MLS position prevents conforming stale sends under the common nonregressing log; no epoch parsing by Provider. No automatic retransformation on uncertainty, no previous epoch cache, consumed generation never restored. Local pending application data is protected and separate from attempts; loss/gap/closure and malicious equivocation remain limitations. Head contention trades throughput/availability for deterministic position. Circle-local canonical public-key uniqueness across all authorization records, strict crypto-library validation and immutable key identity; no global key correlation. Actual MLS engines, durable state, runtime transactions, point-validation and independent review remain NOT_RUN.
+
+## 21. AC-04 operational and native candidate
+
+Exclusive independently durable current-cut authority and actual execution fence required before private service. Outstanding/uncertain ticket cannot time out into serving; local commit without finalization is not success. No production historical PITR. Push is isolated, volatile, direct APNs or registered FID only, conservative same-generation/time invalidation, no vendor response leak or automatic retry. Platform callbacks can be missing, coalesced or late; bounded local Pull scheduler and no live-state backup migration. Core independence from Push; not independence from required Core authority. Actual runtime, external fencing, vendor/device and local backup evidence remain open.

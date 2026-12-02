@@ -56,3 +56,5 @@ Run npm run validate:backup-policy, python3 scripts/validate-backup-sql.py and n
 AC-01: message-page and rotation witness identifiers use canonical 128-bit base64url. The three rotation fixtures are state-model witness records with extra fields, not literal wire responses; append-receipt contains an illustrative digest placeholder. Primitive fixtures may intentionally use synthetic inputs. Full schema-valid examples and genuine end-to-end cryptographic vectors are separate gates.
 
 AC-03: the legacy HTTP signature fixture tests the original RFC 9421 primitive encoding only (not the current assigned request grammar); the portable harness signs an atHead target and rejects its modification. Do not treat old draft fixtures or independent earlier storage submodels as complete AC-03 provider execution. See continuity and continuity-sql design suites.
+
+AC-04: native target fixtures are synthetic and use message.fid (never send them); the token-envelope primitive fixture is not a native registration witness. Operational and native response models are design evidence only.

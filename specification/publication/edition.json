@@ -2,9 +2,9 @@
   "document": "CDA-0001",
   "title": "Circle Delivery API",
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
-  "edition": "0.1.0-draft.16",
+  "edition": "0.1.0-draft.17",
   "date": "2026-12-02",
-  "status": "Independent Specification Draft — AC-03 review",
+  "status": "Independent Specification Draft — AC-04 review",
   "apiNamespace": "/v1",
   "normativeFreeze": false,
   "certification": "NONE",
@@ -302,6 +302,31 @@
         "id": "IANA-HTTP-AUTH",
         "title": "HTTP Authentication Scheme Registry (private CDA-Signature is not registered)",
         "url": "https://www.iana.org/assignments/http-authschemes/"
+      },
+      {
+        "id": "CF-ALARMS",
+        "title": "Cloudflare Durable Object alarms",
+        "url": "https://developers.cloudflare.com/durable-objects/api/alarms/"
+      },
+      {
+        "id": "FCM-ANDROID",
+        "title": "FirebaseMessaging Android registration via FID",
+        "url": "https://firebase.google.com/docs/reference/android/com/google/firebase/messaging/FirebaseMessaging"
+      },
+      {
+        "id": "FCM-ERRORS",
+        "title": "FCM HTTP v1 error codes",
+        "url": "https://firebase.google.com/docs/cloud-messaging/error-codes"
+      },
+      {
+        "id": "APNS-ERRORS",
+        "title": "Handling notification responses from APNs",
+        "url": "https://developer.apple.com/documentation/usernotifications/handling-notification-responses-from-apns"
+      },
+      {
+        "id": "APNS-BACKGROUND",
+        "title": "Pushing background updates to your App",
+        "url": "https://developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app"
       }
     ]
   },

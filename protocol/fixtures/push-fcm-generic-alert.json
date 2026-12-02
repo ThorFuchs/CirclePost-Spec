@@ -2,7 +2,7 @@
   "mode": "generic-alert",
   "projectID": "cda-synthetic-project",
   "message": {
-    "token": "SYNTHETIC_FCM_TOKEN_DO_NOT_USE",
+    "fid": "SYNTHETIC_FCM_FID_DO_NOT_USE",
     "data": {
       "event": "circle.activity"
     },

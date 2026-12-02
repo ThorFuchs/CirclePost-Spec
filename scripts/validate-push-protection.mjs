@@ -118,9 +118,12 @@ for(const [state,cur,ver] of [["closed",snap,8],["active",undefined,8],["active"
 assert(sameGeneration(c,replacement.context));assert(!sameGeneration(c,updated.context));
 assert(canAdmitDispatch("active","active",c,c));
 assert(!canAdmitDispatch("closed","active",c,c));assert(!canAdmitDispatch("active","departed",c,c));assert(!canAdmitDispatch("active","active",c,updated.context));assert(!canAdmitDispatch("active","active",c,undefined));
-assert(canInvalidate("active",c,c,"invalid"));
+const apnsInvalid={kind:"invalid",platform:"apns",invalidatedAtMs:2000};
+assert(canInvalidate("active",c,c,apnsInvalid,1,true,0));
+assert(!canInvalidate("active",c,c,apnsInvalid,1,false));
+assert(!canInvalidate("active",c,c,apnsInvalid,2,true,0));
 for(const outcome of ["accepted","transient","skipped"])assert(!canInvalidate("active",c,c,outcome));
-assert(!canInvalidate("active",c,updated.context,"invalid"));assert(!canInvalidate("closed",c,c,"invalid"));assert(!canInvalidate("active",c,undefined,"invalid"));
+assert(!canInvalidate("active",c,updated.context,apnsInvalid,1,true,0));assert(!canInvalidate("closed",c,c,apnsInvalid,1,true,0));assert(!canInvalidate("active",c,undefined,apnsInvalid,1,true,0));
 
 let calls=0;
 const adapter={audienceID:c.audienceID,modes:["generic-alert"],async send(input){
@@ -134,7 +137,9 @@ assert.equal(await dispatchAdmitted(snap,rotated,{apns:{...adapter,audienceID:id
 assert.equal(await dispatchAdmitted(snap,rotated,{apns:{...adapter,modes:["background-wakeup"]}}),"skipped");
 assert.equal(await dispatchAdmitted(snap,retired,{apns:adapter}),"transient");assert.equal(calls,1);
 assert.equal(await dispatchAdmitted(snap,rotated,{apns:{...adapter,async send(){throw Error("synthetic native secret "+token);}}}),"transient");
-assert.equal(await dispatchAdmitted(snap,rotated,{apns:{...adapter,async send(){return "invalid";}}}),"invalid");
+assert.deepEqual(await dispatchAdmitted(snap,rotated,{apns:{...adapter,async send(){return apnsInvalid;}}}),apnsInvalid);
+assert.equal(await dispatchAdmitted(snap,rotated,{apns:{...adapter,async send(){return "invalid";}}}),"transient");
+assert.equal(await dispatchAdmitted(snap,rotated,{apns:{...adapter,async send(){return {...apnsInvalid,raw:"secret"};}}}),"transient");
 assert.equal(await dispatchAdmitted(snap,rotated,{apns:{...adapter,async send(){return "raw-provider-error";}}}),"transient");
 const fcm=ctx({platform:"fcm",audienceID:id(33)});
 const fcmSnap={context:fcm,protectedToken:await rotated.seal(fcm,token)};

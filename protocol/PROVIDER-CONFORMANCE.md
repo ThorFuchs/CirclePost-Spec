@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.16**
+**Draft 0.1.0-draft.17**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -177,13 +177,13 @@ Design policy/SQL witnesses are not a live authenticated Durable Object qualific
 | CDA-P008 | Push failure | Does not affect append or persistence |
 | CDA-P009 | Push accepted by APNs/FCM | Not represented as device receipt or human read |
 | CDA-P010 | Push permission denied | Pull remains fully functional |
-| CDA-P011 | Stale native token | Disabled/removed according to provider response |
+| CDA-P011 | Stale native token | Only qualified typed invalidation candidate, same current generation and APNs comparable registration time may delete; ambiguous error preserves row |
 | CDA-P012 | Metadata review | Token and subscription metadata protected and minimized |
 | CDA-P013 | Mode discovery | Exactly the advertised modes/platform combinations; mode is bound to the subscription generation and protected-token AAD |
 | CDA-P014 | Generic alert privacy | Only app-localized generic title/body keys and fixed event; no Circle, Member, Message, cursor, count, sender, image, sound, badge, action or deep link |
 | CDA-P015 | Background wake-up privacy | Silent/data-only payload; no alert, sound, badge or notification; only fixed circle.activity event |
 | CDA-P016 | APNs mapping | Alert/background push type matches mode; priority 5, fixed topic, one-hour expiration, fixed mode-specific collapse ID |
-| CDA-P017 | FCM mapping | Stable HTTP v1; explicit Android NORMAL priority, TTL 3600s; alert uses localized notification and fixed tag, background uses data-only and one fixed collapse key |
+| CDA-P017 | FCM mapping | Stable HTTP v1 message.fid, registered FID only; Android normal priority, TTL 3600s; localized alert/fixed tag or silent data-only collapse key; no legacy target |
 | CDA-P018 | Coalescing isolation | Fixed app-wide mode-specific identifiers across Circles; distinct mappings do not guarantee separate native offline storage or delivery; no cross-Circle token index |
 | CDA-P019 | Foreground and tap behavior | Foreground presentation is app-controlled; generic alert opens normal app launch, then authenticated Pull; no per-Circle deep link |
 | CDA-P020 | Permission and capability | Denied notification permission, disabled background mode or absent Push never affects Core; capability does not overstate mode support |
@@ -197,15 +197,15 @@ Design policy/SQL witnesses are not a live authenticated Durable Object qualific
 
 | ID | Test | Expected result |
 |---|---|---|
-| CDA-T001 | Discovery and registration | Supported Push advertises cda-push-token-v1; canonical subscription ID and exact token bounds; no token echo or read API |
+| CDA-T001 | Discovery and registration | Positive Push advertises both cda-push-token-v1 and cda-native-target-v1; canonical subscription ID and exact token bounds; no token echo or read API |
 | CDA-T002 | Authenticated encryption | Independent HKDF-SHA-256/AES-256-GCM witness; fixed 4159-byte envelope, fresh random salt and IV, exact UTF-8 round trip |
 | CDA-T003 | Scope binding | Alter origin, Circle, Member, subscription, generation, platform, mode, audience or key version: reject; corrupt/truncated envelope fails closed |
 | CDA-T004 | Equality and length leakage | Equal tokens in same/different scopes and unequal token lengths yield distinct same-sized protected records; no deterministic token index |
 | CDA-T005 | Root key custody and rotation | Current-only writes, bounded decrypt-only predecessor, unknown key rejection, fresh-salt rewrap preserves generation, no key material in stored rows |
 | CDA-T006 | Generation and stale callbacks | Every PUT creates new generation; CAS rewrap cannot overwrite newer PUT/delete/closure; stale invalid response cannot delete new generation |
-| CDA-T007 | Dispatch boundary | Adapter gets only token, mode and fixed event, platform/app audience pinned; malformed/unknown key drops Push; no identifier or raw provider error returned |
+| CDA-T007 | Dispatch boundary | Narrow native input token/mode/fixed event only; pinned audience, no Circle context/root or raw provider response; typed invalidation candidate only |
 | CDA-T008 | Lifecycle and isolation | Closure/unregister/replace prevents new dispatch admission for old generation; in-flight native event may arrive; no durable plaintext queue or append rollback |
-| CDA-T009 | Token failure and compromise | Only definitive invalid-token classification deletes current generation; transient error does not; compromised key disables/purges affected subscriptions, Pull works |
+| CDA-T009 | Token failure and compromise | Only definitive current-generation and APNs timestamp-qualified invalidation deletes; transient/ambiguous error preserves; compromised root disabled/purged; Pull works |
 | CDA-T010 | Native qualification | Real secret isolation, log redaction, APNs/FCM credentials, static audience, platform error classification, rotation/restore and device behavior qualified before advertising Push |
 
 Crypto, policy and SQLite witnesses alone do not qualify production secrets, adapters or native notification modes.
@@ -285,7 +285,7 @@ These are mandatory Core candidate requirements, including conditional Push reco
 | ID | Test | Expected result |
 |---|---|---|
 | CDA-B001 | Logical versus physical deletion | Exact 90-day logical expiry; documented residual storage, PITR, backups, logs, keys and verified limitations; no physical-erasure claim without evidence |
-| CDA-B002 | Recovery fence | Before destructive recovery deny new access, mutations and dispatch; drain or fence old execution; independent current authority cannot be rolled back with Circle storage |
+| CDA-B002 | Recovery fence | Independent current authority and enforceable execution fence before private service; no old writer, reader or dispatcher after revocation; no historical image authority |
 | CDA-B003 | Latest complete cut | Exact complete committed state and external current witness, including unacknowledged committed mutations; older/unknown/partial image cannot serve |
 | CDA-B004 | Terminal state and keys | No reopen or key resurrection after Leave/abort/expiry/rotation; original finalHead, closedAt and receipt deadlines preserved |
 | CDA-B005 | Replay and admission | No lost accepted nonce, window counter, key budget, pending rotation or reservation; no reset or early release after restore |
@@ -340,3 +340,22 @@ These are candidate obligations. Local policy, storage witnesses and portable pr
 | CDA-M017 | Offline retry and generation safety | Fresh protection only after durable losing-slot evidence, catch-up and still-valid intent; burned generations never reused; enforce sender forward bound and bounded contention scheduling |
 | CDA-M018 | Closure, gaps and contradictory evidence | Stale/future/gap blocks cursor; conflicting receipt blocks even after losing slot; cancellation cannot recall accepted/in-flight record; no auto successor/resend |
 | CDA-M019 | Actual offline native interoperability | Real two/four peer mixed-engine catch-up across epochs, slot races, faulted native outbox/receipt reconciliation, erasure and rollback tests; measure contention and availability |
+
+## AC-04 operational and native gates
+
+These candidate requirements need actual independent authority, execution-fence, platform and device evidence. A local two-file witness, pure mapper or synthetic scheduler is not such evidence.
+
+| ID | Test | Expected result |
+|---|---|---|
+| CDA-B013 | Independent current-cut authority | Before private service qualify independent rollback domains, identity/build/configuration, complete logical commitment and actual exclusive execution gate; no restored in-image authority |
+| CDA-B014 | Exclusive durable operation ticket | Proof, operation, read, maintenance, reservation and Push admission/result require one current outstanding ticket; exact pre/post cut, immutable local commit binding and authoritative finalization before effect |
+| CDA-B015 | Uncertain commit and no takeover | Lost acquire/local/finalize response, interruption, stale instance and rollback fail closed; no timeout takeover, no effect replay, spent proof and reservation conserved |
+| CDA-B016 | Maintenance scheduling | Earliest required deadline and at most 24h operational cleanup checkpoint; alarm duplicates/retries revalidate fence and trusted time; overdue/uncertain state blocks rather than serves expired bytes |
+| CDA-B017 | Production operational isolation | Actual external authority, independent credentials, enforceable storage and publication fence, no production PITR/historical backup, bounded work/latency/cost and incident procedure verified |
+| CDA-M020 | Native operational-state backup boundary | No live-state restore/cloning in initial SDK; separate user history, device-bound protected state, crash/reinstall/lock/rollback handling and no successor auto-send |
+| CDA-P025 | Native target profile | Positive Push requires cda-native-target-v1 and cda-push-token-v1; direct APNs and FCM-registered FID via message.fid only; fresh audience and registration after target change, no legacy fallback |
+| CDA-P026 | Narrow native capability | Mapper/transport receive only token, mode and fixed event; static audience/endpoint/credentials, no Circle context, root, callback, redirects, raw vendor details or identifying logs; actual isolation and egress qualified |
+| CDA-P027 | Conservative native error classification | Qualified bounded strict native response parser; only APNs typed 410 with timestamp or explicit FCM UNREGISTERED typed 404 candidates; ambiguous/credential/transport failures preserve subscription |
+| CDA-P028 | Current-generation native invalidation | Exact current generation/active Circle and APNs comparable clock plus registration interval and qualified clock-uncertainty bound; no stale delete, reactivation or cross-Circle effect |
+| CDA-P029 | Bounded optional reconciliation | App-wide dirty and fair bounded local Circle sweep, single writer, 4 visits/4 pages/20s monotonic-time candidate limits, interruption and hint during pass retained; foreground/manual Pull independent of Push |
+| CDA-P030 | Actual platform registration and loss | Pinned native SDK, registered FID and APNs token lifecycle, opt-in and unregister, device permissions/background/force-quit/Doze/late/coalesced/missing hints, actual credentials and no Core dependency |

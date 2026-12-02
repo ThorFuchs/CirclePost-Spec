@@ -1,6 +1,6 @@
 # CDA Error Code Catalogue
 
-**Draft 0.1.0-draft.16 · Stable machine-readable Problem Details codes**
+**Draft 0.1.0-draft.17 · Stable machine-readable Problem Details codes**
 
 All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
 
@@ -50,3 +50,5 @@ A Problem response MUST include type, title, status and code. It SHOULD include 
 
 
 AC-02: every /v1 response MUST carry Cache-Control: no-store. Every CDA 401 MUST carry fixed WWW-Authenticate: CDA-Signature realm="cda-v1" (private scheme; no registration claim). Missing all required proof fields is authentication_required; partial/invalid/unknown-scope proof is authentication_failed. Verified expiry and eligible nonce replay have their own codes. After metadata retirement do not distinguish tombstone from unknown scope. See CDA-AP-001 sections 13–16 for precedence.
+
+AC-04: uncertain current-cut authority or execution fence is generic 503 under the applicable proof/non-disclosure ordering. No exposed internal ticket/fence information. Unsupported native target contract is not permission to fall back; optional Push errors do not modify Core outcomes.

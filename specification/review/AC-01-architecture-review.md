@@ -76,3 +76,7 @@ AC-F001, AC-F002, AC-F003, AC-F004 and AC-F007 have candidate contract resolutio
 ## 7. AC-03 follow-up status (2026-12-02)
 
 AC-F005 and AC-F006 have candidate contract resolutions in CDA-MLS-001 draft.2, CDA-KL-001 1.1-draft.2 and CDA-AC03. Mandatory conditional append and authenticated predecessor replace the earlier normal stale-epoch discard policy before V1 freeze; local offline intent is separate, verified successor-slot evidence permits safe new preparation, no old epoch cache. Circle-local lifetime public-key uniqueness prevents alias rotation. These are substantive review choices, not owner-ratified or actual native/provider evidence. All 14 original findings remain open pending closure review; AC-F011/12 bounds and compatibility remain independent. AC-01 records historical baseline evidence.
+
+## 8. AC-04 follow-up status (2026-12-02)
+
+AC-F008–F010 have candidate remedies in CDA-AC04, CDA-BR-001 section 7, CDA-PT-001 section 6 and CDA-PM-001 section 6: independent current-cut ticket protocol, no timeout takeover, FID-only direct Android addressing, narrow mapper, typed conservative invalidation, bounded reconciliation and no live-state native restore. Actual independent gate/authority, platform credentials, raw transport, real alarm/deletion/rollback, native SDK/device and independent review remain NOT_RUN. All original 14 finding IDs remain open pending closure review. The previous table is historical baseline evidence.

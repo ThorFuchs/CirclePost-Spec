@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.16",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed logical resource profile and configured namespace reservations. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. Existing append and leave receipts unchanged. AC-01 aligns existing canonical encoding and media-type contracts; unresolved review findings are recorded separately. No new operation or schema. AC-02 defines raw ingress, no-store, private challenge and ordered eligibility/admission; no new operation/schema. AC-03 introduces mandatory conditional Append, authenticated predecessor and Circle-local key continuity before first V1 release."
+    "version": "0.1.0-draft.17",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed logical resource profile and configured namespace reservations. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. Existing append and leave receipts unchanged. AC-01 aligns existing canonical encoding and media-type contracts; unresolved review findings are recorded separately. No new operation or schema. AC-02 defines raw ingress, no-store, private challenge and ordered eligibility/admission; no new operation/schema. AC-03 introduces mandatory conditional Append, authenticated predecessor and Circle-local key continuity before first V1 release. AC-04: independent operational gate; optional Push targetProfile cda-native-target-v1 and narrow native boundary. No new operation or schema."
   },
   "servers": [
     {
@@ -1916,6 +1916,10 @@
               },
               "tokenProtectionProfile": {
                 "const": "cda-push-token-v1"
+              },
+              "targetProfile": {
+                "const": "cda-native-target-v1",
+                "description": "AC-04: direct APNs device token and registered FCM Firebase Installation ID (message.fid), no legacy fallback."
               }
             },
             "additionalProperties": false,
@@ -1935,7 +1939,8 @@
                   "required": [
                     "platforms",
                     "modes",
-                    "tokenProtectionProfile"
+                    "tokenProtectionProfile",
+                    "targetProfile"
                   ]
                 },
                 "else": {
@@ -1954,6 +1959,11 @@
                       {
                         "required": [
                           "tokenProtectionProfile"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "targetProfile"
                         ]
                       }
                     ]
@@ -2540,7 +2550,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096,
-            "description": "Opaque nonempty well-formed Unicode, exact 1..4096 UTF-8 bytes, no C0 controls or DEL, no normalization. Never echoed or retrievable. Native validation is platform-specific."
+            "description": "Opaque nonempty well-formed Unicode, exact 1..4096 UTF-8 bytes, no C0 controls or DEL, no normalization. Never echoed or retrievable. Native validation is platform-specific. Under targetProfile cda-native-target-v1, apns is canonical lowercase hexadecimal platform device token, fcm is FCM-registered Firebase Installation ID; no legacy registration token or fallback. Native validation and registration qualification are behavioral."
           },
           "mode": {
             "enum": [

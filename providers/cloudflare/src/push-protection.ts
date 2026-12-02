@@ -116,8 +116,15 @@ export function sameGeneration(a:PushContext,b:PushContext):boolean{
 export function canAdmitDispatch(circleState:string,memberState:string,queued:PushContext,current:PushContext|undefined):boolean{
   return circleState==="active"&&memberState==="active"&&!!current&&sameGeneration(queued,current);
 }
-export function canInvalidate(circleState:string,dispatched:PushContext,current:PushContext|undefined,outcome:DispatchOutcome):boolean{
-  return circleState==="active"&&outcome==="invalid"&&!!current&&sameGeneration(dispatched,current);
+/** AC-04: only qualified native evidence can cause generation-scoped deletion.
+ * The current registration second and trusted comparable clock are supplied by
+ * the coordinator, never by the native mapper. No raw vendor reply here. */
+export function canInvalidate(circleState:string,dispatched:PushContext,current:PushContext|undefined,outcome:DispatchOutcome,registeredAtSecond?:number,apnsClockComparable=false,clockErrorBoundMs?:number):boolean{
+  if(circleState!=="active"||!current||!sameGeneration(dispatched,current)||typeof outcome!=="object"||outcome===null||outcome.kind!=="invalid"||outcome.platform!==current.platform)return false;
+  if(outcome.platform==="fcm")return Object.keys(outcome).length===2;
+  if(!apnsClockComparable||typeof registeredAtSecond!=="number"||!Number.isSafeInteger(registeredAtSecond)||registeredAtSecond<0||typeof clockErrorBoundMs!=="number"||!Number.isSafeInteger(clockErrorBoundMs)||clockErrorBoundMs<0)return false;
+  const threshold=(registeredAtSecond+1)*1000+clockErrorBoundMs;
+  return Number.isSafeInteger(threshold)&&Object.keys(outcome).length===3&&Number.isSafeInteger(outcome.invalidatedAtMs)&&outcome.invalidatedAtMs>=threshold;
 }
 export function canRewrap(circleState:string,old:TokenSnapshot,current:TokenSnapshot|undefined,replacement:ProtectedToken,writeVersion:number):boolean{
   return circleState==="active"&&!!current&&sameGeneration(old.context,current.context)&&
@@ -127,7 +134,7 @@ export function canRewrap(circleState:string,old:TokenSnapshot,current:TokenSnap
     replacement.envelope.length===ENVELOPE_BYTES&&replacement.envelope[0]===1&&
     old.protectedToken.envelope.every((b,i)=>b===current.protectedToken.envelope[i]);
 }
-export type NativeOutcome="accepted"|"invalid"|"transient";
+export type NativeOutcome="accepted"|"transient"|{kind:"invalid";platform:"fcm"}|{kind:"invalid";platform:"apns";invalidatedAtMs:number};
 export type DispatchOutcome=NativeOutcome|"skipped";
 export interface NativeDispatchInput {token:string;mode:Mode;event:Readonly<{event:"circle.activity"}>}
 export interface NativeAdapter {readonly audienceID:string;readonly modes:readonly Mode[];send(input:NativeDispatchInput):Promise<NativeOutcome>}
@@ -144,6 +151,11 @@ export async function dispatchAdmitted(snapshot:TokenSnapshot,protector:TokenPro
     if(!adapter||adapter.audienceID!==c.audienceID||!adapter.modes.includes(c.mode))return "skipped";
     const token=await protector.open(c,snapshot.protectedToken);
     const outcome=await adapter.send({token,mode:c.mode,event:EVENT});
-    return outcome==="accepted"||outcome==="invalid"||outcome==="transient"?outcome:"transient";
+    if(outcome==="accepted"||outcome==="transient")return outcome;
+    if(outcome&&typeof outcome==="object"&&outcome.kind==="invalid"&&outcome.platform===c.platform){
+      if(outcome.platform==="fcm"&&Object.keys(outcome).length===2)return {kind:"invalid",platform:"fcm"};
+      if(outcome.platform==="apns"&&Object.keys(outcome).length===3&&Number.isSafeInteger(outcome.invalidatedAtMs)&&outcome.invalidatedAtMs>=0)return {kind:"invalid",platform:"apns",invalidatedAtMs:outcome.invalidatedAtMs};
+    }
+    return "transient";
   }catch{return "transient";}
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "protocolVersion": "0.1.0-draft.16",
-  "harnessVersion": "0.1.4",
+  "protocolVersion": "0.1.0-draft.17",
+  "harnessVersion": "0.1.5",
   "catalogue": "protocol/PROVIDER-CONFORMANCE.md",
   "retiredIDs": [
     "CDA-W001",
@@ -130,6 +130,21 @@
       "id": "continuity-sql",
       "runtime": "python3",
       "path": "scripts/validate-continuity-sql.py"
+    },
+    {
+      "id": "operational-policy",
+      "runtime": "node",
+      "path": "scripts/validate-operational-policy.mjs"
+    },
+    {
+      "id": "operational-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-operational-sql.py"
+    },
+    {
+      "id": "native-response",
+      "runtime": "node",
+      "path": "scripts/validate-native-response.mjs"
     }
   ],
   "cases": [
@@ -1321,7 +1336,7 @@
     {
       "id": "CDA-P011",
       "title": "Stale native token",
-      "expected": "Disabled/removed according to provider response",
+      "expected": "Only qualified typed invalidation candidate, same current generation and APNs comparable registration time may delete; ambiguous error preserves row",
       "suite": "push",
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
@@ -1393,7 +1408,7 @@
     {
       "id": "CDA-P017",
       "title": "FCM mapping",
-      "expected": "Stable HTTP v1; explicit Android NORMAL priority, TTL 3600s; alert uses localized notification and fixed tag, background uses data-only and one fixed collapse key",
+      "expected": "Stable HTTP v1 message.fid, registered FID only; Android normal priority, TTL 3600s; localized alert/fixed tag or silent data-only collapse key; no legacy target",
       "suite": "push",
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
@@ -1489,7 +1504,7 @@
     {
       "id": "CDA-T001",
       "title": "Discovery and registration",
-      "expected": "Supported Push advertises cda-push-token-v1; canonical subscription ID and exact token bounds; no token echo or read API",
+      "expected": "Positive Push advertises both cda-push-token-v1 and cda-native-target-v1; canonical subscription ID and exact token bounds; no token echo or read API",
       "suite": "push",
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
@@ -1555,7 +1570,7 @@
     {
       "id": "CDA-T007",
       "title": "Dispatch boundary",
-      "expected": "Adapter gets only token, mode and fixed event, platform/app audience pinned; malformed/unknown key drops Push; no identifier or raw provider error returned",
+      "expected": "Narrow native input token/mode/fixed event only; pinned audience, no Circle context/root or raw provider response; typed invalidation candidate only",
       "suite": "push",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1577,7 +1592,7 @@
     {
       "id": "CDA-T009",
       "title": "Token failure and compromise",
-      "expected": "Only definitive invalid-token classification deletes current generation; transient error does not; compromised key disables/purges affected subscriptions, Pull works",
+      "expected": "Only definitive current-generation and APNs timestamp-qualified invalidation deletes; transient/ambiguous error preserves; compromised root disabled/purged; Pull works",
       "suite": "push",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -1928,7 +1943,7 @@
     {
       "id": "CDA-B002",
       "title": "Recovery fence",
-      "expected": "Before destructive recovery deny new access, mutations and dispatch; drain or fence old execution; independent current authority cannot be rolled back with Circle storage",
+      "expected": "Independent current authority and enforceable execution fence before private service; no old writer, reader or dispatcher after revocation; no historical image authority",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2350,6 +2365,149 @@
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
         "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-B013",
+      "title": "Independent current-cut authority",
+      "expected": "Before private service qualify independent rollback domains, identity/build/configuration, complete logical commitment and actual exclusive execution gate; no restored in-image authority",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "operational-policy",
+        "operational-sql"
+      ]
+    },
+    {
+      "id": "CDA-B014",
+      "title": "Exclusive durable operation ticket",
+      "expected": "Proof, operation, read, maintenance, reservation and Push admission/result require one current outstanding ticket; exact pre/post cut, immutable local commit binding and authoritative finalization before effect",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "operational-policy",
+        "operational-sql"
+      ]
+    },
+    {
+      "id": "CDA-B015",
+      "title": "Uncertain commit and no takeover",
+      "expected": "Lost acquire/local/finalize response, interruption, stale instance and rollback fail closed; no timeout takeover, no effect replay, spent proof and reservation conserved",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "operational-policy",
+        "operational-sql"
+      ]
+    },
+    {
+      "id": "CDA-B016",
+      "title": "Maintenance scheduling",
+      "expected": "Earliest required deadline and at most 24h operational cleanup checkpoint; alarm duplicates/retries revalidate fence and trusted time; overdue/uncertain state blocks rather than serves expired bytes",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "operational-policy",
+        "operational-sql"
+      ]
+    },
+    {
+      "id": "CDA-B017",
+      "title": "Production operational isolation",
+      "expected": "Actual external authority, independent credentials, enforceable storage and publication fence, no production PITR/historical backup, bounded work/latency/cost and incident procedure verified",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "operational-policy",
+        "operational-sql"
+      ]
+    },
+    {
+      "id": "CDA-M020",
+      "title": "Native operational-state backup boundary",
+      "expected": "No live-state restore/cloning in initial SDK; separate user history, device-bound protected state, crash/reinstall/lock/rollback handling and no successor auto-send",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-P025",
+      "title": "Native target profile",
+      "expected": "Positive Push requires cda-native-target-v1 and cda-push-token-v1; direct APNs and FCM-registered FID via message.fid only; fresh audience and registration after target change, no legacy fallback",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "native-response",
+        "push-protection",
+        "push-modes",
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-P026",
+      "title": "Narrow native capability",
+      "expected": "Mapper/transport receive only token, mode and fixed event; static audience/endpoint/credentials, no Circle context, root, callback, redirects, raw vendor details or identifying logs; actual isolation and egress qualified",
+      "suite": "push",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "native-response",
+        "push-protection",
+        "push-modes",
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-P027",
+      "title": "Conservative native error classification",
+      "expected": "Qualified bounded strict native response parser; only APNs typed 410 with timestamp or explicit FCM UNREGISTERED typed 404 candidates; ambiguous/credential/transport failures preserve subscription",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "native-response",
+        "push-protection",
+        "push-modes",
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-P028",
+      "title": "Current-generation native invalidation",
+      "expected": "Exact current generation/active Circle and APNs comparable clock plus registration interval and qualified clock-uncertainty bound; no stale delete, reactivation or cross-Circle effect",
+      "suite": "push",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "native-response",
+        "push-protection",
+        "push-modes",
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-P029",
+      "title": "Bounded optional reconciliation",
+      "expected": "App-wide dirty and fair bounded local Circle sweep, single writer, 4 visits/4 pages/20s monotonic-time candidate limits, interruption and hint during pass retained; foreground/manual Pull independent of Push",
+      "suite": "push",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "native-response",
+        "push-protection",
+        "push-modes",
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-P030",
+      "title": "Actual platform registration and loss",
+      "expected": "Pinned native SDK, registered FID and APNs token lifecycle, opt-in and unregister, device permissions/background/force-quit/Doze/late/coalesced/missing hints, actual credentials and no Core dependency",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "native-response",
+        "push-protection",
+        "push-modes",
+        "operational-policy"
       ]
     }
   ]

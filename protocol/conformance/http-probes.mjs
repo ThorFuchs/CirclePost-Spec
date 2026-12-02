@@ -72,7 +72,7 @@ export function checkDiscovery(data,fixture,version){
  check(unique(data.formationProfiles)&&data.formationProfiles.includes("cda-formation-v1"));
  const n=data.namespaceCapacity;check(n&&Number.isSafeInteger(n.maxLiveCircles)&&Number.isSafeInteger(n.maxLifetimeCircleIDs)&&n.maxLiveCircles>0&&n.maxLiveCircles<=n.maxLifetimeCircleIDs);
  const p=data.push;if(p?.supported===true){
-    check(data.supportedOptionalFeatures.includes("push")&&p.tokenProtectionProfile==="cda-push-token-v1");
+    check(data.supportedOptionalFeatures.includes("push")&&p.tokenProtectionProfile==="cda-push-token-v1"&&p.targetProfile==="cda-native-target-v1");
     check(unique(p.platforms)&&p.platforms.length>0&&p.platforms.every(x=>["apns","fcm"].includes(x)));
     check(unique(p.modes)&&p.modes.length>0&&p.modes.every(x=>["generic-alert","background-wakeup"].includes(x)));
  }else check((p===undefined||same(p,{supported:false}))&&!data.supportedOptionalFeatures.includes("push"));

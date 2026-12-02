@@ -21,3 +21,5 @@ Two fixed app-wide collapse groups: `cda-alert` and `cda-wakeup`. No per-Circle 
 These are proposed defaults, not separately owner-approved choices or native delivery guarantees. Actual platform and device behavior, notification permissions, background modes, credentials, FCM/APNs error classification and real Pull reconciliation require qualification. No additional Push mode or urgency class in V1.
 
 **AC-01 clarification (2026-12-02):** the two fixed mode identifiers remain distinct, but native offline storage and delivery may displace either mode. CDA-PM-001 draft.2 corrects the earlier separation wording using current vendor documentation; no mapping field or TTL changed. This is not a native qualification claim.
+
+**AC-04 follow-up (2026-12-02):** CDA-AC04 and CDA-PM-001 draft.3 replace the historical FCM message.token mapping with registered FID and message.fid, require explicit targetProfile and narrow the mapper boundary. Distinct identifiers remain best-effort, not native offline-queue isolation. No actual platform qualification.

@@ -1,7 +1,7 @@
 {
   "mode": "background-wakeup",
   "environment": "production",
-  "deviceToken": "SYNTHETIC_APNS_TOKEN_DO_NOT_USE",
+  "deviceToken": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
   "headers": {
     "apns-topic": "com.example.cda",
     "apns-push-type": "background",

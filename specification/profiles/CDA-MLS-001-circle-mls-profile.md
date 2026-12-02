@@ -1,7 +1,7 @@
 # CDA-MLS-001 — Circle MLS Profile
 
 **Status:** Normative client-profile candidate, OI-10 review pending  
-**Version:** 1.0-draft.2  
+**Version:** 1.0-draft.3  
 **Profile ID:** circle-mls-v1  
 **Date:** 2026-12-02
 
@@ -69,3 +69,7 @@ A user cancellation cannot recall an accepted or in-flight record. After cancell
 
 Within each current-epoch sending lane track the next generation following the last verified own echo (initially zero). A prepared generation MUST NOT exceed this baseline by more than 1024, MUST be unused and within the existing 4096-record limit; abandoned attempts count. A peer application occupying the slot does not reset this baseline. A verified epoch transition resets the lane for the fresh epoch. If bounded sending cannot proceed, a valid self-update using its separate handshake lane MAY be attempted if its own bounds permit, otherwise stop. Use bounded scheduling and backoff; neither fairness nor throughput nor unconditional delivery is guaranteed. Old epoch secret cache remains zero. An offline endpoint necessarily retains its last locally current cryptographic state until catch-up or abandonment; no claim of unconditional forward secrecy, post-compromise recovery or physical erasure follows. Qualify actual native engine staging, persistence, crash recovery, long disconnection, contention, cancellation and multi-engine interoperability before production use.
 
+
+## 10. Native persistence and recovery boundary (AC-04 candidate)
+
+Store live membership/private keys, MLS state, consumed-generation/outbox state and cursor in device-bound protected storage, with one serialized writer per Circle. Exclude live operational state from migratable OS/app backups and cross-device sync; a platform secure store or backup exclusion by itself is not a nonrollback proof. A restored installation MUST NOT resume an old membership unless the exact latest live state, single-writer ownership and nonrollback continuity are independently established by a qualified mechanism. Initial SDK candidate has no live-state restore or migration path: on reinstall/device loss/uncertain rollback, preserve only separately backed-up local application history, mark prior Circle communication unavailable and form a fresh Circle explicitly if desired. Never re-send old uncertain intent automatically in a successor. Do not clone a live membership across devices. Lock/unavailable keys or OS suspension defer work; no plaintext key export or weaker storage fallback. Local history backup/export is user-controlled and distinct from live MLS state. Native job interruption before durable integration leaves prior cursor; after commit restart from current state. Coordinate with CDA-PM-001 bounded Pull scheduling; no background job may bypass conditional Append or current-state checks. Actual Keychain/Keystore, platform backup exclusion, faulted transaction and device-loss evidence remain required.

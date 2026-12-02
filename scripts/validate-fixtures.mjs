@@ -5,7 +5,7 @@ const core=fixtures.get("capabilities-core.json"), push=fixtures.get("capabiliti
 for (const v of [core,push]) { if (JSON.stringify(v?.welcomeDelivery)!=='{"supported":false}' || [v?.supportedCoreFeatures,v?.supportedOptionalFeatures].some(a=>!Array.isArray(a)||a.includes("welcome-delivery"))) failures.push("V1 must not advertise Welcome delivery"); }
 if (!core?.supportedCoreFeatures?.includes("ordered-log")) failures.push("Core capabilities missing ordered-log");
 if (core?.push?.supported!==false) failures.push("Core-only fixture must not advertise Push");
-if (push?.push?.supported!==true||!push?.supportedOptionalFeatures?.includes("push")) failures.push("Push fixture must advertise an optional Push capability");
+if (push?.push?.supported!==true||!push?.supportedOptionalFeatures?.includes("push")||push?.push?.targetProfile!=="cda-native-target-v1") failures.push("Push fixture must advertise an optional Push capability and native target profile");
 if (!["generic-alert","background-wakeup"].every(m=>push?.push?.modes?.includes(m))) failures.push("Push fixture must advertise both OI-08 modes");
 if (receipt?.sequence!=="42") failures.push("Append receipt sequence must remain a decimal string");
 if (page?.stateAtRead!=="active" || Object.hasOwn(page??{},"closedAt")) failures.push("Active message page must omit closure timestamp");

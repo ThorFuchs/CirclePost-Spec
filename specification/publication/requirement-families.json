@@ -304,7 +304,9 @@
       "id": "REQ-PUSH-MODES",
       "title": "Native mode mapping",
       "anchors": [
-        "cda-pm-001"
+        "cda-pm-001",
+        "cda-pt-001--6",
+        "cda-pm-001--6"
       ],
       "caseIDs": [
         "CDA-P013",
@@ -318,7 +320,13 @@
         "CDA-P021",
         "CDA-P022",
         "CDA-P023",
-        "CDA-P024"
+        "CDA-P024",
+        "CDA-P025",
+        "CDA-P026",
+        "CDA-P027",
+        "CDA-P028",
+        "CDA-P029",
+        "CDA-P030"
       ],
       "findings": [
         "AC-F009",
@@ -331,7 +339,8 @@
       "anchors": [
         "cda-mls-001",
         "cda-engine-qualification",
-        "cda-mls-001--9"
+        "cda-mls-001--9",
+        "cda-mls-001--10"
       ],
       "caseIDs": [
         "CDA-F101",
@@ -359,18 +368,21 @@
         "CDA-M016",
         "CDA-M017",
         "CDA-M018",
-        "CDA-M019"
+        "CDA-M019",
+        "CDA-M020"
       ],
       "findings": [
         "AC-F005",
-        "AC-F006"
+        "AC-F006",
+        "AC-F008"
       ]
     },
     {
       "id": "REQ-RECOVERY",
       "title": "No security rollback",
       "anchors": [
-        "cda-br-001"
+        "cda-br-001",
+        "cda-br-001--7"
       ],
       "caseIDs": [
         "CDA-B001",
@@ -384,7 +396,12 @@
         "CDA-B009",
         "CDA-B010",
         "CDA-B011",
-        "CDA-B012"
+        "CDA-B012",
+        "CDA-B013",
+        "CDA-B014",
+        "CDA-B015",
+        "CDA-B016",
+        "CDA-B017"
       ],
       "findings": [
         "AC-F008"
