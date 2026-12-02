@@ -31,7 +31,18 @@
     "designSuiteInventory": 30,
     "FORM": 28,
     "CFW": 32,
-    "activeStaleProfileScan": "Targeted core/FP/MLS/RL literals: PASS"
+    "activeStaleProfileScan": "Targeted core/FP/MLS/RL literals: PASS",
+    "targetedReadback": {
+      "priorIntegratedCommit": "013b972574ed8a35a7378fa3fac7a4ce1ab0c6ca",
+      "coreProfileSupportingDocuments": 18,
+      "relativeFileLinkTargets": 82,
+      "unresolvedRelativeFileTargets": 0,
+      "activeLegacyLiteralHits": 0,
+      "originRuleConservedFromBaselineBlob": "c523dfcf0d7c467bef20581c5c938e180507889b",
+      "originRuleReinstated": true,
+      "initialCredentialAndKeyPackageUniquenessClarified": true,
+      "scope": "Targeted file links and active literals; no full anchor, runtime, native or crypto qualification."
+    }
   },
   "artifactInventory": [
     {
@@ -522,7 +533,7 @@
     },
     {
       "path": "specification/profiles/CDA-FP-001-circle-formation.md",
-      "sha": "4599d9067f9f1ad90cb6fdbde79187721537cc1c",
+      "sha": "e8efe6fcab0da03b097dd0ddeeb0cfeeab55b511",
       "source": "specification/profiles/CDA-FP-001-circle-formation.md",
       "kind": "transformed"
     },
@@ -588,7 +599,7 @@
     },
     {
       "path": "specification/REVIEW-GATES.md",
-      "sha": "582d77d41ad2c5e33c0765ed83bdff5a65bcc4b6",
+      "sha": "d31886be67a447f75efb94eab7f8754c3ba68da3",
       "source": null,
       "kind": "new-review-document"
     },
@@ -601,7 +612,7 @@
   ],
   "limitations": [
     "Candidate directory only; effective root edition, provider, CI and SDK unchanged.",
-    "No full JSON Schema validator, publication builder, link/anchor sweep, or SQL/harness tests executed. File inventory, exact guarded replacements and structural/shape checks only.",
+    "No full JSON Schema validator, publication builder, full link/anchor sweep (targeted readback completed), or SQL/harness tests executed. File inventory, exact guarded replacements and structural/shape checks only.",
     "No crypto/native/provider or repository CI rerun; historical witness bytes conserved, not promoted.",
     "Legacy harness and actual source admission remain gated; all actual successor cases NOT_RUN."
   ]
