@@ -4,7 +4,7 @@ AC-01 adopts a W3C-style, standards-oriented HTML publication with IETF BCP 14 r
 
 ## Source and edition
 
-The existing Markdown documents remain authoritative candidate source text. `edition.json` identifies the complete main body and 12 profiles, the supporting normative error/conformance/security documents and informative review materials, with a provisional external reference classification. The builder renders full documents (no summaries or parallel normative rewrite), retains the exact source files and machine-readable contracts in the bundle, assigns stable document/numbered section anchors and case IDs, and provides a table of contents, status, scope and categorized references. `requirement-families.json` maps each of the 188 catalogue cases exactly once into stable families. This is a coverage index, not complete one-to-one traceability of every normative obligation; AC-F014 remains open. Any conflicting requirement is a review blocker, not silently overridden by the HTML renderer.
+The existing Markdown documents remain authoritative candidate source text. `edition.json` identifies the complete main body and 12 profiles, the supporting normative error/conformance/security documents and informative review materials, with a provisional external reference classification. The builder renders full documents (no summaries or parallel normative rewrite), retains the exact source files and machine-readable contracts in the bundle, assigns stable document/numbered section anchors and case IDs, and provides a table of contents, status, scope and categorized references. `requirement-families.json` maps each of the 200 catalogue cases exactly once into stable families. This is a coverage index, not complete one-to-one traceability of every normative obligation; AC-F014 remains open. Any conflicting requirement is a review blocker, not silently overridden by the HTML renderer.
 
 ## Reproduce
 
@@ -22,3 +22,5 @@ Open `index.html` in the output directory. Keep the bundled source directory and
 ## Review discipline
 
 Read AC-01 findings before any freeze. A rendered document or successful design CI does not close an architecture issue, qualify a Provider or grant a conformance claim. No automatic RC transition. Real obligation-level traceability, independent security/privacy review, actual implementation evidence and publication/license authorization remain release gates. Keep source and generated edition together.
+
+AC-02 adds four numbered HTTP clauses to the authentication profile and 12 Core cases; the same publication structure and exact source preservation remain in force.

@@ -16,7 +16,7 @@ function problem(status: number, code: string, title: string): Response {
     }),
     {
       status,
-      headers: { "content-type": "application/problem+json" },
+      headers: { "content-type": "application/problem+json", "cache-control": "no-store", ...(status===401?{"www-authenticate":'CDA-Signature realm="cda-v1"'}:{}) },
     },
   );
 }

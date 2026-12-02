@@ -1,6 +1,6 @@
 # CDA Error Code Catalogue
 
-**Draft 0.1.0-draft.14 · Stable machine-readable Problem Details codes**
+**Draft 0.1.0-draft.15 · Stable machine-readable Problem Details codes**
 
 All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
 
@@ -9,10 +9,10 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 400 | cda.invalid_request | Malformed request or invalid parameter (including malformed or too-far-future MessageID) | Correct request; do not retry unchanged |
 | 400 | cda.cursor_ahead | Cursor is greater than the current log head | Reconcile local cursor; do not silently clamp |
 | 401 | cda.authentication_required | Required proof is absent | Obtain/restore Circle-scoped credential |
-| 401 | cda.authentication_failed | Proof is invalid or does not verify with the Circle-local Ed25519 key | Stop retry loop; investigate credential/state |
+| 401 | cda.authentication_failed | Proof is malformed, partial, unknown-scope or does not verify with the exact Circle-local Ed25519 key; uniform body for all | Stop retry loop; investigate credential/state |
 | 401 | cda.signature_expired | HTTP signature is outside the accepted time window | Create a fresh signature; check clock and profile limits |
 | 401 | cda.nonce_replayed | The HTTP signature nonce was already accepted | Do not replay the same signed request; create a fresh nonce |
-| 401 | cda.authorization_key_unknown | keyID does not resolve in this Circle membership | Reconcile local roster and key registration |
+| 401 | cda.authorization_key_unknown | Reserved legacy diagnostic; MUST NOT be emitted by AC-02 candidate | Handle as generic invalid proof if encountered in an older draft |
 | 403 | cda.authorization_key_inactive | The resolved authorization key is not active | Complete the approved rotation/recovery process |
 | 403 | cda.member_not_authorized | Authenticated Member is not allowed to perform this operation | Do not retry without a valid authorization change |
 | 404 | cda.resource_not_found | Circle or resource is unknown, intentionally undiscoverable, the former Welcome or reserved receipt/cursor path is unassigned in V1, or closed-resource ordinary access has expired | Treat as unavailable; never fall back to provider-assisted bootstrap; a lost Leave response alone does not establish departure |
@@ -47,3 +47,5 @@ The reference scaffold MAY use cda.reference_provider_incomplete while it intent
 
 A Problem response MUST include type, title, status and code. It SHOULD include requestID and safe diagnostic detail. It MUST NOT expose private keys, MLS secrets, raw authorization proofs or sensitive membership details.
 
+
+AC-02: every /v1 response MUST carry Cache-Control: no-store. Every CDA 401 MUST carry fixed WWW-Authenticate: CDA-Signature realm="cda-v1" (private scheme; no registration claim). Missing all required proof fields is authentication_required; partial/invalid/unknown-scope proof is authentication_failed. Verified expiry and eligible nonce replay have their own codes. After metadata retirement do not distinguish tombstone from unknown scope. See CDA-AP-001 sections 13–16 for precedence.

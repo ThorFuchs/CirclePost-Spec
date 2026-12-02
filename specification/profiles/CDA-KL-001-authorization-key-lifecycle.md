@@ -1,7 +1,7 @@
 # CDA-KL-001 — Authorization Key Lifecycle
 
 **Status:** Normative CDA V1 profile  
-**Version:** 1.0  
+**Version:** 1.1-draft.1  
 **Applies to:** Circle-scoped Ed25519 HTTP authorization keys
 
 ## 1. Key states
@@ -84,7 +84,7 @@ If confirmation has not been accepted by the expiry time:
 - the old key remains active;
 - the Member MAY begin another rotation with a new, never-before-used keyID.
 
-A confirmation at or after the expiry time MUST return 410 cda.authorization_key_rotation_expired.
+While active, only an exact matching confirmation signed with the retained expired replacement key establishes the historical 410 cda.authorization_key_rotation_expired error under CDA-AP-001 sections 15–16, including fresh signature/nonce and proof-lane admission. It cannot authorize confirmation. After closure use the closure matrix; unknown or unverifiable proof remains generic.
 
 ## 4. Key loss and compromise
 

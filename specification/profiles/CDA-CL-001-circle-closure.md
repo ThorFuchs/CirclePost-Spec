@@ -1,7 +1,7 @@
 # CDA-CL-001 — Circle Leave and Terminal Closure
 
 **Status:** Normative candidate for CDA V1; OI-04 review pending.  
-**Version:** 1.0-draft.3  
+**Version:** 1.0-draft.4  
 **Date:** 2026-11-30
 
 The owner-approved fixed-roster principle is that one Member's self-Leave ends active communication for everyone. This profile specifies the transport and authorization consequences. It does not change MLS cryptography or application-domain permissions. BCP 14 terms apply.
@@ -57,3 +57,5 @@ Until the closed metadata retirement deadline in CDA-RT-001, remaining non-depar
 ## 7. Qualification
 
 CDA-D04 records review choices. CDA-L001–L012 plus prior Core/formation/auth/Push tests apply. Design-model and SQLite transaction witnesses alone do not qualify actual HTTP signature parsing/nonce persistence, authenticated Durable Object dispatch, backup rollback, MLS, client durable state or production security. Provider remains fail-closed until qualified.
+
+AC-02 composition: CDA-AP-001 sections 15–16 define proof eligibility, nonce/lane admission and operation-time rechecks. Known verified proofs at cutoff may receive 404; after key metadata retirement, unknown or unverifiable proofs uniformly receive generic 401 without closure or tombstone facts. No denial restores authority.

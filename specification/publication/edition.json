@@ -2,9 +2,9 @@
   "document": "CDA-0001",
   "title": "Circle Delivery API",
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
-  "edition": "0.1.0-draft.14",
+  "edition": "0.1.0-draft.15",
   "date": "2026-12-02",
-  "status": "Independent Specification Draft — AC-01 review",
+  "status": "Independent Specification Draft — AC-02 review",
   "apiNamespace": "/v1",
   "normativeFreeze": false,
   "certification": "NONE",
@@ -225,6 +225,11 @@
         "id": "OAS31",
         "title": "OpenAPI Specification 3.1.0",
         "url": "https://spec.openapis.org/oas/v3.1.0"
+      },
+      {
+        "id": "RFC9111",
+        "title": "HTTP Caching",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111"
       }
     ],
     "informative": [
@@ -232,11 +237,6 @@
         "id": "RFC9750",
         "title": "The Messaging Layer Security (MLS) Architecture",
         "url": "https://www.rfc-editor.org/rfc/rfc9750"
-      },
-      {
-        "id": "RFC9111",
-        "title": "HTTP Caching (open AC-F001)",
-        "url": "https://www.rfc-editor.org/rfc/rfc9111"
       },
       {
         "id": "RFC6973",
@@ -297,6 +297,11 @@
         "id": "MLS-VECTORS",
         "title": "MLS implementation interoperability and test vector repository (not pinned or executed)",
         "url": "https://github.com/mlswg/mls-implementations"
+      },
+      {
+        "id": "IANA-HTTP-AUTH",
+        "title": "HTTP Authentication Scheme Registry (private CDA-Signature is not registered)",
+        "url": "https://www.iana.org/assignments/http-authschemes/"
       }
     ]
   },

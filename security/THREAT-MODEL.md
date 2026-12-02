@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.14**
+**Draft 0.1.0-draft.15**
 
 ## 1. Assets
 
@@ -153,3 +153,7 @@ Historical images can resurrect authorization, nonces, quota, terminal state or 
 ## 18. Consolidation review (informative)
 
 AC-01 identifies remaining cross-profile and deployment risks, including custom-signature HTTP caching, authentication challenge semantics, proof/denial ordering, rotation-key continuity, native Push limitations and MLS availability trade-offs. See specification/review/AC-01-architecture-review.md. These observations are not an independent security approval or new normative policy.
+
+## 19. AC-02 HTTP security candidate
+
+Explicit no-store plus controlled cache bypass, private fixed CDA-Signature challenge, uniform unknown/unverifiable proof, bounded canonical raw routing and two serialized eligibility/time rechecks. Cache control is not erasure; timing indistinguishability and original raw edge metadata require real qualification. Generic errors do not establish terminal state. Never trust normalized URLs alone, untrusted forwarding headers or historical proof as authority.

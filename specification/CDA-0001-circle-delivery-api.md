@@ -5,8 +5,8 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.14 |
-| Status | Independent Specification Draft — AC-01 review |
+| Version | 0.1.0-draft.15 |
+| Status | Independent Specification Draft — AC-02 review |
 | Date | 2026-12-02 |
 | API namespace | `/v1` |
 | Optional module | CDA-PUSH |
@@ -229,7 +229,7 @@ A signature failing any one condition MUST be rejected with `401 cda.signature_e
 
 `nonce` MUST be the canonical unpadded base64url encoding of exactly 16 cryptographically random octets (128 bits), yielding exactly 22 characters. A new nonce MUST be generated for every signed HTTP request. A nonce MUST NOT be reused by a Member/key pair.
 
-The Provider MUST resolve the verification key only by `(CircleID, MemberID, keyid)`. It MUST verify the signature, key state, timestamp rules and request content digest before consuming the nonce.
+The Provider MUST resolve the verification key only by `(CircleID, MemberID, keyid)`. It MUST verify the signature, current proof eligibility, timestamp rules and request content digest before consuming the nonce. Recheck proof time and eligibility inside serialized admission and operation transactions or read snapshots under CDA-AP-001 sections 15–16.
 
 After successful cryptographic and policy verification, the Provider MUST follow the proof-admission transaction defined by CDA-AP-001 section 9 and CDA-RL-001 section 3: atomically insert the nonce into a replay store whose uniqueness scope is `(CircleID, MemberID, keyid, nonce)` and charge the applicable Member request lane. A pre-admission quota rejection consumes neither nonce nor budget. Only one concurrent request using a given nonce may be accepted. A duplicate MUST be rejected with `401 cda.nonce_replayed`. The replay record MUST be retained through the signature's `expires` time and MAY be deleted only after that time. A nonce is consumed before the protected operation executes; a failed operation does not make the nonce reusable.
 
@@ -263,7 +263,7 @@ MLS credentials continue to authenticate MLS protocol messages. The Provider MUS
 
 ### 5.8 Information minimization
 
-A Provider SHOULD return indistinguishable `404 Not Found` responses for an unknown Circle and a Circle the authenticated Member is not authorized to discover, where practical, to reduce membership enumeration.
+CDA-AP-001 sections 13–16 define the AC-02 candidate canonical ingress, cache bypass, private challenge and ordered decision matrix. Missing proof is 401 cda.authentication_required; malformed, unknown-scope or unverifiable proof is uniform 401 cda.authentication_failed. Only a verified scoped proof can receive lifecycle-specific denials. Unassigned paths return generic 404 independently of proof or existence. A retired/tombstoned scope with no verification key follows the same unknown-proof rule.
 
 ## 6. Core Delivery API
 
@@ -596,3 +596,7 @@ In particular:
 ## Appendix C. Editorial publication and review status (informative)
 
 The consolidated independent publication is generated from this text and the companion profiles listed in [the edition inventory](publication/edition.json). [AC-01 Architecture and Security Consolidation](review/AC-01-architecture-review.md) records unresolved release blockers and proposed remedies. This is a review draft, not a normative freeze, an implementation-ready security approval or a claim of independent certification. A conflict identified in the review MUST NOT be silently resolved by guessing precedence. The published HTML, OpenAPI and source bundle are tied to the same revision.
+
+## Appendix D. HTTP security consolidation (AC-02 candidate)
+
+Every /v1 response, including discovery, negative routes, errors and bodyless successes, MUST carry Cache-Control: no-store; every CDA client request MUST bypass caches and send Cache-Control: no-store, no-cache. No conditional or range requests or automatic redirect replay. Every CDA-generated 401 MUST carry the single challenge WWW-Authenticate: CDA-Signature realm="cda-v1"; this private scheme is not IANA-registered and signals the existing RFC 9421 profile, not an Authorization credential. Canonical request-target grammar and error precedence are specified in CDA-AP-001 sections 13–16. These sections refine all lifecycle profiles for the candidate. See [CDA-AC02](decisions/CDA-AC02-http-authorization.md). No signature-base change, new route or bearer credential.

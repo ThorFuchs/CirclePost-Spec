@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.14**
+**Draft 0.1.0-draft.15**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -302,3 +302,22 @@ These are mandatory Core candidate requirements, including conditional Push reco
 | CDA-E004 | Receipt evidence boundary | AppendReceipt attests committed Provider persistence; LeaveReceipt attests departure; native Push acceptance and Fetch do not attest endpoint durable processing or human action |
 | CDA-E005 | Opaque application acknowledgement | Explicit application acknowledgement may travel as ordinary MLS application data; no Provider parsing, special routing, receipts or retention change |
 | CDA-E006 | Client presentation and uncertainty | Only locally proven own processing or validated application-level assertions may be shown with precise provenance; no inference of peer delivery/read/acceptance from transport |
+
+## AC-02 HTTP and authorization formalization gates
+
+These candidate Core requirements need real HTTP, intermediary and provider transaction evidence. Design policy tests and the local fail-closed scaffold do not establish conformance.
+
+| ID | Test | Expected result |
+|---|---|---|
+| CDA-H001 | Universal response cache policy | Every CDA response including negative/error/204 has exact Cache-Control no-store; no validators or cached representations |
+| CDA-H002 | Cache bypass across intermediaries | Fresh authorization and snapshot on every request; no cached success/error after revocation, expiry or replay; no redirects/conditional/range reuse |
+| CDA-H003 | Fixed private HTTP challenge | All CDA 401 responses carry exactly CDA-Signature realm=cda-v1; fixed realm, no other challenges or fallback; no registry claim |
+| CDA-H004 | Uniform invalid-proof denial | Malformed, partial, unknown-scope, wrong-key or invalid proof yields same generic 401; no distinct unknown-key/tombstone diagnostic; missing proof separate |
+| CDA-H005 | Trusted raw ingress | Raw origin-form target, trusted external authority, no untrusted forwarded identity; reject ambiguous raw target/headers before normalization |
+| CDA-H006 | Canonical route and query grammar | Exact assigned paths/IDs and Fetch after then optional limit; reject percent, dot, duplicate/unknown/reordered query, wrong method and slash aliases without lookup |
+| CDA-H007 | Bounded header and body framing | Reject ambiguous duplicate/framing, forbidden credential/conditional/range fields, noncanonical content media and trailer misuse without protected disclosure |
+| CDA-H008 | Admission-time proof freshness | Resample trustworthy time before nonce lookup and atomically admit only eligible proof; replay before quota; expiry/denial spends neither |
+| CDA-H009 | Operation-time freshness and state | Revalidate trusted time/fence/current eligibility before mutation/snapshot; spent nonce/lane conserved on expiry, conflict, closure, role change and rollback |
+| CDA-H010 | Historical formation and Leave proofs | Exact bounded historical scope and immutable response only; no operational authority or silent class change; generic unknown proof after retirement |
+| CDA-H011 | Historical rotation expiry | Only exact matching retained expired replacement proof while active may return 410 after admission; no reactivation and closure denial precedence |
+| CDA-H012 | State/role/proof decision coverage | Complete lifecycle matrix with verified scope, pending/active/closed, role and deadline; real edge/proxy/cache/timing and transaction witnesses required |

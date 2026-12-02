@@ -22,7 +22,11 @@
       "anchors": [
         "cda-0001--5",
         "cda-ap-001",
-        "cda-kl-001"
+        "cda-kl-001",
+        "cda-ap-001--13",
+        "cda-ap-001--14",
+        "cda-ap-001--15",
+        "cda-ap-001--16"
       ],
       "caseIDs": [
         "CDA-A001",
@@ -55,7 +59,19 @@
         "CDA-G011",
         "CDA-G012",
         "CDA-G013",
-        "CDA-G014"
+        "CDA-G014",
+        "CDA-H001",
+        "CDA-H002",
+        "CDA-H003",
+        "CDA-H004",
+        "CDA-H005",
+        "CDA-H006",
+        "CDA-H007",
+        "CDA-H008",
+        "CDA-H009",
+        "CDA-H010",
+        "CDA-H011",
+        "CDA-H012"
       ],
       "findings": [
         "AC-F001",

@@ -68,3 +68,7 @@ IANA / legal: no registration or RFC/IETF/W3C submission is requested here. HTTP
 ## 5. Exit gate
 
 AC-01 is a reviewable editorial baseline, not a sealed RC. Before specification freeze: resolve the open normative findings with explicit decision records, cross-profile changes and test evidence; independently review security/privacy and traceability. The separate implementation phase must qualify real Core and optional Push as applicable, native MLS and recovery. Existing fail-closed scaffold stays disabled. No merge or deployment.
+
+## 6. AC-02 follow-up status (2026-12-02)
+
+AC-F001, AC-F002, AC-F003, AC-F004 and AC-F007 have candidate contract resolutions in CDA-AP-001 sections 13–16 and CDA-AC02. Status: DESIGN_CANDIDATE, actual edge/cache/parser/transaction/privacy evidence and independent review NOT_RUN. All 14 original finding IDs remain open for closure review; no silent ratification. The original AC-01 table records baseline evidence, not a statement that these clauses remain missing in draft.15.

@@ -31,7 +31,7 @@ export function syntheticCircle(origin,t=now()){
 }
 export function signedRequest(origin,path,method,who,body=null,messageID=null,t=now()){
  const url=canonicalOrigin(origin)+path;
- const headers={"CDA-Member-ID":who.memberID};
+ const headers={"CDA-Member-ID":who.memberID,"Cache-Control":"no-store, no-cache"};
  const components=['"@method"','"@target-uri"','"cda-member-id"'];
  const lines=['"@method": '+method,'"@target-uri": '+url,'"cda-member-id": '+who.memberID];
  if(body!==null){
@@ -59,7 +59,7 @@ export function makeHttpTransport(origin){
       while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_RESPONSE){await reader.cancel();throw new Error("response bound exceeded");}chunks.push(Buffer.from(value));}
    }finally{reader.releaseLock();}
    let json=null;if(total>0&&["application/json","application/problem+json"].includes(type))json=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)));
-   return {status:res.status,type,json};
+   return {status:res.status,type,json,cacheControl:res.headers.get("cache-control"),challenge:res.headers.get("www-authenticate"),etag:res.headers.get("etag"),lastModified:res.headers.get("last-modified")};
  };
 }
 export function checkDiscovery(data,fixture,version){
@@ -94,12 +94,12 @@ function page(p,items,after){
 export async function runProviderProbes({origin,transport,fixture,version,allowWrites=false}){
  canonicalOrigin(origin);
  const results=new Map(PROBES.map(id=>[id,notRun(id,"prerequisite not executed")]));
- let requests=0;const send=async req=>{if(++requests>MAX_REQUESTS)throw new Error("request budget exceeded");return transport(req);};
+ let requests=0;const send=async req=>{if(++requests>MAX_REQUESTS)throw new Error("request budget exceeded");const res=await transport(req);check(res.cacheControl==="no-store"&&!res.etag&&!res.lastModified);check(res.status===401?res.challenge==='CDA-Signature realm="cda-v1"':!res.challenge);return res;};
  const step=async(id,fn)=>{
    try{const value=await fn();results.set(id,{id,status:"PASS",reason:"observed assertions passed"});return {ok:true,value};}
    catch{results.set(id,{id,status:"FAIL",reason:"HTTP, transport or assertion failure; raw details suppressed"});return {ok:false};}
  };
- const publicGet=path=>send({url:origin+path,method:"GET",headers:{},body:null});
+ const publicGet=path=>send({url:origin+path,method:"GET",headers:{"Cache-Control":"no-store, no-cache"},body:null});
  const discovery=await step("discovery",async()=>checkDiscovery(ok(await publicGet("/v1/capabilities"),200),fixture,version));
  await step("welcome-negative",async()=>problem(await publicGet("/v1/circles/"+randomID()+"/welcomes"),404,"cda.resource_not_found"));
  if(!allowWrites||!discovery.ok){

@@ -36,23 +36,23 @@ assert(!Object.hasOwn(head.headers,"Content-Type"));assert(!Object.hasOwn(head.h
 assert.notEqual(head.headers["Signature-Input"],signedRequest(origin,c.path+"/head","GET",c.a,null,null,1796190000).headers["Signature-Input"]);
 const localTransport=async r=>{
  const response=await worker.fetch(new Request(r.url,{method:r.method,headers:r.headers,body:r.body??undefined}),new Proxy({},{get(){throw new Error("unexpected storage");}}));
- return {status:response.status,type:response.headers.get("content-type").split(";")[0],json:await response.json()};
+ return {status:response.status,type:response.headers.get("content-type").split(";")[0],json:await response.json(),cacheControl:response.headers.get("cache-control"),challenge:response.headers.get("www-authenticate")};
 };
 const scaffold=await runProviderProbes({origin,transport:localTransport,fixture,version,allowWrites:true});
 assert.equal(scaffold.find(x=>x.id==="discovery").status,"FAIL");
 assert.equal(scaffold.find(x=>x.id==="welcome-negative").status,"PASS");
 assert(scaffold.slice(2).every(p=>p.status==="NOT_RUN"));
-const mockPublic=async r=>r.url.endsWith("/v1/capabilities")?{status:200,type:"application/json",json:fixture}:{status:404,type:"application/problem+json",json:{type:"about:blank",title:"Resource not found.",status:404,code:"cda.resource_not_found"}};
+const mockPublic=async r=>r.url.endsWith("/v1/capabilities")?{status:200,type:"application/json",json:fixture,cacheControl:"no-store"}:{status:404,type:"application/problem+json",cacheControl:"no-store",json:{type:"about:blank",title:"Resource not found.",status:404,code:"cda.resource_not_found"}};
 let requests=0;
-const readOnly=await runProviderProbes({origin,fixture,version,transport:async r=>{requests++;assert.equal(r.method,"GET");assert.deepEqual(r.headers,{});return mockPublic(r);}});
+const readOnly=await runProviderProbes({origin,fixture,version,transport:async r=>{requests++;assert.equal(r.method,"GET");assert.deepEqual(r.headers,{"Cache-Control":"no-store, no-cache"});return mockPublic(r);}});
 assert.equal(requests,2);assert(readOnly.slice(2).every(p=>p.status==="NOT_RUN"));
 assert.equal(caseResults(manifest,"provider",readOnly).find(x=>x.id==="CDA-G001").status,"NOT_RUN");
 // Independent synthetic HTTP test double exercises harness success and failure branches.
 // Its responses are never imported into a real provider report.
 function syntheticTransport({badReceipt=false}={}){
  let provision=null,active=false,closed=false,confirmed=new Set(),departed=new Set(),log=[],nonces=new Set(),abortCalls=0,leaveCalls=0;
- const good=(status,json)=>({status,type:"application/json",json});
- const problem=(status,code)=>({status,type:"application/problem+json",json:{type:"about:blank",title:"test",status,code}});
+ const good=(status,json)=>({status,type:"application/json",json,cacheControl:"no-store"});
+ const problem=(status,code)=>({status,type:"application/problem+json",cacheControl:"no-store",challenge:status===401?'CDA-Signature realm="cda-v1"':null,json:{type:"about:blank",title:"test",status,code}});
  const member=r=>r.headers["CDA-Member-ID"];
  const f=async r=>{
    const u=new URL(r.url);if(u.pathname==="/v1/capabilities")return good(200,fixture);
@@ -115,5 +115,5 @@ for(const mutate of [r=>r.cases.pop(),r=>r.cases[0].status="PASS",r=>r.gates.cor
 }
 const pr=assemble(manifest,{...paramsReport,mode:"provider",target:{origin,build:"synthetic-test",environment:"isolated-sandbox",buildBinding:"operator-declared-not-independently-verified"},designResults:manifest.designSuites.map(s=>notRun(s.id,"provider mode")),probes:scaffold});
 validateReport(pr,manifest);assert.equal(pr.gates.core.status,"FAIL");assert.equal(pr.certification,"NONE");
-console.log("PASS CDA-CF-001: 188 exact catalogue IDs (134 Core, 34 Push, 20 client/MLS), 21 design commands, 19 HTTP probe slots, 13 mapped observable cases; manifest/report negatives, fresh Ed25519/JCS test signing, read-only gate, synthetic success/failure/cleanup, actual local fail-closed Worker rejected; no model promotion.");
+console.log("PASS CDA-CF-001: 200 exact catalogue IDs (146 Core, 34 Push, 20 client/MLS), 22 design commands, 19 HTTP probe slots, 13 mapped observable cases; manifest/report negatives, fresh Ed25519/JCS test signing, read-only gate, synthetic success/failure/cleanup, actual local fail-closed Worker rejected; no model promotion.");
 console.log("NOT_RUN full external Provider, instrumented operations, native Push, independent review, MLS and restore qualification.");

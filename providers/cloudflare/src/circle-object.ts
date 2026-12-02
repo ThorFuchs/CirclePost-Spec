@@ -23,7 +23,7 @@ export class CircleDurableObject {
       }),
       {
         status: 501,
-        headers: { "content-type": "application/problem+json" },
+        headers: { "content-type": "application/problem+json", "cache-control": "no-store" },
       },
     );
   }

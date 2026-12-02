@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.14",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed logical resource profile and configured namespace reservations. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. Existing append and leave receipts unchanged. AC-01 aligns existing canonical encoding and media-type contracts; unresolved review findings are recorded separately. No new operation or schema."
+    "version": "0.1.0-draft.15",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed logical resource profile and configured namespace reservations. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. Existing append and leave receipts unchanged. AC-01 aligns existing canonical encoding and media-type contracts; unresolved review findings are recorded separately. No new operation or schema. AC-02 defines raw ingress, no-store, private challenge and ordered eligibility/admission; no new operation/schema."
   },
   "servers": [
     {
@@ -33,6 +33,15 @@
                   "$ref": "#/components/schemas/Capabilities"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "429": {
@@ -41,7 +50,19 @@
           "503": {
             "$ref": "#/components/responses/Unavailable"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          }
+        ]
       }
     },
     "/v1/circles/{circleID}": {
@@ -54,6 +75,16 @@
           },
           {
             "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
           }
         ],
         "requestBody": {
@@ -75,6 +106,15 @@
                   "$ref": "#/components/schemas/CircleStatus"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "201": {
@@ -85,6 +125,15 @@
                   "$ref": "#/components/schemas/CircleStatus"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "400": {
@@ -93,6 +142,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -123,6 +181,15 @@
                   "$ref": "#/components/schemas/Problem"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "422": {
@@ -131,6 +198,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -155,6 +231,16 @@
           },
           {
             "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
           }
         ],
         "requestBody": {
@@ -176,6 +262,15 @@
                   "$ref": "#/components/schemas/CircleStatus"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "202": {
@@ -186,6 +281,15 @@
                   "$ref": "#/components/schemas/CircleStatus"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "400": {
@@ -194,6 +298,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -224,6 +337,15 @@
                   "$ref": "#/components/schemas/Problem"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "429": {
@@ -243,6 +365,16 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -254,6 +386,15 @@
                   "$ref": "#/components/schemas/LogHead"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "400": {
@@ -262,6 +403,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -305,6 +455,16 @@
           },
           {
             "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
           }
         ],
         "requestBody": {
@@ -328,6 +488,15 @@
                   "$ref": "#/components/schemas/AppendReceipt"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "201": {
@@ -338,6 +507,15 @@
                   "$ref": "#/components/schemas/AppendReceipt"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "400": {
@@ -346,6 +524,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -370,6 +557,15 @@
                   "$ref": "#/components/schemas/Problem"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "413": {
@@ -381,6 +577,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -421,6 +626,16 @@
               "default": "100"
             },
             "description": "Positive canonical decimal; clamp to 100. Returned rows also limited to 524288 raw payload bytes."
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -432,6 +647,15 @@
                   "$ref": "#/components/schemas/MessagePage"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "400": {
@@ -440,6 +664,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -461,6 +694,15 @@
                   "$ref": "#/components/schemas/CursorExpiredProblem"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "429": {
@@ -480,6 +722,16 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -491,6 +743,15 @@
                   "$ref": "#/components/schemas/LeaveReceipt"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "400": {
@@ -499,6 +760,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -545,6 +815,16 @@
           },
           {
             "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
           }
         ],
         "requestBody": {
@@ -590,6 +870,15 @@
                   "$ref": "#/components/schemas/Problem"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "401": {
@@ -618,6 +907,15 @@
                   "$ref": "#/components/schemas/Problem"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "422": {
@@ -626,6 +924,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -661,6 +968,16 @@
               "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
               "description": "Fresh canonical unpadded base64url of 16 random octets; Circle-local and Member-owned."
             }
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -682,6 +999,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -727,6 +1053,16 @@
           },
           {
             "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
           }
         ],
         "requestBody": {
@@ -748,6 +1084,15 @@
                   "$ref": "#/components/schemas/AuthorizationKeyRotationStatus"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "201": {
@@ -758,6 +1103,15 @@
                   "$ref": "#/components/schemas/AuthorizationKeyRotationStatus"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "400": {
@@ -766,6 +1120,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -796,6 +1159,15 @@
                   "$ref": "#/components/schemas/Problem"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "429": {
@@ -821,6 +1193,16 @@
           },
           {
             "$ref": "#/components/parameters/NewKeyID"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -832,6 +1214,15 @@
                   "$ref": "#/components/schemas/AuthorizationKeyRotationStatus"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "400": {
@@ -840,6 +1231,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -877,6 +1277,16 @@
           },
           {
             "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
           }
         ],
         "requestBody": {
@@ -898,6 +1308,15 @@
                   "$ref": "#/components/schemas/CircleStatus"
                 }
               }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
             }
           },
           "400": {
@@ -906,6 +1325,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -934,6 +1362,15 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }
@@ -1028,6 +1465,22 @@
               "$ref": "#/components/schemas/Problem"
             }
           }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "WWW-Authenticate": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "CDA-Signature realm=\"cda-v1\""
+            }
+          }
         }
       },
       "Forbidden": {
@@ -1036,6 +1489,15 @@
           "application/problem+json": {
             "schema": {
               "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
             }
           }
         }
@@ -1048,6 +1510,15 @@
               "$ref": "#/components/schemas/Problem"
             }
           }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
         }
       },
       "Conflict": {
@@ -1056,6 +1527,15 @@
           "application/problem+json": {
             "schema": {
               "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
             }
           }
         }
@@ -1068,6 +1548,15 @@
               "$ref": "#/components/schemas/Problem"
             }
           }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
         }
       },
       "PayloadTooLarge": {
@@ -1076,6 +1565,15 @@
           "application/problem+json": {
             "schema": {
               "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
             }
           }
         }
@@ -1090,6 +1588,13 @@
               "pattern": "^[1-9][0-9]*$"
             },
             "description": "Positive canonical decimal delay seconds; earliest opportunity, not a reservation."
+          },
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
           }
         },
         "content": {
@@ -1107,6 +1612,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
           }
         },
         "content": {
@@ -1123,6 +1635,15 @@
           "application/problem+json": {
             "schema": {
               "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
             }
           }
         }

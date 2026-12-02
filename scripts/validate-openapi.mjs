@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 const document = JSON.parse(await readFile(new URL("../specification/openapi/cda-v1.json", import.meta.url), "utf8"));
 const failures = [];
 if (document.openapi !== "3.1.0") failures.push("OpenAPI version must be 3.1.0");
-if (document.info?.version !== "0.1.0-draft.14") failures.push("OpenAPI draft version must be 0.1.0-draft.14");
+if (document.info?.version !== "0.1.0-draft.15") failures.push("OpenAPI draft version must be 0.1.0-draft.15");
 if (!document.paths || typeof document.paths !== "object") failures.push("Missing paths");
 const operationIDs = new Set(), schemas = document.components?.schemas ?? {};
 function resolveRef(ref) { if (!ref.startsWith("#/")) return undefined; return ref.slice(2).split("/").reduce((v,k)=>v&&Object.hasOwn(v,k)?v[k]:undefined,document); }
@@ -57,6 +57,15 @@ for(const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_
 }
 for (const methods of Object.values(document.paths)) for (const op of Object.values(methods))
   if (op.requestBody&&!op.responses["415"]) failures.push("Missing documented 415: "+op.operationId);
+// AC-02: every response, including references and bodyless success.
+for(const methods of Object.values(document.paths)) for(const op of Object.values(methods)){
+  if(!op.parameters?.some(p=>p.name==="Cache-Control"&&p.in==="header"&&p.required&&p.schema?.const==="no-store, no-cache")) failures.push("Missing request cache policy: "+op.operationId);
+  for(const [status,r] of Object.entries(op.responses)){
+    const response=r.$ref?document.components.responses[r.$ref.split("/").at(-1)]:r;
+    if(response?.headers?.["Cache-Control"]?.schema?.const!=="no-store"||!response.headers["Cache-Control"].required) failures.push("Missing response no-store: "+op.operationId+" "+status);
+    if(status==="401"&&response?.headers?.["WWW-Authenticate"]?.schema?.const!=='CDA-Signature realm="cda-v1"') failures.push("Missing private challenge");
+  }
+}
 const schemes=document.components?.securitySchemes??{};
 if (!schemes["CDA-Member-ID"]||!schemes["Signature-Input"]||!schemes.Signature) failures.push("Missing CDA HTTP signature security schemes");
 if (schemes["CDA-Authorization"]) failures.push("Obsolete CDA-Authorization scheme must not be present");
