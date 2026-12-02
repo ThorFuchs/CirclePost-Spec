@@ -222,3 +222,7 @@ All cases are NOT_RUN. Distinguish deterministic semantic model (S), persistence
 | S00/S01 | NOT_RUN | SDK bootstrap and native implementation against admitted specification |
 
 The semantic candidate is reviewable now; it is not a closed normative edition. No live provider, cryptographic engine, persistence, platform or cross-platform test was executed for this document. Current draft.18 semantics and files remain intact. No claim of interoperability or security qualification.
+
+## 13. F01B-B continuation (review only)
+
+The [coordinated formation profile amendment](CIR-F01B-B-coordinated-amendment.md) specifies the candidate stable-MemberID projection, timing, commitment graph, preferred protected artifact/readiness construction, terminal contract and coordinated replacement scope. The [OpenAPI projection](CIR-F01B-B-cda-openapi-projection.json) checks twelve proposed replacement paths against the pinned draft.18 schema and preserves its operation, schema and required-field inventories. These are staged review artifacts, not effective source amendments. B-A2 and B-A4 now have concrete candidate text; B-A3 has a preferred design but security/engine/native evidence remains open. B-B1 remains open until coordinated source/schema/fixture integration and review in F02. The provisional successor edition is not allocated or published. All qualification gates remain NOT_RUN where no actual evidence exists.
