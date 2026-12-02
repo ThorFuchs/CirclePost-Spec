@@ -1,6 +1,6 @@
 # CDA Threat Model
 
-**Draft 0.1.0-draft.10**
+**Draft 0.1.0-draft.11**
 
 ## 1. Assets
 
@@ -137,3 +137,7 @@ Treat native tokens as sensitive routing secrets, not user credentials or identi
 ## 14. OI-08 Push modes and native delivery (CDA-PM-001 candidate)
 
 Visible generic-alert reveals only that some Circle activity may exist and uses app-bundled localization keys. Silent background-wakeup reveals the same generic event and may be throttled or dropped. Both have a one-hour platform hint lifetime, but APNs may deliver late; neither is an event receipt or ordered signal. Fixed app-wide per-mode collapse groups deliberately reveal only that the same application audience has activity; no Circle-specific collapse identifiers, thread, topic, count, deep link or data payload. A collapsed, lost or duplicated hint cannot corrupt Core because the client always reconciles via Pull. Notification permissions, Android channels, iOS background modes, power management and native services are outside provider control. Never elevate to high priority to compensate for best-effort semantics. Native adapters use only pinned app audience configuration and static localized text; compromised app bundle/platform or live provider may observe activity. No metadata anonymity or immediate-delivery claim.
+
+## 15. OI-09 qualification evidence
+
+A green design CI does not establish a deployed Provider's security. A forged, stale or partial report, a permissive mock, unchecked advertised feature, omitted mandatory case or reused fixture credential can produce misleading evidence. Keep model/synthetic/provider/client evidence distinct. The runner binds the catalogue, harness source and fixtures, retains explicit missing cases, refuses automatic certification, and performs only bounded explicit sandbox probes with fresh synthetic identities and no redirects. Live diagnostics contain no request/response body, private key, signature or token. An independently reviewed build/configuration binding, underlying evidence and actual provider/device/restore execution are required. No test hooks in public production endpoints.

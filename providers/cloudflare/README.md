@@ -44,3 +44,7 @@ CDA-PT-001 defines an internal fixed-width encrypted envelope, versioned root-ke
 ## OI-08 Push modes
 
 CDA-PM-001 defines the exact APNs/FCM mode mappings, static localization keys, one-hour TTL and app-wide mode collapse IDs. The pure mapper and payload fixtures are design witnesses only; the Worker, credentials and native adapters remain unimplemented. Android V1 uses stable FCM HTTP v1 AndroidConfig NORMAL priority, not the pre-GA AndroidConfigV2. Do not advertise Push until actual devices, permissions, background execution, credentials, expiry and error mapping are qualified.
+
+## OI-09 qualification
+
+The common runner executes the existing design suite and produces a machine-readable report. The local Worker scaffold is deliberately expected to fail public capability discovery in the HTTP harness self-test. A negative scaffold result is not live conformance. The real authenticated Durable Object, operational evidence and optional native integrations remain unqualified. See protocol/conformance/README.md.

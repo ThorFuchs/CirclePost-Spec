@@ -1,6 +1,6 @@
 # OpenAPI document
 
-cda-v1.json is the machine-readable OpenAPI 3.1 representation of CDA Draft 0.1.0-draft.10.
+cda-v1.json is the machine-readable OpenAPI 3.1 representation of CDA Draft 0.1.0-draft.11.
 
 Protected operations use the accepted Ed25519-per-Circle-membership direction with RFC 9421 HTTP Message Signatures. OpenAPI models the `CDA-Member-ID`, `Signature-Input` and `Signature` headers as header security schemes. Requests carrying content also require the RFC 9530 `Content-Digest` header.
 
@@ -17,3 +17,5 @@ CDA-RL-001 fixes the limits object and adds required static namespaceCapacity ce
 CDA-PT-001 pins the subscriptionID to a canonical 128-bit Circle-local identifier, requires tokenProtectionProfile=cda-push-token-v1 for positive Push discovery and documents bounded exact UTF-8 tokens, no echo/read route and unsupported platform/mode. The protected envelope, key versions, generations, native adapter and CAS rules are internal; never expose them as wire API fields.
 
 CDA-PM-001 fixes the semantics of the existing `generic-alert` and `background-wakeup` mode enum. Capability `platforms` × `modes` denotes supported combinations. The provider supplies no user-authored alert text or per-Circle route; clients bundle the two localization keys. Native payload fields remain adapter-internal and are not wire API fields.
+
+CDA-CF-001 adds no wire route or schema. The separate conformance manifest is not part of provider capability discovery; it inventories the behavioral requirements and records which evidence remains outstanding.

@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   protocol-artifacts:
     runs-on: ubuntu-latest
@@ -13,9 +16,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm run validate
-      - run: python3 scripts/validate-formation-sql.py
-      - run: python3 scripts/validate-closure-sql.py
-      - run: python3 scripts/validate-retention-sql.py
-      - run: python3 scripts/validate-resource-sql.py
-      - run: python3 scripts/validate-push-sql.py
+      - run: npm run conformance:design -- --out "$RUNNER_TEMP/cda-design.json"
+      - name: Record report digest
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/cda-design.json" ]; then
+            sha256sum "$RUNNER_TEMP/cda-design.json"
+          fi
+      - name: Preserve design evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cda-design-conformance
+          path: ${{ runner.temp }}/cda-design.json
+          if-no-files-found: error
+          retention-days: 30

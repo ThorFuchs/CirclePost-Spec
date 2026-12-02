@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.10**
+**Draft 0.1.0-draft.11**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -221,7 +221,7 @@ Every run SHOULD record:
 - test result and logs;
 - any skipped test with reason.
 
-No test in this catalogue has been executed by the presence of this document.
+No test in this catalogue has been executed by the presence of this document. The canonical case inventory and evidence requirements are synchronized with [manifest.json](conformance/manifest.json). [CDA-CF-001](../specification/profiles/CDA-CF-001-provider-conformance.md) defines the executable runner, strict separation of design evidence from provider cases, and independent qualification procedure.
 
 ## OI-02 formation candidate witnesses
 

@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.10 |
+| Version | 0.1.0-draft.11 |
 | Status | Working Draft |
 | Date | 2026-11-30 |
 | API namespace | `/v1` |
@@ -507,7 +507,7 @@ No account, global identity, cross-Circle Member quota, monetary charge or quota
 
 A **CDA Core Provider** MUST pass every mandatory Core test in [PROVIDER-CONFORMANCE.md](../protocol/PROVIDER-CONFORMANCE.md).
 
-A **CDA Push Provider** MUST additionally pass the optional Push suite.
+A **CDA Push Provider** MUST additionally pass every applicable optional Push case for every advertised platform/mode combination, with non-applicable scope independently reviewed. [CDA-CF-001](profiles/CDA-CF-001-provider-conformance.md) defines the evidence and reproducibility contract. A passing design suite, scaffold negative test or partial HTTP probe MUST NOT by itself qualify a Provider.
 
 A provider MUST NOT claim conformance solely because its endpoints return successful HTTP responses. The conformance suite MUST verify observable persistence, ordering, idempotency, authorization, isolation, retention-gap and Push privacy behavior.
 

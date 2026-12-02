@@ -1,0 +1,27 @@
+# CDA conformance runner
+
+This is the OI-09 review candidate, not an official certification program. Use a clean checkout of the exact reviewed harness revision with Node 22, Python 3 (SQLite) and Git. No credentials or dependencies are installed by the runner.
+
+## Local design evidence (no network)
+
+```sh
+npm run conformance:design -- --out /tmp/cda-design.json
+```
+
+Executes all 16 previous validators (11 Node, five SQLite/Python) plus the harness self-test. Exit 0 means the design commands passed; it never means a Provider is conformant. The report inventories 157 normative cases, all NOT_RUN in design mode. The local real Worker must fail the public discovery self-test; a synthetic test double exercises runner branches only. The output path must not already exist. The design report captures bounded synthetic command output and hashes, including warnings; no live request body is logged.
+
+## Portable provider probes
+
+Read-only discovery and unassigned-route probes:
+
+```sh
+npm run conformance:provider -- --origin https://test-provider.example --build candidate-commit --environment isolated-sandbox --out /tmp/cda-provider-readonly.json
+```
+
+Only after explicit operator authorization for a disposable, isolated namespace, add `--allow-sandbox-writes` to execute the synthetic two-member lifecycle. It creates fresh random IDs and Ed25519 key pairs, synthetic provider-observable roster commitments (not an MLS group), two opaque byte messages, and performs authenticated activation, fetch, retry, conflict, replay, cursor and closure probes. No real user Circle, production credential, Push send or MLS trust claim. Cleanup is best effort; a provision may irreversibly consume a lifetime CircleID reservation. Do not use this on a production namespace. HTTPS only, fixed origin, no redirects, 40 requests maximum, 10s per request, 2 MiB response cap. The target build/environment string is an operator declaration, not independently verified. The runner records only probe IDs/outcomes/safe reasons, not raw network bodies, credentials, IDs or token data.
+
+Provider mode exit 1 = an observed probe failed; exit 2 = no observed failure, but full qualification incomplete. No automatic certificate is emitted. A passing discovery is an observation of declaration shape, not proof of implementation. The 13 explicit mapped observable cases may be marked PASS only by their executed assertions; other normative cases remain NOT_RUN. The report separately aggregates Core, Push and client/MLS. The initial runner does not run instrumented provider, full authentication matrix, operational, native Push, backup/restore or independent review adapters. See CDA-CF-001 for the required next evidence and scope review; do not edit a report to manufacture a PASS.
+
+## Evidence custody
+
+Preserve the report with its exact harness Git commit/tree, dirty status, manifest hash, fixture/source inventories, tool versions, timestamps, build/configuration binding and independent reviewer evidence. No unverified external PASS ingestion. A dirty checkout or unverifiable target binding is not release evidence. CI uploads the design report as a workflow artifact. All 157 catalogue IDs are checked against the manifest; retired W001–W005 are never reused. Full actual provider certification remains open until all applicable gates pass and are independently reviewed.

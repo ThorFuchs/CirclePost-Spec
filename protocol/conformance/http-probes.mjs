@@ -1,0 +1,165 @@
+import {createHash,generateKeyPairSync,randomBytes,sign} from "node:crypto";
+import {isDeepStrictEqual} from "node:util";
+import {PROBES,notRun} from "./evidence.mjs";
+const MAX_RESPONSE=2*1024*1024,MAX_REQUESTS=40;
+const now=()=>Math.floor(Date.now()/1000);
+const randomID=()=>randomBytes(16).toString("base64url");
+const hash=b=>createHash("sha256").update(b).digest("base64url");
+const same=(a,b)=>isDeepStrictEqual(a,b);
+function check(ok){if(!ok)throw new Error("assertion failed");}
+export function canonicalOrigin(value){
+ if(typeof value!=="string"||!/^https:\/\/[\x21-\x7e]+$/.test(value))throw new Error("canonical HTTPS origin required");
+ const u=new URL(value);if(u.origin!==value||u.protocol!=="https:")throw new Error("canonical HTTPS origin required");return value;
+}
+export function canonical(x){
+ if(x===null||typeof x==="string")return JSON.stringify(x);
+ if(typeof x==="number"&&Number.isSafeInteger(x)&&x>=0)return String(x);
+ if(Array.isArray(x))return "["+x.map(canonical).join(",")+"]";
+ if(x&&typeof x==="object")return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+canonical(x[k])).join(",")+"}";
+ throw new Error("unsupported JCS test input");
+}
+function member(){
+ const {publicKey,privateKey}=generateKeyPairSync("ed25519");
+ return {memberID:randomID(),authorizationKey:{keyID:randomID(),algorithm:"ed25519",publicKey:publicKey.export({type:"spki",format:"der"}).subarray(-32).toString("base64url")},privateKey};
+}
+export function syntheticCircle(origin,t=now()){
+ canonicalOrigin(origin);
+ const a=member(),b=member(),D={formationProfile:"cda-formation-v1",circleID:randomID(),formationID:randomID(),providerOrigin:origin,creatorMemberID:a.memberID,issuedAt:t,expiresAt:t+86400,roster:[a,b].sort((x,y)=>x.memberID<y.memberID?-1:1).map(({memberID,authorizationKey})=>({memberID,authorizationKey}))};
+ // Synthetic, provider-observable commitment only. No local MLS ceremony.
+ const C=randomBytes(32).toString("base64url"),R=hash(Buffer.from("CDA/1/roster-commitment\0"+canonical({descriptor:D,formationContextCommitment:C})));
+ return {a,b,D,provision:{...D,formationContextCommitment:C,rosterCommitment:R},confirmation:{formationID:D.formationID,rosterCommitment:R},path:"/v1/circles/"+D.circleID};
+}
+export function signedRequest(origin,path,method,who,body=null,messageID=null,t=now()){
+ const url=canonicalOrigin(origin)+path;
+ const headers={"CDA-Member-ID":who.memberID};
+ const components=['"@method"','"@target-uri"','"cda-member-id"'];
+ const lines=['"@method": '+method,'"@target-uri": '+url,'"cda-member-id": '+who.memberID];
+ if(body!==null){
+   const isAppend=messageID!==null;
+   const contentType=isAppend?"application/octet-stream":"application/json";
+   const digest="sha-256=:"+createHash("sha256").update(body).digest("base64")+":";
+   headers["Content-Type"]=contentType;headers["Content-Digest"]=digest;
+   components.push('"content-digest";sf','"content-type"');lines.push('"content-digest";sf: '+digest,'"content-type": '+contentType);
+ }
+ if(messageID!==null){check(body!==null);headers["CDA-Message-ID"]=messageID;components.push('"cda-message-id"');lines.push('"cda-message-id": '+messageID);}
+ const params="("+components.join(" ")+');created='+t+';expires='+(t+120)+';keyid="'+who.authorizationKey.keyID+'";nonce="'+randomID()+'";tag="cda-v1"';
+ lines.push('"@signature-params": '+params);
+ headers["Signature-Input"]="cda="+params;
+ headers.Signature="cda=:"+sign(null,Buffer.from(lines.join("\n"),"utf8"),who.privateKey).toString("base64")+":";
+ return {url,method,headers,body};
+}
+export function makeHttpTransport(origin){
+ canonicalOrigin(origin);
+ return async req=>{
+   if(new URL(req.url).origin!==origin||!req.url.startsWith(origin+"/v1/"))throw new Error("request scope rejected");
+   const res=await fetch(req.url,{method:req.method,headers:req.headers,body:req.body??undefined,redirect:"error",signal:AbortSignal.timeout(10000),cache:"no-store"});
+   const type=(res.headers.get("content-type")??"").split(";")[0].trim();
+   const reader=res.body?.getReader(),chunks=[];let total=0;
+   if(reader)try{
+      while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_RESPONSE){await reader.cancel();throw new Error("response bound exceeded");}chunks.push(Buffer.from(value));}
+   }finally{reader.releaseLock();}
+   let json=null;if(total>0&&["application/json","application/problem+json"].includes(type))json=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)));
+   return {status:res.status,type,json};
+ };
+}
+export function checkDiscovery(data,fixture,version){
+ const unique=x=>Array.isArray(x)&&x.every(v=>typeof v==="string")&&new Set(x).size===x.length;
+ check(data&&data.protocol==="CDA"&&data.version===version);
+ check(same(data.limits,fixture.limits)&&same(data.retention,fixture.retention)&&same(data.welcomeDelivery,{supported:false}));
+ check(unique(data.supportedCoreFeatures)&&fixture.supportedCoreFeatures.every(v=>data.supportedCoreFeatures.includes(v)));
+ check(unique(data.supportedOptionalFeatures)&&!data.supportedCoreFeatures.includes("welcome-delivery")&&!data.supportedOptionalFeatures.includes("welcome-delivery"));
+ check(unique(data.formationProfiles)&&data.formationProfiles.includes("cda-formation-v1"));
+ const n=data.namespaceCapacity;check(n&&Number.isSafeInteger(n.maxLiveCircles)&&Number.isSafeInteger(n.maxLifetimeCircleIDs)&&n.maxLiveCircles>0&&n.maxLiveCircles<=n.maxLifetimeCircleIDs);
+ const p=data.push;if(p?.supported===true){
+    check(data.supportedOptionalFeatures.includes("push")&&p.tokenProtectionProfile==="cda-push-token-v1");
+    check(unique(p.platforms)&&p.platforms.length>0&&p.platforms.every(x=>["apns","fcm"].includes(x)));
+    check(unique(p.modes)&&p.modes.length>0&&p.modes.every(x=>["generic-alert","background-wakeup"].includes(x)));
+ }else check((p===undefined||same(p,{supported:false}))&&!data.supportedOptionalFeatures.includes("push"));
+}
+function ok(r,status){check(r.status===status&&r.type==="application/json"&&r.json&&typeof r.json==="object");return r.json;}
+function problem(r,status,code){check(r.status===status&&r.type==="application/problem+json"&&r.json?.status===status&&r.json?.code===code&&typeof r.json.type==="string"&&typeof r.json.title==="string");}
+function status(s,b,state,n){
+ check(s.circleID===b.D.circleID&&s.formationID===b.D.formationID&&s.rosterCommitment===b.confirmation.rosterCommitment&&s.rosterSize===2&&s.confirmationsReceived===n&&s.expiresAt===b.D.expiresAt&&s.state===state&&s.formationOutcome===(state==="active"?"activated":"pending"));
+}
+function receipt(r,id,seq,body){
+ check(r.messageID===id&&r.sequence===seq&&same(r.payloadDigest,{algorithm:"sha-256",value:hash(body)})&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(r.storedAt)&&Number.isFinite(Date.parse(r.storedAt)));
+}
+function page(p,items,after){
+ check(p.stateAtRead==="active"&&!Object.hasOwn(p,"closedAt")&&p.headAtRead==="2"&&p.retentionFloorAtRead==="1"&&p.hasMore===false&&p.nextCursor==="2"&&Array.isArray(p.messages)&&p.messages.length===items.length);
+ for(let i=0;i<items.length;i++){
+   const x=p.messages[i],y=items[i];check(x.sequence===y.sequence&&x.messageID===y.id&&x.senderMemberID===y.who.memberID&&x.payload===y.body.toString("base64url")&&x.storedAt===y.receipt.storedAt&&BigInt(x.sequence)>BigInt(after));
+ }
+}
+export async function runProviderProbes({origin,transport,fixture,version,allowWrites=false}){
+ canonicalOrigin(origin);
+ const results=new Map(PROBES.map(id=>[id,notRun(id,"prerequisite not executed")]));
+ let requests=0;const send=async req=>{if(++requests>MAX_REQUESTS)throw new Error("request budget exceeded");return transport(req);};
+ const step=async(id,fn)=>{
+   try{const value=await fn();results.set(id,{id,status:"PASS",reason:"observed assertions passed"});return {ok:true,value};}
+   catch{results.set(id,{id,status:"FAIL",reason:"HTTP, transport or assertion failure; raw details suppressed"});return {ok:false};}
+ };
+ const publicGet=path=>send({url:origin+path,method:"GET",headers:{},body:null});
+ const discovery=await step("discovery",async()=>checkDiscovery(ok(await publicGet("/v1/capabilities"),200),fixture,version));
+ await step("welcome-negative",async()=>problem(await publicGet("/v1/circles/"+randomID()+"/welcomes"),404,"cda.resource_not_found"));
+ if(!allowWrites||!discovery.ok){
+   for(const id of PROBES.slice(2))results.set(id,notRun(id,allowWrites?"discovery failed; no synthetic writes":"isolated write scenario not explicitly enabled"));
+   return PROBES.map(id=>results.get(id));
+ }
+ const c=syntheticCircle(origin),j=x=>Buffer.from(canonical(x)),s=(who,method,suffix,body=null,id=null)=>signedRequest(origin,c.path+suffix,method,who,body,id),call=(...args)=>send(s(...args));
+ const first={id:"m1."+now()+"."+randomID(),body:Buffer.from([0,1,255,42]),who:c.a,sequence:"1"};
+ const second={id:"m1."+now()+"."+randomID(),body:Buffer.from([4,3,2,1]),who:c.b,sequence:"2"};
+ let activated=false,leaveConfirmed=false;
+ async function scenario(){
+   const p=await step("provision",async()=>status(ok(await call(c.a,"PUT","",j(c.provision)),201),c,"pending",0));
+   if(!p.ok)return;
+   const a=await step("activate",async()=>{
+      status(ok(await call(c.a,"POST","/activation",j(c.confirmation)),202),c,"pending",1);
+      status(ok(await call(c.b,"POST","/activation",j(c.confirmation)),200),c,"active",2);
+      activated=true;
+   });
+   if(!a.ok)return;
+   await step("missing-auth",async()=>problem(await publicGet(c.path+"/head"),401,"cda.authentication_required"));
+   await step("empty-log",async()=>check(same(ok(await call(c.a,"GET","/head"),200),{state:"active",head:"0",retentionFloor:"1",minimumRetentionSeconds:7776000})));
+   const req=s(c.a,"POST","/messages",first.body,first.id);
+   const one=await step("append-receipt",async()=>{const r=ok(await send(req),201);receipt(r,first.id,"1",first.body);first.receipt=r;});
+   if(!one.ok)return;
+   await step("replay-nonce",async()=>problem(await send(req),401,"cda.nonce_replayed"));
+   await step("append-conflict",async()=>problem(await call(c.a,"POST","/messages",Buffer.from([9]),first.id),409,"cda.message_id_conflict"));
+   const two=await step("second-append",async()=>{const r=ok(await call(c.b,"POST","/messages",second.body,second.id),201);receipt(r,second.id,"2",second.body);second.receipt=r;});
+   if(!two.ok)return;
+   let initial;
+   await step("initial-fetch",async()=>{const p=ok(await call(c.b,"GET","/messages?after=0&limit=100"),200);page(p,[first,second],"0");initial=p;});
+   await step("exclusive-fetch",async()=>page(ok(await call(c.a,"GET","/messages?after=1&limit=100"),200),[second],"1"));
+   if(initial)await step("repeat-fetch",async()=>check(same(ok(await call(c.b,"GET","/messages?after=0&limit=100"),200),initial)));
+   await step("append-retry",async()=>{
+      check(same(ok(await call(c.a,"POST","/messages",first.body,first.id),200),first.receipt));
+      page(ok(await call(c.b,"GET","/messages?after=0&limit=100"),200),[first,second],"0");
+   });
+   await step("cursor-ahead",async()=>problem(await call(c.b,"GET","/messages?after=3&limit=100"),400,"cda.cursor_ahead"));
+   const l=await step("leave",async()=>{
+      const v=ok(await call(c.a,"POST","/leave"),200);
+      check(v.circleID===c.D.circleID&&v.memberID===c.a.memberID&&v.state==="closed"&&v.finalHead==="2"&&Number.isSafeInteger(v.closedAt)&&v.departedAt===v.closedAt&&v.receiptExpiresAt===v.departedAt+86400);
+      leaveConfirmed=true;
+   });
+   if(l.ok){
+      await step("append-after-leave",async()=>problem(await call(c.b,"POST","/messages",Buffer.from([8]),"m1."+now()+"."+randomID()),410,"cda.circle_closed"));
+      await step("departed-fetch",async()=>problem(await call(c.a,"GET","/messages?after=0&limit=100"),404,"cda.resource_not_found"));
+   }
+ }
+ try{await scenario();}finally{
+   // Best effort, even after an uncertain provisioning/activation response.
+   // Always try both cleanup operations on only our synthetic Circle.
+   await step("cleanup",async()=>{
+      if(leaveConfirmed){ok(await call(c.b,"POST","/leave"),200);return;}
+      if(activated){
+        const x=await call(c.a,"POST","/leave");check(x.status===200);ok(await call(c.b,"POST","/leave"),200);return;
+      }
+      const x=await call(c.a,"POST","/formation-abort",j(c.confirmation));
+      if(x.status===200)return;
+      // Activation may have won despite an uncertain response.
+      if(x.status===409){ok(await call(c.a,"POST","/leave"),200);ok(await call(c.b,"POST","/leave"),200);return;}
+      check(false);
+   });
+ }
+ return PROBES.map(id=>results.get(id));
+}
