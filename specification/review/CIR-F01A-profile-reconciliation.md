@@ -14,6 +14,21 @@ The existing [CDA-FP-001](../profiles/CDA-FP-001-circle-formation.md) and [CDA-M
 
 CIR-F00 recovered the 46-file CIR-00 source seed (archive SHA-256 `553e842c5f42da7b4183bb33577025dd128860b7f4aa849b2d0b3f80c617371a`; reconstructed archive tree `bed00984a16f8e9175d5e77a662e0c4fb0ca2ed6`; not a remote commit). No accessible independent Circle-SDK remote was identified. The F00 return archive used here has SHA-256 `30ad41540576beead445af16ba1c747d5a81a40bb09bcefbee3a70e035eeb286`. The external owner handover has SHA-256 `e3cc4eeb83a69d0b087d94631e4bff09609228e5ed39802b8bda919662abe869`. These digests identify the reviewed inputs, not an external attestation; the input archives are not imported here.
 
+### Repository topology — CIR-D26 (owner-confirmed direction, 2026-12-02)
+
+Use two repositories with one authoritative specification. Retain the existing private `ThorFuchs/Circle-Delivery-API` repository as the specification and API home; create or identify a separate SDK implementation repository only when the implementation phase is explicitly authorized. `Circle-SDK` is a provisional working name, not a claim that the repository exists or an authorization to create it now.
+
+| Responsibility | Circle-Delivery-API | Future Circle-SDK |
+|---|---|---|
+| Protocol authority | Normative language-independent Circle formation, trust, lifecycle and recovery profiles; CDA protocol and OpenAPI; MLS profile restrictions | Implements explicitly selected, pinned specification editions; no independent normative protocol fork |
+| Interoperability evidence | Portable wire fixtures, requirement IDs, conformance cases, versioned specification artefacts | Native Swift/Kotlin consumer APIs, portable crypto adapter, native UI and execution evidence linked to the shared requirements |
+| Provider | Reference provider and provider conformance, including the existing Cloudflare scaffold | Provider-neutral transport client and replaceable provider adapters |
+| Dependency direction | No dependency on SDK source or EquiVetica | Consume immutable specification revisions and language-neutral fixtures; Swift-JSON is a candidate implementation dependency, not a protocol dependency |
+
+The two repositories are release and ownership boundaries, not two competing specifications. Proposed changes to interoperability behavior MUST enter the specification review process first. Every implementation qualification record MUST identify the exact specification commit/edition, fixture revision or digest and SDK commit, plus the platform/engine under test. Specification tests, provider tests and SDK/native tests remain distinct; no test result is promoted across those scopes. Compatible implementation bug fixes do not require a specification change.
+
+Keep the reference provider in the existing repository. No SDK runtime modules, EquiVetica domain semantics, second repository creation, code implementation, public release, or deployment is authorized by this decision. The owner has confirmed the repository topology, not the remaining technical profile choices O1–O3 or an effective amendment of draft.18. Keep those review gates open. The future SDK repository naming and module/package decisions remain separate implementation-phase work.
+
 ## 2. Decision register — proposals for explicit owner review
 
 | ID | Direction | Status and dependency |
