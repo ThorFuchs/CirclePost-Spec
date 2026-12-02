@@ -27,9 +27,9 @@ Use two repositories with one authoritative specification. Retain the existing p
 
 The two repositories are release and ownership boundaries, not two competing specifications. Proposed changes to interoperability behavior MUST enter the specification review process first. Every implementation qualification record MUST identify the exact specification commit/edition, fixture revision or digest and SDK commit, plus the platform/engine under test. Specification tests, provider tests and SDK/native tests remain distinct; no test result is promoted across those scopes. Compatible implementation bug fixes do not require a specification change.
 
-Keep the reference provider in the specification repository. No SDK runtime modules, EquiVetica domain semantics, additional repository creation, code implementation, public release, or deployment is authorized by this decision. The owner has confirmed the repository topology and established its two repositories, not explicitly resolved O1–O3 or authorized an effective amendment of draft.18. Keep the remaining review gates open. SDK module/package and engine decisions remain separate implementation-phase work.
+Keep the reference provider in the specification repository. No SDK runtime modules, EquiVetica domain semantics, additional repository creation, code implementation, public release, or deployment is authorized by this decision. The owner has confirmed the repository topology and established its two repositories. On 2026-12-02 the owner's subsequent go to continue as proposed was interpreted as approval of the O1–O3 architecture direction (2–8 human memberships, 7-day human formation / 30-minute pairing / 24-hour finalization, preferred protected OOB carrier). The exact normative wire and cryptographic contracts remain open; no effective amendment of draft.18, runtime or deployment is authorized. SDK module/package and engine decisions remain separate implementation-phase work.
 
-## 2. Decision register — proposals for explicit owner review
+## 2. Decision register — owner-directed target and open qualification gates
 
 | ID | Direction | Status and dependency |
 |---|---|---|
@@ -37,6 +37,8 @@ Keep the reference provider in the specification repository. No SDK runtime modu
 | CIR-D23 | One explicitly versioned async formation target before V1 freeze; no runtime downgrade to the old co-present profile | Proposed; coordinate OI-02, OI-03/OI-11, OI-06 and OI-10 |
 | CIR-D24 | CDA is wire authority; Swift-JSON 1.10.0 candidate for strict Swift JSON processing, separate RFC 8785 qualification | Proposed engineering direction; no dependency or codec changes |
 | CIR-D25 | Stable human membership, replaceable device only under separately qualified recovery contract | Ratified product direction; current profile still forbids lost-key reattachment and unauthorized MLS changes |
+
+**Decision record (2026-12-02):** O1 and O2 are the accepted architecture target for the successor profile, not the effective CDA limits in draft.18. O3 approves the preferred protected OOB direction, not a particular unqualified cryptographic carrier. D22 and D25 preserve the ratified product semantics; D23 is the one-successor-profile direction, with the exact token and edition still to be admitted; D24 selects Swift-JSON 1.10.0 as implementation candidate, with JCS and dependency integration still gated. D26 remains owner-confirmed. Any exact deadline interpretation, identity projection, cryptographic mechanism or schema change in F01B remains candidate-level until its relevant review and qualification gate is satisfied.
 
 ### O1 — Cardinality
 
@@ -105,7 +107,7 @@ Swift-JSON 1.10.0 at commit `564ca8ce5ea057edc847666c4223da20084fc59c` is the ca
 
 | Gate | Required result | Current status |
 |---|---|---|
-| F01A-01 | Owner decides O1/O2/O3 and confirms D22–D25 direction, with residual technical gates visible | REVIEW_READY; D26 repository topology separately confirmed |
+| F01A-01 | Owner-directed O1–O3 architecture target, D22–D26 direction and residual technical gates | DIRECTION_ACCEPTED (owner go interpreted as above); technical qualification open |
 | F01A-02 | Approve exact successor profile name/edition and map all CDA source and catalogue dependencies | OPEN |
 | F01A-03 | Specify qualified OOB transport, renewal, readiness proof, conflict and rollback assumptions | OPEN |
 | F01A-04 | Specify local abandonment versus authoritative terminal outcome and failure recovery | OPEN |
@@ -115,4 +117,4 @@ Swift-JSON 1.10.0 at commit `564ca8ce5ea057edc847666c4223da20084fc59c` is the ca
 
 CFW03 (five humans) cannot pass under draft.18 capacity; CFW13 (device replacement) cannot pass under current recovery restrictions. CFW02 requires actual multi-day asynchronous formation and CFW32 requires Apple/Android evidence, not design inspection. Preserve all prior evidence and distinguish design checks from product qualification. No tests are claimed by this document.
 
-**Return decision:** review the architecture first. If O1/O2/O3 and D22–D25 are ratified, create the coordinated normative amendment to the existing CDA sources and companion Circle client profile. Keep CR-02 independent. No implementation, merge, freeze or deployment is implied.
+**Return decision:** progress to [CIR-F01B-A — Intentional Asynchronous Formation](CIR-F01B-formation-profile-candidate.md), the normative semantic amendment candidate and exact dependency inventory. This is a staged integration, not the effective successor edition. Keep CR-02 independent; complete F01B-B coordinated source changes and F02 wire/conformance qualification before a specification freeze or SDK bootstrap. No implementation, merge, freeze or deployment is implied.
