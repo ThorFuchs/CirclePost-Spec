@@ -14,8 +14,8 @@
 | OI-09 | Provider conformance | CDA-CF-001 / CDA-D09 candidate: complete catalogue inventory, common runner/report, portable bounded HTTP probes and strict evidence gates; full live case execution and independent review remain open | Conformance |
 | OI-10 | MLS profile compatibility | CDA-MLS-001 / CDA-D10 candidate fixes MLS 1.0 suite 0x0001, QR-pinned credentials, exact framing/AAD, ordered self-updates and durable client state; real MLS engine/native interop and review pending | Client interoperability |
 | OI-11 | Welcome bootstrap location | CDA-D03 candidate makes out-of-band formation exclusive for V1; review together with OI-03. Real MLS and local transfer qualification remain OI-02/OI-10 gates | Formation scope review |
-| OI-12 | Provider backup semantics | What the reference provider can truthfully promise about physical deletion and recovery | Privacy |
-| OI-13 | Optional delivery receipts | Whether any endpoint-level durable-receipt API is needed beyond per-client Pull cursors | Future extension |
+| OI-12 | Provider backup semantics | CDA-BR-001 / CDA-D12 candidate: continuity proof, external fencing and quarantine, no automatic historical restore or app-managed backups for initial Cloudflare deployment; actual platform/operational review pending | Privacy |
+| OI-13 | Optional delivery receipts | CDA-DR-001 / CDA-D13 candidate excludes endpoint delivery/read/processing receipt APIs, shared cursors and receipt storage from V1; ordinary opaque application acknowledgement remains possible | V1 scope review |
 
 CDA JSON digest values use unpadded base64url for digest bytes. The HTTP Content-Digest field uses RFC 9530 Structured Fields byte-sequence serialization (standard Base64 within the field delimiters). Storage timestamps use RFC 3339 UTC.
 
@@ -44,11 +44,11 @@ Cross-platform private-key storage and cryptographic-library qualification remai
 
 ## OI-04 review candidate
 
-[CDA-D04](decisions/CDA-D04-circle-leave-and-closure.md) and [CDA-CL-001](profiles/CDA-CL-001-circle-closure.md) record the owner-approved fixed-roster closure principle and proposed precise V1 semantics. The 24-hour receipt window, read-only remaining keys, cancellation of rotations and Push, and no Append receipt retry after closure are candidate decisions; CDA-RT-001 now defines the OI-05 retention candidate; OI-12 retains ownership of physical backup/restore guarantees. Actual provider/auth/concurrency and client qualification remain open.
+[CDA-D04](decisions/CDA-D04-circle-leave-and-closure.md) and [CDA-CL-001](profiles/CDA-CL-001-circle-closure.md) record the owner-approved fixed-roster closure principle and proposed precise V1 semantics. The 24-hour receipt window, read-only remaining keys, cancellation of rotations and Push, and no Append receipt retry after closure are candidate decisions; CDA-RT-001 now defines the OI-05 retention candidate; CDA-BR-001 defines the OI-12 recovery boundary; actual physical backup/restore qualification remains open. Actual provider/auth/concurrency and client qualification remain open.
 
 ## OI-05 review candidate
 
-[CDA-D05](decisions/CDA-D05-retention-and-local-ownership.md) and [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md) record the owner-approved fixed 90-day transport window and user-local long-term ownership. MessageID admission, logical expiry/clock safeguards, cleanup cadence and bounded closed metadata are proposed details, not separately approved product choices. OI-06 covers admission quotas; OI-12 physical backup/restore qualification. No server-side history archive, successor relationship or local data recall.
+[CDA-D05](decisions/CDA-D05-retention-and-local-ownership.md) and [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md) record the owner-approved fixed 90-day transport window and user-local long-term ownership. MessageID admission, logical expiry/clock safeguards, cleanup cadence and bounded closed metadata are proposed details, not separately approved product choices. OI-06 covers admission quotas; CDA-BR-001 and actual physical backup/restore qualification. No server-side history archive, successor relationship or local data recall.
 
 ## OI-06 review candidate
 
@@ -69,6 +69,10 @@ Cross-platform private-key storage and cryptographic-library qualification remai
 ## OI-10 review candidate
 
 [CDA-D10](decisions/CDA-D10-circle-mls-profile.md) and [CDA-MLS-001](profiles/CDA-MLS-001-circle-mls-profile.md) propose a single MLS 1.0 suite, fixed roster and signing-key binding, private-message-only log, ordered self-update Commits, strict current-epoch processing, bounded ratchets and durable own-echo/outbox policy. The 13 new client gates supplement the seven formation gates. Actual MLS engine, native Swift/Kotlin bindings, real interoperability and independent cryptographic review remain NOT_RUN. The Provider still stores only opaque bytes, and the proposed profile is not a new CDA wire capability.
+
+## OI-12 and OI-13 review candidates
+
+[CDA-D12](decisions/CDA-D12-backup-and-recovery.md) / [CDA-BR-001](profiles/CDA-BR-001-backup-and-recovery.md) propose a fail-closed recovery and backup boundary. Physical platform retention, external fencing and actual recovery continuity are not qualified. [CDA-D13](decisions/CDA-D13-delivery-receipts-boundary.md) / [CDA-DR-001](profiles/CDA-DR-001-delivery-receipts-boundary.md) propose no Provider endpoint acknowledgement extension in V1. Both preserve prior persistence/Leave receipts and user-local ownership. All 13 original issue topics now have a decision record or review candidate; this is not sealing or production conformance.
 
 ## Decision discipline
 

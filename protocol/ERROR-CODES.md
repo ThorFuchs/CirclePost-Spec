@@ -1,6 +1,6 @@
 # CDA Error Code Catalogue
 
-**Draft 0.1.0-draft.11 · Stable machine-readable Problem Details codes**
+**Draft 0.1.0-draft.13 · Stable machine-readable Problem Details codes**
 
 All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
 
@@ -37,7 +37,7 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 429 | cda.rate_limited | Per-Member proof-admission lane or daily new-append allowance exhausted | Respect Retry-After; use fresh signature/nonce and original MessageID on eligible retry |
 | 429 | cda.circle_capacity | New Append would exceed retained row or raw-payload byte budget | Respect Retry-After; never replace the MessageID automatically or assume delivery |
 | 501 | cda.feature_unavailable | Optional capability is not implemented | Use the Core Pull path or another provider |
-| 503 | cda.provider_unavailable | Provider unavailable, unable to reserve capacity, or optional Push protection unavailable for this operation (Core remains independent) | Respect Retry-After if supplied; bounded backoff; namespace lifetime exhaustion may require provider operator action |
+| 503 | cda.provider_unavailable | Provider unavailable, recovery scope quarantined, unable to reserve capacity, or optional Push protection unavailable for this operation (Core remains independent) | Respect Retry-After if supplied; bounded backoff; namespace lifetime exhaustion may require provider operator action |
 
 ## Provider implementation diagnostic
 

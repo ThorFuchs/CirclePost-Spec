@@ -39,6 +39,14 @@ export default {
       return problem(404, "cda.resource_not_found", "Resource not found.");
     }
 
+    // CDA-D13: receipt and shared cursor path families are unassigned.
+    // Literal complete descendant segments, before any Circle/credential lookup.
+    const segments = url.pathname.split("/");
+    if (segments[1] === "v1" && segments[2] === "circles" && segments[3] &&
+        segments.slice(4).some(s => ["receipts","delivery-receipts","read-receipts","endpoint-receipts","acknowledgements","acks","cursors","read-markers"].includes(s))) {
+      return problem(404, "cda.resource_not_found", "Resource not found.");
+    }
+
     if (url.pathname === "/v1" || url.pathname.startsWith("/v1/")) {
       return problem(
         501,

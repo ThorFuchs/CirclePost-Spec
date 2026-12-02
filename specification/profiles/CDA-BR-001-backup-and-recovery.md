@@ -1,0 +1,41 @@
+# CDA-BR-001 — Backup, recovery and monotonic authority
+
+**Status:** Normative candidate, OI-12 review pending  
+**Version:** 1.0-draft.1  
+**Date:** 2026-12-02
+
+## 1. Principle
+
+Disaster recovery MUST NOT cause security rollback. The Provider is a 90-day opaque transport buffer, not a user backup service. Ordinary durable restart of authoritative storage is not historical restore. The initial reference deployment MUST NOT create application-managed historical snapshots, exports, replicas for archival recovery or payload backups, and MUST NOT invoke production point-in-time restore. Platform-managed durability and unavoidable residual copies are distinct. No guaranteed recovery point/time or physical erasure is asserted. Actual platform and operational review are release gates.
+
+## 2. Logical expiry and residual copies
+
+CDA-RT-001 remains unchanged: each accepted message is logically available until storedAt+7776000 seconds, subject to authorization/service availability, inaccessible at that boundary, never reset or shortened for quota. Normal cleanup at least daily while operational and before serving after outage. No receipt-triggered purge. Logical deletion removes live application records; free pages, WAL, internal logs, provider-managed replicas/snapshots/PITR, diagnostics and secret backups are not proven physically erased. Do not export plaintext tokens, roots, MLS material, raw request bodies or persistent payload diagnostics. Document each actual storage class, retention/deletion policy, access, residual-copy exposure, key custody and evidence/unknowns before deployment; no invented maximum physical retention period or claim of regulatory compliance.
+
+Cloudflare documents SQLite Durable Object PITR to earlier points within 30 days, for entire SQL/KV state, and no local-development PITR support (documentation reviewed 2026-12-02). That window is not a physical-erasure guarantee, nor a promise that data disappears 30 days after logical deletion. Never calculate an asserted physical deletion deadline by adding it to the 90-day window. Source: https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/ . Verify actual deployed configuration, vendor terms and privileges independently.
+
+## 3. Fencing and authority
+
+An interrupted deployment, historical image, uncertain durable write, suspected rollback, corrupted storage or namespace/clock discontinuity MUST enter operational quarantine for the affected scope before serving any private operation. Quarantine is not a protocol Circle state and never fabricates a Leave/abort/receipt. Return generic 503 cda.provider_unavailable without protected details, no fresh read snapshot, mutation, nonce consumption, provision, dispatch admission or success receipt. Already authorized in-flight network responses may arrive. Disable provisioning for the affected namespace if its current authoritative reservation/non-reuse ledger is uncertain. If scope cannot be safely determined, fence the entire namespace. No timeout or operator override may grant access.
+
+Before any future destructive recovery facility is enabled, establish an independently durable, current, nonrollback authority outside every common rollback domain and a serialized, enforceable fencing protocol. Revoke/drain or fence older writers, readers, dispatchers, alarms and recovery sessions before destructive action. A restored object cannot authorize itself or issue its own continuity witness. Require exclusive current recovery generation, authenticated exact identity/build/configuration, complete latest committed cut (including commits whose response was lost), no unresolved transaction or reservation, current trusted time and a verified state commitment covering all relevant data. The authority must be durably advanced consistently with every externally visible state change; unresolved cross-store commit/fence windows must fail closed. No merely comparing timestamps, last acknowledged Append, head, an in-image marker, signed stale checkpoint or bookmark is sufficient. A witness is not a backup of payloads. Do not preserve indefinite per-message history/digests in the authority; current commitments and required reservation facts only, retire with lifecycle. If this contract cannot be implemented and qualified, historical recovery remains prohibited and uncertainty stays quarantined.
+
+## 4. Recovery admission and reconciliation
+
+Only a verified **exact latest complete committed cut** may be a candidate for service resumption. Never replay a partial or older cut, merge guessed rows, reset counters, advance floor over still-retained lost entries, reallocate a CircleID or invent receipts. A future recovery implementation must compare the complete logical state and authoritative namespace reservation state against independently verified current facts, including:
+
+- formation descriptor/commitments, confirmations, deadlines, terminal state, immutable closure/finalHead and all departure receipts;
+- all current/retired/revoked/expired/pending keys and rotations, consumed nonces still required by their expiry, proof and daily quota windows and lifetime key budget;
+- exact head/floor, complete ordered retained payload suffix with original IDs, bytes, digests and acceptance times, resource counters, clock watermark;
+- namespace permanent non-reuse and live/in-flight reservations; unknown/quarantined objects remain reserved;
+- optional protected subscription generation/config and current trusted root version policy (never import roots from a Circle image).
+
+Under exclusive current fence, verify actual durable state before cleanup, reconcile trusted nonregressing time, apply original expiry, pending/terminal formation deadlines, receipt/nonce windows, rotation expiry and retention/retirement atomically under their existing profiles. No extension or revival. Discard all optional Push subscriptions and queued work after destructive recovery, requiring fresh authorized registration and current independently managed roots/credentials. Never dispatch under a stale generation or disabled root. Reconcile resource counters and reservation state, verify resulting state and advance authority/fence atomically or with a qualified fail-closed protocol **before** reopening any route. Failure/interruption at any stage leaves quarantine; a stale recovery session cannot release a newer fence. A restored state that is unavailable/incomplete remains unavailable, not a new Circle or a successful 404 pretending the ID never existed. There is no public recovery endpoint or client-controlled reset.
+
+## 5. Incident and retirement policy
+
+Ordinary restart may continue only from current authoritative durable state under qualified storage guarantees and current fencing/configuration. In the initial deployment there is no historical production restore workflow. If continuity cannot be proven, retain non-reuse and reservation protection, disable service for affected scope and disclose availability deviation to operators/users via appropriate non-disclosing operational channels. Perform safe logical expiry and cleanup under trusted time while quarantined where possible without sacrificing non-reuse; never serve residual records, never keep them intentionally as an archive. If safe cleanup/identity custody cannot be established, isolate and escalate the incident; report the deviation, do not claim retention or physical deletion compliance. A user can preserve local history and explicitly form a fresh independent Circle, subject to current namespace admission; no automatic migration/rejoin.
+
+## 6. Qualification
+
+CDA-B001–B012 supplement existing CDA-R011, Q010/Q012, L and T gates. Pure policy and two separate SQLite files with backup/restore are design witnesses only. Before production, inspect exact Cloudflare build, permissions preventing production historical restore, platform durability, trusted clock, fencing across old instances, complete mutation/authority protocol, real alarms, physical residual copies, actual isolated restore and crash/race evidence; document no historical recovery support unless independently qualified. Never run a destructive qualification against user data. No provider capability, new wire state or deployment is introduced here.

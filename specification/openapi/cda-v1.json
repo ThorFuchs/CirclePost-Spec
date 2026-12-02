@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.12",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed logical resource profile and configured namespace reservations. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing."
+    "version": "0.1.0-draft.13",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed logical resource profile and configured namespace reservations. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. Existing append and leave receipts unchanged."
   },
   "servers": [
     {
@@ -1359,7 +1359,22 @@
               "type": "string",
               "not": {
                 "const": "welcome-delivery"
-              }
+              },
+              "allOf": [
+                {
+                  "not": {
+                    "enum": [
+                      "delivery-receipts",
+                      "delivery-receipt",
+                      "read-receipts",
+                      "read-receipt",
+                      "endpoint-receipts",
+                      "acknowledgements",
+                      "cursors"
+                    ]
+                  }
+                }
+              ]
             }
           },
           "supportedOptionalFeatures": {
@@ -1368,7 +1383,22 @@
               "type": "string",
               "not": {
                 "const": "welcome-delivery"
-              }
+              },
+              "allOf": [
+                {
+                  "not": {
+                    "enum": [
+                      "delivery-receipts",
+                      "delivery-receipt",
+                      "read-receipts",
+                      "read-receipt",
+                      "endpoint-receipts",
+                      "acknowledgements",
+                      "cursors"
+                    ]
+                  }
+                }
+              ]
             }
           },
           "formationProfiles": {
@@ -1401,7 +1431,16 @@
             "description": "Static deployment ceilings, not occupancy. maxLiveCircles <= maxLifetimeCircleIDs; both include in-flight reservations."
           }
         },
-        "additionalProperties": true
+        "additionalProperties": true,
+        "allOf": [
+          {
+            "not": {
+              "required": [
+                "deliveryReceipts"
+              ]
+            }
+          }
+        ]
       },
       "CircleProvision": {
         "type": "object",

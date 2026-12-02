@@ -5,7 +5,7 @@
 | Item | Current value |
 |---|---|
 | Specification | CDA |
-| Draft | 0.1.0-draft.12 |
+| Draft | 0.1.0-draft.13 |
 | API namespace | `/v1` |
 | Status | Working Draft; not an approved standard |
 | Reference provider | CircleCloudflare |
@@ -37,6 +37,10 @@ CDA defines a minimal server-side delivery contract for small, explicitly formed
 - [CDA-D09 Conformance decision](specification/decisions/CDA-D09-provider-conformance.md)
 - [CDA-MLS-001 Circle MLS Profile](specification/profiles/CDA-MLS-001-circle-mls-profile.md)
 - [CDA-D10 MLS profile decision](specification/decisions/CDA-D10-circle-mls-profile.md)
+- [CDA-BR-001 Backup & Recovery](specification/profiles/CDA-BR-001-backup-and-recovery.md)
+- [CDA-D12 Backup decision](specification/decisions/CDA-D12-backup-and-recovery.md)
+- [CDA-DR-001 Delivery Receipts Boundary](specification/profiles/CDA-DR-001-delivery-receipts-boundary.md)
+- [CDA-D13 Delivery receipts decision](specification/decisions/CDA-D13-delivery-receipts-boundary.md)
 - [Client MLS engine admission and qualification](protocol/MLS-ENGINE-QUALIFICATION.md)
 - [Conformance runner and manifest](protocol/conformance/README.md)
 - [CDA-01A authentication design study](specification/design-notes/CDA-01A-http-authentication.md)
@@ -69,3 +73,5 @@ CDA-D07 / CDA-PT-001 proposes protected native tokens, isolated adapters and gen
 OI-09 adds a unified evidence runner; `npm run conformance:design -- --out /tmp/cda-design.json` executes the design suites. No design report is a provider conformance certificate. The optional portable HTTP sandbox probes require explicit authorization; see the runner documentation.
 
 OI-10 proposes the client-only circle-mls-v1 profile. The Provider remains opaque and fail-closed. No MLS engine, Swift/Kotlin bridge or native device test is qualified by this draft.
+
+OI-12/13 complete the candidate decisions for all 13 issue topics: fail-closed recovery with no automatic historical restore and no Provider delivery/read acknowledgement extension. Independent review, actual provider and native integration qualification remain open.

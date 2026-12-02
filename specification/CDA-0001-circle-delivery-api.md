@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.12 |
+| Version | 0.1.0-draft.13 |
 | Status | Working Draft |
 | Date | 2026-11-30 |
 | API namespace | `/v1` |
@@ -301,7 +301,7 @@ The receipt contains:
 - a payload digest object whose algorithm is `sha-256` and whose digest value is unpadded base64url encoding of the 32 digest bytes;
 - Provider storage timestamp in RFC 3339 UTC form.
 
-The receipt proves Provider persistence only. It MUST NOT be described as proof that any other Member received, read, decrypted, processed or accepted the message.
+The receipt attests Provider persistence at commit only. It MUST NOT be described as proof that any other Member received, read, decrypted, processed or accepted the message. [CDA-DR-001](profiles/CDA-DR-001-delivery-receipts-boundary.md) excludes endpoint delivery/read acknowledgements, remote cursors and receipt storage from V1 (OI-13 candidate). An explicitly chosen application-level acknowledgement may travel as ordinary MLS application data, without any special Provider semantics.
 
 ### 6.2 Fetch
 
@@ -360,7 +360,7 @@ The Provider MUST serialize expiry of a contiguous prefix and advancement of the
 
 Primary long-term copies, their deletion, organization, export and backup are solely local application/user responsibilities. A future local projection of several independently formed Circles is allowed but outside CDA. No successor linkage, cross-Circle query, identity reuse or history copying exists at the Provider.
 
-The precise fixed window, clock and purge policy, MessageID admission, closed metadata retirement and backup boundary are defined by [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md) and [CDA-D05](decisions/CDA-D05-retention-and-local-ownership.md) (OI-05 review candidate). Physical backup/restore guarantees remain OI-12.
+The precise fixed window, clock and purge policy, MessageID admission, closed metadata retirement and backup boundary are defined by [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md) and [CDA-D05](decisions/CDA-D05-retention-and-local-ownership.md) (OI-05 review candidate). [CDA-BR-001](profiles/CDA-BR-001-backup-and-recovery.md) defines recovery without security rollback (OI-12 candidate): no automatic historical restore, fail-closed quarantine on uncertain continuity, no application-managed historical backups in the initial Cloudflare profile, and explicit distinction between logical expiry and physical deletion.
 
 ### 6.6 Formation bootstrap exclusion (V1)
 
@@ -535,10 +535,10 @@ In particular:
 - CircleID is not a credential.
 - The Provider sees Circle membership, traffic timing, sizes, sequence numbers and retention metadata.
 - Push providers see native tokens and generic wake-up events.
-- Provider storage and backup deletion are not equivalent to immediate physical erasure.
+- Provider storage and backup deletion are not equivalent to immediate physical erasure. Restoring a historical image MUST NOT restore authority to serve; see CDA-BR-001.
 - A lost retention range may invalidate a client's ability to continue the MLS state safely.
 - A departing Member may retain previously received plaintext and ciphertext.
-- No transport receipt proves a human action.
+- No transport receipt proves a human action. No Provider endpoint delivery/read acknowledgement or shared cursor extension is defined in V1.
 
 ## 13. References
 
@@ -587,3 +587,6 @@ In particular:
 10. No shared application-domain state is created by the Provider.
 11. Initial MLS formation artifacts travel only out of band; no server-assisted bootstrap in V1.
 12. Long-term information belongs locally to each user; the Provider keeps only a bounded 90-day transport log and minimal lifecycle metadata. No server-side successor projection.
+
+13. Recovery must not roll back security, retention, committed sequence or namespace non-reuse state. Uncertain continuity fails closed; no automatic historical restoration.
+14. No Provider endpoint-delivery, processing or human-read receipt extension in V1. Local cursor is not a shared acknowledgement.

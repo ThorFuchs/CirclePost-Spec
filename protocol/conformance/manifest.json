@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "protocolVersion": "0.1.0-draft.12",
-  "harnessVersion": "0.1.1",
+  "protocolVersion": "0.1.0-draft.13",
+  "harnessVersion": "0.1.2",
   "catalogue": "protocol/PROVIDER-CONFORMANCE.md",
   "retiredIDs": [
     "CDA-W001",
@@ -100,6 +100,21 @@
       "id": "mls-policy",
       "runtime": "node",
       "path": "scripts/validate-mls-policy.mjs"
+    },
+    {
+      "id": "backup-policy",
+      "runtime": "node",
+      "path": "scripts/validate-backup-policy.mjs"
+    },
+    {
+      "id": "backup-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-backup-sql.py"
+    },
+    {
+      "id": "receipt-exclusion",
+      "runtime": "node",
+      "path": "scripts/validate-receipt-exclusion.mjs"
     }
   ],
   "cases": [
@@ -1882,6 +1897,198 @@
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
         "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-B001",
+      "title": "Logical versus physical deletion",
+      "expected": "Exact 90-day logical expiry; documented residual storage, PITR, backups, logs, keys and verified limitations; no physical-erasure claim without evidence",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B002",
+      "title": "Recovery fence",
+      "expected": "Before destructive recovery deny new access, mutations and dispatch; drain or fence old execution; independent current authority cannot be rolled back with Circle storage",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B003",
+      "title": "Latest complete cut",
+      "expected": "Exact complete committed state and external current witness, including unacknowledged committed mutations; older/unknown/partial image cannot serve",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B004",
+      "title": "Terminal state and keys",
+      "expected": "No reopen or key resurrection after Leave/abort/expiry/rotation; original finalHead, closedAt and receipt deadlines preserved",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B005",
+      "title": "Replay and admission",
+      "expected": "No lost accepted nonce, window counter, key budget, pending rotation or reservation; no reset or early release after restore",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B006",
+      "title": "Log continuity",
+      "expected": "No head/floor regression, duplicate sequence, payload substitution or missing accepted retained entry; original storedAt and exact suffix conserved",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B007",
+      "title": "Trusted time and expiry",
+      "expected": "Re-establish trustworthy nondecreasing clock, apply expiry and terminal deadlines before any authorized snapshot; no stale receipt or content exposure",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B008",
+      "title": "Namespace non-reuse",
+      "expected": "Authoritative tombstones and lifetime reservations survive; uncertain ledger blocks provisioning; quarantined IDs not free capacity",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B009",
+      "title": "Push recovery",
+      "expected": "Discard all subscriptions on destructive recovery, no stale dispatch/queue or disabled root revival; require fresh registrations, Core independent",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B010",
+      "title": "Fail-closed recovery failure",
+      "expected": "Absent or inconsistent authority, interrupted recovery, concurrent old writer or failed validation leaves scope unavailable; no fabricated closure, loss or receipt",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B011",
+      "title": "Cloudflare platform qualification",
+      "expected": "No app-managed historical copies or production PITR restore in initial deployment; actual isolated platform restoration, privilege/fence, alarms and residual-copy review before production",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B012",
+      "title": "Independent evidence",
+      "expected": "Exact build/configuration, recovery cut, fencing, clock, fault and race evidence, documented residual retention and incident procedure; no model promotion",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-E001",
+      "title": "No receipt capability",
+      "expected": "No endpoint delivery/read/processing receipt feature or resource in V1; no new receipt capability marker; existing append and leave receipts unchanged",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "receipt-exclusion"
+      ]
+    },
+    {
+      "id": "CDA-E002",
+      "title": "Unassigned receipt paths",
+      "expected": "Reserved negative receipt/acknowledgement/cursor path families return generic 404 regardless of method, credential and Circle state; no lookup or mutation",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "receipt-exclusion"
+      ]
+    },
+    {
+      "id": "CDA-E003",
+      "title": "Local cursor only",
+      "expected": "Fetch is non-destructive; no persisted per-recipient cursor, acknowledgement, read marker or receipt-triggered purge",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "receipt-exclusion"
+      ]
+    },
+    {
+      "id": "CDA-E004",
+      "title": "Receipt evidence boundary",
+      "expected": "AppendReceipt attests committed Provider persistence; LeaveReceipt attests departure; native Push acceptance and Fetch do not attest endpoint durable processing or human action",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "receipt-exclusion"
+      ]
+    },
+    {
+      "id": "CDA-E005",
+      "title": "Opaque application acknowledgement",
+      "expected": "Explicit application acknowledgement may travel as ordinary MLS application data; no Provider parsing, special routing, receipts or retention change",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "receipt-exclusion"
+      ]
+    },
+    {
+      "id": "CDA-E006",
+      "title": "Client presentation and uncertainty",
+      "expected": "Only locally proven own processing or validated application-level assertions may be shown with precise provenance; no inference of peer delivery/read/acceptance from transport",
+      "suite": "core",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "receipt-exclusion"
       ]
     }
   ]

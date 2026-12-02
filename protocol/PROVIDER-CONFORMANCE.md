@@ -1,6 +1,6 @@
 # CDA Provider Conformance Catalogue
 
-**Draft 0.1.0-draft.12**
+**Draft 0.1.0-draft.13**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -277,3 +277,28 @@ These are client/MLS integration requirements, not additional Provider HTTP beha
 | CDA-M013 | Independent engine and native interoperability | Pinned actual RFC 9420/IETF MLS vectors plus two- and four-peer Swift/Kotlin mixed-engine or independently driven interoperability, persistence/fault/race negatives and reviewed evidence |
 
 The ordered-state policy witness and synthetic fixture are not an MLS implementation or cryptographic/interop qualification.
+
+## OI-12 backup/recovery and OI-13 receipt-boundary gates
+
+These are mandatory Core candidate requirements, including conditional Push recovery and joint client evidence where applicable. All require actual implementation evidence; model and scaffold witnesses alone do not qualify a Provider.
+
+| ID | Test | Expected result |
+|---|---|---|
+| CDA-B001 | Logical versus physical deletion | Exact 90-day logical expiry; documented residual storage, PITR, backups, logs, keys and verified limitations; no physical-erasure claim without evidence |
+| CDA-B002 | Recovery fence | Before destructive recovery deny new access, mutations and dispatch; drain or fence old execution; independent current authority cannot be rolled back with Circle storage |
+| CDA-B003 | Latest complete cut | Exact complete committed state and external current witness, including unacknowledged committed mutations; older/unknown/partial image cannot serve |
+| CDA-B004 | Terminal state and keys | No reopen or key resurrection after Leave/abort/expiry/rotation; original finalHead, closedAt and receipt deadlines preserved |
+| CDA-B005 | Replay and admission | No lost accepted nonce, window counter, key budget, pending rotation or reservation; no reset or early release after restore |
+| CDA-B006 | Log continuity | No head/floor regression, duplicate sequence, payload substitution or missing accepted retained entry; original storedAt and exact suffix conserved |
+| CDA-B007 | Trusted time and expiry | Re-establish trustworthy nondecreasing clock, apply expiry and terminal deadlines before any authorized snapshot; no stale receipt or content exposure |
+| CDA-B008 | Namespace non-reuse | Authoritative tombstones and lifetime reservations survive; uncertain ledger blocks provisioning; quarantined IDs not free capacity |
+| CDA-B009 | Push recovery | Discard all subscriptions on destructive recovery, no stale dispatch/queue or disabled root revival; require fresh registrations, Core independent |
+| CDA-B010 | Fail-closed recovery failure | Absent or inconsistent authority, interrupted recovery, concurrent old writer or failed validation leaves scope unavailable; no fabricated closure, loss or receipt |
+| CDA-B011 | Cloudflare platform qualification | No app-managed historical copies or production PITR restore in initial deployment; actual isolated platform restoration, privilege/fence, alarms and residual-copy review before production |
+| CDA-B012 | Independent evidence | Exact build/configuration, recovery cut, fencing, clock, fault and race evidence, documented residual retention and incident procedure; no model promotion |
+| CDA-E001 | No receipt capability | No endpoint delivery/read/processing receipt feature or resource in V1; no new receipt capability marker; existing append and leave receipts unchanged |
+| CDA-E002 | Unassigned receipt paths | Reserved negative receipt/acknowledgement/cursor path families return generic 404 regardless of method, credential and Circle state; no lookup or mutation |
+| CDA-E003 | Local cursor only | Fetch is non-destructive; no persisted per-recipient cursor, acknowledgement, read marker or receipt-triggered purge |
+| CDA-E004 | Receipt evidence boundary | AppendReceipt attests committed Provider persistence; LeaveReceipt attests departure; native Push acceptance and Fetch do not attest endpoint durable processing or human action |
+| CDA-E005 | Opaque application acknowledgement | Explicit application acknowledgement may travel as ordinary MLS application data; no Provider parsing, special routing, receipts or retention change |
+| CDA-E006 | Client presentation and uncertainty | Only locally proven own processing or validated application-level assertions may be shown with precise provenance; no inference of peer delivery/read/acceptance from transport |

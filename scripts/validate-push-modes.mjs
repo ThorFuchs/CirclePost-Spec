@@ -20,7 +20,7 @@ const {mode:fcmWakeMode,...fcmWakeRequest}=fixtures.fcmWake;assert.equal(fcmWake
 const pushSchema=api.components.schemas.Capabilities.properties.push;
 assert(pushSchema.properties.modes.items.enum.includes("generic-alert")&&pushSchema.properties.modes.items.enum.includes("background-wakeup"));
 assert(api.components.schemas.PushSubscription.properties.mode.enum.includes("generic-alert")&&api.components.schemas.PushSubscription.properties.mode.enum.includes("background-wakeup"));
-assert.equal(api.info.version,"0.1.0-draft.12");
+assert.equal(api.info.version,"0.1.0-draft.13");
 assert(pm.includes("apns-push-type: background")&&pm.includes("priority: normal")&&pm.includes("cda-wakeup"));
 assert(!pm.includes("priority: NORMAL"));
 assert(pm.includes("message.token")&&pm.includes("deprecated")&&pm.includes("Firebase Installation ID"));

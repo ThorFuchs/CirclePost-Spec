@@ -48,3 +48,7 @@ CDA-PM-001 defines the exact APNs/FCM mode mappings, static localization keys, o
 ## OI-09 qualification
 
 The common runner executes the existing design suite and produces a machine-readable report. The local Worker scaffold is deliberately expected to fail public capability discovery in the HTTP harness self-test. A negative scaffold result is not live conformance. The real authenticated Durable Object, operational evidence and optional native integrations remain unqualified. See protocol/conformance/README.md.
+
+## OI-12/13 deployment boundary
+
+Cloudflare's SQLite storage documentation (reviewed 2026-12-02) describes a 30-day PITR restore window for entire object SQL/KV state, unavailable in local development: https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/ . This is a rollback capability, not a physical-deletion warranty. Initial CDA deployment MUST NOT use production PITR or create app-managed historical exports/backups of Circle data. A separately qualified external fence/continuity authority is required for any future destructive recovery path. No recovery facility is wired; no cloud resources, privileges or configuration were changed. No receipt/acknowledgement storage or route in V1.

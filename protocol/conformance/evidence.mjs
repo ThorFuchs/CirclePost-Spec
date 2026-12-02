@@ -18,16 +18,16 @@ export function parseCatalogue(text){
 export function validateManifest(m,catalogue){
  assert.equal(m.schemaVersion,1);
  assert.match(m.protocolVersion,/^0\.1\.0-draft\.\d+$/);
- assert.equal(m.harnessVersion,"0.1.1");
+ assert.equal(m.harnessVersion,"0.1.2");
  assert.equal(m.catalogue,"protocol/PROVIDER-CONFORMANCE.md");
  const rows=parseCatalogue(catalogue);
- assert.equal(rows.length,170);
+ assert.equal(rows.length,188);
  assert.deepEqual(m.cases.map(({id,title,expected})=>({id,title,expected})),rows);
  assert.equal(new Set(m.cases.map(x=>x.id)).size,rows.length);
  assert.deepEqual(m.retiredIDs,["CDA-W001","CDA-W002","CDA-W003","CDA-W004","CDA-W005"]);
  assert(!m.cases.some(x=>m.retiredIDs.includes(x.id)));
  const ids=m.designSuites.map(x=>x.id);
- assert.equal(ids.length,18);assert.equal(new Set(ids).size,18);
+ assert.equal(ids.length,21);assert.equal(new Set(ids).size,21);
  for(const x of m.designSuites){
    assert(["node","python3"].includes(x.runtime));
    assert.match(x.path,/^scripts\/validate-[a-z0-9-]+\.(mjs|py)$/);
@@ -40,7 +40,7 @@ export function validateManifest(m,catalogue){
    assert(Array.isArray(x.relatedDesignSuites));assert(x.relatedDesignSuites.every(id=>ids.includes(id)));
    if(x.automatedProbe){assert.equal(x.suite,"core");assert.equal(x.evidenceRequired,"provider-http");assert(PROBES.includes(x.automatedProbe));assert(!["discovery","cleanup","welcome-negative"].includes(x.automatedProbe));}
  }
- assert.deepEqual(Object.fromEntries(GROUPS.map(g=>[g,m.cases.filter(c=>c.suite===g).length])),{core:116,push:34,"client-mls":20});
+ assert.deepEqual(Object.fromEntries(GROUPS.map(g=>[g,m.cases.filter(c=>c.suite===g).length])),{core:134,push:34,"client-mls":20});
 }
 export function notRun(id,reason){return {id,status:"NOT_RUN",reason};}
 export function summarize(rows){

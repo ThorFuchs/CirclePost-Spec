@@ -48,3 +48,7 @@ See [conformance/README.md](conformance/README.md), the [machine-readable manife
 ## Circle MLS profile candidate (OI-10)
 
 Run `npm run validate:mls-policy` for the synthetic client policy witness. The fixture binds exact authenticated_data bytes, candidate limits, and ordered state decisions; it does not create, decrypt or verify an MLSMessage. See CDA-MLS-001 and [MLS-ENGINE-QUALIFICATION.md](MLS-ENGINE-QUALIFICATION.md). Actual native client gates remain NOT_RUN.
+
+## Backup and receipt boundary candidates
+
+Run npm run validate:backup-policy, python3 scripts/validate-backup-sql.py and npm run validate:receipt-exclusion. These test a synthetic recovery admission policy, independent SQLite backup/rollback witnesses and the actual fail-closed scaffold route exclusions. No cloud PITR, live restore, production log/deletion or receipt behavior is qualified.

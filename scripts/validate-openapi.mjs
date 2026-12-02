@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 const document = JSON.parse(await readFile(new URL("../specification/openapi/cda-v1.json", import.meta.url), "utf8"));
 const failures = [];
 if (document.openapi !== "3.1.0") failures.push("OpenAPI version must be 3.1.0");
-if (document.info?.version !== "0.1.0-draft.12") failures.push("OpenAPI draft version must be 0.1.0-draft.12");
+if (document.info?.version !== "0.1.0-draft.13") failures.push("OpenAPI draft version must be 0.1.0-draft.13");
 if (!document.paths || typeof document.paths !== "object") failures.push("Missing paths");
 const operationIDs = new Set(), schemas = document.components?.schemas ?? {};
 function resolveRef(ref) { if (!ref.startsWith("#/")) return undefined; return ref.slice(2).split("/").reduce((v,k)=>v&&Object.hasOwn(v,k)?v[k]:undefined,document); }
@@ -26,6 +26,12 @@ for (const name of ["Capabilities","CircleProvision","ActivationConfirmation","L
 if (document.paths["/v1/circles/{circleID}/welcomes"] || Object.keys(schemas).some(k=>/^Welcome/.test(k))) failures.push("V1 must not expose Welcome operations or schemas");
 const cap=schemas.Capabilities;
 if (!cap?.required?.includes("welcomeDelivery") || cap?.properties?.welcomeDelivery?.properties?.supported?.const!==false || cap?.properties?.welcomeDelivery?.additionalProperties!==false) failures.push("Missing strict negative Welcome capability marker");
+const forbiddenReceiptFeatures=["delivery-receipts","delivery-receipt","read-receipts","read-receipt","endpoint-receipts","acknowledgements","cursors"];
+for (const name of ["supportedCoreFeatures","supportedOptionalFeatures"]) {
+  const values=cap?.properties?.[name]?.items?.allOf?.flatMap(x=>x.not?.enum??[])??[];
+  if (!forbiddenReceiptFeatures.every(x=>values.includes(x))) failures.push("Missing receipt capability exclusion");
+}
+if (Object.hasOwn(cap?.properties??{},"deliveryReceipts")||Object.keys(document.paths).some(path=>path.split("/").some(s=>["receipts","delivery-receipts","read-receipts","endpoint-receipts","acknowledgements","acks","cursors","read-markers"].includes(s)))) failures.push("Unexpected receipt resource");
 const leave=document.paths["/v1/circles/{circleID}/leave"]?.post;
 if (!leave || leave.requestBody || leave.parameters?.some(p=>p.$ref==="#/components/parameters/ContentDigest"||p.in==="query") || leave.responses?.["200"]?.content?.["application/json"]?.schema?.$ref!=="#/components/schemas/LeaveReceipt") failures.push("Missing bodyless LeaveReceipt contract");
 for (const name of ["LogHead","MessagePage"]) if (!schemas[name]?.properties?.closedAt||!schemas[name]?.allOf?.some(v=>v.then?.required?.includes("closedAt"))) failures.push("Missing conditional closure timestamp: "+name);

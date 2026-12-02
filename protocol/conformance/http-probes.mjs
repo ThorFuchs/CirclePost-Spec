@@ -68,6 +68,7 @@ export function checkDiscovery(data,fixture,version){
  check(same(data.limits,fixture.limits)&&same(data.retention,fixture.retention)&&same(data.welcomeDelivery,{supported:false}));
  check(unique(data.supportedCoreFeatures)&&fixture.supportedCoreFeatures.every(v=>data.supportedCoreFeatures.includes(v)));
  check(unique(data.supportedOptionalFeatures)&&!data.supportedCoreFeatures.includes("welcome-delivery")&&!data.supportedOptionalFeatures.includes("welcome-delivery"));
+ check(!Object.hasOwn(data,"deliveryReceipts")&&![...data.supportedCoreFeatures,...data.supportedOptionalFeatures].some(x=>["delivery-receipts","delivery-receipt","read-receipts","read-receipt","endpoint-receipts","acknowledgements","cursors"].includes(x)));
  check(unique(data.formationProfiles)&&data.formationProfiles.includes("cda-formation-v1"));
  const n=data.namespaceCapacity;check(n&&Number.isSafeInteger(n.maxLiveCircles)&&Number.isSafeInteger(n.maxLifetimeCircleIDs)&&n.maxLiveCircles>0&&n.maxLiveCircles<=n.maxLifetimeCircleIDs);
  const p=data.push;if(p?.supported===true){
