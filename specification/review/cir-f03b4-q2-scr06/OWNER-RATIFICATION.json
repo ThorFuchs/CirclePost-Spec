@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "decision": "CIR-Q2-SCR06-OWNER-RATIFICATION",
+  "date": "2026-12-03",
+  "ownerStatement": "Lass uns das exakt so machen mein lieber Freund",
+  "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
+  "ratifiedCommit": "7917a83029087f02bf7924f8a88414a30320eddd",
+  "ratifiedTree": "4808c85247cc493f5641c27a224fe960e95076ef",
+  "reviewPolicySHA256": "1c14b41635ccc2b779b869c0829fe2dbeacc1eb6d8f47ee4b061a1d98f0b292e",
+  "qualification": {
+    "run": 47182820975,
+    "actualCheckout": "ebf1292cf5d0f594ca56f00b1c551d19b16eefd3",
+    "designSuitesPASS": 30,
+    "ledgerNegativeChecksPASS": 181,
+    "reviewURL": "https://github.com/ThorFuchs/Circle-Delivery-API/pull/2#issuecomment-7389435238"
+  },
+  "acceptedFindings": [
+    {
+      "id": "SCR-F013",
+      "acceptedText": "A normal new-message 429 quota or circle-capacity denial MUST be based on qualified current state and trustworthy time. A known applicable mandatory fail-closed condition, including uncertainty in the current-cut authority, invalid accounting, unrepresentable promised deadline or known inability to honor the required namespace/physical retention reservation, takes precedence over a new-message quota denial and yields generic 503 cda.provider_unavailable under the existing authorization and non-disclosure order. Do not offer a normal quota Retry-After from unqualified state. An otherwise eligible normal logical quota denial does not require speculative physical allocation or a new reservation. Preserve F008, retained exact retry, proof-admission and prior error precedence; no new-message effects or refund of admitted proof.",
+      "witnesses": [
+        "Qualified current cut and sufficient physical reservation, daily or retained logical cap full: normal 429 with exact delay; no new row.",
+        "Known mandatory authority/reservation failure with coincident full quota: generic 503 without quota-derived opportunity; no new state, earlier admitted proof stays spent.",
+        "Fresh logical quota denial without known applicable mandatory failure does not allocate speculative storage or a new reservation."
+      ]
+    }
+  ],
+  "migration": {
+    "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+    "oldSHA256": "f02a1a343839255dd8b56fb50f9547116ce83b0582efbf11f199d98126df2ed5",
+    "newSHA256": "420b07a1d49de448b440aa5e0439549f9f25fbb8d11f37229805c6b8efc6b299",
+    "edits": [
+      {
+        "findingID": "SCR-F013",
+        "oldText": "A namespace/physical capacity failure is 503, not permission to shorten retention.",
+        "newText": "A namespace/physical capacity failure is 503, not permission to shorten retention. A normal new-message 429 quota or circle-capacity denial MUST be based on qualified current state and trustworthy time. A known applicable mandatory fail-closed condition, including uncertainty in the current-cut authority, invalid accounting, unrepresentable promised deadline or known inability to honor the required namespace/physical retention reservation, takes precedence over a new-message quota denial and yields generic 503 cda.provider_unavailable under the existing authorization and non-disclosure order. Do not offer a normal quota Retry-After from unqualified state. An otherwise eligible normal logical quota denial does not require speculative physical allocation or a new reservation. Preserve F008, retained exact retry, proof-admission and prior error precedence; no new-message effects or refund of admitted proof."
+      }
+    ]
+  },
+  "editorialComposition": "Append exact approved wording after existing no-shortening sentence within RL section 4, preserving every historical quote and line number. No wire or runtime change. Historical RL bytes and current line bindings are independently distinguishable.",
+  "excluded": [
+    "Independent acceptance or actual case execution",
+    "SCR-F014 or changes to key recovery",
+    "Q2 closure, AC-F014, freeze, merge, implementation admission or release"
+  ],
+  "authorizedNext": "Q2-SCR-07 — Authorization & Terminal Lifecycle"
+}

@@ -1,0 +1,536 @@
+{
+  "schemaVersion": 1,
+  "review": "Q2-SCR-07",
+  "status": "BOUNDED_AUTHORIZATION_TERMINAL_LIFECYCLE_REVIEW_CANDIDATE",
+  "baseline": {
+    "commit": "7917a83029087f02bf7924f8a88414a30320eddd",
+    "tree": "4808c85247cc493f5641c27a224fe960e95076ef",
+    "scr06PolicySHA256": "1c14b41635ccc2b779b869c0829fe2dbeacc1eb6d8f47ee4b061a1d98f0b292e",
+    "priorQualificationSHA256": "0fb74b14505c61530a03d415d7e317563ada9fa0923cd6cc08e395bfb10732fa",
+    "priorReviewGatesSHA256": "06ad06321177351a21e8f435f2ad8320a29086420a4cf2ea977f0b52c8a0a6a8"
+  },
+  "profiles": {
+    "AP": {
+      "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+      "sha256": "497c57a531f9a589683e9e326113f05269bc97cd1ef0af277437fb40e3d63a5f"
+    },
+    "KL": {
+      "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+      "sha256": "e6a3a325c7fc704ecf88d18adc7c4be0f3fc0e6e49075f1128f591c6f6b00fb8"
+    },
+    "CL": {
+      "path": "specification/profiles/CDA-CL-001-circle-closure.md",
+      "sha256": "4739bd63c50934d780494dcf3fb2459bc8f71df8495645e6b52864fab7a0ef4f"
+    }
+  },
+  "substantiveLineRanges": {
+    "AP": [
+      [
+        9,
+        11,
+        "Authentication is scoped endpoint proof, not human or domain authority."
+      ],
+      [
+        15,
+        19,
+        "Circle-local key custody and tuple lookup; separate MLS credential and direct formation trust, no provider substitution."
+      ],
+      [
+        23,
+        25,
+        "Canonical decoded widths, random ID and lifetime nonreuse; encoded width alone does not establish a valid Ed25519 point."
+      ],
+      [
+        29,
+        36,
+        "Exact single header/dictionary members and matching arbitrary label; no trailer or label-derived trust."
+      ],
+      [
+        38,
+        40,
+        "Pinned PureEd25519, no alg parameter or prehash; exact signature bytes and addressed key ID."
+      ],
+      [
+        44,
+        53,
+        "Exact five ordered signed parameters, canonical nonce and representable seconds; entropy and raw parser remain actual gates."
+      ],
+      [
+        57,
+        73,
+        "Exact ordered covered components by body/Append class, external full target and signed/path member binding."
+      ],
+      [
+        77,
+        85,
+        "Bodyless omission versus exact content fields; SHA-256 over received bytes, sf serialization, no encoding/trailers; distinguish base64 and base64url."
+      ],
+      [
+        89,
+        100,
+        "Six jointly necessary time predicates, strict expiry, checked arithmetic and trusted time; expiry diagnostic only after verified proof under section 15."
+      ],
+      [
+        104,
+        108,
+        "Eligibility, replay before lane quota, atomic nonce/lane admission, inclusive nonce custody; pre-admission denial has no charge."
+      ],
+      [
+        110,
+        110,
+        "Fresh proof on each retry; exact retained Append and narrow exact Leave receipt, closure precedence; no implicit safe resubmission."
+      ],
+      [
+        114,
+        118,
+        "Submitted creator key only with authoritative never-reserved scope; stored initial key otherwise, exact formation commitment and terminal exceptions."
+      ],
+      [
+        122,
+        122,
+        "Fail closed and suppress diagnostics; section 15/16 distinguish known ineligible and unverifiable proofs."
+      ],
+      [
+        133,
+        133,
+        "Trusted TLS ingress and original raw external facts, no untrusted forwarded identity; disable service if preservation cannot be proved."
+      ],
+      [
+        135,
+        135,
+        "Bounded canonical raw route, reserved negative-route precedence and exact assigned operation/query syntax; no repair or lookup disclosure."
+      ],
+      [
+        137,
+        137,
+        "Forbidden credentials/conditional fields, exact proof/body shape and route bindings; unsupported Push after authorization."
+      ],
+      [
+        141,
+        141,
+        "No-store on all origin responses and cache bypass across layers; no replay, redirect, conditional or stale authorization; no erasure claim."
+      ],
+      [
+        143,
+        143,
+        "Fixed private challenge only on 401, no credential fallback or existence claim; not registry endorsement."
+      ],
+      [
+        147,
+        147,
+        "Maintenance independent of request and pre-admission infrastructure failure; no spent nonce for pre-admission denial."
+      ],
+      [
+        149,
+        149,
+        "Bounded ingress and route classification precede protected lookup; public discovery has no member proof."
+      ],
+      [
+        150,
+        150,
+        "Exact scope/namespace authority, stored-key-only existing proof; absent versus uniform invalid proof, no key-unknown/tombstone leak."
+      ],
+      [
+        151,
+        151,
+        "Verified proof precedes trusted-time and authority diagnostics; fail closed on uncertainty and resolve due lifecycle deadlines."
+      ],
+      [
+        152,
+        152,
+        "Serialized recheck of all time/role/fence predicates before nonce and lane; atomic first provisioning and exact first-admission horizon."
+      ],
+      [
+        153,
+        153,
+        "Resample and reauthorize at mutation/snapshot; reject changed authorization class and retain spent proof on every later failure."
+      ],
+      [
+        154,
+        154,
+        "Operation-specific semantics only after authorization; closure before Append retry/unsupported Push, historical proofs never grant access."
+      ],
+      [
+        156,
+        156,
+        "Reserved key-unknown never emitted; distinguish known cutoff denial from unverifiable proof after retirement, neither proves departure."
+      ],
+      [
+        160,
+        160,
+        "Matrix applies only to verified exact proof with trusted current authority, not a bypass of non-disclosure."
+      ],
+      [
+        164,
+        164,
+        "First provision only with valid F/E and horizon; no denied initial allocation or admission."
+      ],
+      [
+        165,
+        166,
+        "Pending exact initial key only for authorized formation operations; distinguish wrong role from inactive key."
+      ],
+      [
+        167,
+        169,
+        "Active current ordinary operations, exact initial retries and error-only active abort; no mutation on abort conflict."
+      ],
+      [
+        170,
+        172,
+        "Exact pending confirmation before expiry, current confirmed retry and retained expired error-only proof; no historical activation."
+      ],
+      [
+        173,
+        173,
+        "Other inactive keys cannot operate."
+      ],
+      [
+        174,
+        176,
+        "Remaining current closed reader only Head/Fetch/own Leave before C; 410 for other routes, inactive verified key 403."
+      ],
+      [
+        177,
+        178,
+        "Exact departed authorizing key and immutable own receipt strictly before original deadline; otherwise nondisclosing 404 for still-verifiable proof."
+      ],
+      [
+        179,
+        180,
+        "Narrow matching terminal formation proof through inclusive E+300; all other verified known terminal proofs 404."
+      ],
+      [
+        182,
+        182,
+        "Expiry maintenance before historical decision, closure overrides expired rotation, no class upgrade or late formation recreation."
+      ],
+      [
+        186,
+        186,
+        "Appendix G exact decoded wire domains; lexical validation is not trusted time or actual raw parsing."
+      ]
+    ],
+    "KL": [
+      [
+        9,
+        17,
+        "Five lifecycle states, one active key only in eligible phase, one pending rotation, lifetime budget including initial."
+      ],
+      [
+        21,
+        27,
+        "Initial scoped key/creator proof; pending formation permissions and atomic activation of all initial keys."
+      ],
+      [
+        29,
+        29,
+        "Formation reference supplies direct trust; provider possession proof alone does not establish peer trust."
+      ],
+      [
+        33,
+        33,
+        "Two phases and idempotent successes active-only; old remains active until exact confirmation."
+      ],
+      [
+        37,
+        43,
+        "Exact rotation registration route, current old-key proof and canonical new ID/public key."
+      ],
+      [
+        45,
+        51,
+        "Exact path/Member/current role; strict point validation and lifetime uniqueness across Circle records, one pending and 64-record limit."
+      ],
+      [
+        53,
+        55,
+        "Immutable accepted creation time and 3600-second expiry; pending key only exact confirmation."
+      ],
+      [
+        57,
+        61,
+        "Pending exact retry before reuse conflict, competing pending then budget; serialized insertion and immutable expiry."
+      ],
+      [
+        65,
+        69,
+        "Exact bodyless confirmation signed by addressed pending key, no old-key proof at phase 2."
+      ],
+      [
+        71,
+        76,
+        "Atomically retire old/activate new/confirm, no active-key gap; old retired key has no ordinary authority."
+      ],
+      [
+        78,
+        78,
+        "Fresh proof with exact still-current confirmed replacement may return original result; nonce replay still denied."
+      ],
+      [
+        82,
+        88,
+        "Expiry equality ends ordinary confirmation, leaves old active; exact retained expired key error-only while active."
+      ],
+      [
+        92,
+        92,
+        "No reset or replacement through account/admin/server; potential conflict with already authorized phase 2, SCR-F014 proposal only."
+      ],
+      [
+        94,
+        96,
+        "No automatic roster/log copy or secure recovery promise for compromised active key."
+      ],
+      [
+        98,
+        98,
+        "CR-02/CFW13 device replacement blocked; same MemberID/cloud sync does not establish credential continuity."
+      ],
+      [
+        102,
+        102,
+        "Departure revokes all own states; first closure cancels all pending rotations, remaining readers narrow, receipt-only exception."
+      ],
+      [
+        106,
+        114,
+        "Persist exact scoped public key/state/times, never private material; retention bounded by authoritative lifecycle."
+      ],
+      [
+        116,
+        121,
+        "Enforce invariants atomically while authority retained; qualified cutoff/retirement in KL section 1 and RT."
+      ],
+      [
+        131,
+        131,
+        "Strict canonical nonidentity prime-order point validation and lifetime Circle-local material uniqueness; no global or MLS inspection."
+      ],
+      [
+        133,
+        133,
+        "Reused key conflict, pending/budget precedence, 422 invalid key after proof, immutable lifetime record; actual crypto/native/rollback gates."
+      ]
+    ],
+    "CL": [
+      [
+        7,
+        11,
+        "First self-Leave ends communication permanently; frozen head/time/formation, local history and MLS drain/secret boundary, new Circle only."
+      ],
+      [
+        15,
+        22,
+        "Bodyless signed self-Leave and exact closed receipt fields; commit before success, no target-member override."
+      ],
+      [
+        24,
+        24,
+        "Reliable representable immutable timestamps, receipt exact-key binding; no human, erasure or token claim."
+      ],
+      [
+        28,
+        28,
+        "Separate proof admission from serialized operation eligibility; spent nonce survives later denial."
+      ],
+      [
+        30,
+        30,
+        "Pending/terminal formation uses formation proof, not ordinary Leave."
+      ],
+      [
+        31,
+        31,
+        "Active current activated key only; pending replacement cannot Leave."
+      ],
+      [
+        32,
+        32,
+        "Before ordinary cutoff, remaining current reader only Head/Fetch/own Leave; 410 before unsupported Push or retry."
+      ],
+      [
+        33,
+        34,
+        "Departed exact historical receipt only, inactive verified before C 403, known at cutoff 404, after retirement generic unverifiable denial."
+      ],
+      [
+        36,
+        36,
+        "Serialization of Append/Leave/rotation/read, immutable head, uncertain lost Append, stale response cannot reopen client state."
+      ],
+      [
+        40,
+        45,
+        "One atomic closure transaction: current authority/time, all own keys revoked, all pending rotations cancelled, Push admission invalidated, exact receipt."
+      ],
+      [
+        47,
+        47,
+        "Subsequent self-Leave only, no early deletion/sequence or false success on rollback; prior proof stays spent."
+      ],
+      [
+        51,
+        51,
+        "Persist local intent; exact fresh proof until strict receipt deadline, immutable result without privilege restoration, known/unknown outcomes and local erasure separate."
+      ],
+      [
+        55,
+        55,
+        "Ordinary read/Leave cutoff, earlier earned receipt grace, no rotation/recovery/retention reset; exact snapshot and gap handling, Pull authoritative."
+      ],
+      [
+        59,
+        61,
+        "Model and SQLite witnesses insufficient for actual parser/authority/MLS/storage/privacy; 401 after metadata retirement not proof of departure."
+      ]
+    ]
+  },
+  "caseWitnesses": {
+    "CDA-A001": "Native distinct per-Circle generation and endpoint custody; inspect no reused material.",
+    "CDA-A002": "Wrong Circle, Member and key tuple; inspect lookup instrumentation and no global index.",
+    "CDA-A003": "Wire, persistence, logs, backup and native private-key custody inspection.",
+    "CDA-A004": "Actual Structured Fields parser and Ed25519 vectors; forbidden alg including ed25519.",
+    "CDA-A005": "Native independent HTTP/MLS key generation and no shared key material.",
+    "CDA-A006": "Raw duplicate header/dictionary occurrences, matching labels, wrong/missing tag and trailers.",
+    "CDA-A007": "All bodyless/body/Append component sequences and parameter permutations, exact preimage.",
+    "CDA-A008": "Actual raw body-byte digest; equal JSON values with distinct bytes, corruption and unsupported algorithm.",
+    "CDA-A009": "Bodyless forbidden digest/type individually and together; stream/trailer framing.",
+    "CDA-A010": "Each independent time boundary and resample; invalid proof never receives expiry diagnostic.",
+    "CDA-A011": "Decoded pad bits/aliases/length and native entropy/restart nonreuse.",
+    "CDA-A012": "Replay before full lane, scope isolation and inclusive expiry custody.",
+    "CDA-A013": "Concurrent durable duplicate admission and crash/restart; at most one charge.",
+    "CDA-A014": "Retained exact ID/body/predecessor with fresh proof; conflict, closure and lost reply.",
+    "CDA-A015": "Authoritative never-reserved cut; existing body-key substitution and absent-row restore negative.",
+    "CDA-A016": "All pending initial key operation/role combinations and F/E boundaries.",
+    "CDA-A017": "Current old key, strict point validity, immutable pending creation/expiry and exact retry.",
+    "CDA-A018": "Exact pending retry at budget; conflicts, concurrent public-key claims, pending-before-budget.",
+    "CDA-A019": "Every nonmatching pending-key route, wrong scope and phase-2 deadline.",
+    "CDA-A020": "Atomic confirmation including crash/rollback and same-endpoint pending proof ambiguity F014.",
+    "CDA-A021": "E-1/E/E+1; old active, exact historical expired error only.",
+    "CDA-A022": "Retired key every assigned route; no privilege after closure or stale cache.",
+    "CDA-A023": "No account/admin/server reset, no device reattachment; distinguish already authorized phase 2, proposed F014; CR-02 remains blocked.",
+    "CDA-A024": "All lifetime key states, canonical invalid points, cross-member claim race, rollback.",
+    "CDA-A025": "All key states, first/subsequent Leave and receipt exception, no renewed authority.",
+    "CDA-H001": "Actual intermediary/client/origin cache behavior for every status and negative route.",
+    "CDA-H002": "Fresh authorization and snapshot with stale-response, redirect, range and cache races.",
+    "CDA-H003": "Exactly one challenge on each 401 only; real client never fallback.",
+    "CDA-H004": "Actual raw parser, uniform generic bytes/challenge/timing; no key/tombstone lookup leak.",
+    "CDA-H005": "Raw first trusted ingress, duplicate authority, forged forwarding metadata and normalized path aliases.",
+    "CDA-H006": "All assigned templates, reserved negatives, raw query and exact bounded decimal edge cases.",
+    "CDA-H007": "Raw duplicate/framing, forbidden headers, media/trailer and no allocation.",
+    "CDA-H008": "Trusted time recheck before nonce operations, replay before lane and concurrent expiry.",
+    "CDA-H009": "Proof-to-operation fence/role/class/expiry changes, durable charge despite rollback.",
+    "CDA-H010": "Exact historical receipt/formation classes, wrong scope, cutoff and retirement privacy.",
+    "CDA-H011": "Active retained expired matching confirmation only; no reactivation and closure precedence.",
+    "CDA-H012": "Complete actual lifecycle matrix across current/pending/retired/revoked/expired keys and serialized races.",
+    "CDA-L001": "Every key state and exact bodyless self scope; pending/terminal formation negatives.",
+    "CDA-L002": "Fault every atomic closure write, freeze exact head/time and all key/rotation/Push effects.",
+    "CDA-L003": "Both Append/Leave serializations including retained exact retry, no new sequence.",
+    "CDA-L004": "Concurrent first/subsequent Leaves, same second and last-member state conservation.",
+    "CDA-L005": "Head/Fetch/Leave only before C; every other current/inactive/departed route denied.",
+    "CDA-L006": "Fresh exact departure-key immutable receipt, wrong scope/key, expiry equality, after C and metadata retirement.",
+    "CDA-L007": "Both rotation/closure serializations and no pending reactivation.",
+    "CDA-L008": "Snapshot selected before departure may finish; no newly selected departed read.",
+    "CDA-L009": "Head/time unchanged as floor advances; exact gaps and expiry.",
+    "CDA-L010": "No new dispatch after closure, generation race, previously admitted native Push.",
+    "CDA-L011": "Each transaction crash/rollback, separately admitted nonce and lane remain.",
+    "CDA-L012": "Native sticky closure despite delayed active response; no automatic successor/history copy.",
+    "CDA-G009": "Missing proof exact 401/challenge without state disclosure.",
+    "CDA-G010": "Malformed and invalid proof; no protected side effects.",
+    "CDA-G011": "Known wrong role versus unverifiable proof; no Circle access.",
+    "CDA-G012": "Actual denial shape/timing and no metadata leakage.",
+    "CDA-G013": "Revoked/retired proof with narrow historical exception only.",
+    "CDA-G014": "Cross-Circle proof and public key never global identity.",
+    "CDA-G035": "First durable self-Leave and all revocation/terminal effects.",
+    "CDA-G036": "Retained snapshot with current reader before C; no expired history.",
+    "CDA-G037": "Closed Append including exact retry; no new state.",
+    "CDA-G038": "No reopen/add-member path, fresh Circle only.",
+    "CDA-G039": "No peer-copy recall or physical erasure claim.",
+    "CDA-C005": "Qualified real point validation including noncanonical/small-order/identity; cross-Member and all-state lifetime uniqueness.",
+    "CDA-C006": "Exact pending retry then used ID/material, pending then budget, atomic concurrent claims and restore immutability."
+  },
+  "candidateRefinements": {
+    "CDA-OBL-AP-027": "Only bodyless requests forbid Content-Digest and Content-Type; content-bearing requests require both.",
+    "CDA-OBL-AP-040": "No per-claimed-Member quota allocation for unauthenticated proof; authenticated admitted proof has bounded scoped counters.",
+    "CDA-OBL-AP-048": "No query on other assigned routes; Fetch and Append have exact query contracts.",
+    "CDA-OBL-KL-020": "Retired key loses ordinary authority; narrow historical proofs require exact separate eligibility.",
+    "CDA-OBL-KL-024": "No reset/recovery; already registered Phase 2 ambiguity tracked by proposed F014, not accepted.",
+    "CDA-OBL-CL-032": "No early deletion or altered logical expiry on last departure; qualified physical cleanup separate."
+  },
+  "findings": [
+    {
+      "id": "SCR-F014",
+      "classification": "EXISTING_ROTATION_CONFIRMATION_VERSUS_KEY_LOSS_RECOVERY",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+          "excerpt": "If the old private key is lost before rotation completes, the Provider MUST NOT replace it through an account, email, administrator override or server-side recovery secret."
+        },
+        {
+          "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+          "excerpt": "The new key signs this bodyless request:"
+        },
+        {
+          "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+          "excerpt": "Ordinary authorized rotation under this section needs the current signing key;"
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "| Active / pending replacement key | Exact matching confirmation before rotation expiry | Eligible rotation confirmation |"
+        },
+        {
+          "path": "protocol/PROVIDER-CONFORMANCE.md",
+          "excerpt": "old private key missing requires fresh CircleID/MLS group and direct trust"
+        }
+      ],
+      "finding": "KL section 4 and the A023 case can be read as forbidding completion whenever the old key is lost, even after a valid old-key Phase 1 committed. Phase 2 deliberately proves possession with the registered new key, with no old-key proof or server recovery path. Clarify the exact boundary without expanding device recovery. A023 must retain its lost-phone/no-reset requirement and distinguish the already authorized same-endpoint rotation case.",
+      "proposedText": "Loss of the old private key MUST NOT authorize starting a new rotation, account or administrator recovery, server-side recovery secrets or same-MemberID device replacement. If Phase 1 was already validly authorized and durably committed, a still-eligible exact matching pending replacement-key proof MAY complete only that existing Phase 2 under CDA-AP-001 and this profile, before its original strict expiry and only while active; no new registration, deadline extension, credential transfer, device replacement or privilege restoration is authorized by this rule. If the old private key is unavailable and no securely retained eligible replacement credential for an already authorized rotation exists, establish a new Circle through direct trust and a fresh MLS group. Suspected compromise and CR-02 remain separately gated.",
+      "caseIDs": [
+        "CDA-A019",
+        "CDA-A020",
+        "CDA-A021",
+        "CDA-A023",
+        "CDA-H012",
+        "CDA-L007"
+      ],
+      "witnesses": [
+        "Valid committed Phase 1, same trusted endpoint retains exact pending replacement private key; eligible Phase 2 before expiry requires no new old-key proof.",
+        "No committed pending rotation, wrong replacement key, expired rotation, closed Circle or lost/unqualified endpoint continuity: no new authorization or recovery.",
+        "No account/admin/server override, device transfer or old Circle migration; A023/CR-02 negative scope remains explicit."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    }
+  ],
+  "projection": {
+    "operations": [
+      "leaveCircle",
+      "registerAuthorizationKeyRotation",
+      "confirmAuthorizationKeyRotation"
+    ],
+    "schemas": [
+      "Problem",
+      "EndpointAuthorizationKey",
+      "AuthorizationKeyRotationRequest",
+      "AuthorizationKeyRotationStatus",
+      "LeaveReceipt"
+    ],
+    "responseComponents": [
+      "Unauthorized",
+      "Forbidden",
+      "NotFound",
+      "RateLimited",
+      "Unavailable"
+    ]
+  },
+  "gate": {
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
+  }
+}

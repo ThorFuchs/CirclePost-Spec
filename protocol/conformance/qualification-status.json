@@ -1584,5 +1584,29 @@
     "ACF014": "OPEN",
     "normativeFreeze": false,
     "certification": "NONE"
+  },
+  "q2scr07": {
+    "status": "BOUNDED_AUTHORIZATION_TERMINAL_LIFECYCLE_REVIEW_CANDIDATE",
+    "inputCommit": "7917a83029087f02bf7924f8a88414a30320eddd",
+    "inputTree": "4808c85247cc493f5641c27a224fe960e95076ef",
+    "review": "protocol/conformance/traceability/SCR07-REVIEW.md",
+    "policy": "protocol/conformance/traceability/scr07-dispositions.json",
+    "ownerRatification": "specification/review/cir-f03b4-q2-scr06/OWNER-RATIFICATION.json",
+    "ratifiedFindings": [
+      "SCR-F013"
+    ],
+    "ratifiedClarificationsCumulative": 11,
+    "profileTextUnitsReviewed": 241,
+    "originalCandidateReviews": 150,
+    "caseAdequacyReviews": 62,
+    "newOwnerReviewFindings": [
+      "SCR-F014"
+    ],
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
   }
 }
