@@ -1498,6 +1498,403 @@ def scr04_consolidation(policy,files,ledger,record,prior_policy,docs,previous,bi
         "caseReviews":cases,"relations":policy["relations"],"structuredDispositions":structured,
         "staticContractInspection":static,"workPackageDispositionOverlay":packages,"gate":policy["gate"]}
 
+SCR05_POLICY = "protocol/conformance/traceability/scr05-dispositions.json"
+SCR05_BASE_COMMIT = "ac6b53525bc6ce845072cead8ad79e991666a5c5"
+SCR05_BASE_TREE = "f1a10f3cdede106d36335d15cc37ca7b528d136c"
+SCR04_POLICY_PIN = "053e9ccf5d57b670bbf4fee65c2809104db6d41e6efebbe9cea3372c9800f515"
+SCR05_QUAL_PIN = "bddcf07926801ba598da0e267f1bb1a92d97c357b60b6d7d18cb1b1949a9d9a1"
+SCR05_TEXT = {
+    "CF":("cda-cf-001","specification/profiles/CDA-CF-001-provider-conformance.md","a08e62bf391edfc52560b94f55b7f0379e49020e8c46714eeab8138a97198119"),
+    "CORE":("cda-0001","specification/CDA-0001-circle-delivery-api.md","9f21ad8ae76ae036bbfb664964b9b5cee1cf818e1b835f35639e9e0f96b728ea"),
+    "EVID":("cda-review-evidence","protocol/conformance/review-evidence.md","8fbe55a8cd4044d2a8887607f3f7c9b4a2440c71a5c9c968ce606ffe4f086290")
+}
+SCR05_STATIC = {
+    "protocol/conformance/evidence.mjs":"cc6f174f6e9a2aaa62610a90a3bca39bbaad8dff",
+    "protocol/conformance/review-policy.mjs":"1011f885451fbee01fff1d5c7868ea7ac3b2a9dd",
+    "scripts/verify-review-evidence.mjs":"b161e56c926413e49d430969d89fbc1cfdd2b551",
+    "protocol/conformance/wire-policy.mjs":"89906720f84aa3a7ebe82dcb80452483606d5385",
+    "scripts/run-conformance.mjs":"464e28525422f9382b02f80df7d234f63387183e"
+}
+SCR05_PROJECTION_PINS = {
+    "manifest":"392735390d5f106d0083295f9833865f3a41ead8eba06037c186c23324014276",
+    "families":"e624dab534758516463519fd550d9ba7c716f2625eb1d26d43e2d5ddf1e7b5a6",
+    "catalogue":"cb1f858f8ec578f9ea98529da76d2dc2d44453a608839cb8e42b872e6542f7bb"
+}
+
+def scr05_manifest_projection(m, catalogue):
+    require(set(m)=={"schemaVersion","protocolVersion","harnessVersion","catalogue","retiredIDs","designSuites","cases"} and
+        m["schemaVersion"]==1 and m["protocolVersion"]=="0.1.0-draft.19" and m["harnessVersion"]=="0.1.7" and
+        m["catalogue"]=="protocol/PROVIDER-CONFORMANCE.md","SCR05 manifest authority")
+    rows=[]
+    for l in catalogue.splitlines():
+        if re.match(r"^\| CDA-[A-Z]\d{3} \|",l):
+            parts=[p.strip() for p in l[1:-1].split(" | ")]
+            require(len(parts)==3,"SCR05 catalogue row")
+            rows.append(dict(zip(("id","title","expected"),parts)))
+    cases=m["cases"];ids=[c["id"] for c in cases]
+    require(len(rows)==len(cases)==len(set(ids))==236 and
+        [{k:c[k] for k in ("id","title","expected")} for c in cases]==rows,"SCR05 exact catalogue projection")
+    require(m["retiredIDs"]==[f"CDA-W{i:03}" for i in range(1,6)] and not set(ids)&set(m["retiredIDs"]),"SCR05 retired case reuse")
+    suites=m["designSuites"];sids={r["id"] for r in suites}
+    require(len(suites)==len(sids)==30 and len({r["path"] for r in suites})==30,"SCR05 design identities")
+    for r in suites:
+        require(set(r)=={"id","runtime","path"} and r["runtime"] in {"node","python3"} and
+            re.fullmatch(r"scripts/validate-[a-z0-9-]+\.(mjs|py)",r["path"]) and
+            (r["runtime"]=="node")==r["path"].endswith(".mjs"),"SCR05 design invocation projection")
+    probes={"missing-auth","replay-nonce","append-receipt","append-retry","append-conflict","initial-fetch",
+        "exclusive-fetch","repeat-fetch","empty-log","cursor-ahead","append-after-leave","departed-fetch"}
+    for c in cases:
+        fields={"id","title","expected","suite","evidenceRequired","relatedDesignSuites"}
+        if "automatedProbe" in c: fields.add("automatedProbe")
+        require(set(c)==fields and re.fullmatch(r"CDA-[A-Z][0-9]{3}",c["id"]) and c["title"].strip() and c["expected"].strip(),"SCR05 case fields")
+        group=("client-mls" if c["id"].startswith(("CDA-F1","CDA-M")) else
+               "push" if c["id"].startswith(("CDA-P","CDA-T")) else "core")
+        require(c["suite"]==group and c["evidenceRequired"] in {"provider-http","instrumented-provider","client-integration",
+            "independent-review","native-integration"},"SCR05 suite/method projection")
+        require(len(c["relatedDesignSuites"])==len(set(c["relatedDesignSuites"])) and set(c["relatedDesignSuites"])<=sids,
+            "SCR05 unknown/duplicate suite pointer")
+        if "automatedProbe" in c:require(c["suite"]=="core" and c["evidenceRequired"]=="provider-http" and c["automatedProbe"] in probes,
+            "SCR05 probe scope")
+    require(Counter(c["suite"] for c in cases)=={"core":167,"push":40,"client-mls":29} and
+        Counter(c["evidenceRequired"] for c in cases)=={"provider-http":79,"instrumented-provider":66,"client-integration":36,
+            "independent-review":30,"native-integration":25} and sum("automatedProbe" in c for c in cases)==13,
+        "SCR05 scope/method/observation inventory")
+    return cases
+
+def scr05_family_projection(f, cases, ac_text):
+    require(set(f)=={"schemaVersion","scope","groups"} and f["schemaVersion"]==1 and
+        "not individual normative obligation coverage or passed evidence" in f["scope"],"SCR05 family scope")
+    groups=f["groups"]
+    require(len(groups)==len({g["id"] for g in groups})==14 and
+        Counter(i for g in groups for i in g["caseIDs"])==Counter(c["id"] for c in cases),"SCR05 family exact case partition")
+    require(sum(len(g["anchors"]) for g in groups)==41,"SCR05 anchor references")
+    for g in groups:
+        require(set(g)=={"id","title","anchors","caseIDs","findings"} and re.fullmatch(r"REQ-[A-Z-]+",g["id"]) and
+            g["title"].strip() and g["anchors"] and len(g["anchors"])==len(set(g["anchors"])) and
+            all(re.fullmatch(r"[a-z0-9-]+--[a-z0-9-]+",a) for a in g["anchors"]),"SCR05 family fields/anchors")
+        require(len(g["findings"])==len(set(g["findings"])) and
+            all(re.fullmatch(r"AC-F0[0-9]{2}",v) and ("| "+v+" |") in ac_text for v in g["findings"]),"SCR05 unbound finding")
+    return groups
+
+def scr05_status_projection(q,cases,manifest):
+    rows=q["actualCaseResults"]
+    require(q["status"]=="INTEGRATED_REVIEW_ONLY" and q["edition"]==manifest["protocolVersion"] and
+        q["profile"]=="cda-formation-async-v1" and q["retiredIDs"]==manifest["retiredIDs"],"SCR05 qualification authority")
+    require([r["id"] for r in rows]==[c["id"] for c in cases] and len(rows)==236,"SCR05 status inventory/order")
+    require(all(set(r)=={"id","status","reason"} and r["status"]=="NOT_RUN" and isinstance(r["reason"],str) and r["reason"].strip() for r in rows),
+        "SCR05 actual case promotion or missing reason")
+    return rows
+
+def scr05_discovery_projection(op, wire, core_fixture, push_fixture):
+    cap=op["components"]["schemas"]["Capabilities"];props=cap["properties"]
+    require(cap["type"]=="object" and cap["additionalProperties"] is False and
+        set(props)=={"protocol","version","limits","retention","welcomeDelivery","push","supportedCoreFeatures","supportedOptionalFeatures","formationProfiles","namespaceCapacity"} and
+        set(cap["required"])==set(props)-{"push"} and len(cap["required"])==9,"SCR05 discovery closed field set")
+    require(props["protocol"]=={"const":"CDA"} and props["version"]["const"]=="0.1.0-draft.19" and props["version"]["maxLength"]==32,
+        "SCR05 edition projection")
+    for k in ("limits","retention"):
+        p=props[k]
+        require(p["additionalProperties"] is False and set(p["required"])==set(p["properties"]) and
+            {n:v["const"] for n,v in p["properties"].items()}==core_fixture[k]==push_fixture[k],"SCR05 fixed discovery values")
+    require(props["welcomeDelivery"]["required"]==["supported"] and props["welcomeDelivery"]["properties"]=={"supported":{"const":False}} and
+        props["welcomeDelivery"]["additionalProperties"] is False,"SCR05 Welcome marker")
+    forbidden={"delivery-receipts","delivery-receipt","read-receipts","read-receipt","endpoint-receipts","acknowledgements","cursors"}
+    for k,lim in (("supportedCoreFeatures",10),("supportedOptionalFeatures",32),("formationProfiles",1)):
+        p=props[k]
+        require(p["type"]=="array" and p["uniqueItems"] is True and p["maxItems"]==lim and
+            p["items"]["pattern"]=="^[a-z][a-z0-9-]{0,63}$" and p["items"]["maxLength"]==64,"SCR05 feature/profile lexical bounds")
+        if k!="formationProfiles":require(p["items"]["not"]=={"const":"welcome-delivery"} and
+            set(p["items"]["allOf"][0]["not"]["enum"])==forbidden,"SCR05 forbidden feature projection")
+    require(props["supportedCoreFeatures"]["minItems"]==10 and
+        set(props["supportedCoreFeatures"]["items"]["enum"])==set(core_fixture["supportedCoreFeatures"]) and
+        props["supportedCoreFeatures"]["contains"]=={"const":"conditional-append"} and
+        props["formationProfiles"]["contains"]=={"const":"cda-formation-async-v1"},"SCR05 exact required feature projection")
+    push=props["push"]; pp=push["properties"]; fields=["platforms","modes","tokenProtectionProfile","targetProfile"]
+    require(push["type"]=="object" and push["required"]==["supported"] and push["additionalProperties"] is False and
+        set(pp)==set(fields)|{"supported"} and pp["supported"]=={"type":"boolean"} and
+        push["allOf"]==[{"if":{"properties":{"supported":{"const":True}},"required":["supported"]},
+            "then":{"required":fields},"else":{"not":{"anyOf":[{"required":[k]} for k in fields]}}}],"SCR05 positive/negative Push shape")
+    for k,values in (("platforms",{"apns","fcm"}),("modes",{"generic-alert","background-wakeup"})):
+        require(pp[k]["type"]=="array" and pp[k]["minItems"]==1 and pp[k]["maxItems"]==2 and pp[k]["uniqueItems"] is True and
+            set(pp[k]["items"]["enum"])==values,"SCR05 Push Cartesian scope shape")
+    for k in fields[2:]:require(pp[k]["const"]==push_fixture["push"][k],"SCR05 Push profile identity")
+    ns=props["namespaceCapacity"]
+    require(ns["additionalProperties"] is False and set(ns["required"])==set(ns["properties"])=={"maxLiveCircles","maxLifetimeCircleIDs"} and
+        all(v=={"type":"integer","minimum":1,"maximum":9007199254740991} for v in ns["properties"].values()),"SCR05 namespace scalar projection")
+    route=op["paths"]["/v1/capabilities"]
+    require(set(route)=={"get"},"SCR05 public route projection")
+    get=route["get"]; w=next(x for x in wire["operations"] if x["id"]=="getCapabilities")
+    require(get["operationId"]==w["id"]=="getCapabilities" and get["security"]==[] and "requestBody" not in get and
+        w["method"]=="GET" and w["path"]=="/v1/capabilities" and w["request"]=={"media":None,"schema":None} and
+        set(get["responses"])==set(w["responses"])=={"200","400","414","429","431","503"},"SCR05 discovery wire crosswalk")
+    p=get["parameters"]
+    require(len(p)==1 and p[0]["name"]=="Cache-Control" and p[0]["in"]=="header" and p[0]["required"] is True and
+        p[0]["schema"]=={"type":"string","const":"no-store, no-cache"},"SCR05 discovery request cache bypass")
+    for status,response in get["responses"].items():
+        if "$ref" in response:
+            ref=response["$ref"];require(ref.startswith("#/components/responses/"),"SCR05 response reference")
+            response=op["components"]["responses"][ref.rsplit("/",1)[1]]
+        target=w["responses"][status]; media=target["media"]
+        require(set(response["content"])=={media} and
+            response["content"][media]["schema"]=={"$ref":"#/components/schemas/"+target["schema"]} and
+            response["headers"]["Cache-Control"]=={"required":True,"schema":{"type":"string","const":"no-store"}},"SCR05 discovery response media/cache")
+    return {"schemaLeafScope":161,"operationLeafScope":31,"publicRoute":"GET /v1/capabilities",
+        "responseStatuses":sorted(get["responses"]),"status":"STATIC_PROJECTION_ONLY",
+        "residuals":["Exact raw JSON/HTTP and native compatibility behavior remain independent gates.",
+            "Namespace inequality, cross-list overlap and coherent Push feature name/marker are semantic checks beyond scalar schema.",
+            "No schema or fixture proves actual qualified feature advertisement, TLS or device support."]}
+
+def scr05_validate(policy,files,ledger):
+    require(sha(files[SCR04_POLICY])==SCR04_POLICY_PIN,"SCR05 predecessor policy drift")
+    require(policy["schemaVersion"]==1 and policy["review"]=="Q2-SCR-05" and
+        policy["status"]=="BOUNDED_AUTHOR_AND_PROJECTION_REVIEW_CANDIDATE" and policy["baseline"]=={
+            "commit":SCR05_BASE_COMMIT,"tree":SCR05_BASE_TREE,"scr04PolicySHA256":SCR04_POLICY_PIN,
+            "priorQualificationSHA256":SCR05_QUAL_PIN},"SCR05 baseline identity")
+    require(policy["gate"]=={"semanticClosure":False,"independentReviewComplete":False,
+        "actualCaseStatus":"NOT_RUN","ACF014":"OPEN","normativeFreeze":False,"certification":"NONE"},"SCR05 gate promotion")
+    require(policy["sourcePins"]=={k:v[2] for k,v in SCR05_TEXT.items()} and
+        all(sha(files[p])==h for _,p,h in SCR05_TEXT.values()),"SCR05 source pins")
+    require(len(policy["staticCodeScope"])==len(SCR05_STATIC) and {r["path"]:r["gitBlob"] for r in policy["staticCodeScope"]}==SCR05_STATIC and
+        all(git_blob(files[p])==h for p,h in SCR05_STATIC.items()),"SCR05 inspected code custody")
+    require(policy["projectionPins"]==SCR05_PROJECTION_PINS,"SCR05 projection pins")
+    for k,p in (("manifest",MANIFEST),("families",FAMILIES),("catalogue","protocol/PROVIDER-CONFORMANCE.md")):
+        require(sha(files[p])==SCR05_PROJECTION_PINS[k],"SCR05 projection drift: "+k)
+    require(sha(files[MACHINE["openapi"][0]])=="46375637cfefa59b26f4e22767c43a4e1073e9988f6f36aa1104a587a5efd127","SCR05 OpenAPI pin")
+    m=load(files[MANIFEST]); f=load(files[FAMILIES]); q=load(files[QUALIFICATION])
+    prior_q=copy.deepcopy(q);added=prior_q.pop("q2scr05")
+    require(sha(canonical_owner_bytes(prior_q))==SCR05_QUAL_PIN,"SCR05 predecessor qualification metadata not conserved")
+    require(added=={"status":"BOUNDED_AUTHOR_AND_PROJECTION_REVIEW_CANDIDATE","inputCommit":SCR05_BASE_COMMIT,"inputTree":SCR05_BASE_TREE,
+        "review":"protocol/conformance/traceability/SCR05-REVIEW.md","policy":SCR05_POLICY,
+        "publishedTextUnitsAuthorReviewed":53,"supplementalEvidenceTextUnitsAuthorReviewed":17,
+        "originalCandidateReviews":76,"additionalReviewCandidates":47,"caseAdequacyReviews":6,"relationReviews":12,
+        "projectionLeafUnits":2981,"newOwnerReviewFindings":["SCR-F011","SCR-F012"],
+        "semanticClosure":False,"independentReviewComplete":False,"actualCaseStatus":"NOT_RUN","ACF014":"OPEN",
+        "normativeFreeze":False,"certification":"NONE"},"SCR05 status record")
+    catalogue=files[m["catalogue"]].decode("utf-8")
+    ac_text=files["specification/review/AC-01-architecture-review.md"].decode("utf-8")
+    cases=scr05_manifest_projection(m,catalogue)
+    groups=scr05_family_projection(f,cases,ac_text); status_rows=scr05_status_projection(q,cases,m)
+    op=load(files[MACHINE["openapi"][0]]);wire=load(files[MACHINE["wire"][0]])
+    discovery=scr05_discovery_projection(op,wire,load(files[MACHINE["capabilities-core"][0]]),load(files[MACHINE["capabilities-push"][0]]))
+    supplement,_=inventory([{"id":SCR05_TEXT["EVID"][0],"path":SCR05_TEXT["EVID"][1],"scope":"conformance"}],files)
+    for u in supplement:u["documentRole"]="EVIDENCE_CONTRACT_CANDIDATE"
+    selected=[u for u in ledger["sourceUnits"] if u["document"]=="cda-cf-001" or
+        (u["document"]=="cda-0001" and (103<=u["line"]<=133 or 511<=u["line"]<=517 or 633<=u["line"]<=635))]
+    require(len(selected)==53 and len(supplement)==17,"SCR05 exact source selection")
+    area_by_doc={v[0]:k for k,v in SCR05_TEXT.items()}
+    by_line={(area_by_doc[u["document"]],u["line"]):u for u in selected+supplement}
+    case_index={c["id"]:c for c in ledger["caseIndex"]}; originals={o["id"]:o for o in ledger["obligations"]}
+    bindings={b["obligationID"]:b for b in ledger["currentBindings"]}
+    scoped={oid for oid,b in bindings.items() if b["currentSource"]["sourceUnitID"] in {u["id"] for u in selected}}
+    require(len(scoped)==76 and len(policy["candidateReviews"])==76 and {r["id"] for r in policy["candidateReviews"]}==scoped,"SCR05 original review scope")
+    def pending(r):require(r["independentReview"]=="PENDING" and r.get("actualEvidence","NOT_RUN")=="NOT_RUN","SCR05 evidence promotion")
+    candidate_reviews=[]
+    for r in policy["candidateReviews"]:
+        pending(r); require(r["sourceQuote"]==originals[r["id"]]["source"]["quote"] and r["rationale"].strip() and
+            r["disposition"]=="AUTHOR_REVIEWED_CANDIDATE_SCOPE","SCR05 candidate binding")
+        candidate_reviews.append({**r,"currentSource":bindings[r["id"]]["currentSource"]})
+    def links(r):
+        ids=r["caseIDs"];require(len(ids)==len(set(ids)) and set(ids)<=set(case_index),"SCR05 case reference")
+    residual=[]
+    require([r["id"] for r in policy["residualCandidates"]]==[f"CDA-OBL-SCRFIVE-{i:03}" for i in range(1,48)],"SCR05 residual inventory")
+    for r in policy["residualCandidates"]:
+        pending(r);links(r);u=by_line[(r["area"],r["line"])]
+        require(r["id"] not in originals and r["source"]["path"]==u["path"] and r["source"]["excerpt"]==u["text"] and
+            r["actor"] in {"provider","client","application","operator","conformance-assessor"} and
+            all(r[k].strip() for k in ("condition","requirement","remaining")) and
+            r["coverage"]==("CANDIDATE_PARTIAL" if r["caseIDs"] else "NO_EXPLICIT_CASE_IDENTIFIED"),"SCR05 residual scope")
+        residual.append({**r,"sourceUnitID":u["id"],"sourceSHA256":u["sourceSHA256"],"lineSHA256":u["lineSHA256"],
+            "byteStart":u["byteStart"],"byteEndExclusive":u["byteEndExclusive"]})
+    source_rows=[]
+    require(len(policy["sourceDispositions"])==70 and {(r["area"],r["line"]) for r in policy["sourceDispositions"]}==set(by_line),
+        "SCR05 line disposition conservation")
+    for r in policy["sourceDispositions"]:
+        pending(r);u=by_line[(r["area"],r["line"])]
+        require(r["source"]=={"path":u["path"],"excerpt":u["text"]} and r["rationale"].strip() and
+            r["disposition"] in {"CONTEXT_OR_METADATA","AUTHOR_REVIEWED_CONTRACT_CANDIDATE"},"SCR05 line disposition")
+        orig=sorted(oid for oid in scoped if bindings[oid]["currentSource"]["sourceUnitID"]==u["id"])
+        extra=[x["id"] for x in residual if x["sourceUnitID"]==u["id"]]
+        source_rows.append({**r,"sourceUnitID":u["id"],"sourceSHA256":u["sourceSHA256"],"lineSHA256":u["lineSHA256"],
+            "byteStart":u["byteStart"],"byteEndExclusive":u["byteEndExclusive"],"originalIDs":orig,"residualIDs":extra,
+            "supportingContractOutsideEditionInventory":r["area"]=="EVID","dispositionAcceptance":"PENDING_INDEPENDENT_REVIEW"})
+    require(Counter(x for r in source_rows for x in r["originalIDs"])==Counter(scoped) and
+        Counter(x for r in source_rows for x in r["residualIDs"])==Counter(x["id"] for x in residual),"SCR05 row/candidate conservation")
+    reviews=[]
+    require([r["caseID"] for r in policy["caseReviews"]]==["CDA-G001","CDA-G002","CDA-V006","CDA-V007","CDA-V009","CDA-V010"],
+        "SCR05 discovery/evidence case review inventory")
+    for r in policy["caseReviews"]:
+        pending(r);c=case_index[r["caseID"]]
+        require(r["disposition"]=="PARTIAL_SCOPE" and r["rationale"].strip() and r["remaining"].strip(),"SCR05 case review")
+        reviews.append({**r,"expected":c["expected"],"evidenceRequired":c["evidenceRequired"],"seedLinks":c["seedLinks"],
+            "additionalCandidateIDs":[o["id"] for o in residual if r["caseID"] in o["caseIDs"]]})
+    require([r["id"] for r in policy["relations"]]==[f"SCR05-REL-{i:02}" for i in range(1,13)],"SCR05 relation inventory")
+    for r in policy["relations"]:
+        pending(r);require(r["from"]!=r["to"] and {r["from"],r["to"]}<=set(originals) and r["rationale"].strip() and
+            r["kind"] in {"COMPLEMENT","SHARED_NUCLEUS_ONLY","DISTINCT_EVIDENCE_FORMATS","CROSS_ACTOR","SPECIALIZATION"},"SCR05 relation")
+        if r["kind"]=="CROSS_ACTOR":require(originals[r["from"]]["actor"]!=originals[r["to"]]["actor"],"SCR05 cross actor")
+    require([r["id"] for r in policy["findings"]]==["SCR-F011","SCR-F012"],"SCR05 finding inventory")
+    findings=[]
+    for r in policy["findings"]:
+        pending(r);require(r["decision"]=="PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED" and r["finding"].strip() and
+            r["proposedText"].strip() and len(r["sourceRefs"])>=3 and len(r["witnesses"])>=2,"SCR05 finding decision")
+        findings.append({**r,"sourceRefs":scr01_refs(r["sourceRefs"],files)})
+    # A complete leaf projection checks identity, value and rule ownership; it
+    # never marks the actual adequacy of the underlying case or schema accepted.
+    expected_inputs={"manifest":m,"families":f,"qualification":q,"openapi":op}
+    all_leaves={k:dict(leaves(v)) for k,v in expected_inputs.items()}
+    projection=[]
+    for u in ledger["structuredUnits"]:
+        k,ptr=u["input"],u["jsonPointer"]
+        if k not in expected_inputs:continue
+        if k=="qualification" and not ptr.startswith("/actualCaseResults/"):continue
+        if k=="openapi" and not ptr.startswith(("/components/schemas/Capabilities/","/paths/~1v1~1capabilities/")):continue
+        require(ptr in all_leaves[k] and canonical(u["value"])==canonical(all_leaves[k][ptr]) and
+            u["valueSHA256"]==sha(canonical(all_leaves[k][ptr])) and u["sourceSHA256"]==sha(files[u["path"]]),"SCR05 projection byte/value binding")
+        parts=ptr.split("/")[1:]; cid=None
+        if k=="manifest":
+            field=parts[0]
+            if field=="cases":
+                cid=cases[int(parts[1])]["id"];leaf=parts[2]
+                rules={"id":"stable case identity","title":"exact catalogue title","expected":"exact catalogue expectation; semantic adequacy remains open",
+                    "suite":"disjoint required scope assignment","evidenceRequired":"primary method inventory, not adequate joint evidence",
+                    "relatedDesignSuites":"known design pointer, not coverage","automatedProbe":"bounded partial observation pointer, never verdict"}
+                rule=rules[leaf]
+            elif field=="designSuites":rule="pinned design invocation identity/runtime/path; effective process isolation not established"
+            else:rule="exact edition/catalogue/retired identity metadata"
+        elif k=="families":
+            rule=("family case partition, not semantic adequacy" if "caseIDs" in parts else
+                "pinned publication anchor/finding reference; publication validator checks resolution" if "anchors" in parts or "findings" in parts else
+                "family identity/title or crosswalk scope metadata, not atomic equivalence")
+        elif k=="qualification":
+            cid=status_rows[int(parts[1])]["id"];rule="exact explicit NOT_RUN case status/identity/reason; no actual verdict or release admission"
+        else:
+            rule=("public method, operation and exact status/media/schema/no-store projection" if parts[0]=="paths" else
+                "closed discovery field/value/shape projection; cross-field and actual native/target behavior remain open")
+        projection.append({"id":u["id"],"input":k,"path":u["path"],"pointer":ptr,"valueSHA256":u["valueSHA256"],
+            "sourceSHA256":u["sourceSHA256"],"caseID":cid,"rule":rule,"disposition":"RULE_CHECKED_STRUCTURAL_PROJECTION",
+            "semanticAdequacyAccepted":False,"independentReview":"PENDING","actualEvidence":"NOT_RUN"})
+    expected_counts={"manifest":1738,"families":343,"qualification":708,"openapi":192}
+    require(Counter(r["input"] for r in projection)==expected_counts and len({r["id"] for r in projection})==2981,"SCR05 projection inventory")
+    for k,values in all_leaves.items():
+        required={p for p in values if (k not in {"qualification","openapi"} or
+            (k=="qualification" and p.startswith("/actualCaseResults/")) or
+            (k=="openapi" and p.startswith(("/components/schemas/Capabilities/","/paths/~1v1~1capabilities/"))))}
+        require({r["pointer"] for r in projection if r["input"]==k}==required,"SCR05 omitted projection leaf")
+    return source_rows,candidate_reviews,residual,reviews,findings,projection,discovery
+
+def scr05_scope_model(cases):
+    # Synthetic enumeration only; not accepted executor/reviewer evidence.
+    platforms=[[],["apns"],["fcm"],["apns","fcm"]]
+    modes=[[],["background-wakeup"],["generic-alert"],["background-wakeup","generic-alert"]]
+    results=[]
+    for target in ("provider","product"):
+        for ps in platforms:
+            for ms in modes:
+                if bool(ps)!=bool(ms):continue
+                cells=[]
+                for c in cases:
+                    if c["suite"]=="core":cells.append((c["id"],"core",True))
+                    elif c["suite"]=="client-mls":cells.append((c["id"],"client-mls",target=="product"))
+                    elif not ps:cells.append((c["id"],"push:not-selected",False))
+                    else:cells.extend((c["id"],"push:"+p+":"+m,True) for p in ps for m in ms)
+                pairs=len(ps)*len(ms);selected=sum(x[2] for x in cells)
+                require(len(cells)==len({(a,b) for a,b,_ in cells})==196+40*max(1,pairs) and
+                    selected==167+29*(target=="product")+40*pairs and
+                    len(cells)-selected==(29 if target=="provider" else 0)+(40 if not pairs else 0),"SCR05 model scope arithmetic")
+                results.append({"target":target,"platforms":ps,"modes":ms,"cells":len(cells),"selected":selected,
+                    "notSelected":len(cells)-selected,"orderedCellSHA256":sha(canonical(cells)),"status":"PASS_DESIGN_MODEL_ONLY"})
+    require(len(results)==20,"SCR05 scope model inventory")
+    return results
+
+def scr05_negative_checks(policy,files,ledger):
+    tests=[]
+    def reject(name,fn):
+        try:fn()
+        except (ValueError,KeyError,IndexError,TypeError):tests.append(name)
+        else:raise ValueError("invalid SCR05 candidate accepted: "+name)
+    def bad(name,mutation):
+        q=copy.deepcopy(policy);mutation(q);reject(name,lambda:scr05_validate(q,files,ledger))
+    bad("scr05-baseline-drift",lambda q:q["baseline"].update(tree="0"*40))
+    bad("scr05-closure-promotion",lambda q:q["gate"].update(semanticClosure=True))
+    bad("scr05-source-omission",lambda q:q["sourceDispositions"].pop())
+    bad("scr05-source-drift",lambda q:q["sourceDispositions"][0]["source"].update(excerpt="__unbound__"))
+    bad("scr05-original-omission",lambda q:q["candidateReviews"].pop())
+    bad("scr05-original-promotion",lambda q:q["candidateReviews"][0].update(independentReview="APPROVED"))
+    bad("scr05-residual-unbound-case",lambda q:q["residualCandidates"][0]["caseIDs"].append("CDA-Z999"))
+    bad("scr05-case-review-omission",lambda q:q["caseReviews"].pop())
+    bad("scr05-case-promotion",lambda q:q["caseReviews"][0].update(actualEvidence="PASS"))
+    bad("scr05-finding-omission",lambda q:q["findings"].pop())
+    bad("scr05-owner-promotion",lambda q:q["findings"][0].update(decision="RATIFIED"))
+    bad("scr05-static-source-drift",lambda q:q["staticCodeScope"][0].update(gitBlob="0"*40))
+    altered=dict(files);altered[SCR04_POLICY]+=b" ";reject("scr05-scr04-policy-drift",lambda:scr05_validate(policy,altered,ledger))
+    # Exercise actual projection predicates without relying on SHA pins alone.
+    m=load(files[MANIFEST]);f=load(files[FAMILIES]);q=load(files[QUALIFICATION])
+    catalogue=files[m["catalogue"]].decode("utf-8");ac=files["specification/review/AC-01-architecture-review.md"].decode("utf-8")
+    def mutate_m(name,fn):
+        v=copy.deepcopy(m);fn(v);reject(name,lambda:scr05_manifest_projection(v,catalogue))
+    mutate_m("scr05-catalogue-expectation-drift",lambda v:v["cases"][0].update(expected="changed"))
+    mutate_m("scr05-duplicate-case",lambda v:v["cases"].append(v["cases"][0]))
+    mutate_m("scr05-retired-case-id",lambda v:v["retiredIDs"].pop())
+    mutate_m("scr05-unbound-suite-pointer",lambda v:v["cases"][0]["relatedDesignSuites"].append("unknown"))
+    mutate_m("scr05-wrong-scope",lambda v:v["cases"][0].update(suite="push"))
+    mutate_m("scr05-invalid-primary-method",lambda v:v["cases"][0].update(evidenceRequired="design-model"))
+    mutate_m("scr05-unbound-probe",lambda v:v["cases"][0].update(automatedProbe="unknown"))
+    vf=copy.deepcopy(f);vf["groups"][0]["caseIDs"].pop();reject("scr05-family-missing-case",lambda:scr05_family_projection(vf,m["cases"],ac))
+    vq=copy.deepcopy(q);vq["actualCaseResults"][0]["status"]="PASS";reject("scr05-status-product-promotion",lambda:scr05_status_projection(vq,m["cases"],m))
+    vq=copy.deepcopy(q);vq["actualCaseResults"][0]["reason"]="";reject("scr05-status-missing-reason",lambda:scr05_status_projection(vq,m["cases"],m))
+    op=load(files[MACHINE["openapi"][0]]);wire=load(files[MACHINE["wire"][0]])
+    a=load(files[MACHINE["capabilities-core"][0]]);b=load(files[MACHINE["capabilities-push"][0]])
+    def bad_op(name,fn):
+        v=copy.deepcopy(op);fn(v);reject(name,lambda:scr05_discovery_projection(v,wire,a,b))
+    bad_op("scr05-discovery-required-push",lambda v:v["components"]["schemas"]["Capabilities"]["required"].append("push"))
+    bad_op("scr05-discovery-required-member-proof",lambda v:v["paths"]["/v1/capabilities"]["get"].update(security=[{"signature":[]}]))
+    bad_op("scr05-discovery-cache-drift",lambda v:v["paths"]["/v1/capabilities"]["get"]["responses"]["200"]["headers"]["Cache-Control"]["schema"].update(const="public"))
+    bad_op("scr05-discovery-profile-drift",lambda v:v["components"]["schemas"]["Capabilities"]["properties"]["formationProfiles"]["contains"].update(const="legacy"))
+    return tests
+
+def scr05_consolidation(policy,files,ledger,scr04,t5):
+    rows,candidates,residual,cases,findings,projection,discovery=scr05_validate(policy,files,ledger)
+    tests=scr05_negative_checks(policy,files,ledger)
+    scope_model=scr05_scope_model(load(files[MANIFEST])["cases"])
+    # Preserve the older metric of completed bounded author dispositions.
+    # Projection reviews are a separate status, not semantic-case acceptance.
+    old_reviewed={r["sourceUnitID"] for r in scr04["sourceDispositions"]}|{r["id"] for r in scr04["structuredDispositions"]}
+    primary={r["sourceUnitID"] for r in rows if not r["supportingContractOutsideEditionInventory"]}
+    author=old_reviewed|primary; projected={r["id"] for r in projection}
+    units={u["id"] for u in ledger["sourceUnits"]+ledger["structuredUnits"]}
+    require(len(old_reviewed)==99 and len(primary)==53 and len(author)==152 and len(projected)==2981 and
+        author<=units and projected<=units and not author&projected,"SCR05 distinct progress measures")
+    packages=[]
+    for q in t5["workPackages"]:
+        count=sum(i in author for i in q["unitIDs"]);proj=sum(i in projected for i in q["unitIDs"])
+        remaining=q["count"]-count-proj
+        packages.append({"id":q["id"],"kind":q["kind"],"source":q["source"],"scope":q["scope"],"unitCount":q["count"],
+            "authorDispositionCount":count,"ruleCheckedProjectionCount":proj,"remainingWithoutEitherReview":remaining,
+            "status":"AUTHOR_DISPOSITION_COMPLETE_PENDING_INDEPENDENT" if count==q["count"] else
+                "PROJECTION_COMPLETE_SEMANTIC_ADEQUACY_OPEN" if not remaining and proj else "PARTIAL_OR_PENDING",
+            "independentReview":"PENDING"})
+    require(sum(q["unitCount"] for q in packages)==len(units) and sum(q["authorDispositionCount"] for q in packages)==152 and
+        sum(q["ruleCheckedProjectionCount"] for q in packages)==2981,"SCR05 progress conservation")
+    summary={"status":"SCR05_BOUNDED_AUTHOR_AND_PROJECTION_REVIEW_OPEN","ownerRatifiedFindingsCumulative":8,
+        "historicalObligationsPreserved":949,"publishedTextUnitsAuthorReviewedThisWave":53,"supportingEvidenceTextUnitsAuthorReviewed":17,
+        "CFProfileTextUnitsReviewed":27,"originalCandidateReviews":76,"additionalReviewCandidates":len(residual),
+        "priorResidualReviewCandidates":len(scr04["residualCandidates"]),"caseAdequacyReviews":len(cases),
+        "relationReviews":len(policy["relations"]),"newOwnerReviewFindings":len(findings),
+        "authorDispositionUnitsCumulative":len(author),"ruleCheckedProjectionUnits":len(projected),
+        "projectionByInput":dict(Counter(r["input"] for r in projection)),
+        "inventoryUnitsWithEitherReview":len(author|projected),"inventoryUnitsWithoutEitherReview":len(units-author-projected),
+        "inventoryUnits":len(units),"authorDispositionCompleteWorkPackages":sum(q["status"]=="AUTHOR_DISPOSITION_COMPLETE_PENDING_INDEPENDENT" for q in packages),
+        "projectionCompleteWorkPackages":sum(q["status"]=="PROJECTION_COMPLETE_SEMANTIC_ADEQUACY_OPEN" for q in packages),
+        "workPackagesAwaitingIndependentReview":len(packages),"scopeModelWitnesses":len(scope_model),
+        "acceptedCanonicalSemanticCount":None,"sourceOrStructuredUnitsIndependentlyAccepted":0,"independentReviewsAccepted":0,
+        "semanticClosure":False,"actualCaseNOT_RUN":236,"AC-F014":"OPEN","normativeFreeze":False,"certification":"NONE",
+        "negativeChecks":{"passed":len(tests),"names":tests}}
+    return {"summary":summary,"sourceDispositions":rows,"candidateReviews":candidates,"residualCandidates":residual,
+        "caseReviews":cases,"relations":policy["relations"],"findings":findings,"projectionDispositions":projection,
+        "discoveryProjection":discovery,"scopeModelWitnesses":scope_model,"workPackageProgress":packages,
+        "staticCodeScope":[{"path":p,"gitBlob":h,"sourceSHA256":sha(files[p]),"inspectionOnly":True} for p,h in SCR05_STATIC.items()],
+        "gate":policy["gate"]}
+
 def build(bundle):
     e, evidence_hash, files = bundle_read(bundle)
     edition, manifest = load(files[EDITION]), load(files[MANIFEST])
@@ -1628,7 +2025,21 @@ def build(bundle):
     summary["negativeChecks"]["names"]+=scr04["summary"]["negativeChecks"]["names"]
     summary["negativeChecks"]["passed"]=len(summary["negativeChecks"]["names"])
     ledger["scr04Summary"]=scr04["summary"]
+    scr05=scr05_consolidation(load(files[SCR05_POLICY]),files,ledger,scr04,t5)
+    summary["scr05"]=scr05["summary"]
+    summary["negativeChecks"]["names"]+=scr05["summary"]["negativeChecks"]["names"]
+    summary["negativeChecks"]["passed"]=len(summary["negativeChecks"]["names"])
+    ledger["scr05Summary"]=scr05["summary"]
     outputs = {"ledger.json": canonical(ledger), "summary.json": canonical(summary),
+               "scr05-review.json":canonical(scr05),
+               "scr05-source-dispositions.tsv":tsv(["sourceUnitID","area","line","disposition","originalIDs","residualIDs","rationale","independentReview"],
+                   ([r["sourceUnitID"],r["area"],r["line"],r["disposition"]," ".join(r["originalIDs"])," ".join(r["residualIDs"]),r["rationale"],r["independentReview"]] for r in scr05["sourceDispositions"])),
+               "scr05-projection-dispositions.tsv":tsv(["id","input","pointer","caseID","valueSHA256","disposition","rule","independentReview"],
+                   ([r["id"],r["input"],r["pointer"],r["caseID"],r["valueSHA256"],r["disposition"],r["rule"],r["independentReview"]] for r in scr05["projectionDispositions"])),
+               "scr05-work-package-progress.tsv":tsv(["id","source","scope","units","authorDisposition","projection","remaining","status","independentReview"],
+                   ([r["id"],r["source"],r["scope"],r["unitCount"],r["authorDispositionCount"],r["ruleCheckedProjectionCount"],r["remainingWithoutEitherReview"],r["status"],r["independentReview"]] for r in scr05["workPackageProgress"])),
+               "scr05-findings.tsv":tsv(["id","classification","finding","proposedText","decision"],
+                   ([r["id"],r["classification"],r["finding"],r["proposedText"],r["decision"]] for r in scr05["findings"])),
                "scr04-review.json":canonical(scr04),
                "scr04-current-bindings.tsv":tsv(["obligationID","cumulativeDisposition","migrationDisposition","findingIDs","path","line","currentQuote","currentSHA256"],
                    ([r["obligationID"],r["disposition"],r["scr04MigrationDisposition"]," ".join(r["ratifiedFindingIDs"]),r["currentSource"]["path"],r["currentSource"]["line"],
@@ -1687,12 +2098,12 @@ def main():
         require(not any(args.out.iterdir()), "traceability output must be empty")
         for path, b in outputs.items():
             (args.out/path).write_bytes(b)
-    print("PASS Q2-SCR-04 " + ("readback" if args.verify else "build") + ": " +
+    print("PASS Q2-SCR-05 " + ("readback" if args.verify else "build") + ": " +
           str(summary["documents"]) + " documents; " + str(summary["sourceUnits"]) + " nonblank source units; " +
           str(summary["structuredLeafUnits"]) + " JSON leaf units; " + str(summary["atomicSeedCandidates"]) +
           " curated obligation candidates; " + str(summary["casesWithSeedLinks"]) +
           "/236 case IDs linked by seed; " + str(summary["t5"]["casesWithCandidateAssociations"]) + "/236 associated after audit; " + str(summary["negativeChecks"]["passed"]) +
-          " negative checks; "+str(summary["scr04"]["ownerRatifiedFindingsCumulative"])+" integrated owner-ratified clarifications; "+str(summary["scr04"]["authorDispositionUnits"])+" bounded author-disposed source/fixture units; "+str(summary["scr04"]["additionalAtomicReviewCandidates"])+" residual review candidates; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
+          " negative checks; "+str(summary["scr05"]["authorDispositionUnitsCumulative"])+" bounded author-disposed inventory units; "+str(summary["scr05"]["ruleCheckedProjectionUnits"])+" rule-checked projection leaves; "+str(summary["scr05"]["supportingEvidenceTextUnitsAuthorReviewed"])+" supplemental evidence lines; "+str(summary["scr05"]["newOwnerReviewFindings"])+" proposed clarifications; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
 
 if __name__ == "__main__":
     main()

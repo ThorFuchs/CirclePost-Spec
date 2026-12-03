@@ -83,6 +83,10 @@ def tracked_sources():
                        "scripts/validate-specification-publication.py",
                        "scripts/build-obligation-ledger.py",
                        "scripts/run-conformance.mjs",
+                       "protocol/conformance/evidence.mjs",
+                       "protocol/conformance/review-policy.mjs",
+                       "protocol/conformance/wire-policy.mjs",
+                       "scripts/verify-review-evidence.mjs",
                        "protocol/formation/cir-f02b/CIR-F02B-schema-check.py",
                        ".github/workflows/validate.yml", "package.json"):
             selected.append(path)
