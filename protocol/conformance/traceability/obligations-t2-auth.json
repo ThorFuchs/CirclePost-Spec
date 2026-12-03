@@ -1,0 +1,2536 @@
+{
+  "schemaVersion": 1,
+  "status": "CURATED_MAPPING_CANDIDATES_NOT_INDEPENDENTLY_REVIEWED",
+  "baseline": {
+    "commit": "59331d710739f81d7029e157637b3009b213440c",
+    "tree": "5a71188f7c260ca22b86589e62b14f1e4bc110e4",
+    "sourceSHA256": {
+      "cda-ap-001": "497c57a531f9a589683e9e326113f05269bc97cd1ef0af277437fb40e3d63a5f",
+      "cda-kl-001": "f7c66f84ed55c20b38314a56fe632238cc507b3c64593c30b390c2463a1015e4"
+    }
+  },
+  "wave": "Q2-T2-AUTH",
+  "obligations": [
+    {
+      "id": "CDA-OBL-AP-001",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Each Circle membership has one active Ed25519 HTTP authorization key pair."
+      },
+      "actor": "client",
+      "condition": "Ordinary membership",
+      "requirement": "Dedicated Ed25519 HTTP authorization key per Circle membership.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A001",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Native generation and custody.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-002",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "The private key remains on the Member endpoint."
+      },
+      "actor": "client",
+      "condition": "Key custody",
+      "requirement": "Keep private key on Member endpoint.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual native storage and network inspection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-003",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "The Provider stores only the corresponding raw 32-octet public verification key in that Circle's roster."
+      },
+      "actor": "provider",
+      "condition": "Persist key",
+      "requirement": "Store raw public verification material, not private key.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-C005",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Storage and leakage evidence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-004",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Key lookup is exclusively scoped to (CircleID, MemberID, keyID)."
+      },
+      "actor": "provider",
+      "condition": "Resolve verification key",
+      "requirement": "Resolve exact addressed scope only.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-G012",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-G014",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Wrong member and cross-Circle witnesses.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-005",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "The HTTP authorization key MUST be separate from the MLS credential signing key."
+      },
+      "actor": "client",
+      "condition": "Create credentials",
+      "requirement": "Separate HTTP and MLS signing material.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Real role-key admission and generation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-006",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "A keyID MUST be generated from 16 cryptographically random octets using a cryptographically secure random number generator."
+      },
+      "actor": "client",
+      "condition": "New keyID",
+      "requirement": "Generate 16 CSPRNG octets.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A011",
+          "role": "positive"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Encoding does not qualify entropy generation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-007",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "It MUST be encoded as canonical unpadded base64url, exactly 22 characters."
+      },
+      "actor": "client",
+      "condition": "Serialize keyID",
+      "requirement": "Use canonical unpadded encoding of 16 bytes.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A011",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Pad bits, padding, alias vectors.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-008",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "It is unique within one (CircleID, MemberID) membership and MUST never be reused."
+      },
+      "actor": "provider",
+      "condition": "Admit keyID",
+      "requirement": "Reject lifetime reuse in the addressed membership.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A024",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-C006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Retired and expired record witnesses.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-009",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "The Provider MUST reject any other length, encoding, algorithm or private-key material."
+      },
+      "actor": "provider",
+      "condition": "Admit public key",
+      "requirement": "Reject invalid representation and private material.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-C005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Byte shape versus point admission.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-010",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Every protected request MUST include exactly one occurrence of each of these HTTP header fields:"
+      },
+      "actor": "provider",
+      "condition": "Protected ingress",
+      "requirement": "Require exactly one of each mandated proof header.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H007",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each missing/duplicated field.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-011",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Signature-Input and Signature MUST be sent as header fields, not trailers."
+      },
+      "actor": "client",
+      "condition": "Serialize request proof",
+      "requirement": "Send proof in headers, never trailers.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Raw HTTP framing.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-012",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Duplicate field occurrences or multiple dictionary members MUST be rejected."
+      },
+      "actor": "provider",
+      "condition": "Parse signature proof",
+      "requirement": "Reject duplicate occurrences and multiple members.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Before normalization.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-013",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "It MUST NOT assign protocol identity or trust to the label."
+      },
+      "actor": "provider",
+      "condition": "Valid matching label",
+      "requirement": "Do not use arbitrary signature label as identity/trust.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Different label positive and substitution negative.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-014",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "The application-specific tag parameter is the stable CDA discriminator and MUST equal cda-v1."
+      },
+      "actor": "provider",
+      "condition": "Parse signature parameters",
+      "requirement": "Require exact CDA tag.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Missing and wrong tag.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-015",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "The RFC 9421 alg parameter MUST be absent."
+      },
+      "actor": "provider",
+      "condition": "Parse signature parameters",
+      "requirement": "Reject alg parameter.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Even alg=ed25519.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-016",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Signing and verification MUST follow RFC 9421 Section 3.3.6 and RFC 8032 Ed25519 over the signature base with no prehash."
+      },
+      "actor": "client",
+      "condition": "Sign request",
+      "requirement": "Use prescribed PureEd25519 preimage, no prehash.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A004",
+          "role": "positive"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Independent RFC vectors and library review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-017",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "The resulting signature MUST be exactly 64 octets"
+      },
+      "actor": "provider",
+      "condition": "Decode signature",
+      "requirement": "Require 64-octet signature.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-A004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit length and Structured Fields type tests.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-018",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "The signature parameters MUST be serialized in this order:"
+      },
+      "actor": "client",
+      "condition": "Construct proof",
+      "requirement": "Use exact created, expires, keyid, nonce, tag order.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-A007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit parameter permutation tests.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-019",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "All five parameters are REQUIRED."
+      },
+      "actor": "provider",
+      "condition": "Parse proof",
+      "requirement": "Reject any missing mandated parameter.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Each omission and unexpected parameter.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-020",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "nonce is a fresh 128-bit CSPRNG value encoded as canonical unpadded base64url, exactly 22 characters."
+      },
+      "actor": "client",
+      "condition": "Create proof",
+      "requirement": "Generate fresh 128-bit nonce with canonical encoding.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A011",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-A012",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Entropy and restart nonreuse.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-021",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "For every protected request, the covered components MUST begin in exactly this order:"
+      },
+      "actor": "client",
+      "condition": "Construct signature base",
+      "requirement": "Use @method, @target-uri, cda-member-id in exact order.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All protected routes.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-022",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "For a request carrying HTTP content, append exactly:"
+      },
+      "actor": "client",
+      "condition": "Sign body-bearing request",
+      "requirement": "Append content-digest with sf, then content-type.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A007",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-A008",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Permutations and absent sf.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-023",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "For the Append operation only, append:"
+      },
+      "actor": "client",
+      "condition": "Sign Append",
+      "requirement": "Append cda-message-id only for Append.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Non-Append negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-024",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "A verifier MUST reject a request with a missing, duplicated, reordered or additional covered component."
+      },
+      "actor": "provider",
+      "condition": "Verify component list",
+      "requirement": "Reject every invalid component list.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Permute component lists.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-025",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "@target-uri covers the complete target URI, including authority, path and query."
+      },
+      "actor": "provider",
+      "condition": "Reconstruct signature base",
+      "requirement": "Bind actual external full target.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M015",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No normalized or retargeted target substitution.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-026",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "For key-rotation routes that also contain a memberID path parameter, the header and path value MUST match exactly."
+      },
+      "actor": "provider",
+      "condition": "Verify rotation proof",
+      "requirement": "Require signed MemberID equals path MemberID.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A017",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Wrong path and no protected side effects.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-027",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Requests without HTTP content MUST NOT include either field."
+      },
+      "actor": "provider",
+      "condition": "Bodyless operation",
+      "requirement": "Reject Content-Digest and Content-Type.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each forbidden field alone and both.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-028",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "A CDA request carrying HTTP content MUST include exactly one Content-Digest field and exactly one Content-Type field."
+      },
+      "actor": "provider",
+      "condition": "Body-bearing operation",
+      "requirement": "Require one occurrence of each content field.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Duplicate, absent and malformed fields.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-029",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "CDA V1 supports only the sha-256 member in Content-Digest."
+      },
+      "actor": "provider",
+      "condition": "Parse digest",
+      "requirement": "Reject unsupported digest algorithms.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit alternate/multiple dictionary member negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-030",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "The Provider MUST recompute SHA-256 over the exact received HTTP message content and compare the result before executing the operation."
+      },
+      "actor": "provider",
+      "condition": "Verify protected content",
+      "requirement": "Hash original received bytes before executing.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Semantically equivalent but byte-distinct bodies.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-031",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Content-Encoding MUST NOT be sent."
+      },
+      "actor": "client",
+      "condition": "Send request",
+      "requirement": "Do not send Content-Encoding.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H007",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual wire framing.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-032",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "created <= now + 60;"
+      },
+      "actor": "provider",
+      "condition": "Verified proof with trusted clock",
+      "requirement": "Reject created later than now+60.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A010",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-H008",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-H009",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "59/60/61 boundary and resampling.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-033",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "created >= now - 300;"
+      },
+      "actor": "provider",
+      "condition": "Verified proof with trusted clock",
+      "requirement": "Reject created older than 300 seconds.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A010",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-H008",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-H009",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "299/300/301 age.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-034",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "expires > now;"
+      },
+      "actor": "provider",
+      "condition": "Verified proof with trusted clock",
+      "requirement": "Reject at or after expires.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A010",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-H008",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-H009",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Equality fails; no grace.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-035",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "expires > created;"
+      },
+      "actor": "provider",
+      "condition": "Verified proof with trusted clock",
+      "requirement": "Require expires strictly greater than created.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A010",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Equal/reversed times.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-036",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "expires - created <= 300;"
+      },
+      "actor": "provider",
+      "condition": "Verified proof with trusted clock",
+      "requirement": "Limit signature lifetime to 300 seconds.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A010",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "299/300/301 lifetime.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-037",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "expires - now <= 300."
+      },
+      "actor": "provider",
+      "condition": "Verified proof with trusted clock",
+      "requirement": "Limit remaining validity to 300 seconds.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A010",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Independent remaining window.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-038",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Only a correctly verified proof may receive 401 cda.signature_expired."
+      },
+      "actor": "provider",
+      "condition": "Unverifiable or expired proof",
+      "requirement": "Disclose expiry only for cryptographically verified proof.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Invalid signature with expired times.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-039",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "atomically consume the fresh nonce and charge the appropriate per-Member request lane before executing the protected operation."
+      },
+      "actor": "provider",
+      "condition": "Eligible proof passed replay/lane checks",
+      "requirement": "Atomically consume nonce and lane before protected effects.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H008",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-A013",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Fault injection and concurrent admission.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-040",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Never allocate per-claimed-Member quota state for an unauthenticated proof."
+      },
+      "actor": "provider",
+      "condition": "Unauthenticated claimed Member",
+      "requirement": "Do not allocate per-Member quota state.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Instrument all denial/allocation paths.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-041",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "The replay uniqueness scope is (CircleID, MemberID, keyid, nonce)."
+      },
+      "actor": "provider",
+      "condition": "Nonce admission",
+      "requirement": "Scope uniqueness to addressed tuple.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A012",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-A013",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Scope isolation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-042",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "A duplicate nonce MUST return 401 cda.nonce_replayed."
+      },
+      "actor": "provider",
+      "condition": "Eligible previously accepted nonce",
+      "requirement": "Return nonce replay denial.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A012",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Replay before quota.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-043",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "It MAY delete the record only after expiry."
+      },
+      "actor": "provider",
+      "condition": "Nonce cleanup",
+      "requirement": "Do not prune accepted nonce at or before expiry.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H008",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-A012",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Exact expiry and prune race.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-044",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "A retry after a lost response MUST be signed with a fresh nonce and fresh Signature-Input/Signature values."
+      },
+      "actor": "client",
+      "condition": "Retry lost response",
+      "requirement": "Generate fresh proof, never replay signed headers.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A014",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-F005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Native retry and nonce custody.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-045",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "A deployment unable to observe or reject ambiguous raw targets or duplicate security field occurrences before normalization MUST NOT enable CDA service."
+      },
+      "actor": "operator",
+      "condition": "Insufficient raw-ingress capability",
+      "requirement": "Keep service disabled.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Deployment enablement evidence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-046",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Use the externally received scheme, authority and raw origin-form target, not caller-provided Forwarded or X-Forwarded fields."
+      },
+      "actor": "provider",
+      "condition": "Resolve external target",
+      "requirement": "Use trusted received target, not caller forwarding headers.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual ingress and spoofing negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-047",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "No decoding, case folding, slash collapsing or repair."
+      },
+      "actor": "provider",
+      "condition": "Match canonical route",
+      "requirement": "Do not repair noncanonical target.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Raw aliases.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-048",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "No query for any other assigned operation."
+      },
+      "actor": "provider",
+      "condition": "Assigned operation other than Fetch/Append",
+      "requirement": "Reject any query.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All other operations.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-049",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Reject Authorization, Cookie, Range and If-* conditional fields on assigned CDA requests with generic 400 before lookup."
+      },
+      "actor": "provider",
+      "condition": "Forbidden headers on assigned operation",
+      "requirement": "Reject with generic 400 before lookup.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each field and no side effects.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-050",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Every origin-generated CDA /v1 response, including discovery, negative routes, errors and 204, MUST include a single Cache-Control: no-store field."
+      },
+      "actor": "provider",
+      "condition": "Emit CDA response",
+      "requirement": "Emit exact no-store once.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H001",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All response classes.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-051",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "All controlled CDN, gateway and client cache layers MUST bypass lookup, storage, revalidation, request collapsing and stale serving for /v1"
+      },
+      "actor": "operator",
+      "condition": "Controlled cache configuration",
+      "requirement": "Bypass cache, collapsing and stale serving.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual intermediary and client evidence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-052",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Every CDA-generated 401 MUST include exactly one WWW-Authenticate field with fixed challenge CDA-Signature realm=\"cda-v1\"."
+      },
+      "actor": "provider",
+      "condition": "Emit CDA 401",
+      "requirement": "Emit exact fixed private challenge once.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All 401 classes.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-053",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "No challenge on other CDA statuses."
+      },
+      "actor": "provider",
+      "condition": "Emit non-401 CDA response",
+      "requirement": "Omit challenge.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All other statuses.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-054",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "For existing Circle use stored key only, never fall back to body key."
+      },
+      "actor": "provider",
+      "condition": "Existing Circle provision proof",
+      "requirement": "Use stored key, never submitted substitute.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Existing Circle body-key substitution.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-055",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "All other unverifiable proofs (unknown Circle/Member/key, wrong scope, malformed/partial proof, failed digest/signature, path mismatch) return the same 401 cda.authentication_failed Problem body and challenge."
+      },
+      "actor": "provider",
+      "condition": "Unverifiable proof other than all fields absent",
+      "requirement": "Return uniform generic invalid-proof body/challenge.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact response bytes and controlled timing.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-056",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Revalidate all section 8 time predicates BEFORE nonce lookup/prune/insert."
+      },
+      "actor": "provider",
+      "condition": "Serialized admission",
+      "requirement": "Recheck time before replay-state operations.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H008",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Expiry during admission and instrumentation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-057",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "then check lane (429 cda.rate_limited with Retry-After)"
+      },
+      "actor": "provider",
+      "condition": "Eligible fresh proof after replay check",
+      "requirement": "Check lane; rate rejection with Retry-After.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H008",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Replay precedence and no charge.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-058",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "At protected mutation or read snapshot resample reliable time and revalidate current scope/fence, key/role, signature time, lifecycle and operation deadlines."
+      },
+      "actor": "provider",
+      "condition": "Protected mutation/read snapshot",
+      "requirement": "Revalidate current eligibility at operation.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H009",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-H012",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Role, deadline, fence and lifecycle races.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-059",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Expiry between admission and operation denies with 401 signature_expired; admission remains spent."
+      },
+      "actor": "provider",
+      "condition": "Admitted proof expires before effect",
+      "requirement": "Deny operation and preserve spent proof.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H009",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Read and mutation variants.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-060",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "deny 403 cda.member_not_authorized and require fresh proof; no silent upgrade/downgrade."
+      },
+      "actor": "provider",
+      "condition": "Authorization class changes before effect",
+      "requirement": "Deny class change, require fresh proof.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H009",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-H010",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Operational Leave to receipt transition.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-061",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Spent nonce/lane never refunded even on denial, conflict, unavailable response or rollback."
+      },
+      "actor": "provider",
+      "condition": "Post-admission failure",
+      "requirement": "Do not refund nonce/lane.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H009",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Every post-admission failure cut.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-062",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "| Active / expired replacement key | Exact matching confirmation of retained expired rotation | Eligible error only: 410 authorization_key_rotation_expired; never activate |"
+      },
+      "actor": "provider",
+      "condition": "Active Circle with exact expired rotation proof",
+      "requirement": "Permit only scoped expiry error, never activation.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H011",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Closure precedence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-063",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "| Closed/activated / current remaining reader before cutoff | Every other assigned operation | 410 circle_closed; no admission or Push/rotation/Append retry |"
+      },
+      "actor": "provider",
+      "condition": "Closed activated Circle and current reader, disallowed operation",
+      "requirement": "Closure denial without proof admission.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H012",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-L005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-L007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All disallowed assigned routes.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-064",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "now <= expiresAt+300 | Eligible terminal proof only: original aborter's matching abort 200; otherwise 410 formation_aborted or formation_expired |"
+      },
+      "actor": "provider",
+      "condition": "Exact retained initial historical formation proof",
+      "requirement": "Only scoped terminal receipt/error through inclusive +300.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H010",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-F010",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-F011",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No ordinary access; E+300/E+301.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-065",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "cda.authorization_key_unknown is reserved legacy code and MUST NOT be emitted by the AC-02 candidate."
+      },
+      "actor": "provider",
+      "condition": "Unknown key/scope",
+      "requirement": "Never emit reserved key-unknown diagnostic.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual error enumeration.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-AP-066",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "At now >= expiresAt resolve pending formation expiry before evaluating historical row."
+      },
+      "actor": "provider",
+      "condition": "Pending formation at or after E",
+      "requirement": "Resolve expiry before historical proof.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F009",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-F011",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-H012",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Final-confirm vs expiry race.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-001",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "An activated, non-departed Member MUST have exactly one active key while the Circle is active or closed with readable retained history; a departed Member has none."
+      },
+      "actor": "provider",
+      "condition": "Activated membership lifecycle",
+      "requirement": "One active key for eligible nondeparted Member, none for departed.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A020",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-A025",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-L005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Rotation, closure and leave.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-002",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "A Member MUST NOT have more than one pending replacement rotation at a time."
+      },
+      "actor": "provider",
+      "condition": "Register replacement",
+      "requirement": "At most one pending rotation per Member.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A018",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-C006",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Simultaneous registration.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-003",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "After the 64-record lifetime budget is exhausted, a new key registration returns 409 cda.key_budget_exhausted"
+      },
+      "actor": "provider",
+      "condition": "New registration at ceiling",
+      "requirement": "Deny new key record with key-budget exhausted.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-C006",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit 63/64/65 and all counted states.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-004",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "the existing current key and other permitted operations are not revoked by budget exhaustion."
+      },
+      "actor": "provider",
+      "condition": "Key budget exhausted",
+      "requirement": "Preserve current authorization.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-C006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Ordinary operations after denial.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-005",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "The Provider stores all initial keys in pending state."
+      },
+      "actor": "provider",
+      "condition": "Valid initial provision",
+      "requirement": "Persist initial keys pending.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F001",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-A016",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Atomic provisioning and ordinary-operation denial.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-006",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "When all required confirmations have been accepted, the Provider MUST atomically:"
+      },
+      "actor": "provider",
+      "condition": "Final unique confirmation",
+      "requirement": "Atomically activate Circle and initial keys.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Final confirmation and rollback cuts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-007",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "Both phases and their idempotent successes require an active Circle"
+      },
+      "actor": "provider",
+      "condition": "Rotation registration or confirmation",
+      "requirement": "Require active Circle even for idempotent success.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-L007",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-H012",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Both closure races.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-008",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "The old key remains active until the new key proves possession."
+      },
+      "actor": "provider",
+      "condition": "Pending replacement",
+      "requirement": "Keep old key active until confirmation.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A017",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-A020",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No active-key gap.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-009",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "the request signature resolves to the current active key for the path Member;"
+      },
+      "actor": "provider",
+      "condition": "Register replacement",
+      "requirement": "Require current path-member key.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A017",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Wrong scope, retired/pending keys.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-010",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "the new keyID has never been used in this membership;"
+      },
+      "actor": "provider",
+      "condition": "New replacement record",
+      "requirement": "Require lifetime-unused keyID.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A024",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-C006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All historical states.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-011",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "a genuinely new key registration does not exceed the lifetime 64-key-record budget"
+      },
+      "actor": "provider",
+      "condition": "New registration",
+      "requirement": "Count all states including initial against budget.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-C006",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Record count across retirement and expiry.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-012",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "The pending rotation expires exactly 3,600 seconds (one hour) after that time."
+      },
+      "actor": "provider",
+      "condition": "Accept rotation registration",
+      "requirement": "Set expiry to acceptance+3600.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A021",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No sliding retry.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-013",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "The pending new key MUST NOT authorize any operation other than its matching confirmation endpoint."
+      },
+      "actor": "provider",
+      "condition": "Pending replacement proof",
+      "requirement": "Permit only exact matching confirmation.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A019",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All other routes/wrong rotation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-014",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "classify an exact still-pending same Member/newKeyID/public key retry first: return original pending result/expiry, no new key slot;"
+      },
+      "actor": "provider",
+      "condition": "Exact authorized pending retry",
+      "requirement": "Return original result/expiry before conflicts and budget.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A018",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-C006",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Retry at full budget.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-015",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "otherwise an already used keyID in this membership OR already recorded public key in this Circle (regardless of state or Member) returns 409 cda.authorization_key_rotation_conflict"
+      },
+      "actor": "provider",
+      "condition": "Nonidentical registration reuses ID or key",
+      "requirement": "Reject lifetime reuse with rotation conflict.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A018",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-A024",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-C006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Separate ID and cross-member material.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-016",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "then a different fresh ID/key while another rotation is pending returns 409 cda.authorization_key_rotation_pending;"
+      },
+      "actor": "provider",
+      "condition": "Fresh ID/key while pending rotation exists",
+      "requirement": "Return pending conflict before budget check.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-C006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Both pending and exhausted.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-017",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "Concurrent duplicate public-key claims across Members: at most one registration commits."
+      },
+      "actor": "provider",
+      "condition": "Concurrent duplicate public-key claims",
+      "requirement": "At most one commit.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-C006",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual transaction concurrency.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-018",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "The signature's keyid MUST equal the path newKeyID."
+      },
+      "actor": "provider",
+      "condition": "Confirm replacement",
+      "requirement": "Require matching path and proof keyID.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A019",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Mismatch and wrong signer.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-019",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "On successful Ed25519 verification and nonce consumption, the Provider MUST perform one atomic state transition:"
+      },
+      "actor": "provider",
+      "condition": "Eligible confirmation",
+      "requirement": "Retire old, activate replacement, mark rotation confirmed atomically.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A020",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Crash cuts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-020",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "After this transaction, the old key MUST fail authorization for every CDA operation."
+      },
+      "actor": "provider",
+      "condition": "Replacement confirmed",
+      "requirement": "Deny old retired key.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A022",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All assigned operations.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-021",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "A retry signed by the now-active new key, with a fresh nonce, MUST return the already confirmed rotation result."
+      },
+      "actor": "provider",
+      "condition": "Exact eligible confirmed retry",
+      "requirement": "Return original confirmed result with fresh proof.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A020",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-H012",
+          "role": "positive"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit matching-confirmation retry.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-022",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "- the new key becomes expired and MUST NOT authorize any request;"
+      },
+      "actor": "provider",
+      "condition": "Pending rotation expires",
+      "requirement": "Mark replacement expired; no operational authorization.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A021",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-H011",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Preserve historical error-only exception.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-023",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "- the old key remains active;"
+      },
+      "actor": "provider",
+      "condition": "Pending rotation expires",
+      "requirement": "Maintain old active key.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A021",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Ordinary access after expiry.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-024",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "the Provider MUST NOT replace it through an account, email, administrator override or server-side recovery secret."
+      },
+      "actor": "provider",
+      "condition": "Current private key lost",
+      "requirement": "No account/admin/server-secret replacement.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A023",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Privileged bypass negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-025",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "The Provider MUST NOT copy the old Circle roster or message log into the new Circle automatically."
+      },
+      "actor": "provider",
+      "condition": "Fresh Circle after key loss",
+      "requirement": "No automatic roster/log copy.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A023",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-L012",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Cross-Circle persistence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-026",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "Revoke every key state (including expired and retired) of the departing Member."
+      },
+      "actor": "provider",
+      "condition": "Member leaves",
+      "requirement": "Revoke all departing Member keys.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A025",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-L002",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All states; atomic receipt.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-027",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "Cancel every pending rotation at first closure, revoke its pending replacement key"
+      },
+      "actor": "provider",
+      "condition": "First closure",
+      "requirement": "Cancel pending rotations, revoke replacements.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-L002",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-L007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Closure vs confirmation both orders.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-028",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "A departed Member MUST NOT regain operational access."
+      },
+      "actor": "provider",
+      "condition": "Former Member attempts ordinary access",
+      "requirement": "Never restore ordinary authorization.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-L005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-L006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Historical receipt exception not operational.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-029",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "The Provider MUST NOT persist private key material."
+      },
+      "actor": "provider",
+      "condition": "Persist credentials",
+      "requirement": "Never persist private keys.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Storage, backups and logs.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-030",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "valid nonidentity prime-order point), distinct from every other authorization key record in that Circle"
+      },
+      "actor": "provider",
+      "condition": "Admit authorization key",
+      "requirement": "Require canonical nonidentity prime-order point and lifetime Circle uniqueness.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-C005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-C006",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Point negatives and cross-member/state duplicates.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-031",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "Actual point validation MUST use a qualified cryptographic library"
+      },
+      "actor": "provider",
+      "condition": "Validate Ed25519 key",
+      "requirement": "Use qualified point-validation library, not shape alone.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-C005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual library negative vectors and independent review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-032",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "Invalid public-key encoding or invalid public point in a rotation request returns 422 cda.semantic_error after applicable proof checks."
+      },
+      "actor": "provider",
+      "condition": "Verified rotation with invalid key",
+      "requirement": "Return semantic error after applicable proof checks.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-C005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit proof/shape/error precedence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-KL-033",
+      "source": {
+        "document": "cda-kl-001",
+        "quote": "Historical records remain until permitted Circle retirement; no early deletion, material change, reactivation or restore rollback."
+      },
+      "actor": "provider",
+      "condition": "Retain authorization records",
+      "requirement": "Retain immutable lifetime records until permitted retirement.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-C006",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-A024",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Persistence and rollback qualification.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    }
+  ]
+}

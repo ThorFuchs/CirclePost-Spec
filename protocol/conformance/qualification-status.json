@@ -1337,5 +1337,22 @@
     "ACF014": "OPEN",
     "normativeFreeze": false,
     "certification": "NONE"
+  },
+  "q2t2": {
+    "status": "CURATED_IDENTITY_AUTHENTICATION_FORMATION_MAPPING_CANDIDATE",
+    "inputCommit": "59331d710739f81d7029e157637b3009b213440c",
+    "inputTree": "5a71188f7c260ca22b86589e62b14f1e4bc110e4",
+    "review": "protocol/conformance/traceability/T2-REVIEW.md",
+    "shards": [
+      "protocol/conformance/traceability/obligations-t2-auth.json",
+      "protocol/conformance/traceability/obligations-t2-formation.json"
+    ],
+    "addedCandidates": 210,
+    "semanticCoverageComplete": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
   }
 }

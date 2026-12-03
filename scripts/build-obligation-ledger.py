@@ -15,6 +15,13 @@ from pathlib import Path, PurePosixPath
 import re
 
 SEED = "protocol/conformance/traceability/obligations.json"
+SEED_SHARDS = (
+    SEED,
+    "protocol/conformance/traceability/obligations-t2-auth.json",
+    "protocol/conformance/traceability/obligations-t2-formation.json",
+)
+# T1 is a historical immutable input. The prefix is not a semantic deduplication rule.
+SHARD_WAVES = ("Q2-T1", "Q2-T2-AUTH", "Q2-T2-FORMATION")
 EDITION = "specification/publication/edition.json"
 MANIFEST = "protocol/conformance/manifest.json"
 FAMILIES = "specification/publication/requirement-families.json"
@@ -249,6 +256,51 @@ def negative_checks(seed, units, docs, cases, families):
     bad("empty-direct-links", lambda s: s["obligations"][0].update(caseLinks=[]))
     return tests
 
+def map_shards(shards, units, docs, cases, families):
+    require(tuple(path for path, _ in shards) == SEED_SHARDS, "missing, reordered or duplicate shard")
+    result, seen, pinned = [], set(), {}
+    for (path, seed), wave in zip(shards, SHARD_WAVES):
+        require(seed.get("wave", "Q2-T1") == wave, "shard identity mismatch: " + path)
+        require(not seed.get("excludedUnboundCandidates"), "unresolved source bindings in shard: " + path)
+        for document, digest in seed["baseline"]["sourceSHA256"].items():
+            require(document not in pinned or pinned[document] == digest, "inconsistent shard source pin: " + document)
+            pinned[document] = digest
+        mapped = seed_mapping(seed, units, docs, cases, families)
+        require(mapped, "empty shard: " + path)
+        for o in mapped:
+            require(o["id"] not in seen, "duplicate cross-shard obligation: " + o["id"])
+            seen.add(o["id"])
+            result.append({**o, "ledgerShard": path, "mappingWave": wave})
+    return result
+
+def shard_negative_checks(shards, units, docs, cases, families):
+    tests = []
+    def bad(name, mutate):
+        s = copy.deepcopy(list(shards))
+        mutate(s)
+        try:
+            map_shards(s, units, docs, cases, families)
+        except ValueError:
+            tests.append(name)
+        else:
+            raise ValueError("negative shard check accepted: " + name)
+    bad("missing-shard", lambda s: s.pop())
+    bad("reordered-shards", lambda s: s.reverse())
+    bad("duplicate-shard-path", lambda s: s.__setitem__(1, s[0]))
+    def duplicate_obligation(s):
+        original = copy.deepcopy(s[0][1]["obligations"][0])
+        doc = original["source"]["document"]
+        s[1][1]["baseline"]["sourceSHA256"][doc] = s[0][1]["baseline"]["sourceSHA256"][doc]
+        s[1][1]["obligations"].append(original)
+    bad("duplicate-cross-shard-obligation", duplicate_obligation)
+    def conflicting_pin(s):
+        doc, digest = next(iter(s[0][1]["baseline"]["sourceSHA256"].items()))
+        s[1][1]["baseline"]["sourceSHA256"][doc] = "0"*64
+    bad("conflicting-shard-source-pin", conflicting_pin)
+    bad("unbound-candidate-in-shard", lambda s: s[2][1].update(excludedUnboundCandidates=[{"id":"unbound"}]))
+    bad("wrong-shard-wave", lambda s: s[1][1].update(wave="Q2-T1"))
+    return tests
+
 def tsv(headers, rows):
     stream = io.StringIO(newline="")
     writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
@@ -261,7 +313,8 @@ def build(bundle):
     edition, manifest = load(files[EDITION]), load(files[MANIFEST])
     families = load(files[FAMILIES])["groups"]
     qual = load(files[QUALIFICATION])
-    seed = load(files[SEED])
+    shards = [(path, load(files[path])) for path in SEED_SHARDS]
+    seed = shards[0][1]
     require(edition["edition"] == e["edition"] == manifest["protocolVersion"] == qual["edition"], "edition mismatch")
     require(edition["normativeFreeze"] is False and edition["certification"] == "NONE", "unexpected edition status")
     docs, cases = edition["documents"], manifest["cases"]
@@ -275,8 +328,12 @@ def build(bundle):
     require(len(manifest["designSuites"]) == len({s["id"] for s in manifest["designSuites"]}) == 30, "design identity inventory")
     units, per_doc = inventory(docs, files)
     machine_units, machine_inputs = machine_inventory(files)
-    obligations = seed_mapping(seed, units, per_doc, cases, families)
+    obligations = map_shards(shards, units, per_doc, cases, families)
     tests = negative_checks(seed, units, per_doc, cases, families)
+    extra_tests = shard_negative_checks(shards, units, per_doc, cases, families)
+    shard_inventory = [{"path":path,"wave":wave,"sha256":sha(files[path]),"baseline":data["baseline"],
+                        "obligationCandidates":len(data["obligations"])}
+                       for (path,data),wave in zip(shards,SHARD_WAVES)]
     reverse = defaultdict(list)
     source_reverse = defaultdict(list)
     for o in obligations:
@@ -304,6 +361,7 @@ def build(bundle):
     summary = {"schemaVersion": 1, "status": "SOURCE_INVENTORY_AND_CURATED_TRACEABILITY_SEED_ONLY",
                "edition": e["edition"], "gitCommit": e["gitCommit"], "gitTree": e["gitTree"],
                "publicationEvidenceSHA256": evidence_hash, "seedSHA256": sha(files[SEED]),
+               "shardInventory": shard_inventory,
                "documents": len(docs), "profiles": 12, "sourceUnits": len(units),
                "sourceUnitsByDocumentRole": dict(Counter(u["documentRole"] for u in units)),
                "sourceUnitsWithBCP14Tokens": sum("BCP14_TOKEN" in u["signals"] for u in units),
@@ -313,27 +371,29 @@ def build(bundle):
                "structuredUnitsSemanticallyReviewed": 0,
                "atomicSeedCandidates": len(obligations),
                "seedByDocument": dict(Counter(o["source"]["document"] for o in obligations)),
+               "seedByWave": dict(Counter(o["mappingWave"] for o in obligations)),
+               "seedNoCaseIdentified": [o["id"] for o in obligations if o["coverage"]=="NO_CASE_IDENTIFIED"],
                "seedCoverageStates": dict(Counter(o["coverage"] for o in obligations)),
                "seedCaseLinks": sum(len(o["caseLinks"]) for o in obligations),
                "casesWithSeedLinks": linked_cases, "casesWithoutSeedLinks": len(cases)-linked_cases,
                "requirementFamilies": len(families), "actualCaseInventory": len(cases), "actualCaseNOT_RUN": len(cases),
                "retiredCaseIDs": manifest["retiredIDs"], "designSuiteCount": len(manifest["designSuites"]),
-               "negativeChecks": {"passed": len(tests), "names": tests},
+               "negativeChecks": {"passed": len(tests)+len(extra_tests), "names": tests+extra_tests},
                "semanticCoverageComplete": False, "independentReviewComplete": False,
                "AC-F014": "OPEN", "normativeFreeze": False, "certification": "NONE",
                "limitations": ["Source units are physical nonblank lines, not atomic obligations; all units remain open to semantic review, including headings and informative material.",
                                "JSON units are leaf/empty-container pointers, not an exhaustive semantic decomposition of schema interactions.",
                                "DIRECT/PARTIAL are candidate relationships to case specifications, not passed tests or complete coverage; a touched line may contain other obligations.",
                                "IDs of exact text lines survive line movement; changed text creates a new source ID and duplicate-identical-line ordinal changes need review. Atomic IDs are maintained explicitly and never auto-reused.",
-                               "The three-profile seed is deliberately incomplete; no complete requirement count or coverage percentage is claimed."]}
+                               "The T1 and T2 shards are deliberately incomplete; they are source-specific candidates, not a deduplicated canonical obligation count. Semantic overlaps across profiles and all residual conditions require review; no complete requirement count or coverage percentage is claimed."]}
     ledger = {"summary": summary, "documents": per_doc, "structuredInputs": machine_inputs,
               "sourceUnits": units, "structuredUnits": machine_units, "obligations": obligations,
               "caseIndex": case_index, "requirementFamilies": families,
-              "seedBaseline": seed["baseline"]}
+              "seedBaseline": seed["baseline"], "seedShards": shard_inventory}
     outputs = {"ledger.json": canonical(ledger), "summary.json": canonical(summary),
-               "obligations.tsv": tsv(["id","document","line","actor","condition","requirement","coverage","case_links","remaining","actual_evidence"],
+               "obligations.tsv": tsv(["id","document","line","actor","condition","requirement","coverage","case_links","remaining","actual_evidence","mapping_wave"],
                    ([o["id"],o["source"]["document"],o["source"]["line"],o["actor"],o["condition"],o["requirement"],o["coverage"],
-                     " ".join(l["caseID"]+":"+l["role"] for l in o["caseLinks"]),o["remaining"],o["actualEvidence"]] for o in obligations)),
+                     " ".join(l["caseID"]+":"+l["role"] for l in o["caseLinks"]),o["remaining"],o["actualEvidence"],o["mappingWave"]] for o in obligations)),
                "source-units.tsv": tsv(["id","document","role","line","state","signals","obligations","text"],
                    ([u["id"],u["document"],u["documentRole"],u["line"],u["semanticState"]," ".join(u["signals"])," ".join(u["obligationIDs"]),u["text"]] for u in units)),
                "case-index.tsv": tsv(["id","suite","evidence_required","actual_evidence","seed_links","expected"],

@@ -68,3 +68,7 @@ The Q1 owner decision is bound to the exact candidate and tree in the record abo
 ## Q2-T1 inventory and traceability build candidate
 
 The owner authorized Q2-T1 after reviewing the Q2 editorial qualification report; this is not full Q2 owner ratification. The exact predecessor Q2 tree is preserved. T1 creates a deterministic physical-source and structured-input inventory, manually curated atomic mapping candidates and separate coverage/evidence states. It does not declare the total count of normative obligations or full semantic coverage. See [traceability procedure](../protocol/conformance/traceability/README.md). Successor execution and independent semantic review remain gated. AC-F014 stays OPEN, actual case results remain NOT_RUN, certification NONE, no freeze.
+
+## Q2-T2 identity, authentication and formation mapping candidate
+
+The owner authorized T2. [T2 review](../protocol/conformance/traceability/T2-REVIEW.md) records the source-bound AP/KL/FP/MLS expansion, distinct shard provenance and residual semantic gaps. This is not exhaustive semantic mapping, independent acceptance, or a full Q2 ratification. T1-R1 and historical evidence remain pinned. Actual cases stay NOT_RUN; AC-F014 OPEN; no freeze. The next planned mapping area is Delivery, Persistence & Lifecycle (T3), with remaining T2 coverage and deduplication to be reviewed before global closure.
