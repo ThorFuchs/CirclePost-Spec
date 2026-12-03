@@ -2373,7 +2373,13 @@ def build(bundle):
     scr02_ratification=load(files[SCR02_RATIFICATION])
     scr03_policy=load(files[SCR03_POLICY])
     scr03_ratification=load(files[SCR03_RATIFICATION])
-    scr03_files=reconstruct_scr03_view(files,scr03_ratification,scr03_policy,docs)
+    scr05_policy=load(files[SCR05_POLICY])
+    scr05_ratification=load(files[SCR05_RATIFICATION])
+    scr05_files=reconstruct_scr05_view(files,scr05_ratification,scr05_policy)
+    # SCR03 also cited the pre-ratification supporting Evidence contract.
+    # Preserve its original source bytes in every earlier normative view.
+    earlier_files={**files,SCR06_EVID:scr05_files[SCR06_EVID]}
+    scr03_files=reconstruct_scr03_view(earlier_files,scr03_ratification,scr03_policy,docs)
     prior_files=reconstruct_scr02_view(scr03_files,scr02_ratification,scr02_policy,docs)
     historic_files=reconstruct_ratified_baseline(prior_files,ratification,scr01_policy,docs)
     historic_units,historic_docs=inventory(docs,historic_files)
@@ -2478,9 +2484,6 @@ def build(bundle):
     summary["negativeChecks"]["names"]+=scr04["summary"]["negativeChecks"]["names"]
     summary["negativeChecks"]["passed"]=len(summary["negativeChecks"]["names"])
     ledger["scr04Summary"]=scr04["summary"]
-    scr05_policy=load(files[SCR05_POLICY])
-    scr05_ratification=load(files[SCR05_RATIFICATION])
-    scr05_files=reconstruct_scr05_view(files,scr05_ratification,scr05_policy)
     # Reconstruct the exact SCR05 inventory (including the old status and gates)
     # to retain its historical report, rather than relabel prior proposals.
     old_gates_units,_=inventory([d for d in docs if d["path"]=="specification/REVIEW-GATES.md"],scr05_files)
