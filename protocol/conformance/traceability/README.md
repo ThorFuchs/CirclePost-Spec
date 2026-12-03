@@ -48,3 +48,7 @@ The original T1 seed remains immutable. [T2 review](T2-REVIEW.md) documents the 
 ## 7. Q2-T4 extension
 
 [T4 review](T4-REVIEW.md) documents three source-pinned successor shards (RL/CORE, PT/PM and CF), 372 new candidates, explicit residuals and no-case-identified entries. All five qualified T1–T3 shards are now byte-pinned by SHA-256; changed and missing predecessor shard mutations are rejected. All twelve companion profiles now have targeted mappings, not complete semantic decomposition. T5 global closure remains gated by source/structured disposition, canonical alias/split/merge review, actual coverage analysis and independent review; AC-F014 remains OPEN. No product evidence promotion or freeze.
+
+## 8. Q2-T5 consolidation candidate
+
+[T5 review](T5-REVIEW.md) documents the additive residual shard, immutable eight-shard pins, proposed identity groups and non-equivalence relations, exact predecessor-unlinked case audit and explicit gap witness plans. The combined build emits a total physical-source and structured-input review worklist and an additive bidirectional case-association view. Proposed representatives are not approved aliases, and all 949 source-specific candidates remain distinct historical records. Every source/JSON unit is routed for review, not marked semantically complete. Every existing case is associated after audit, not demonstrated adequately covered. AC-F014, independent review, actual product evidence and Q2 semantic closure remain OPEN. No freeze.

@@ -80,3 +80,7 @@ The owner authorized T3. [T3 review](../protocol/conformance/traceability/T3-REV
 ## Q2-T4 resources, Push and conformance mapping candidate
 
 The owner authorized T4. [T4 review](../protocol/conformance/traceability/T4-REVIEW.md) records RL/CORE, PT/PM and CF mappings and conservation of all T1–T3 shards. All twelve companion profiles have targeted mappings; no complete semantic obligation inventory, independent acceptance or full Q2 ratification inferred. Actual cases remain NOT_RUN, AC-F014 OPEN, no freeze. T5 global traceability closure is next; unresolved T1–T4 conditions and independent reviews remain gated.
+
+## Q2-T5 global traceability consolidation candidate
+
+The owner authorized T5. [T5 review](../protocol/conformance/traceability/T5-REVIEW.md) records the source-bound residual shard, immutable predecessor inventory, proposed shared-nucleus identities, distinct relations, exact predecessor-unlinked case audit, gap witness plans and total review routing. Technical consolidation is not semantic disposition acceptance or independent review; AC-F014 remains OPEN, actual cases NOT_RUN, CR-02/CFW13 blocked, no freeze. Full canonical equivalence, source/structured semantic review, coverage adequacy, independent review and publication rights still require explicit acceptance.

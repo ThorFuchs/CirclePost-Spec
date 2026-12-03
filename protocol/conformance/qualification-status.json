@@ -1390,5 +1390,23 @@
     "ACF014": "OPEN",
     "normativeFreeze": false,
     "certification": "NONE"
+  },
+  "q2t5": {
+    "status": "GLOBAL_TRACEABILITY_CONSOLIDATION_CANDIDATE_OPEN",
+    "inputCommit": "da76dd18ff12ee973bb3be4155ae237caad8416c",
+    "inputTree": "fcc47ca9554f01231b1df076dd28521f9d6b6f14",
+    "review": "protocol/conformance/traceability/T5-REVIEW.md",
+    "policy": "protocol/conformance/traceability/t5-consolidation.json",
+    "residualShard": "protocol/conformance/traceability/obligations-t5-residual.json",
+    "priorCandidates": 934,
+    "addedResidualCandidates": 15,
+    "priorUnlinkedCaseReviews": 21,
+    "knownGapPlans": 4,
+    "semanticCoverageComplete": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
   }
 }

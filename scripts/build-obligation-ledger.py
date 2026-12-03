@@ -24,16 +24,20 @@ SEED_SHARDS = (
     "protocol/conformance/traceability/obligations-t4-resources-wire.json",
     "protocol/conformance/traceability/obligations-t4-push.json",
     "protocol/conformance/traceability/obligations-t4-evidence.json",
+    "protocol/conformance/traceability/obligations-t5-residual.json",
 )
 # T1 is a historical immutable input. The prefix is not a semantic deduplication rule.
-SHARD_WAVES = ("Q2-T1", "Q2-T2-AUTH", "Q2-T2-FORMATION", "Q2-T3-DELIVERY", "Q2-T3-CONTINUITY", "Q2-T4-RESOURCES-WIRE", "Q2-T4-PUSH", "Q2-T4-EVIDENCE")
-# Exact qualified T3 baseline inputs; future revisions require explicit reviewed migration.
+SHARD_WAVES = ("Q2-T1", "Q2-T2-AUTH", "Q2-T2-FORMATION", "Q2-T3-DELIVERY", "Q2-T3-CONTINUITY", "Q2-T4-RESOURCES-WIRE", "Q2-T4-PUSH", "Q2-T4-EVIDENCE", "Q2-T5-RESIDUAL")
+# Exact qualified T4-R1 baseline inputs; future revisions require explicit reviewed migration.
 PRIOR_SHARD_PINS = {
     SEED: "97b0dac1e383042c7915a6c7f33092aa0269ea94f4c4a54f138c7cfe475b5b44",
     "protocol/conformance/traceability/obligations-t2-auth.json": "1e9abb0df03b3c75c3f5faef168b5b90f30534d2681c1fbb4064c24afde93507",
     "protocol/conformance/traceability/obligations-t2-formation.json": "92330d1368450460b3e3a5c0d566bebb703ab77524525a97b8c7c4b7b78929c7",
     "protocol/conformance/traceability/obligations-t3-delivery.json": "84d255c9268bd81c5cf2e2b517733fa733dba34c3acd46a6c058bca32a222fc4",
     "protocol/conformance/traceability/obligations-t3-continuity.json": "496d905d2550880d140fdce46ac371e107f9eb6ce2fdf8d3890473a4cdde4d71",
+    "protocol/conformance/traceability/obligations-t4-resources-wire.json": "9453a57fdce69d129d6cbb85d6eeba7570304d2b2a35bfe37ea6487a3f0c3652",
+    "protocol/conformance/traceability/obligations-t4-push.json": "04e0b4e9a803cb8e8dc2e5c309b7e41a4addcee56b60d0737d5225fc283e8e60",
+    "protocol/conformance/traceability/obligations-t4-evidence.json": "f500b4c1238934e6b2dbd9fc62265b4336f509691bf336bf561012a4f5dc9221",
 }
 EDITION = "specification/publication/edition.json"
 MANIFEST = "protocol/conformance/manifest.json"
@@ -342,6 +346,200 @@ def tsv(headers, rows):
     writer.writerows(rows)
     return stream.getvalue().encode("utf-8")
 
+T5_POLICY = "protocol/conformance/traceability/t5-consolidation.json"
+T5_BASE_COMMIT = "da76dd18ff12ee973bb3be4155ae237caad8416c"
+T5_BASE_TREE = "fcc47ca9554f01231b1df076dd28521f9d6b6f14"
+
+def validate_t5(policy, obligations, case_index):
+    require(policy["schemaVersion"] == 1 and policy["status"] == "CONSOLIDATION_REVIEW_CANDIDATE_NOT_CLOSURE", "invalid T5 policy state")
+    require(policy["baseline"] == {"commit":T5_BASE_COMMIT,"tree":T5_BASE_TREE,"priorCandidateCount":934,
+        "priorCaseLinkCount":1694,"priorLinkedCaseCount":215,"priorActualCaseCount":236}, "T5 predecessor identity")
+    require(policy["globalGate"] == {"semanticCoverageComplete":False,"independentReviewComplete":False,
+        "actualCaseStatus":"NOT_RUN","ACF014":"OPEN","normativeFreeze":False,"certification":"NONE"}, "T5 gate promotion")
+    by_id = {o["id"]:o for o in obligations}
+    by_case = {c["id"]:c for c in case_index}
+    require(len(by_id) == len(obligations) == 949 and len(by_case) == len(case_index) == 236, "T5 inventory")
+    require(all(o["semanticReview"]=="PENDING_INDEPENDENT_REVIEW" and o["actualEvidence"]=="NOT_RUN" for o in obligations), "semantic or product promotion")
+    require(all(c["actualEvidence"]=="NOT_RUN" for c in case_index), "actual case promotion")
+    prior = [o for o in obligations if o["mappingWave"] != "Q2-T5-RESIDUAL"]
+    old_cases = {l["caseID"] for o in prior for l in o["caseLinks"]}
+    require(len(prior)==934 and sum(len(o["caseLinks"]) for o in prior)==1694 and len(old_cases)==215, "predecessor inventory changed")
+    old_unlinked = set(by_case)-old_cases
+    group_ids, members, representative = set(), set(), {}
+    for g in policy["groups"]:
+        m = g["members"]
+        require(g["id"] not in group_ids and g["disposition"]=="EQUIVALENCE_CANDIDATE_SHARED_NUCLEUS" and
+                g["review"]=="PENDING_INDEPENDENT_REVIEW", "invalid group disposition")
+        require(len(m)>=2 and len(m)==len(set(m)) and set(m)<=set(by_id) and not (set(m)&members), "duplicate/unknown group member")
+        require(g["representative"] in m and len({by_id[x]["actor"] for x in m})==1, "invalid representative/cross-actor grouping")
+        require(g["reason"].strip() and g["residual"].strip(), "missing group rationale or residual")
+        group_ids.add(g["id"])
+        members.update(m)
+        for x in m: representative[x] = g["representative"]
+    relation_ids, pairs = set(),set()
+    kinds = {"COMPLEMENT","SPECIALIZATION","CROSS_ACTOR","ALTERNATIVE_BRANCH","MAPPING_CORRECTION"}
+    for r in policy["relations"]:
+        a,b = r["from"],r["to"]
+        require(r["id"] not in relation_ids and a!=b and a in by_id and b in by_id and (a,b,r["kind"]) not in pairs, "invalid/duplicate relation")
+        require(r["kind"] in kinds and r["review"]=="PENDING_INDEPENDENT_REVIEW" and r["rationale"].strip(), "invalid relation disposition")
+        if r["kind"]=="CROSS_ACTOR": require(by_id[a]["actor"]!=by_id[b]["actor"], "cross-actor relation has same actor")
+        relation_ids.add(r["id"]); pairs.add((a,b,r["kind"]))
+    seen_cases, audit_edges = set(),set()
+    for c in policy["priorUnlinkedCases"]:
+        cid, oids = c["caseID"],c["obligationIDs"]
+        require(cid in old_unlinked and cid not in seen_cases, "not a unique predecessor-unlinked case")
+        require(oids and len(oids)==len(set(oids)) and set(oids)<=set(by_id), "unbound case audit")
+        require(c["disposition"]=="CANDIDATE_CASE_REVIEW_LINK" and c["semanticReview"]=="PENDING_INDEPENDENT_REVIEW" and
+                c["actualEvidence"]=="NOT_RUN" and c["rationale"].strip() and c["remaining"].strip(), "case audit promotes evidence or omits residual")
+        seen_cases.add(cid); audit_edges.update((oid,cid) for oid in oids)
+    require(seen_cases==old_unlinked and len(seen_cases)==21, "incomplete predecessor-unlinked case audit")
+    gap_ids = {o["id"] for o in obligations if o["coverage"]=="NO_CASE_IDENTIFIED"}
+    seen_gaps = set()
+    for g in policy["gaps"]:
+        oid = g["obligationID"]
+        require(oid in gap_ids and oid not in seen_gaps and g["newCaseID"] is None and
+                g["actualEvidence"]=="NOT_RUN" and g["disposition"]=="PROPOSED_WITNESS_REQUIRES_REVIEW", "invalid gap or unauthorized case allocation")
+        require(all(g[x].strip() for x in ("track","title","positive","negative","evidence")), "missing gap witness")
+        seen_gaps.add(oid)
+    require(seen_gaps==gap_ids and len(seen_gaps)==4, "incomplete gap disposition")
+    correction_ids = set()
+    for c in policy["corrections"]:
+        oid = c["obligationID"]
+        require(oid in by_id and oid not in correction_ids and c["finding"].strip() and c["disposition"].strip(), "invalid correction")
+        if "replacementCandidate" in c:
+            require(c["replacementCandidate"] in by_id and c["replacementCandidate"]!=oid, "invalid correction target")
+        correction_ids.add(oid)
+    original_edges = {(o["id"],l["caseID"]) for o in obligations for l in o["caseLinks"]}
+    edges = original_edges | audit_edges
+    require({cid for _,cid in edges}==set(by_case), "case inventory not fully associated")
+    return by_id,by_case,representative,edges,original_edges,audit_edges
+
+def t5_negative_checks(policy, obligations, cases):
+    tests=[]
+    def bad(name, mutate):
+        p=copy.deepcopy(policy)
+        mutate(p)
+        try:
+            validate_t5(p,obligations,cases)
+        except ValueError:
+            tests.append(name)
+        else:
+            raise ValueError("invalid T5 overlay accepted: "+name)
+    bad("t5-predecessor-drift",lambda p:p["baseline"].update(tree="0"*40))
+    bad("t5-gate-promotion",lambda p:p["globalGate"].update(semanticCoverageComplete=True))
+    bad("t5-unknown-group-member",lambda p:p["groups"][0]["members"].append("CDA-OBL-UNKNOWN-999"))
+    bad("t5-duplicate-group-membership",lambda p:p["groups"][1]["members"].append(p["groups"][0]["members"][0]))
+    bad("t5-representative-outside-group",lambda p:p["groups"][0].update(representative="CDA-OBL-FP-027"))
+    bad("t5-group-review-promotion",lambda p:p["groups"][0].update(review="APPROVED"))
+    bad("t5-cross-actor-group",lambda p:p["groups"][0]["members"].append("CDA-OBL-FP-027"))
+    bad("t5-unknown-relation-target",lambda p:p["relations"][0].update(to="CDA-OBL-UNKNOWN-999"))
+    bad("t5-self-relation",lambda p:p["relations"][0].update(to=p["relations"][0]["from"]))
+    bad("t5-missing-orphan-case",lambda p:p["priorUnlinkedCases"].pop())
+    bad("t5-unknown-audit-obligation",lambda p:p["priorUnlinkedCases"][0]["obligationIDs"].append("CDA-OBL-UNKNOWN-999"))
+    bad("t5-audit-product-promotion",lambda p:p["priorUnlinkedCases"][0].update(actualEvidence="PASS"))
+    bad("t5-missing-gap",lambda p:p["gaps"].pop())
+    bad("t5-unapproved-new-case",lambda p:p["gaps"][0].update(newCaseID="CDA-Z999"))
+    bad("t5-gap-evidence-promotion",lambda p:p["gaps"][0].update(actualEvidence="PASS"))
+    bad("t5-unbound-correction",lambda p:p["corrections"][0].update(replacementCandidate="CDA-OBL-UNKNOWN-999"))
+    return tests
+
+def t5_consolidation(policy, ledger, files):
+    obligations, cases = ledger["obligations"],ledger["caseIndex"]
+    by_id,by_case,reps,edges,original_edges,audit_edges = validate_t5(policy,obligations,cases)
+    tests=t5_negative_checks(policy,obligations,cases)
+    # The representative is a navigation aid for a proposed shared nucleus, not an accepted
+    # semantic alias, rewrite or evidence union. All original obligations remain separate.
+    identity_rows=[]
+    forward=defaultdict(set); reverse=defaultdict(set)
+    for oid,cid in sorted(edges):
+        forward[oid].add(cid); reverse[cid].add(oid)
+    group_by_member={m:g["id"] for g in policy["groups"] for m in g["members"]}
+    corrections={c["obligationID"]:c["disposition"] for c in policy["corrections"]}
+    for o in obligations:
+        oid=o["id"]
+        identity_rows.append({"obligationID":oid,"proposedRepresentative":reps.get(oid,oid),
+            "candidateGroup":group_by_member.get(oid),"identityDisposition":"GROUPED_NUCLEUS_PENDING_REVIEW" if oid in reps else "STANDALONE_PENDING_REVIEW",
+            "sourceUnitID":o["source"]["sourceUnitID"],"actor":o["actor"],"coverage":o["coverage"],
+            "correctionDisposition":corrections.get(oid),"caseIDs":sorted(forward[oid]),
+            "remaining":o["remaining"],"semanticReview":"PENDING_INDEPENDENT_REVIEW","actualEvidence":"NOT_RUN"})
+    case_rows=[]
+    audited={c["caseID"]:c for c in policy["priorUnlinkedCases"]}
+    for c in cases:
+        cid=c["id"]
+        case_rows.append({"caseID":cid,"title":c["title"],"expected":c["expected"],"suite":c["suite"],
+            "obligationIDs":sorted(reverse[cid]),"seedObligationIDs":sorted({l["obligationID"] for l in c["seedLinks"]}),
+            "additionalAuditObligationIDs":sorted({oid for oid,x in audit_edges if x==cid}-
+                {l["obligationID"] for l in c["seedLinks"]}),
+            "disposition":"PRIOR_UNLINKED_CASE_REVIEW_CANDIDATE" if cid in audited else "EXISTING_LINKS_PENDING_CASE_SCOPE_REVIEW",
+            "audit":audited.get(cid),"semanticReview":"PENDING_INDEPENDENT_REVIEW","actualEvidence":"NOT_RUN"})
+    require({(o["obligationID"],cid) for o in identity_rows for cid in o["caseIDs"]}==
+            {(oid,c["caseID"]) for c in case_rows for oid in c["obligationIDs"]}==edges,"T5 bidirectional pair conservation")
+    # Total routing of physical text and JSON leaves to review work packages. It is not
+    # normative classification or semantic disposition acceptance; even headings can carry rules.
+    work=defaultdict(list); source_rows=[]; structured_rows=[]
+    for u in ledger["sourceUnits"]:
+        t=u["text"].strip()
+        match=re.match(r"^\|\s*(CDA-[A-Z][0-9]{3})\s*\|",t)
+        cid=match.group(1) if match and match.group(1) in by_case and u["document"]=="cda-tests" else None
+        if u["obligationIDs"]:
+            cat="MAPPED_SOURCE_RESIDUAL_REVIEW"
+        elif cid:
+            cat="CATALOGUE_CASE_SCOPE_REVIEW"
+        elif u["documentRole"]=="INFORMATIVE":
+            cat="INFORMATIVE_AUTHORITY_REFERENCE_REVIEW"
+        elif u["documentRole"]=="SECURITY_REVIEW":
+            cat="SECURITY_ASSERTION_REVIEW"
+        elif u["documentRole"]=="EVIDENCE_CONTRACT_CANDIDATE":
+            cat="EVIDENCE_CONTRACT_REVIEW"
+        elif "HEADING" in u["signals"] or re.fullmatch(r"\|\s*[-:| ]+\|?",t) or re.fullmatch(r"[-*_]{3,}",t):
+            cat="STRUCTURE_AND_CONTEXT_REVIEW"
+        else:
+            cat="NORMATIVE_DECOMPOSITION_REVIEW"
+        key=("TEXT",u["document"]," / ".join(u["headings"]) or "(document preamble)")
+        work[key].append(u["id"])
+        source_rows.append({"id":u["id"],"document":u["document"],"line":u["line"],"lineSHA256":u["lineSHA256"],
+            "sourceSHA256":u["sourceSHA256"],"reviewRoute":cat,"obligationIDs":u["obligationIDs"],
+            "caseID":cid,"workKey":list(key),"semanticReview":"PENDING"})
+    for u in ledger["structuredUnits"]:
+        parts=u["jsonPointer"].split("/")[1:]
+        n=1
+        if u["input"]=="openapi" and parts:
+            n=3 if parts[0] in ("components","paths") else 1
+        elif parts and parts[0] in ("operations","cases","groups","actualCaseResults","designSuites","$defs"):
+            n=2
+        key=("JSON",u["input"],"/"+"/".join(parts[:n]))
+        work[key].append(u["id"])
+        structured_rows.append({"id":u["id"],"input":u["input"],"pointer":u["jsonPointer"],
+            "sourceSHA256":u["sourceSHA256"],"valueSHA256":u["valueSHA256"],"reviewRoute":"STRUCTURED_"+u["role"]+"_REVIEW",
+            "workKey":list(key),"semanticReview":"PENDING"})
+    all_units=[u["id"] for u in ledger["sourceUnits"]]+[u["id"] for u in ledger["structuredUnits"]]
+    require(len(all_units)==len(set(all_units)) and Counter(x for v in work.values() for x in v)==Counter(all_units),"review queue unit conservation")
+    queues=[]
+    for key,ids in sorted(work.items()):
+        queues.append({"id":"T5-WP-"+sha(canonical(key))[:24],"kind":key[0],"source":key[1],
+            "scope":key[2],"unitIDs":ids,"count":len(ids),"status":"PENDING_SEMANTIC_REVIEW"})
+    require(len({q["id"] for q in queues})==len(queues),"review work package collision")
+    work_ids={tuple([q["kind"],q["source"],q["scope"]]):q["id"] for q in queues}
+    for r in source_rows+structured_rows: r["workPackageID"]=work_ids[tuple(r.pop("workKey"))]
+    summary={"status":"T5_CONSOLIDATION_CANDIDATE_OPEN","policySHA256":sha(files[T5_POLICY]),
+        "sourceCandidateCount":len(obligations),"previousCandidateCount":934,"additionalResidualCandidates":15,
+        "candidateGroups":len(policy["groups"]),"groupedCandidates":len(reps),"ungroupedCandidates":len(obligations)-len(reps),
+        "nonEquivalenceRelations":len(policy["relations"]),"canonicalSemanticCount":None,
+        "uniqueObligationCasePairs":len(edges),"seedUniquePairs":len(original_edges),
+        "additionalAuditPairs":len(edges-original_edges),"priorUnlinkedCaseReviews":len(audited),
+        "casesWithCandidateAssociations":len(reverse),"casesWithoutCandidateAssociations":len(cases)-len(reverse),
+        "sourceUnitsRouted":len(source_rows),"structuredUnitsRouted":len(structured_rows),
+        "sourceRoutes":dict(Counter(r["reviewRoute"] for r in source_rows)),
+        "structuredRoutes":dict(Counter(r["reviewRoute"] for r in structured_rows)),
+        "reviewWorkPackages":len(queues),"openWorkPackages":len(queues),"semanticReviewsAccepted":0,
+        "knownGapWitnessPlans":len(policy["gaps"]),"mappingCorrectionsOrQualifications":len(policy["corrections"]),
+        "actualCaseNOT_RUN":len(cases),"semanticCoverageComplete":False,"independentReviewComplete":False,
+        "AC-F014":"OPEN","normativeFreeze":False,"certification":"NONE",
+        "negativeChecks":{"passed":len(tests),"names":tests}}
+    return {"summary":summary,"identityIndex":identity_rows,"candidateGroups":policy["groups"],
+        "relations":policy["relations"],"caseAudit":case_rows,"knownGaps":policy["gaps"],"corrections":policy["corrections"],
+        "sourceReviewRouting":source_rows,"structuredReviewRouting":structured_rows,"workPackages":queues}
+
 def build(bundle):
     e, evidence_hash, files = bundle_read(bundle)
     edition, manifest = load(files[EDITION]), load(files[MANIFEST])
@@ -421,12 +619,22 @@ def build(bundle):
                                "JSON units are leaf/empty-container pointers, not an exhaustive semantic decomposition of schema interactions.",
                                "DIRECT/PARTIAL are candidate relationships to case specifications, not passed tests or complete coverage; a touched line may contain other obligations.",
                                "IDs of exact text lines survive line movement; changed text creates a new source ID and duplicate-identical-line ordinal changes need review. Atomic IDs are maintained explicitly and never auto-reused.",
-                               "The T1–T4 shards are deliberately incomplete; they are source-specific candidates, not a deduplicated canonical obligation count. Semantic overlaps across profiles and all residual conditions require review; no complete requirement count or coverage percentage is claimed."]}
+                               "The T1–T5 shards are deliberately incomplete; they are source-specific candidates, not a deduplicated canonical obligation count. Semantic overlaps across profiles and all residual conditions require review; no complete requirement count or coverage percentage is claimed."]}
     ledger = {"summary": summary, "documents": per_doc, "structuredInputs": machine_inputs,
               "sourceUnits": units, "structuredUnits": machine_units, "obligations": obligations,
               "caseIndex": case_index, "requirementFamilies": families,
               "seedBaseline": seed["baseline"], "seedShards": shard_inventory}
+    t5 = t5_consolidation(load(files[T5_POLICY]),ledger,files)
+    summary["t5"] = t5["summary"]
+    summary["negativeChecks"]["names"] += t5["summary"]["negativeChecks"]["names"]
+    summary["negativeChecks"]["passed"] = len(summary["negativeChecks"]["names"])
+    ledger["t5Summary"] = t5["summary"]
     outputs = {"ledger.json": canonical(ledger), "summary.json": canonical(summary),
+               "t5-consolidation.json":canonical(t5),
+               "t5-case-audit.tsv":tsv(["caseID","suite","disposition","obligationIDs","additionalAuditIDs","actualEvidence"],
+                    ([c["caseID"],c["suite"],c["disposition"]," ".join(c["obligationIDs"])," ".join(c["additionalAuditObligationIDs"]),c["actualEvidence"]] for c in t5["caseAudit"])),
+               "t5-review-queue.tsv":tsv(["kind","source","scope","id","count","status"],
+                    ([q["kind"],q["source"],q["scope"],q["id"],q["count"],q["status"]] for q in t5["workPackages"])),
                "obligations.tsv": tsv(["id","document","line","actor","condition","requirement","coverage","case_links","remaining","actual_evidence","mapping_wave"],
                    ([o["id"],o["source"]["document"],o["source"]["line"],o["actor"],o["condition"],o["requirement"],o["coverage"],
                      " ".join(l["caseID"]+":"+l["role"] for l in o["caseLinks"]),o["remaining"],o["actualEvidence"],o["mappingWave"]] for o in obligations)),
@@ -453,11 +661,11 @@ def main():
         require(not any(args.out.iterdir()), "traceability output must be empty")
         for path, b in outputs.items():
             (args.out/path).write_bytes(b)
-    print("PASS Q2-T4 " + ("readback" if args.verify else "build") + ": " +
+    print("PASS Q2-T5 " + ("readback" if args.verify else "build") + ": " +
           str(summary["documents"]) + " documents; " + str(summary["sourceUnits"]) + " nonblank source units; " +
           str(summary["structuredLeafUnits"]) + " JSON leaf units; " + str(summary["atomicSeedCandidates"]) +
           " curated obligation candidates; " + str(summary["casesWithSeedLinks"]) +
-          "/236 case IDs linked by seed; " + str(summary["negativeChecks"]["passed"]) +
+          "/236 case IDs linked by seed; " + str(summary["t5"]["casesWithCandidateAssociations"]) + "/236 associated after audit; " + str(summary["negativeChecks"]["passed"]) +
           " negative checks. AC-F014 OPEN; actual case PASS not inferred.")
 
 if __name__ == "__main__":

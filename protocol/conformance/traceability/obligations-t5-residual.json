@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "status": "CURATED_MAPPING_CANDIDATES_NOT_INDEPENDENTLY_REVIEWED",
+  "baseline": {
+    "commit": "da76dd18ff12ee973bb3be4155ae237caad8416c",
+    "tree": "fcc47ca9554f01231b1df076dd28521f9d6b6f14",
+    "sourceSHA256": {
+      "cda-0001": "6e5de40424b4d6538a79924de3abe1d0c05136d4c3c46212bf2071180a2a7479",
+      "cda-ap-001": "497c57a531f9a589683e9e326113f05269bc97cd1ef0af277437fb40e3d63a5f",
+      "cda-fp-001": "97c27d3f201617d2e6249209163783c09104cb7a2362582db7a96a007c417b89",
+      "cda-rl-001": "f02a1a343839255dd8b56fb50f9547116ce83b0582efbf11f199d98126df2ed5",
+      "cda-rt-001": "829d5bf1f31240980559102544e0b81e59c8281d54a2d3cece2b4c34a933d956"
+    }
+  },
+  "wave": "Q2-T5-RESIDUAL",
+  "obligations": [
+    {
+      "id": "CDA-OBL-GLOB-001",
+      "source": {
+        "document": "cda-0001",
+        "quote": "atomically reserve the ID, consume the nonce and store the pending roster."
+      },
+      "actor": "provider",
+      "condition": "Verified first provision; never-reserved CircleID",
+      "requirement": "Bind first reservation, proof admission and exact pending roster in one qualified atomic/fail-closed operation.",
+      "familyIDs": [
+        "REQ-FORMATION",
+        "REQ-AUTH",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G003",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-F001",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-Q010",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual provider reservation/commit cut, exact pending state and roster commitment; AP-001/BR-001 govern atomic or qualified fail-closed composition.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-002",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "for first provisioning use submitted creator key only if authoritative namespace confirms ID never reserved."
+      },
+      "actor": "provider",
+      "condition": "Resolve key for first provisioning",
+      "requirement": "Verify against the submitted creator key only when independent namespace authority confirms never reserved.",
+      "familyIDs": [
+        "REQ-AUTH",
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A015",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-G003",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Valid and invalid creator proof, absent local row with existing reservation, old/tombstoned ID; no replacement of existing key.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-003",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "A different body returns 409 cda.circle_conflict to an authorized caller;"
+      },
+      "actor": "provider",
+      "condition": "Authorized existing Circle provision with differing body",
+      "requirement": "Return exact circle_conflict; never overwrite existing formation state.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact authorized body comparison, unauthorized proof before conflict, immutable state.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-004",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Return 202 pending until unanimous confirmation, then 200 active."
+      },
+      "actor": "provider",
+      "condition": "Distinct eligible exact activation confirmations",
+      "requirement": "Return pending until all bound Members confirmed; active only after atomic last confirmation.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G006",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-F006",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-F007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "2–8 Members, repeated Member, missing final Member, lost response and serialized abort/expiry.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-005",
+      "source": {
+        "document": "cda-ap-001",
+        "quote": "Missing all proof fields returns 401 cda.authentication_required."
+      },
+      "actor": "provider",
+      "condition": "All mandatory protected proof fields absent",
+      "requirement": "Return 401 authentication_required with fixed private challenge; partial or invalid proof is a different uniform denial.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each missing/partial field combination, no protected state effects.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-006",
+      "source": {
+        "document": "cda-0001",
+        "quote": "CircleID and MemberID MUST NOT be sufficient to authorize a request. Possession of an identifier is not proof of membership."
+      },
+      "actor": "provider",
+      "condition": "Request presents identifier without qualified proof",
+      "requirement": "Do not authorize on CircleID/MemberID possession alone.",
+      "familyIDs": [
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G013",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-G009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-G011",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Known, unknown and cross-Circle identifiers; valid vs missing or invalid proof.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-007",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "A pending Circle cannot append, fetch ordinary messages, rotate keys, register Push, or use ordinary leave."
+      },
+      "actor": "provider",
+      "condition": "Pending Circle addressed by ordinary operation",
+      "requirement": "Deny all listed ordinary operations until valid activation; narrow formation proof classes remain distinct.",
+      "familyIDs": [
+        "REQ-FORMATION",
+        "REQ-APPEND",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G022",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-A016",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Every listed operation and initial key role; no unauthorized effects.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-008",
+      "source": {
+        "document": "cda-0001",
+        "quote": "the Provider MUST return generic 404 `cda.resource_not_found` regardless of method, Circle existence, membership, signature or lifecycle state,"
+      },
+      "actor": "provider",
+      "condition": "Request former Welcome path including trailing slash",
+      "requirement": "Return generic 404 for every method, credential and lifecycle without disclosure.",
+      "familyIDs": [
+        "REQ-BOOTSTRAP"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-W007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Full method, absent/pending/active/closed/unknown ID and proof matrix, bounded ingress.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-009",
+      "source": {
+        "document": "cda-0001",
+        "quote": "without Circle lookup, nonce consumption, allocation, mutation, payload persistence, Push or disclosure of roster state."
+      },
+      "actor": "provider",
+      "condition": "Former Welcome or prohibited bootstrap alias",
+      "requirement": "Reject before protected lookup/admission or any listed side effect.",
+      "familyIDs": [
+        "REQ-BOOTSTRAP"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-W008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-W007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Instrument lookup, nonce, allocation, log, payload, notification and metadata side effects.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-010",
+      "source": {
+        "document": "cda-0001",
+        "quote": "A conforming Provider MUST NOT create any dedicated bootstrap persistence, routing, authorization or notification path."
+      },
+      "actor": "provider",
+      "condition": "Provider implementation and deployment",
+      "requirement": "Exclude dedicated bootstrap persistence, routes, authorization and notification from V1.",
+      "familyIDs": [
+        "REQ-BOOTSTRAP"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-W008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-W006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Inspect actual routes, schema, queues, and aliases.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-011",
+      "source": {
+        "document": "cda-0001",
+        "quote": "A conforming client MUST NOT send KeyPackages, Welcome bytes, local transcript material or the initial formation Commit to CDA, including via ordinary Append, Push, or diagnostic requests."
+      },
+      "actor": "client",
+      "condition": "Formation artifact transmission including failure or expiry",
+      "requirement": "Never fall back to CDA routes or diagnostics for local formation materials.",
+      "familyIDs": [
+        "REQ-BOOTSTRAP",
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-W009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F012",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual native egress, failed/expired formation and no automatic fallback.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-012",
+      "source": {
+        "document": "cda-0001",
+        "quote": "The ordinary Circle Log remains opaque: this prohibition is a client contract and does not authorize or require the Provider to inspect MLS payloads or claim detection of a malicious active Member embedding arbitrary bytes."
+      },
+      "actor": "provider",
+      "condition": "Receive arbitrary validly admitted opaque Append bytes",
+      "requirement": "Do not parse MLS or claim detection of prohibited inner type; bootstrap exclusion remains client contract.",
+      "familyIDs": [
+        "REQ-BOOTSTRAP",
+        "REQ-APPEND"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-W010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-G021",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Opaque byte provider test and implementation inspection, independent of client MLS conformance.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-013",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "No timeout or retention event creates an MLS Commit or modifies local copies."
+      },
+      "actor": "provider",
+      "condition": "Retention/timeout/retirement",
+      "requirement": "Do not imply changes to peer-owned local copies or generate an MLS Commit.",
+      "familyIDs": [
+        "REQ-RETENTION",
+        "REQ-CLOSURE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G039",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-R009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Also inspect LeaveReceipt assurance and actual client-local persistence; source does not prove remote copy deletion.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-014",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Coalescing is best effort; a later hint may replace an earlier pending hint."
+      },
+      "actor": "client",
+      "condition": "Native hints coalesced or lost",
+      "requirement": "Treat coalescing as best-effort hints; preserve authoritative Pull correctness.",
+      "familyIDs": [
+        "REQ-PUSH-MODES"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-P007",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-P021",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Real device coalesced/lost modes and Pull independence, no delivery guarantee.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-GLOB-015",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "The initial key counts against the lifetime 64 key records per Member, including all pending/confirmed/retired/expired/revoked IDs;"
+      },
+      "actor": "provider",
+      "condition": "Account initial and subsequent authorization key records",
+      "requirement": "Enforce at most 64 total lifetime key records including the initial record and every enumerated state.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q009",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-C006",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Explicit total 63/64/65, retained inactive records and exact retry at cap; correct ambiguity in RL-013.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    }
+  ],
+  "excludedUnboundCandidates": []
+}
