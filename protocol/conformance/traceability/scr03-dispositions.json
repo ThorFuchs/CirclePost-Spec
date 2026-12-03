@@ -1,0 +1,1284 @@
+{
+  "schemaVersion": 1,
+  "review": "Q2-SCR-03",
+  "status": "FOCUSED_AUTHOR_REVIEW_CANDIDATE",
+  "baseline": {
+    "commit": "236ee8874c87f76983a3513fe5c88090e1b89b95",
+    "tree": "7935362b726035e01e1bfcc853e68b03e8b89736",
+    "scr02PolicySHA256": "67c1f2e6740ec05ab9459213fdf7003cf9d880bf4849bbc865986bd7e0d4631e"
+  },
+  "reviewRows": [
+    {
+      "id": "SCR03-R001",
+      "area": "DELIVERY",
+      "sourceRefs": [
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "the Provider MUST NOT parse or validate those bytes as MLS."
+        },
+        {
+          "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
+          "excerpt": "Every Append, not just Commits, uses the same predecessor gate."
+        }
+      ],
+      "rationale": "Client validates actual MLS type/AAD; provider validates exact opaque signed bytes and predecessor only. No server type detection.",
+      "caseIDs": [
+        "CDA-G021",
+        "CDA-W010",
+        "CDA-M004",
+        "CDA-M015"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R002",
+      "area": "DELIVERY",
+      "sourceRefs": [
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "classify retained idempotency before first-admission freshness, then compare the predecessor under CDA-RT-001;"
+        },
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "A retained identical ID, exact bytes and original atHead returns its original receipt without new allowance or storage charge;"
+        }
+      ],
+      "rationale": "Active eligible retained exact retry returns original receipt before absent-ID freshness or new quotas, without extending expiry; conflicting retained bytes/predecessor fail.",
+      "caseIDs": [
+        "CDA-C003",
+        "CDA-R005",
+        "CDA-Q004"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R003",
+      "area": "DELIVERY",
+      "sourceRefs": [
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "An absent fresh ID with atHead < current head returns 409 cda.head_changed;"
+        },
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "For an absent fresh ID, enforce exact atHead=current head before daily or retained budget admission in the same serialized transaction;"
+        }
+      ],
+      "rationale": "Absent expired ID first; fresh stale/ahead predecessor before new quotas. No current head disclosed in errors.",
+      "caseIDs": [
+        "CDA-C002",
+        "CDA-C003",
+        "CDA-C004"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R004",
+      "area": "DELIVERY",
+      "sourceRefs": [
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "Exhausted head returns generic 503 for new Append only; a still-retained exact retry remains eligible under prior rules."
+        },
+        {
+          "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+          "excerpt": "New Append at maximum assignable head is unavailable; a retained exact retry remains eligible."
+        }
+      ],
+      "rationale": "Maximum assignable sequence reserves last UInt64 for empty floor; matching absent fresh predecessor cannot allocate another sequence. Mixed exhausted quota precedence is proposed for clarification F008.",
+      "caseIDs": [
+        "CDA-V002",
+        "CDA-C003",
+        "CDA-Q006"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R005",
+      "area": "DELIVERY",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "Charge the daily counter and reserve/update row/byte usage in the same serializable transaction as the new message and sequence."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "Spent nonce/lane never refunded even on denial, conflict, unavailable response or rollback."
+        }
+      ],
+      "rationale": "New daily/storage/sequence effects atomic and rolled back together; independent proof cut stays spent; no duplicate Push.",
+      "caseIDs": [
+        "CDA-Q004",
+        "CDA-Q007",
+        "CDA-C004",
+        "CDA-B014"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R006",
+      "area": "RETENTION",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+          "excerpt": "Messages are logically retained for now < E and expired at now >= E."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Expired content is never exposed while waiting for an alarm;"
+        }
+      ],
+      "rationale": "Exact logical boundary independent of scheduled cleanup. Earlier authorized snapshot may finish later; no fresh expired snapshot.",
+      "caseIDs": [
+        "CDA-R002",
+        "CDA-R010",
+        "CDA-B007",
+        "CDA-B016"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R007",
+      "area": "RETENTION",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+          "excerpt": "Expiry is prefix-only because accepted timestamps are nondecreasing."
+        },
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "Purge decrements retained counters exactly with prefix/floor commit."
+        }
+      ],
+      "rationale": "Exact nondecreasing acceptance time; atomic floor/delete/counters; no holes or head reuse. Inconsistent state fails closed.",
+      "caseIDs": [
+        "CDA-R003",
+        "CDA-R007",
+        "CDA-Q007",
+        "CDA-B006"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R008",
+      "area": "RETENTION",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+          "excerpt": "if after+1<floor return 410 cda.cursor_expired with exact requestedCursor, floor and head."
+        },
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "after may express the full UInt64 domain; ahead remains 400 cursor_ahead."
+        }
+      ],
+      "rationale": "Check after>head before computing successor; exact floor-1 allowed; older explicit gap; no overflow at maximum UInt64 cursor.",
+      "caseIDs": [
+        "CDA-R004",
+        "CDA-V002",
+        "CDA-V005"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R009",
+      "area": "RETENTION",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "Do not skip a row to fit smaller later rows."
+        },
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "No response truncation or silent reduction of the required longest contiguous page."
+        }
+      ],
+      "rationale": "Longest contiguous prefix obeys both row and decoded raw-byte bounds; validate response bytes, not silently truncate.",
+      "caseIDs": [
+        "CDA-Q002",
+        "CDA-V004",
+        "CDA-V005"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R010",
+      "area": "RETENTION",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+          "excerpt": "A minimal permanent non-reuse tombstone containing only CircleID survives for the operational Provider namespace;"
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Permanent non-reuse never releases."
+        }
+      ],
+      "rationale": "Retire only after applicable proof/nonce/custody and safe cleanup; free live capacity, not permanent ID slot. No receipt-triggered purge or remote erase claim.",
+      "caseIDs": [
+        "CDA-R008",
+        "CDA-Q010",
+        "CDA-B008"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R011",
+      "area": "MLS",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
+          "excerpt": "Never apply a later entry before an unresolved earlier entry."
+        },
+        {
+          "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+          "excerpt": "A gap does not authorize advancing local MLS state past missing messages."
+        }
+      ],
+      "rationale": "No cursor jump, no later integration after invalid/missing earlier entry; exact current state and atomic local effects.",
+      "caseIDs": [
+        "CDA-M008",
+        "CDA-M010",
+        "CDA-M018",
+        "CDA-R009"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R012",
+      "area": "MLS",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
+          "excerpt": "A timeout, 409 head_changed, advanced Head or missing receipt alone is not that evidence."
+        },
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "A new prepared record MUST NOT be retargeted to another head."
+        }
+      ],
+      "rationale": "Only exact own echo or durably verified peer at exact successor slot without contradictory receipt resolves attempt under common log assumption; fresh attempt after full catchup only.",
+      "caseIDs": [
+        "CDA-M015",
+        "CDA-M016",
+        "CDA-M017",
+        "CDA-M018"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R013",
+      "area": "MLS",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
+          "excerpt": "Burned generations MUST NOT be reused."
+        },
+        {
+          "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
+          "excerpt": "A peer application occupying the slot does not reset this baseline."
+        }
+      ],
+      "rationale": "Count abandoned/burned generation; peer-slot loss does not reset own generation baseline. Verified next epoch resets fresh lane; no rollback.",
+      "caseIDs": [
+        "CDA-M011",
+        "CDA-M017",
+        "CDA-M020"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R014",
+      "area": "MLS",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
+          "excerpt": "After cancellation do not transmit or retry it again; retain the exact attempt for Pull reconciliation."
+        },
+        {
+          "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
+          "excerpt": "An exact accepted echo is still processed."
+        }
+      ],
+      "rationale": "Cancellation stops new send or reprepare but not already accepted/in-flight record; integrate accepted own echo, retain local information.",
+      "caseIDs": [
+        "CDA-M016",
+        "CDA-M018",
+        "CDA-M010"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R015",
+      "area": "RECOVERY",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "A restored object cannot authorize itself or issue its own continuity witness."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "A flag, expiring lease, cached check, or checking a fence only before an await is insufficient."
+        }
+      ],
+      "rationale": "Current independent authority and actual execution fence required; old or self-issued cut cannot resume or mutate.",
+      "caseIDs": [
+        "CDA-B002",
+        "CDA-B003",
+        "CDA-B013",
+        "CDA-B017"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R016",
+      "area": "RECOVERY",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Acquire an exclusive, single-use, fresh operation ticket by durable compare-and-set at the authority."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "reject a second local execution of the same (scope,fence,revision,ticket,execution), including a read-only ticket."
+        }
+      ],
+      "rationale": "Exclusive exact pre-cut and single execution; bind actual local post-cut and independently finalize; no second ticket or read duplicate.",
+      "caseIDs": [
+        "CDA-B014",
+        "CDA-B015"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R017",
+      "area": "RECOVERY",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Only the still-live continuation may consume the successful finalize acknowledgement once to publish the already selected authorized result, provided the execution fence has not been revoked."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Do not reconstruct a publication permit from a persisted marker or a prior result."
+        }
+      ],
+      "rationale": "One-time publication after independent finalization, not local commit alone. Old continuation after fence revocation cannot publish anew.",
+      "caseIDs": [
+        "CDA-B014",
+        "CDA-B015",
+        "CDA-B017"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R018",
+      "area": "RECOVERY",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Never infer no commit from no HTTP response, expired lease or timeout."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "If any outstanding ticket remains or continuity cannot be proven, quarantine the scope."
+        }
+      ],
+      "rationale": "Unknown local or authority cut cannot release ticket or replay blindly. Known successful finalize with lost reply needs fresh grant and verified current cut.",
+      "caseIDs": [
+        "CDA-B003",
+        "CDA-B005",
+        "CDA-B015"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R019",
+      "area": "RECOVERY",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Normal cleanup at least daily while operational and before serving after outage."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Never calculate an asserted physical deletion deadline by adding it to the 90-day window."
+        }
+      ],
+      "rationale": "Logical deadline, periodic cleanup and physical residual copies distinct; no physical-erasure estimate from vendor PITR window. Current actual deployment evidence needed.",
+      "caseIDs": [
+        "CDA-B001",
+        "CDA-B007",
+        "CDA-B011",
+        "CDA-B016",
+        "CDA-R010"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R020",
+      "area": "RESOURCES",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "Both lanes use fixed UTC minute floor(now/60), no rolling window or stored request log."
+        },
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "Data saturation MUST NOT charge any control lane or another Member's lane."
+        }
+      ],
+      "rationale": "Separate Member/UTC-minute lanes; proof consumed only on admission; no availability guarantee even for Leave.",
+      "caseIDs": [
+        "CDA-Q003",
+        "CDA-Q008",
+        "CDA-H008"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R021",
+      "area": "RESOURCES",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "At most six UTC-minute buckets can overlap a 300-second nonce validity interval inclusive of its boundary, so at most 8*(60+12)*6=3456 admitted still-required nonces per Circle under trustworthy time;"
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "Retain nonce through expires inclusive; prune only after expiry."
+        }
+      ],
+      "rationale": "Bound relies on eligible trusted-time admissions, per-member lane counters surviving rotation and no eviction. Six inclusive buckets, no live nonce eviction.",
+      "caseIDs": [
+        "CDA-Q009",
+        "CDA-A012",
+        "CDA-B005"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R022",
+      "area": "RESOURCES",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "If both are exhausted use cda.circle_capacity with the maximum of the two delays."
+        },
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "The delay is a snapshot-based earliest opportunity (1..7776000 seconds), not a reservation or guarantee that capacity will still be available."
+        }
+      ],
+      "rationale": "Exact capacity prefix delay and daily delay; combined uses max with capacity code. Cannot promise slot or shorten retention.",
+      "caseIDs": [
+        "CDA-Q005",
+        "CDA-Q006",
+        "CDA-Q007"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R023",
+      "area": "PUSH",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "Every accepted PUT (including exact retry) creates a fresh internal random generation and envelope; no additional subscription is created."
+        },
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "Rewrapping is not a logical token change; it preserves generation."
+        }
+      ],
+      "rationale": "PUT generation change vs rewrap CAS preserving generation; old callbacks cannot delete newer generation.",
+      "caseIDs": [
+        "CDA-T005",
+        "CDA-T006",
+        "CDA-P004",
+        "CDA-P028"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R024",
+      "area": "PUSH",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "Native requests admitted before later replacement/delete/closure may still arrive; cannot recall in-flight pushes."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Native dispatch admission is finalized before any native network send;"
+        }
+      ],
+      "rationale": "Current serialized admission and independent finalization before one volatile attempt; closure/replacement blocks new admission, not already authorized in-flight delivery; no old retry.",
+      "caseIDs": [
+        "CDA-T008",
+        "CDA-L010",
+        "CDA-B014",
+        "CDA-B015",
+        "CDA-P026"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R025",
+      "area": "PUSH",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "If time comparison is unqualified or uncertain, retain registration."
+        },
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "Generic 404, INVALID_ARGUMENT (may describe a bad payload), SENDER_ID_MISMATCH, auth, quota, server or unknown errors do not delete."
+        }
+      ],
+      "rationale": "APNs exact typed outcome and current comparable-clock registration threshold; FCM exact typed UNREGISTERED only; both require current generation, no unqualified deletion.",
+      "caseIDs": [
+        "CDA-T009",
+        "CDA-P027",
+        "CDA-P028"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R026",
+      "area": "PUSH",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "Core remains functional with all Push protection unavailable."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "An interrupted deployment, historical image, uncertain durable write, suspected rollback, corrupted storage or namespace/clock discontinuity MUST enter operational quarantine for the affected scope before serving any private operation."
+        }
+      ],
+      "rationale": "Isolated optional failure cannot roll back durable Append, but uncertainty in shared current-cut authority still quarantines Core. Clarify scope F009; no new authority model.",
+      "caseIDs": [
+        "CDA-P008",
+        "CDA-T009",
+        "CDA-B009",
+        "CDA-B010",
+        "CDA-B014"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R027",
+      "area": "PUSH",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-PM-001-push-modes.md",
+          "excerpt": "A hint during an active pass marks another pass needed, not another parallel per-Circle writer."
+        },
+        {
+          "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
+          "excerpt": "Native job interruption before durable integration leaves prior cursor; after commit restart from current state."
+        }
+      ],
+      "rationale": "App-wide dirty and bounded sweep, per-Circle serialized MLS integration; pending work retained on interruption; numerical scheduler limits proposed, no OS fairness guarantee.",
+      "caseIDs": [
+        "CDA-P029",
+        "CDA-P030",
+        "CDA-M010",
+        "CDA-M020"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R028",
+      "area": "PUSH",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-PM-001-push-modes.md",
+          "excerpt": "Pull-only operation MUST NOT depend on Firebase registration."
+        },
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "Native acceptance is not device delivery, reading or human acceptance."
+        }
+      ],
+      "rationale": "Optional native permission/registration/failure cannot become Core prerequisite; native acceptance is not receipt. Actual vendor/device qualification separate.",
+      "caseIDs": [
+        "CDA-P010",
+        "CDA-P030",
+        "CDA-E004",
+        "CDA-T009"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R029",
+      "area": "EVIDENCE",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+          "excerpt": "A receiver must validate authenticated MLS data and decide what the assertion means locally; a peer's assertion is not independent proof of human action."
+        },
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "A 200 LeaveReceipt acknowledges durable departure and closure, not human consent, peer notification or deletion of local copies."
+        }
+      ],
+      "rationale": "Transport persistence, local verified integration, authenticated app assertion and human action are distinct evidence; no server acknowledgement or retention gate.",
+      "caseIDs": [
+        "CDA-E003",
+        "CDA-E004",
+        "CDA-E005",
+        "CDA-E006",
+        "CDA-G039"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R030",
+      "area": "EVIDENCE",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-CF-001-provider-conformance.md",
+          "excerpt": "Every run MUST account for every active case exactly once."
+        },
+        {
+          "path": "protocol/conformance/review-evidence.md",
+          "excerpt": "Each required cell occurs exactly once in canonical order, including NOT_RUN and nonselected."
+        }
+      ],
+      "rationale": "Runner inventory 236 cases once each vs independent review per scoped cell; multiplicity for native pairs and NOT_SELECTED distinct from PASS. Clarification F010.",
+      "caseIDs": [
+        "CDA-V009",
+        "CDA-V010"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R031",
+      "area": "EVIDENCE",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-CF-001-provider-conformance.md",
+          "excerpt": "Every normative case in the design or portable runner remains NOT_RUN; observedStatus records any mapped probe result separately."
+        },
+        {
+          "path": "protocol/conformance/review-evidence.md",
+          "excerpt": "A valid package with all required cells accepted PASS returns a review-evidence gate of PASS, certification NONE, never a provider certificate, proof of independence or automatic release decision."
+        }
+      ],
+      "rationale": "Design or probe status cannot promote actual case; independently reviewed scope evidence remains separate and no automatic certification.",
+      "caseIDs": [
+        "CDA-V009",
+        "CDA-V010",
+        "CDA-M022"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R032",
+      "area": "EVIDENCE",
+      "sourceRefs": [
+        {
+          "path": "protocol/conformance/review-evidence.md",
+          "excerpt": "Neither a valid signature nor separate keys prove that the reviewer is an independent person, the selected build was actually deployed, or a semantic assertion is true."
+        },
+        {
+          "path": "specification/profiles/CDA-CF-001-provider-conformance.md",
+          "excerpt": "Independent authorized humans establish those facts."
+        }
+      ],
+      "rationale": "Signed exact byte/scope artifact custody authenticates statements, not semantic truth; actual independence and deployed build verified separately.",
+      "caseIDs": [
+        "CDA-V009",
+        "CDA-V010"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R033",
+      "area": "WIRE",
+      "sourceRefs": [
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "Validate before conversion to a host numeric type."
+        },
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "A Fetch limit may be a longer positive decimal within the original request-target byte limit: clamp to 100 by digit length/lexicographic comparison BEFORE numeric conversion, not unbounded BigInt construction."
+        }
+      ],
+      "rationale": "Canonical raw syntax and bounded numeric domain prior to host conversion; Fetch limit special bounded string clamp. Actual Swift/Kotlin/parser qualification open.",
+      "caseIDs": [
+        "CDA-V001",
+        "CDA-V002",
+        "CDA-V005",
+        "CDA-M021"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R034",
+      "area": "WIRE",
+      "sourceRefs": [
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "JSON object order is immaterial except for explicitly JCS-canonical formation requests/commitments (RFC 8785)."
+        },
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "Verify exact signed body bytes before trusting content."
+        }
+      ],
+      "rationale": "Ordinary JSON ordering separate from signature digest of original bytes and JCS-required formation. Raw duplicate names, UTF-8 and bounds prior to semantic processing.",
+      "caseIDs": [
+        "CDA-V001",
+        "CDA-F001",
+        "CDA-A008"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-R035",
+      "area": "WIRE",
+      "sourceRefs": [
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "No response truncation or silent reduction of the required longest contiguous page."
+        },
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "Response serialization has bounded base64url overhead and bounded metadata under this profile; physical response bytes and parsing/CPU must be qualified separately."
+        }
+      ],
+      "rationale": "Exact compact-page bound below 1 MiB is arithmetic, not actual response serializer qualification; no short page to work around byte cap.",
+      "caseIDs": [
+        "CDA-V004",
+        "CDA-V005",
+        "CDA-Q002"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    }
+  ],
+  "structuredChecks": [
+    {
+      "path": "protocol/conformance/wire-contract.json",
+      "pointer": "/sequenceMax",
+      "expected": "18446744073709551614",
+      "disposition": "STRUCTURAL_VALUE_CONFIRMED_SEMANTIC_EXECUTION_OPEN"
+    },
+    {
+      "path": "protocol/conformance/wire-contract.json",
+      "pointer": "/floorCursorMax",
+      "expected": "18446744073709551615",
+      "disposition": "STRUCTURAL_VALUE_CONFIRMED_SEMANTIC_EXECUTION_OPEN"
+    },
+    {
+      "path": "protocol/conformance/wire-contract.json",
+      "pointer": "/maxUTCSecond",
+      "expected": 253402300799,
+      "disposition": "STRUCTURAL_VALUE_CONFIRMED_SEMANTIC_EXECUTION_OPEN"
+    },
+    {
+      "path": "protocol/conformance/wire-contract.json",
+      "pointer": "/maxPageResponseBytes",
+      "expected": 1048576,
+      "disposition": "STRUCTURAL_VALUE_CONFIRMED_SEMANTIC_EXECUTION_OPEN"
+    },
+    {
+      "path": "protocol/conformance/wire-contract.json",
+      "pointer": "/maxOtherResponseBytes",
+      "expected": 16384,
+      "disposition": "STRUCTURAL_VALUE_CONFIRMED_SEMANTIC_EXECUTION_OPEN"
+    },
+    {
+      "path": "protocol/conformance/wire-contract.json",
+      "pointer": "/maxResponseHeaderBytes",
+      "expected": 16384,
+      "disposition": "STRUCTURAL_VALUE_CONFIRMED_SEMANTIC_EXECUTION_OPEN"
+    },
+    {
+      "path": "protocol/conformance/wire-contract.json",
+      "pointer": "/maxJSONDepth",
+      "expected": 16,
+      "disposition": "STRUCTURAL_VALUE_CONFIRMED_SEMANTIC_EXECUTION_OPEN"
+    },
+    {
+      "path": "protocol/conformance/wire-contract.json",
+      "pointer": "/maxObjectMembers",
+      "expected": 128,
+      "disposition": "STRUCTURAL_VALUE_CONFIRMED_SEMANTIC_EXECUTION_OPEN"
+    },
+    {
+      "path": "protocol/conformance/wire-contract.json",
+      "pointer": "/maxArrayItems",
+      "expected": 128,
+      "disposition": "STRUCTURAL_VALUE_CONFIRMED_SEMANTIC_EXECUTION_OPEN"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "SCR03-W001",
+      "operation": "appendMessage",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "condition": "Eligible retained exact retry; original immutable receipt; no new quota or Push.",
+      "caseIDs": [
+        "CDA-C003",
+        "CDA-Q004"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W002",
+      "operation": "appendMessage",
+      "expectedStatus": 409,
+      "expectedCode": "cda.message_id_conflict",
+      "condition": "Eligible retained ID, different bytes or predecessor; no new state.",
+      "caseIDs": [
+        "CDA-C003"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W003",
+      "operation": "appendMessage",
+      "expectedStatus": 410,
+      "expectedCode": "cda.message_id_expired",
+      "condition": "Absent expired ID, active eligible proof; before predecessor/new budget.",
+      "caseIDs": [
+        "CDA-R005",
+        "CDA-R006",
+        "CDA-C003"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W004",
+      "operation": "appendMessage",
+      "expectedStatus": 409,
+      "expectedCode": "cda.head_changed",
+      "condition": "Absent fresh ID with stale predecessor; before new budget.",
+      "caseIDs": [
+        "CDA-C003",
+        "CDA-C004"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W005",
+      "operation": "appendMessage",
+      "expectedStatus": 400,
+      "expectedCode": "cda.invalid_request",
+      "condition": "Absent fresh ID with ahead predecessor; no head disclosure.",
+      "caseIDs": [
+        "CDA-C003"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W006",
+      "operation": "appendMessage",
+      "expectedStatus": 429,
+      "expectedCode": "cda.rate_limited",
+      "condition": "Matching fresh ID, new daily allowance full, sufficient storage, representable next sequence.",
+      "caseIDs": [
+        "CDA-Q005"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W007",
+      "operation": "appendMessage",
+      "expectedStatus": 429,
+      "expectedCode": "cda.circle_capacity",
+      "condition": "Matching fresh ID, storage cap exhausted, next sequence representable; max delay if daily also exhausted.",
+      "caseIDs": [
+        "CDA-Q006",
+        "CDA-Q007"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W008",
+      "operation": "appendMessage",
+      "expectedStatus": 503,
+      "expectedCode": "cda.provider_unavailable",
+      "condition": "Fresh matching predecessor at max head, no competing quota denial; reserved floor remains unassigned.",
+      "caseIDs": [
+        "CDA-V002"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W009",
+      "operation": "appendMessage",
+      "expectedStatus": 201,
+      "expectedCode": null,
+      "condition": "Eligible fresh exact predecessor and capacity, durable complete commit and independent finalization.",
+      "caseIDs": [
+        "CDA-C002",
+        "CDA-C004",
+        "CDA-B014"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W010",
+      "operation": "appendMessage",
+      "expectedStatus": 410,
+      "expectedCode": "cda.circle_closed",
+      "condition": "Current remaining reader before C; identical retry denied before proof admission.",
+      "caseIDs": [
+        "CDA-L003",
+        "CDA-L005"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W011",
+      "operation": "fetchMessages",
+      "expectedStatus": 400,
+      "expectedCode": "cda.cursor_ahead",
+      "condition": "Authorized valid full-domain after greater than head; test UInt64 max without overflow.",
+      "caseIDs": [
+        "CDA-R004",
+        "CDA-V002"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W012",
+      "operation": "fetchMessages",
+      "expectedStatus": 410,
+      "expectedCode": "cda.cursor_expired",
+      "condition": "Authorized missing prefix with after+1<floor, exact cursor/floor/head.",
+      "caseIDs": [
+        "CDA-R004",
+        "CDA-V005"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W013",
+      "operation": "fetchMessages",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "condition": "After equals head (including empty historical log), empty page, no cursor advance.",
+      "caseIDs": [
+        "CDA-R004",
+        "CDA-G028"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W014",
+      "operation": "fetchMessages",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "condition": "After floor-1 with retained rows, maximal contiguous prefix within both limits.",
+      "caseIDs": [
+        "CDA-Q002",
+        "CDA-V005"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W015",
+      "operation": "getCircleHead",
+      "expectedStatus": 503,
+      "expectedCode": "cda.provider_unavailable",
+      "condition": "Verified scoped proof but current cut uncertain; no fresh snapshot.",
+      "caseIDs": [
+        "CDA-B010",
+        "CDA-B015"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W016",
+      "operation": "registerPushSubscription",
+      "expectedStatus": 201,
+      "expectedCode": null,
+      "condition": "Eligible first own subscription; exact zero-byte success, fresh protected generation.",
+      "caseIDs": [
+        "CDA-P004",
+        "CDA-T001"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W017",
+      "operation": "registerPushSubscription",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "condition": "Eligible same-ID PUT including exact retry; fresh generation, one row, zero-byte success.",
+      "caseIDs": [
+        "CDA-P004",
+        "CDA-T006"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W018",
+      "operation": "registerPushSubscription",
+      "expectedStatus": 409,
+      "expectedCode": "cda.push_subscription_limit",
+      "condition": "Eligible fresh different own ID while one exists; preserve current row.",
+      "caseIDs": [
+        "CDA-Q009",
+        "CDA-P004"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W019",
+      "operation": "registerPushSubscription",
+      "expectedStatus": 404,
+      "expectedCode": "cda.resource_not_found",
+      "condition": "Eligible signed current Member targets another Member's ID; nondisclosure.",
+      "caseIDs": [
+        "CDA-P003"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W020",
+      "operation": "registerPushSubscription",
+      "expectedStatus": 503,
+      "expectedCode": "cda.provider_unavailable",
+      "condition": "Crypto failure on valid eligible PUT; no plaintext or partial replacement.",
+      "caseIDs": [
+        "CDA-T009"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W021",
+      "operation": "unregisterPushSubscription",
+      "expectedStatus": 204,
+      "expectedCode": null,
+      "condition": "Eligible own or absent subscription; no other Member effect; exact zero body.",
+      "caseIDs": [
+        "CDA-P005"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR03-W022",
+      "operation": "registerPushSubscription",
+      "expectedStatus": 501,
+      "expectedCode": "cda.feature_unavailable",
+      "condition": "Eligible active current proof, unsupported optional feature, after lifecycle gates.",
+      "caseIDs": [
+        "CDA-P001",
+        "CDA-P020"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SCR-F008",
+      "classification": "ERROR_PRECEDENCE_AMBIGUITY",
+      "sourceRefs": [
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "Exhausted head returns generic 503 for new Append only; a still-retained exact retry remains eligible under prior rules."
+        },
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "For exhausted daily allowance return 429 cda.rate_limited with Retry-After to next UTC day."
+        },
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "If both are exhausted use cda.circle_capacity with the maximum of the two delays."
+        }
+      ],
+      "finding": "A genuinely new otherwise eligible Append at maximum assignable head cannot ever allocate its successor. Appendix G mandates 503 for new Append, RL mandates 429 on daily/retained exhaustion. When both conditions hold, explicit precedence is missing. Do not mask immutable sequence exhaustion as a temporary capacity opportunity.",
+      "proposedText": "After closure, logical retention, retained-id classification, absent-ID freshness and exact predecessor checks, an otherwise eligible genuinely new Append at maximum assignable head returns generic 503 cda.provider_unavailable before new-message daily/retained quota checks. Do not assign the reserved floor value or consume new-message allowance, storage or Push; admitted proof remains spent. An eligible retained exact retry still returns the original receipt under the existing rules. No Retry-After promise for permanent sequence exhaustion.",
+      "caseIDs": [
+        "CDA-V002",
+        "CDA-C003",
+        "CDA-C004",
+        "CDA-Q005",
+        "CDA-Q006"
+      ],
+      "witnesses": [
+        "Max head, fresh matching predecessor, daily full and retained capacity full: proposed generic 503, no new message; compare max-1 eligible quota rejection.",
+        "At max head retained exact retry returns original 200; expired absent ID and stale predecessor retain prior errors; closure still precedes all Append handling."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR-F009",
+      "classification": "FAILURE_SCOPE_AMBIGUITY",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "Core remains functional with all Push protection unavailable."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "An interrupted deployment, historical image, uncertain durable write, suspected rollback, corrupted storage or namespace/clock discontinuity MUST enter operational quarantine for the affected scope before serving any private operation."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Every protected read, proof-admission transaction, mutation, cleanup/alarm, provision/retire transition and Push admission/result mutation MUST pass the same current authority gate."
+        }
+      ],
+      "finding": "PT's unconditional-sounding Core-functional statement can be misread to permit bypass of BR quarantine when optional dispatch or subscription mutation leaves the shared authoritative cut uncertain. Pure optional failure and shared continuity failure are distinct.",
+      "proposedText": "Core remains functional when only optional Push protection or native transport is unavailable and the Core state, trusted time and shared current-cut authority remain qualified. No optional failure rolls back an already committed Append. Uncertainty in the shared authority, fence or committed logical cut, including uncertainty arising in a Push operation, MUST follow CDA-BR-001 quarantine and fail-closed rules for the affected scope. No bypass or automatic replay.",
+      "caseIDs": [
+        "CDA-P008",
+        "CDA-T009",
+        "CDA-B009",
+        "CDA-B010",
+        "CDA-B014",
+        "CDA-B015"
+      ],
+      "witnesses": [
+        "Unavailable Push-only root/adapter before external effect with qualified Core cut: omit Push, allow otherwise eligible Core.",
+        "Uncertain shared ticket/post-cut after optional mutation: quarantine affected scope; no new protected Core snapshot or dispatch, no rollback of an already accepted Append."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR-F010",
+      "classification": "EVIDENCE_SCOPE_AMBIGUITY",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-CF-001-provider-conformance.md",
+          "excerpt": "Every run MUST account for every active case exactly once."
+        },
+        {
+          "path": "protocol/conformance/review-evidence.md",
+          "excerpt": "Each required cell occurs exactly once in canonical order, including NOT_RUN and nonselected."
+        },
+        {
+          "path": "protocol/conformance/review-evidence.md",
+          "excerpt": "For selected Push, conservatively require every Push case for every advertised platform × mode combination; all required client/MLS cases are included for a product scope."
+        }
+      ],
+      "finding": "CF §1 uses a case-only cardinality statement; the independent review package has scope cells, so a Push case may occur once per advertised platform × mode. Unqualified 'every run' risks rejecting a correct scoped package or treating one Push row as enough for multiple pairs.",
+      "proposedText": "Each design or portable runner report MUST account for every active case ID exactly once. The separate independently reviewed evidence package under §6 MUST account for every required (caseID, scope) cell exactly once, including the applicable advertised platform × mode product and explicit NOT_RUN/NOT_SELECTED cells under the reviewed scope rules. NOT_SELECTED is never PASS. No case is silently dropped, no scope multiplicity is collapsed and no runner observation is promoted to an accepted case verdict.",
+      "caseIDs": [
+        "CDA-V009",
+        "CDA-V010",
+        "CDA-P020",
+        "CDA-P030"
+      ],
+      "witnesses": [
+        "Runner retains 236 unique case IDs; selected two-platform/two-mode reviewed scope includes 40 Push cases for each of four pairs.",
+        "Reject duplicate/missing scoped cells and false PASS for nonselected scope; require signed reviewed discovery and applicable actual evidence."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    }
+  ],
+  "gate": {
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
+  }
+}

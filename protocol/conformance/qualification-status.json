@@ -1463,6 +1463,40 @@
     "actualCaseStatus": "NOT_RUN",
     "ACF014": "OPEN",
     "normativeFreeze": false,
+    "certification": "NONE",
+    "ratification": {
+      "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
+      "record": "specification/review/cir-f03b4-q2-scr02/OWNER-RATIFICATION.json",
+      "commit": "236ee8874c87f76983a3513fe5c88090e1b89b95",
+      "tree": "7935362b726035e01e1bfcc853e68b03e8b89736",
+      "findings": [
+        "SCR-F006",
+        "SCR-F007"
+      ],
+      "scope": "Exact accepted texts and explicit editorial integration; no other semantic or product admission; successor qualification separately required."
+    }
+  },
+  "q2scr03": {
+    "status": "FOCUSED_AUTHOR_REVIEW_AND_RATIFIED_SOURCE_MIGRATION_CANDIDATE",
+    "inputCommit": "236ee8874c87f76983a3513fe5c88090e1b89b95",
+    "inputTree": "7935362b726035e01e1bfcc853e68b03e8b89736",
+    "review": "protocol/conformance/traceability/SCR03-REVIEW.md",
+    "policy": "protocol/conformance/traceability/scr03-dispositions.json",
+    "ratifiedClarificationsThisWave": 2,
+    "ratifiedClarificationsCumulative": 5,
+    "compositionRows": 35,
+    "structuredValueChecks": 9,
+    "outcomePlans": 22,
+    "ownerReviewFindings": [
+      "SCR-F008",
+      "SCR-F009",
+      "SCR-F010"
+    ],
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
     "certification": "NONE"
   }
 }

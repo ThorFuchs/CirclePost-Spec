@@ -959,6 +959,252 @@ def scr02_consolidation(policy,files,ledger,ratification,scr01,docs,bindings):
     return {"summary":summary,"ownerRatification":ratification,"scope":scope,"matrix":matrix,"formationMatrix":formation_matrix,
         "scenarios":policy["scenarios"],"findings":findings,"currentBindings":bindings,"designModelWitnesses":model,"gate":policy["gate"]}
 
+SCR03_POLICY = "protocol/conformance/traceability/scr03-dispositions.json"
+SCR02_RATIFICATION = "specification/review/cir-f03b4-q2-scr02/OWNER-RATIFICATION.json"
+SCR02_RATIFICATION_BLOB = "b10aef092533ef752ab7d75bf83c4a4675c624ec"
+SCR03_BASE_COMMIT = "236ee8874c87f76983a3513fe5c88090e1b89b95"
+SCR03_BASE_TREE = "7935362b726035e01e1bfcc853e68b03e8b89736"
+SCR02_POLICY_PIN = "67c1f2e6740ec05ab9459213fdf7003cf9d880bf4849bbc865986bd7e0d4631e"
+
+def reconstruct_scr02_view(files, record, policy, docs):
+    require(sha(files[SCR02_POLICY])==SCR02_POLICY_PIN,"SCR02 policy drift")
+    require(git_blob(files[SCR02_RATIFICATION])==SCR02_RATIFICATION_BLOB and
+            record==load(files[SCR02_RATIFICATION]),"SCR02 owner record drift")
+    require(record["ratifiedCommit"]==SCR03_BASE_COMMIT and record["ratifiedTree"]==SCR03_BASE_TREE and
+            record["reviewPolicySHA256"]==SCR02_POLICY_PIN and
+            record["status"]=="OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN","SCR02 ratification scope")
+    approved={f["id"]:f for f in policy["findings"] if f["ownerDecisionRequired"]}
+    require(set(approved)=={"SCR-F006","SCR-F007"} and len(record["acceptedFindings"])==2 and
+            {f["id"]:f["acceptedText"] for f in record["acceptedFindings"]}==
+            {k:v["proposedText"] for k,v in approved.items()},"SCR02 approved wording mismatch")
+    by_doc={d["id"]:d["path"] for d in docs}
+    expected_docs={"SCR-F006":"cda-cl-001","SCR-F007":"cda-fp-001"}
+    seen=set(); prior=dict(files)
+    for m in record["migration"]:
+        fid,p=m["findingID"],m["path"]; require(fid in expected_docs and fid not in seen and
+            m["document"]==expected_docs[fid] and p==by_doc[m["document"]]==approved[fid]["sourceRefs"][0]["path"],
+            "SCR02 migration scope")
+        seen.add(fid); f=approved[fid]
+        if fid=="SCR-F006":
+            edits=[{"oldText":f["sourceRefs"][0]["excerpt"],"newText":f["proposedText"]}]
+            require(len(m["replacementBindings"])==1 and m["replacementBindings"][0]["id"]=="CDA-OBL-CL-018" and
+                    m["replacementBindings"][0]["oldQuote"]==edits[0]["oldText"] and
+                    m["replacementBindings"][0]["newQuote"]==edits[0]["newText"],"SCR02 replacement binding scope")
+        else:
+            edits=[{"oldText":f["sourceRefs"][0]["excerpt"]+" and ","newText":f["proposedText"]+" On eligible first provisioning, "},
+                   {"oldText":f["sourceRefs"][1]["excerpt"],"newText":"apply the proof and role/key denials specified above under CDA-AP-001 §§15–16."}]
+            require(m["replacementBindings"]==[],"unexpected FP quote replacement")
+        require(m["edits"]==edits,"SCR02 source edits differ from ratification")
+        b=files[p];require(sha(b)==m["newSHA256"],"SCR03 current source drift: "+p)
+        for e in reversed(edits):
+            old,new=e["oldText"].encode("utf-8"),e["newText"].encode("utf-8")
+            require(b"\n" not in old and b"\n" not in new and old!=new and b.count(new)==1,"SCR02 edit span")
+            b=b.replace(new,old)
+        require(sha(b)==m["oldSHA256"],"SCR02 prior source not exactly reconstructible")
+        forward=b
+        for e in edits:
+            old,new=e["oldText"].encode("utf-8"),e["newText"].encode("utf-8")
+            require(forward.count(old)==1,"SCR02 original edit span"); forward=forward.replace(old,new)
+        require(forward==files[p],"SCR02 forward migration mismatch")
+        prior[p]=b
+    require(seen==set(approved),"incomplete SCR02 migration")
+    return prior
+
+def advance_current_bindings(previous,units,files,record):
+    by_doc=defaultdict(list)
+    for u in units: by_doc[u["document"]].append(u)
+    changes={m["document"]:m for m in record["migration"]}
+    replacements={r["id"]:r for m in record["migration"] for r in m["replacementBindings"]}
+    result=[]
+    for b in previous:
+        oid=b["obligationID"]; old=b["currentSource"]; m=changes.get(old["document"]); r=replacements.get(oid)
+        quote=r["newQuote"] if r else old["quote"]
+        matches=[u for u in by_doc[old["document"]] if quote in u["text"]]
+        require(len(matches)==1 and matches[0]["text"].count(quote)==1,"SCR03 current quote missing/ambiguous: "+oid)
+        u=matches[0]
+        require(u["line"]==old["line"] and u["path"]==old["path"],"SCR03 unexpected line/path migration")
+        start=u["byteStart"]+len(u["text"].split(quote,1)[0].encode("utf-8"));end=start+len(quote.encode("utf-8"))
+        require(files[u["path"]][start:end].decode("utf-8")==quote,"SCR03 current byte slice mismatch")
+        current={**old,"quote":quote,"sourceUnitID":u["id"],"sourceSHA256":u["sourceSHA256"],
+            "lineSHA256":u["lineSHA256"],"byteStart":start,"byteEndExclusive":end}
+        if m:
+            require(old["sourceSHA256"]==m["oldSHA256"] and u["sourceSHA256"]==m["newSHA256"],"SCR03 digest migration mismatch")
+            if r:require(old["quote"]==r["oldQuote"],"SCR03 replacement quote not historical")
+            delta="RATIFIED_REPLACEMENT_QUOTE" if r else "REBOUND_UNCHANGED_QUOTE"
+        else:
+            require(current==old,"SCR03 unapproved source drift");delta="UNCHANGED_SOURCE"
+        state="RATIFIED_REPLACEMENT_QUOTE" if quote!=b["historicalSource"]["quote"] else (
+            "REBOUND_UNCHANGED_QUOTE" if current["sourceSHA256"]!=b["historicalSource"]["sourceSHA256"] else "UNCHANGED_SOURCE")
+        ids=[x for x in (b["ratifiedFindingID"],m["findingID"] if m else None) if x]
+        result.append({**b,"previousSource":old,"previousDisposition":b["disposition"],"currentSource":current,
+            "disposition":state,"scr03MigrationDisposition":delta,"ratifiedFindingIDs":ids,
+            "ratifiedFindingID":m["findingID"] if m else b["ratifiedFindingID"],
+            "currentRequirement":r["currentRequirement"] if r else b["currentRequirement"]})
+    require(len(result)==949 and Counter(b["scr03MigrationDisposition"] for b in result)=={
+        "UNCHANGED_SOURCE":784,"REBOUND_UNCHANGED_QUOTE":164,"RATIFIED_REPLACEMENT_QUOTE":1},"SCR03 migration cardinality")
+    require(Counter(b["disposition"] for b in result)=={
+        "UNCHANGED_SOURCE":643,"REBOUND_UNCHANGED_QUOTE":302,"RATIFIED_REPLACEMENT_QUOTE":4},"cumulative migration cardinality")
+    return result
+
+def validate_scr03(policy,files,cases):
+    require(policy["schemaVersion"]==1 and policy["review"]=="Q2-SCR-03" and
+        policy["status"]=="FOCUSED_AUTHOR_REVIEW_CANDIDATE" and policy["baseline"]=={
+            "commit":SCR03_BASE_COMMIT,"tree":SCR03_BASE_TREE,"scr02PolicySHA256":SCR02_POLICY_PIN},"SCR03 identity")
+    require(policy["gate"]=={"semanticClosure":False,"independentReviewComplete":False,
+        "actualCaseStatus":"NOT_RUN","ACF014":"OPEN","normativeFreeze":False,"certification":"NONE"},"SCR03 gate promotion")
+    cids={c["id"] for c in cases}
+    wire=load(files["protocol/conformance/wire-contract.json"]);operations={o["id"]:o for o in wire["operations"]}
+    def links(r):
+        require(r["caseIDs"] and len(r["caseIDs"])==len(set(r["caseIDs"])) and set(r["caseIDs"])<=cids,"SCR03 unbound case")
+    require([r["id"] for r in policy["reviewRows"]]==[f"SCR03-R{i:03}" for i in range(1,36)],"SCR03 review inventory")
+    rows=[]
+    for r in policy["reviewRows"]:
+        links(r)
+        require(r["area"] in {"DELIVERY","RETENTION","MLS","RECOVERY","RESOURCES","PUSH","EVIDENCE","WIRE"} and
+                r["status"]=="SOURCE_REVIEWED_CANDIDATE" and r["actualEvidence"]=="NOT_RUN" and
+                r["independentReview"]=="PENDING" and r["rationale"].strip() and len(r["sourceRefs"])==2,"SCR03 review row")
+        rows.append({**r,"sourceRefs":scr01_refs(r["sourceRefs"],files)})
+    expected={"sequenceMax":"18446744073709551614","floorCursorMax":"18446744073709551615","maxUTCSecond":253402300799,
+        "maxPageResponseBytes":1048576,"maxOtherResponseBytes":16384,"maxResponseHeaderBytes":16384,
+        "maxJSONDepth":16,"maxObjectMembers":128,"maxArrayItems":128}
+    structured=[]
+    require(len(policy["structuredChecks"])==len(expected),"SCR03 structured inventory")
+    seen=set()
+    for r in policy["structuredChecks"]:
+        k=r["pointer"][1:]
+        require(r["path"]=="protocol/conformance/wire-contract.json" and r["pointer"]=="/"+k and
+                k in expected and k not in seen and type(r["expected"]) is type(expected[k]) and
+                r["expected"]==expected[k]==wire[k] and r["disposition"]=="STRUCTURAL_VALUE_CONFIRMED_SEMANTIC_EXECUTION_OPEN","SCR03 structured value drift")
+        seen.add(k);structured.append({**r,"sourceSHA256":sha(files[r["path"]])})
+    require(seen==set(expected),"SCR03 incomplete structured inventory")
+    require([r["id"] for r in policy["outcomes"]]==[f"SCR03-W{i:03}" for i in range(1,23)],"SCR03 outcome inventory")
+    for r in policy["outcomes"]:
+        links(r)
+        require(r["status"]=="DESIGN_WITNESS_PLAN" and r["actualEvidence"]=="NOT_RUN" and r["condition"].strip(),"SCR03 witness promotion")
+        response=operations.get(r["operation"],{}).get("responses",{}).get(str(r["expectedStatus"]))
+        require(response is not None and (r["expectedCode"] in response["codes"] if r["expectedCode"] else
+            200<=r["expectedStatus"]<300 and not response["codes"]),"SCR03 outcome outside exact wire contract")
+    require([f["id"] for f in policy["findings"]]==["SCR-F008","SCR-F009","SCR-F010"],"SCR03 finding inventory")
+    findings=[]
+    for f in policy["findings"]:
+        links(f)
+        require(f["decision"]=="PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED" and f["actualEvidence"]=="NOT_RUN" and
+            f["independentReview"]=="PENDING" and f["finding"].strip() and f["proposedText"].strip() and
+            len(f["witnesses"])>=2 and len(f["sourceRefs"])>=2,"SCR03 finding promotion")
+        findings.append({**f,"sourceRefs":scr01_refs(f["sourceRefs"],files)})
+    return rows,structured,findings
+
+def scr03_negative_checks(policy,files,cases,record,prior_policy,docs,previous,units):
+    tests=[]
+    def bad(name,mutate):
+        q=copy.deepcopy(policy);mutate(q)
+        try:validate_scr03(q,files,cases)
+        except (ValueError,KeyError):tests.append(name)
+        else:raise ValueError("invalid SCR03 review accepted: "+name)
+    bad("scr03-baseline-drift",lambda q:q["baseline"].update(tree="0"*40))
+    bad("scr03-gate-promotion",lambda q:q["gate"].update(semanticClosure=True))
+    bad("scr03-missing-row",lambda q:q["reviewRows"].pop())
+    bad("scr03-unbound-excerpt",lambda q:q["reviewRows"][0]["sourceRefs"][0].update(excerpt="__unbound__"))
+    bad("scr03-review-promotion",lambda q:q["reviewRows"][0].update(independentReview="APPROVED"))
+    bad("scr03-unknown-case",lambda q:q["reviewRows"][0]["caseIDs"].append("CDA-Z999"))
+    bad("scr03-missing-structured-check",lambda q:q["structuredChecks"].pop())
+    bad("scr03-structured-drift",lambda q:q["structuredChecks"][0].update(expected="0"))
+    bad("scr03-missing-outcome",lambda q:q["outcomes"].pop())
+    bad("scr03-wire-code-drift",lambda q:q["outcomes"][1].update(expectedCode="cda.formation_expired"))
+    bad("scr03-witness-promotion",lambda q:q["outcomes"][0].update(actualEvidence="PASS"))
+    bad("scr03-missing-finding",lambda q:q["findings"].pop())
+    bad("scr03-unapproved-finding",lambda q:q["findings"][0].update(decision="RATIFIED"))
+    for m in record["migration"]:
+        f=dict(files); f[m["path"]]+=b" "
+        try:reconstruct_scr02_view(f,record,prior_policy,docs)
+        except ValueError:tests.append("scr03-unapproved-source-drift-"+m["findingID"])
+        else:raise ValueError("unapproved SCR03 source change accepted")
+    f=dict(files);f[SCR02_POLICY]+=b" "
+    try:reconstruct_scr02_view(f,record,prior_policy,docs)
+    except ValueError:tests.append("scr03-prior-policy-drift")
+    else:raise ValueError("SCR02 policy drift accepted")
+    altered=copy.deepcopy(record);altered["acceptedFindings"].pop()
+    try:reconstruct_scr02_view(files,altered,prior_policy,docs)
+    except ValueError:tests.append("scr03-owner-record-drift")
+    else:raise ValueError("SCR02 owner record mutation accepted")
+    corrupted=copy.deepcopy(previous); target=next(b for b in corrupted if b["obligationID"]=="CDA-OBL-CL-018")
+    target["currentSource"]["quote"]="__unbound__"
+    try:advance_current_bindings(corrupted,units,files,record)
+    except ValueError:tests.append("scr03-old-quote-drift")
+    else:raise ValueError("SCR03 old quote mutation accepted")
+    return tests
+
+def scr03_model():
+    # Selected synthetic boundary calculations, not a deployed protocol, native
+    # adapter, MLS engine, actual evidence verifier or independent review.
+    rows=[]
+    def check(name,actual,expected):
+        require(actual==expected,"SCR03 design boundary mismatch: "+name)
+        rows.append({"id":name,"actual":actual,"expected":expected,"status":"PASS_DESIGN_MODEL_ONLY"})
+    maxhead=18446744073709551614;maxfloor=maxhead+1
+    def cursor(after,head,floor):
+        if after>head:return "AHEAD"
+        if after+1<floor:return "EXPIRED"
+        if after==head:return "EMPTY"
+        return "READ"
+    check("reserved-floor-value",maxhead+1,18446744073709551615)
+    for name,args,want in [("full-domain-ahead",(maxfloor,maxhead,maxfloor),"AHEAD"),("empty-at-max-head",(maxhead,maxhead,maxfloor),"EMPTY"),
+                           ("floor-minus-one",(9,20,10),"READ"),("gap",(8,20,10),"EXPIRED"),("head-ahead",(21,20,10),"AHEAD")]:
+        check(name,cursor(*args),want)
+    def page(sizes,limit):
+        n=0;total=0
+        for size in sizes[:min(limit,100)]:
+            if total+size>524288:break
+            n+=1;total+=size
+        return [n,total]
+    check("page-exact-byte-limit",page([65536]*8+[1],100),[8,524288])
+    check("page-no-skip",page([65536]*7+[65535,2,1],100),[8,524287])
+    check("page-row-limit",page([1]*101,101),[100,100])
+    check("page-explicit-limit",page([7,9,10],2),[2,16])
+    check("compact-page-bound",(4*524288)//3+100+100*256+512,725262)
+    check("compact-page-fits",725262<1048576,True)
+    check("max-minute-buckets",max(n//60-(n-300)//60+1 for n in range(300,360)),6)
+    check("live-nonce-envelope",8*(60+12)*6,3456)
+    for n,want in [(7775999,True),(7776000,False),(7776001,False)]:
+        check("logical-retention-"+str(n),n<7776000,want)
+    def capacity_delay(now,prefix,rows_needed,bytes_needed):
+        rows=0;size=0
+        for expiry,count,byte_count in prefix:
+            rows+=count;size+=byte_count
+            if rows>=rows_needed and size>=bytes_needed:return expiry-now
+        return None
+    check("capacity-sufficient-prefix",capacity_delay(100,[(105,1,1),(107,1,65536)],1,2),7)
+    check("combined-daily-capacity-max",max(86400-86395,7),7)
+    def apns_delete(active,current,valid,uncertainty,updated,invalidated):
+        return active and current and valid and uncertainty is not None and invalidated>=(updated+1)*1000+uncertainty
+    for name,args,want in [("apns-before-threshold",(True,True,True,25,100,101024),False),
+        ("apns-at-threshold",(True,True,True,25,100,101025),True),("apns-unknown-clock",(True,True,True,None,100,101025),False),
+        ("apns-stale-generation",(True,False,True,0,100,999999),False),("apns-closed",(False,True,True,0,100,999999),False)]:
+        check(name,apns_delete(*args),want)
+    # Counts of required selected applicable cells only; excludes separately
+    # recorded nonselected cells in an actual evidence package.
+    check("selected-four-pair-push-cells",40*2*2,160)
+    check("selected-product-applicable-cells",167+40*2*2+29,356)
+    return rows
+
+def scr03_consolidation(policy,files,ledger,record,prior_policy,docs,previous,bindings):
+    rows,structured,findings=validate_scr03(policy,files,ledger["caseIndex"])
+    tests=scr03_negative_checks(policy,files,ledger["caseIndex"],record,prior_policy,docs,previous,ledger["sourceUnits"])
+    model=scr03_model()
+    summary={"status":"SCR03_FOCUSED_AUTHOR_REVIEW_OPEN","ownerRatifiedFindingsThisWave":2,
+        "ownerRatifiedFindingsCumulative":5,"historicalObligationsPreserved":949,
+        "currentBindingStates":dict(Counter(b["disposition"] for b in bindings)),
+        "migrationStatesThisWave":dict(Counter(b["scr03MigrationDisposition"] for b in bindings)),
+        "compositionRows":len(rows),"compositionByArea":dict(Counter(r["area"] for r in rows)),
+        "structuredValueChecks":len(structured),"outcomePlans":len(policy["outcomes"]),
+        "linkedCaseIDs":len({cid for r in rows+findings+policy["outcomes"] for cid in r["caseIDs"]}),
+        "newOwnerReviewFindings":len(findings),"modelWitnesses":len(model),"modelWitnessStatus":"DESIGN_ONLY",
+        "sourceOrStructuredUnitsAccepted":0,"independentReviewsAccepted":0,"semanticClosure":False,
+        "actualCaseNOT_RUN":236,"AC-F014":"OPEN","normativeFreeze":False,"certification":"NONE",
+        "negativeChecks":{"passed":len(tests),"names":tests}}
+    return {"summary":summary,"ownerRatification":record,"reviewRows":rows,"structuredChecks":structured,
+        "outcomes":policy["outcomes"],"findings":findings,"currentBindings":bindings,"designModelWitnesses":model,"gate":policy["gate"]}
+
 def build(bundle):
     e, evidence_hash, files = bundle_read(bundle)
     edition, manifest = load(files[EDITION]), load(files[MANIFEST])
@@ -980,12 +1226,17 @@ def build(bundle):
     require(len(manifest["designSuites"]) == len({s["id"] for s in manifest["designSuites"]}) == 30, "design identity inventory")
     ratification=load(files[SCR01_RATIFICATION])
     scr01_policy=load(files[SCR01_POLICY])
-    historic_files=reconstruct_ratified_baseline(files,ratification,scr01_policy,docs)
+    scr02_policy=load(files[SCR02_POLICY])
+    scr02_ratification=load(files[SCR02_RATIFICATION])
+    prior_files=reconstruct_scr02_view(files,scr02_ratification,scr02_policy,docs)
+    historic_files=reconstruct_ratified_baseline(prior_files,ratification,scr01_policy,docs)
     historic_units,historic_docs=inventory(docs,historic_files)
+    prior_units,_=inventory(docs,prior_files)
     units, per_doc = inventory(docs, files)
     machine_units, machine_inputs = machine_inventory(files)
     obligations = map_shards(shards, historic_units, historic_docs, cases, families)
-    bindings=current_obligation_bindings(obligations,units,files,ratification)
+    previous_bindings=current_obligation_bindings(obligations,prior_units,prior_files,ratification)
+    bindings=advance_current_bindings(previous_bindings,units,files,scr02_ratification)
     current_by_id={r["obligationID"]:r["currentSource"] for r in bindings}
     tests = negative_checks(seed, historic_units, historic_docs, cases, families)
     extra_tests = shard_negative_checks(shards, historic_units, historic_docs, cases, families) + prior_pin_negative_checks(files)
@@ -1050,8 +1301,8 @@ def build(bundle):
               "caseIndex": case_index, "requirementFamilies": families,
               "seedBaseline": seed["baseline"], "seedShards": shard_inventory,
               "obligationSourceView":"HISTORICAL_IMMUTABLE; use currentBindings for effective source references",
-              "historicalMigratedSourceUnits":[u for u in historic_units if u["document"] in {m["document"] for m in ratification["migration"]}],
-              "currentBindings":bindings}
+              "historicalMigratedSourceUnits":[u for u in historic_units if u["document"] in {m["document"] for m in ratification["migration"]+scr02_ratification["migration"]}],
+              "scr02Bindings":previous_bindings,"currentBindings":bindings}
     t5 = t5_consolidation(load(files[T5_POLICY]),ledger,files)
     summary["t5"] = t5["summary"]
     summary["negativeChecks"]["names"] += t5["summary"]["negativeChecks"]["names"]
@@ -1062,16 +1313,30 @@ def build(bundle):
     summary["negativeChecks"]["names"] += scr["summary"]["negativeChecks"]["names"]
     summary["negativeChecks"]["passed"] = len(summary["negativeChecks"]["names"])
     ledger["scr01Summary"] = scr["summary"]
-    scr02=scr02_consolidation(load(files[SCR02_POLICY]),files,ledger,ratification,scr01_policy,docs,bindings)
+    prior_ledger={**ledger,"sourceUnits":prior_units}
+    scr02=scr02_consolidation(scr02_policy,prior_files,prior_ledger,ratification,scr01_policy,docs,previous_bindings)
     summary["scr02"]=scr02["summary"]
     summary["negativeChecks"]["names"]+=scr02["summary"]["negativeChecks"]["names"]
     summary["negativeChecks"]["passed"]=len(summary["negativeChecks"]["names"])
     ledger["scr02Summary"]=scr02["summary"]
+    scr03=scr03_consolidation(load(files[SCR03_POLICY]),files,ledger,scr02_ratification,scr02_policy,docs,previous_bindings,bindings)
+    summary["scr03"]=scr03["summary"]
+    summary["negativeChecks"]["names"]+=scr03["summary"]["negativeChecks"]["names"]
+    summary["negativeChecks"]["passed"]=len(summary["negativeChecks"]["names"])
+    ledger["scr03Summary"]=scr03["summary"]
     outputs = {"ledger.json": canonical(ledger), "summary.json": canonical(summary),
+               "scr03-review.json":canonical(scr03),
+               "scr03-current-bindings.tsv":tsv(["obligationID","cumulativeDisposition","migrationDisposition","findingIDs","path","line","currentQuote","currentSHA256"],
+                   ([r["obligationID"],r["disposition"],r["scr03MigrationDisposition"]," ".join(r["ratifiedFindingIDs"]),r["currentSource"]["path"],r["currentSource"]["line"],
+                     r["currentSource"]["quote"],r["currentSource"]["sourceSHA256"]] for r in bindings)),
+               "scr03-outcome-witnesses.tsv":tsv(["id","operation","condition","status","code","caseIDs"],
+                   ([r["id"],r["operation"],r["condition"],r["expectedStatus"],r["expectedCode"]," ".join(r["caseIDs"])] for r in scr03["outcomes"])),
+               "scr03-findings.tsv":tsv(["id","classification","finding","proposedText","decision"],
+                   ([r["id"],r["classification"],r["finding"],r["proposedText"],r["decision"]] for r in scr03["findings"])),
                "scr02-review.json":canonical(scr02),
                "scr02-current-bindings.tsv":tsv(["obligationID","disposition","finding","path","line","currentQuote","currentSHA256"],
                    ([r["obligationID"],r["disposition"],r["ratifiedFindingID"],r["currentSource"]["path"],r["currentSource"]["line"],
-                     r["currentSource"]["quote"],r["currentSource"]["sourceSHA256"]] for r in bindings)),
+                     r["currentSource"]["quote"],r["currentSource"]["sourceSHA256"]] for r in previous_bindings)),
                "scr02-decision-witnesses.tsv":tsv(["id","area","operation","condition","status","code","admission","effect","caseIDs"],
                    ([r["id"],r["area"],r["operation"],r["condition"],r["expectedStatus"],r["expectedCode"],r["proofAdmission"],r["effect"]," ".join(r["caseIDs"])] for r in scr02["scenarios"])),
                "scr01-review.json":canonical(scr),
@@ -1108,12 +1373,12 @@ def main():
         require(not any(args.out.iterdir()), "traceability output must be empty")
         for path, b in outputs.items():
             (args.out/path).write_bytes(b)
-    print("PASS Q2-SCR-02 " + ("readback" if args.verify else "build") + ": " +
+    print("PASS Q2-SCR-03 " + ("readback" if args.verify else "build") + ": " +
           str(summary["documents"]) + " documents; " + str(summary["sourceUnits"]) + " nonblank source units; " +
           str(summary["structuredLeafUnits"]) + " JSON leaf units; " + str(summary["atomicSeedCandidates"]) +
           " curated obligation candidates; " + str(summary["casesWithSeedLinks"]) +
           "/236 case IDs linked by seed; " + str(summary["t5"]["casesWithCandidateAssociations"]) + "/236 associated after audit; " + str(summary["negativeChecks"]["passed"]) +
-          " negative checks; "+str(summary["scr02"]["ownerRatifiedFindings"])+" integrated owner-ratified clarifications; "+str(summary["scr02"]["scenarioPlans"])+" decision witness plans; "+str(summary["scr02"]["modelWitnesses"])+" design-only observations; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
+          " negative checks; "+str(summary["scr03"]["ownerRatifiedFindingsCumulative"])+" integrated owner-ratified clarifications; "+str(summary["scr03"]["compositionRows"])+" focused composition rows; "+str(summary["scr03"]["outcomePlans"])+" new outcome plans; "+str(summary["scr03"]["modelWitnesses"])+" new design-only observations; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
 
 if __name__ == "__main__":
     main()
