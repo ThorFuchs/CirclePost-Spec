@@ -1904,6 +1904,450 @@ def scr05_consolidation(policy,files,ledger,scr04,t5):
         "staticCodeScope":[{"path":p,"gitBlob":h,"sourceSHA256":sha(files[p]),"inspectionOnly":True} for p,h in SCR05_STATIC.items()],
         "gate":policy["gate"]}
 
+SCR06_POLICY="protocol/conformance/traceability/scr06-dispositions.json"
+SCR05_RATIFICATION="specification/review/cir-f03b4-q2-scr05/OWNER-RATIFICATION.json"
+SCR06_BASE_COMMIT="ec888e75965745922799eaf65b9926b70b989fd6"
+SCR06_BASE_TREE="439f9c5d76eb0d36d33665caed5761c17719198d"
+SCR05_POLICY_PIN="42e57906312571c11d2a880e26f91533655e3341db560d5c7fcb2f36d94f5de6"
+SCR06_PRIOR_QUAL="58cf008c609d969973ccc232db6e6a812379d28465170367fd131354dcab6aa8"
+SCR06_PRIOR_GATES="465c8731e6b05d6b1a3353a0b842f0eac3de411e01e54af0461e8c138a6db7e3"
+SCR06_EVID="protocol/conformance/review-evidence.md"
+SCR06_TEXT={
+    "RL":("cda-rl-001","specification/profiles/CDA-RL-001-resource-limits.md","f02a1a343839255dd8b56fb50f9547116ce83b0582efbf11f199d98126df2ed5"),
+    "RT":("cda-rt-001","specification/profiles/CDA-RT-001-retention-and-local-ownership.md","829d5bf1f31240980559102544e0b81e59c8281d54a2d3cece2b4c34a933d956")}
+SCR06_PROJECTION={"wireSHA256":"58b673e92a2eeb238b0383967f0bedd7245f96ce1a5ecce468d24becf6b1b383",
+    "openapiSHA256":"46375637cfefa59b26f4e22767c43a4e1073e9988f6f36aa1104a587a5efd127",
+    "schemas":["LogHead","LogMessage","AppendReceipt","MessagePage","CursorExpiredProblem"],
+    "operations":["getCircleHead","appendMessage","fetchMessages"],"leafCount":445}
+
+def reconstruct_scr05_view(files, record, policy):
+    require(sha(files[SCR05_POLICY])==SCR05_POLICY_PIN and git_blob(files[SCR05_RATIFICATION])=="0542bc3ba406d5bb9e3f2d10d3c0cfb155a929c2" and
+        record==load(files[SCR05_RATIFICATION]),"SCR06 predecessor decision/policy")
+    require(record["ratifiedCommit"]==SCR06_BASE_COMMIT and record["ratifiedTree"]==SCR06_BASE_TREE and
+        record["reviewPolicySHA256"]==SCR05_POLICY_PIN and record["status"]=="OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN","SCR06 owner scope")
+    approved={f["id"]:f["proposedText"] for f in policy["findings"]}
+    require(set(approved)=={"SCR-F011","SCR-F012"} and len(record["acceptedFindings"])==2 and
+        {f["id"]:f["acceptedText"] for f in record["acceptedFindings"]}==approved,"SCR06 approved texts")
+    edits=[
+        {"findingID":"SCR-F011","oldText":"scope (core, client-mls, or push:platform:mode)","newText":"scope (core, client-mls, push:platform:mode, or push:not-selected)"},
+        {"findingID":"SCR-F011","oldText":"Each required cell occurs exactly once in canonical order, including NOT_RUN and nonselected.","newText":approved["SCR-F011"]},
+        {"findingID":"SCR-F011","oldText":"one explicit decision per applicable case (accepted or rejected), and a scope decision.","newText":"the exact required cell decisions (accepted or rejected) specified above, and a scope decision."},
+        {"findingID":"SCR-F012","oldText":"A verifier reads regular files and verifies exact byte count and hash; total archive content limit 64 MiB, each artifact <=8 MiB, max 2048 artifacts, statement <=2 MiB. The caller must handle unpacking safely, not trust arbitrary archive extraction.","newText":approved["SCR-F012"]}]
+    m=record["migration"];current=files[SCR06_EVID]
+    require(m=={"path":SCR06_EVID,"oldSHA256":SCR05_TEXT["EVID"][2],"newGitBlob":"3aa0f5a03e58b1372893807a9bc888802e74694a","edits":edits} and
+        git_blob(current)==m["newGitBlob"],"SCR06 exact migration")
+    old=current
+    for e in reversed(edits):
+        a,b=e["oldText"].encode("utf-8"),e["newText"].encode("utf-8")
+        require(old.count(b)==1 and b"\n" not in a+b,"SCR06 exact replacement span");old=old.replace(b,a)
+    require(sha(old)==m["oldSHA256"],"SCR06 old evidence digest")
+    forward=old
+    for e in edits:
+        a,b=e["oldText"].encode("utf-8"),e["newText"].encode("utf-8")
+        require(forward.count(a)==1,"SCR06 old edit span");forward=forward.replace(a,b)
+    require(forward==current,"SCR06 evidence forward conservation")
+    prior=dict(files);prior[SCR06_EVID]=old
+    q=load(files[QUALIFICATION]);new=q.pop("q2scr06")
+    require(new=={"status":"BOUNDED_RESOURCE_RETENTION_REVIEW_CANDIDATE","inputCommit":SCR06_BASE_COMMIT,"inputTree":SCR06_BASE_TREE,
+        "review":"protocol/conformance/traceability/SCR06-REVIEW.md","policy":SCR06_POLICY,"ownerRatification":SCR05_RATIFICATION,
+        "ratifiedFindings":["SCR-F011","SCR-F012"],"ratifiedClarificationsCumulative":10,
+        "profileTextUnitsReviewed":74,"originalCandidateReviews":141,"additionalReviewCandidates":24,
+        "caseAdequacyReviews":23,"relationReviews":12,"projectionLeafUnits":445,"newOwnerReviewFindings":["SCR-F013"],
+        "semanticClosure":False,"independentReviewComplete":False,"actualCaseStatus":"NOT_RUN","ACF014":"OPEN",
+        "normativeFreeze":False,"certification":"NONE"},"SCR06 status scope")
+    prior[QUALIFICATION]=canonical_owner_bytes(q)
+    require(sha(prior[QUALIFICATION])==SCR06_PRIOR_QUAL,"SCR06 predecessor status bytes")
+    gp="specification/REVIEW-GATES.md";marker=b"\n## Q2-SCR-05 owner ratification and SCR-06 resource/retention review\n"
+    require(files[gp].count(marker)==1,"SCR06 gates append boundary")
+    prior[gp]=files[gp].split(marker)[0]
+    require(sha(prior[gp])==SCR06_PRIOR_GATES,"SCR06 predecessor gates bytes")
+    return prior
+
+def scr06_resource_projection(files):
+    rl=files[SCR06_TEXT["RL"][1]].decode("utf-8")
+    limits={}
+    for line in rl.splitlines():
+        m=re.fullmatch(r"\| ([A-Za-z][A-Za-z0-9]*) \| ([0-9]+) \| .+ \|",line)
+        if m:
+            require(m[1] not in limits,"SCR06 duplicate limit");limits[m[1]]=int(m[2])
+    expected={"maxMembers":8,"maxMessageBytes":65536,"maxControlBodyBytes":16384,"maxRequestTargetBytes":4096,
+        "maxRequestHeaderBytes":16384,"maxPageSize":100,"maxPagePayloadBytes":524288,"maxRetainedMessages":10000,
+        "maxRetainedPayloadBytes":16777216,"dataRequestsPerMemberPerMinute":60,"controlRequestsPerMemberPerMinute":12,
+        "newAppendsPerMemberPerDay":120,"maxLifetimeKeysPerMember":64,"maxPushSubscriptionsPerMember":1,
+        "maxPushTokenBytes":4096,"pendingFormationSeconds":86400,"minimumRetentionSeconds":7776000}
+    require(limits==expected,"SCR06 exact RL table")
+    op=load(files[MACHINE["openapi"][0]]);wire=load(files[MACHINE["wire"][0]])
+    schemas=op["components"]["schemas"];cap=schemas["Capabilities"]["properties"]
+    require({k:v["const"] for k,v in cap["limits"]["properties"].items()}==limits,"SCR06 resource schema")
+    ret={"policy":"time-based","minimumSeconds":7776000,"maximumSeconds":7776000,"firstAdmissionSeconds":86400,"maximumFutureIssuedSeconds":60}
+    require({k:v["const"] for k,v in cap["retention"]["properties"].items()}==ret,"SCR06 retention schema")
+    for k in ("capabilities-core","capabilities-push"):
+        f=load(files[MACHINE[k][0]])
+        require(f["limits"]==limits and f["retention"]==ret,"SCR06 fixture limits")
+    numeric={"sequenceMax":"18446744073709551614","floorCursorMax":"18446744073709551615","maxUTCSecond":253402300799,
+        "maxPageResponseBytes":1048576,"maxOtherResponseBytes":16384,"maxResponseHeaderBytes":16384,
+        "maxJSONDepth":16,"maxObjectMembers":128,"maxArrayItems":128}
+    require(all(type(wire[k]) is type(v) and wire[k]==v for k,v in numeric.items()) and
+        wire["edition"]=="0.1.0-draft.19" and wire["schemaVersion"]==1 and
+        wire["requiredCoreFeatures"]==load(files[MACHINE["capabilities-core"][0]])["supportedCoreFeatures"],"SCR06 wire domains")
+    nonneg={"type":"string","pattern":"^(0|[1-9][0-9]*)$","maxLength":20}
+    positive={"type":"string","pattern":"^[1-9][0-9]*$","maxLength":20}
+    def closed(name,fields,optional=()):
+        p=schemas[name]
+        require(p["type"]=="object" and p["additionalProperties"] is False and set(p["properties"])==set(fields)|set(optional) and
+            set(p["required"])==set(fields),"SCR06 closed schema "+name)
+        return p["properties"]
+    h=closed("LogHead",["state","head","retentionFloor","minimumRetentionSeconds"],["closedAt"])
+    page=closed("MessagePage",["messages","nextCursor","headAtRead","retentionFloorAtRead","hasMore","stateAtRead"],["closedAt"])
+    msg=closed("LogMessage",["messageID","senderMemberID","sequence","storedAt","payload"])
+    receipt=closed("AppendReceipt",["messageID","sequence","payloadDigest","storedAt"])
+    for p,state,head,floor in ((h,"state","head","retentionFloor"),(page,"stateAtRead","headAtRead","retentionFloorAtRead")):
+        require(p[state]=={"enum":["active","closed"]} and p[head]==nonneg and p[floor]==positive and
+            {k:p["closedAt"][k] for k in ("type","minimum","maximum")}=={"type":"integer","minimum":0,"maximum":numeric["maxUTCSecond"]},"SCR06 snapshot scalar fields")
+        name="LogHead" if state=="state" else "MessagePage"
+        require(schemas[name]["allOf"]==[{"if":{"properties":{state:{"const":"closed"}},"required":[state]},
+            "then":{"required":["closedAt"]},"else":{"not":{"required":["closedAt"]}}}],"SCR06 exact closedAt presence")
+    require(h["minimumRetentionSeconds"]=={"const":limits["minimumRetentionSeconds"]} and page["nextCursor"]==nonneg and page["hasMore"]=={"type":"boolean"} and
+        page["messages"]["type"]=="array" and page["messages"]["maxItems"]==limits["maxPageSize"] and
+        page["messages"]["items"]=={"$ref":"#/components/schemas/LogMessage"},"SCR06 page projection")
+    mid={"type":"string","pattern":r"^m1\.(0|[1-9][0-9]{0,11})\.[A-Za-z0-9_-]{21}[AQgw]$","maxLength":38}
+    for p in (msg,receipt):
+        require({k:v for k,v in p["messageID"].items() if k!="description"}==mid and p["sequence"]==positive and
+            {k:v for k,v in p["storedAt"].items() if k!="description"}=={"type":"string","format":"date-time",
+            "pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$","minLength":20,"maxLength":20},
+            "SCR06 record identity/time shape")
+    require(msg["senderMemberID"]=={"type":"string","pattern":"^[A-Za-z0-9_-]{21}[AQgw]$","minLength":22,"maxLength":22} and
+        {k:v for k,v in msg["payload"].items() if k!="description"}=={"type":"string","contentEncoding":"base64url",
+        "minLength":2,"maxLength":(4*limits["maxMessageBytes"]+2)//3,"pattern":"^[A-Za-z0-9_-]+$"},"SCR06 exact message encoding projection")
+    d=receipt["payloadDigest"]
+    require(d=={"type":"object","required":["algorithm","value"],"properties":{"algorithm":{"const":"sha-256"},
+        "value":{"type":"string","contentEncoding":"base64url","pattern":"^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$","minLength":43,"maxLength":43}},
+        "additionalProperties":False},"SCR06 digest projection")
+    cursor_fields={"requestedCursor":nonneg,"retentionFloor":positive,"head":nonneg}
+    require(schemas["CursorExpiredProblem"]["allOf"]==[{"$ref":"#/components/schemas/Problem"},
+        {"type":"object","required":["requestedCursor","retentionFloor","head"],"properties":{"code":{"const":"cda.cursor_expired"},**cursor_fields}}],
+        "SCR06 gap problem projection")
+    prob=schemas["Problem"]
+    require(prob["additionalProperties"] is False and prob["allOf"]==[{"if":{"properties":{"code":{"const":"cda.cursor_expired"}},"required":["code"]},
+        "then":{"required":["requestedCursor","retentionFloor","head"]},"else":{"not":{"anyOf":[{"required":[k]} for k in cursor_fields]}}}],
+        "SCR06 gap fields conditional")
+    selected={x["id"]:x for x in wire["operations"] if x["id"] in SCR06_PROJECTION["operations"]}
+    require(set(selected)==set(SCR06_PROJECTION["operations"]),"SCR06 operation selection")
+    expected_responses={
+        "getCircleHead":{"200","400","401","403","404","414","429","431","503"},
+        "fetchMessages":{"200","400","401","403","404","410","414","429","431","503"},
+        "appendMessage":{"200","201","400","401","403","404","409","410","413","414","415","429","431","503"}}
+    for name,w in selected.items():
+        get=op["paths"][w["path"]][w["method"].lower()]
+        require(get["operationId"]==name and set(get["responses"])==set(w["responses"])==expected_responses[name],
+            "SCR06 operation/status matrix")
+        params={p["name"]:p for p in get["parameters"] if "name" in p}
+        require(params["Cache-Control"]["required"] is True and params["Cache-Control"]["schema"]=={"type":"string","const":"no-store, no-cache"},
+            "SCR06 request cache bypass")
+        if name=="appendMessage":
+            require(w["request"]=={"media":"application/octet-stream","schema":"opaque-bytes"} and
+                get["requestBody"]["required"] is True and set(get["requestBody"]["content"])=={"application/octet-stream"} and
+                get["requestBody"]["content"]["application/octet-stream"]["schema"]["format"]=="binary" and
+                params["atHead"]["required"] is True and params["atHead"]["schema"]==nonneg and
+                {k:v for k,v in params["CDA-Message-ID"]["schema"].items() if k!="description"}==mid and params["CDA-Message-ID"]["required"] is True,
+                "SCR06 Append query and raw body projection")
+            require(w["responses"]["409"]["codes"]==["cda.message_id_conflict","cda.head_changed"] and
+                w["responses"]["410"]["codes"]==["cda.message_id_expired","cda.circle_closed"] and
+                w["responses"]["429"]["codes"]==["cda.rate_limited","cda.circle_capacity"],"SCR06 Append errors")
+        else:
+            require(w["request"]=={"media":None,"schema":None} and "requestBody" not in get,"SCR06 bodyless operation")
+            if name=="fetchMessages":
+                require(params["after"]["required"] is True and params["after"]["schema"]==nonneg and
+                    params["limit"]["required"] is False and params["limit"]["schema"]=={"type":"string","pattern":"^[1-9][0-9]*$","default":"100","maxLength":4096} and
+                    w["responses"]["410"]["codes"]==["cda.cursor_expired"] and w["responses"]["400"]["codes"]==["cda.invalid_request","cda.cursor_ahead"],
+                    "SCR06 Fetch query/gap errors")
+        for status,r in get["responses"].items():
+            if "$ref" in r:r=op["components"]["responses"][r["$ref"].rsplit("/",1)[1]]
+            v=w["responses"][status]
+            require(set(r["content"])=={v["media"]} and r["content"][v["media"]]["schema"]=={"$ref":"#/components/schemas/"+v["schema"]} and
+                r["headers"]["Cache-Control"]=={"required":True,"schema":{"type":"string","const":"no-store"}},"SCR06 response media/schema/cache")
+            if status=="429":
+                require(r["headers"]["Retry-After"]["required"] is True,"SCR06 mandatory 429 delay")
+    return {"limits":limits,"retention":ret,"wireDomains":numeric,"operationCount":len(selected),
+        "status":"STATIC_PROJECTION_ONLY","residuals":["Exact integer range, actual streamed octets, logical retention and semantic page fields require actual parser/runtime witnesses.",
+        "Physical storage capacity and current-cut authority are not established by logical envelope or schema checks.",
+        "F013 simultaneous known fail-closed condition/normal quota precedence is a proposed clarification."]}
+
+def scr06_models(limits):
+    # Independent synthetic arithmetic and branch witnesses, not actual storage or wire execution.
+    rows=[]
+    def check(name,actual,expected):
+        require(actual==expected,"SCR06 model witness "+name)
+        rows.append({"id":name,"actual":actual,"expected":expected,"status":"PASS_DESIGN_MODEL_ONLY"})
+    R=limits["minimumRetentionSeconds"]; maxseq=(1<<64)-2; maxutc=253402300799
+    check("keys-envelope",limits["maxMembers"]*limits["maxLifetimeKeysPerMember"],512)
+    check("subscription-envelope",limits["maxMembers"]*limits["maxPushSubscriptionsPerMember"],8)
+    check("daily-envelope",limits["maxMembers"]*limits["newAppendsPerMemberPerDay"],960)
+    check("nonce-overlapping-buckets",max(n//60-(n-300)//60+1 for n in range(300,360)),6)
+    check("nonce-envelope",8*(60+12)*6,3456)
+    check("token-envelope",1+32+12+2+4096+16,4159)
+    check("max-raw-payload-encoded", (4*65536+2)//3,87382)
+    check("fixed-retention",R,90*86400)
+    check("nonresurrection-margin", R-(86400+60),7689540)
+    for d,w in [(-1,True),(0,False),(1,False)]:check("expiry-"+str(d),100+R+d<100+R,w)
+    for d,w in [(-1,True),(0,False),(1,False)]:check("receipt-"+str(d),100+86400+d<100+86400,w)
+    for d,w in [(299,True),(300,True),(301,False)]:check("terminal-proof-"+str(d),d<=300,w)
+    for d,w in [(599,True),(600,True),(601,False)]:check("terminal-nonce-"+str(d),d<=600,w)
+    for now,w in [(maxutc-R,True),(maxutc-R+1,False)]:check("deadline-representability-"+str(now),now+R<=maxutc,w)
+    def fresh(now,issued):return issued<=now+60 and now<issued+86400
+    for name,issued,w in [("future-60",100000+60,True),("future-61",100000+61,False),
+        ("age-86399",100000-86399,True),("age-86400",100000-86400,False)]:
+        check("id-"+name,fresh(100000,issued),w)
+    # The latest accepted issuedAt is acceptance+60. At expiry every such ID is stale.
+    check("purged-max-future-id",fresh(100000+R,100060),False)
+    def cursor(after,head,floor):
+        if after>head:return "AHEAD"
+        if after+1<floor:return "EXPIRED"
+        if after==head:return "EMPTY"
+        return "READ"
+    for name,a,h,f,w in [("reserved-floor-ahead",maxseq+1,maxseq,maxseq+1,"AHEAD"),
+        ("max-empty",maxseq,maxseq,maxseq+1,"EMPTY"),("never-written",0,0,1,"EMPTY"),
+        ("floor-minus-one",8,10,9,"READ"),("gap",7,10,9,"EXPIRED")]:check("cursor-"+name,cursor(a,h,f),w)
+    def page(sizes,limit):
+        n=b=0
+        for size in sizes[:min(limit,100)]:
+            if b+size>524288:break
+            n+=1;b+=size
+        return [n,b]
+    check("page-bound",page([65536]*8+[1],100),[8,524288])
+    check("page-no-skip",page([65536]*7+[65535,2,1],100),[8,524287])
+    check("page-row-cap",page([1]*101,101),[100,100])
+    check("page-first-valid-max",page([65536],1),[1,65536])
+    for n,w in [(59,True),(60,False)]:check("data-before-admit-"+str(n),n<60,w)
+    for n,w in [(11,True),(12,False)]:check("control-before-admit-"+str(n),n<12,w)
+    for n,w in [(119,True),(120,False)]:check("daily-before-commit-"+str(n),n<120,w)
+    for n,w in [(9999,True),(10000,False)]:check("row-cap-"+str(n),n+1<=10000,w)
+    check("byte-cap-exact",16777215+1<=16777216,True)
+    check("byte-cap-over",16777215+2<=16777216,False)
+    for t,w in [(0,60),(59,1),(60,60)]:check("minute-delay-"+str(t),60-t%60,w)
+    for t,w in [(0,86400),(86399,1),(86400,86400)]:check("day-delay-"+str(t),86400-t%86400,w)
+    def capacity_delay(now,prefix,rows_needed,bytes_needed):
+        rows=octets=0
+        for expiry,size in prefix:
+            rows+=1;octets+=size
+            if rows>=rows_needed and octets>=bytes_needed:return expiry-now
+        return None
+    check("sufficient-prefix-both",capacity_delay(100,[(105,1),(107,65536)],1,2),7)
+    check("same-expiry-prefix",capacity_delay(100,[(105,1),(105,2)],2,3),5)
+    check("combined-delays",max(86400-86395,7),7)
+    def append(closed,retained,exact,fresh_id,head,predecessor,daily,capacity):
+        if closed:return "CLOSED"
+        if retained:return "RETRY" if exact else "ID_CONFLICT"
+        if not fresh_id:return "ID_EXPIRED"
+        if predecessor<head:return "HEAD_CHANGED"
+        if predecessor>head:return "AHEAD"
+        if head==maxseq:return "UNAVAILABLE"
+        if not capacity:return "CAPACITY"
+        if not daily:return "RATE"
+        return "NEW"
+    for name,args,w in [
+        ("max-retained",(False,True,True,False,maxseq,1,False,False),"RETRY"),
+        ("max-new",(False,False,False,True,maxseq,maxseq,False,False),"UNAVAILABLE"),
+        ("max-stale-predecessor",(False,False,False,True,maxseq,maxseq-1,False,False),"HEAD_CHANGED"),
+        ("max-expired-absent",(False,False,False,False,maxseq,maxseq,False,False),"ID_EXPIRED"),
+        ("closed-retry",(True,True,True,True,maxseq,1,True,True),"CLOSED"),
+        ("quota-both",(False,False,False,True,1,1,False,False),"CAPACITY"),
+        ("daily-only",(False,False,False,True,1,1,False,True),"RATE"),
+        ("eligible-new",(False,False,False,True,1,1,True,True),"NEW")]:
+        check("append-"+name,append(*args),w)
+    return rows
+
+def scr06_validate(policy,files,ledger,scr05,scr04):
+    require(policy["schemaVersion"]==1 and policy["review"]=="Q2-SCR-06" and
+        policy["status"]=="BOUNDED_RESOURCE_RETENTION_REVIEW_CANDIDATE" and policy["baseline"]=={
+            "commit":SCR06_BASE_COMMIT,"tree":SCR06_BASE_TREE,"scr05PolicySHA256":SCR05_POLICY_PIN,
+            "priorQualificationSHA256":SCR06_PRIOR_QUAL,"priorReviewGatesSHA256":SCR06_PRIOR_GATES},"SCR06 policy identity")
+    require(policy["gate"]=={"semanticClosure":False,"independentReviewComplete":False,"actualCaseStatus":"NOT_RUN",
+        "ACF014":"OPEN","normativeFreeze":False,"certification":"NONE"},"SCR06 gate promotion")
+    require(policy["sourcePins"]=={k:v[2] for k,v in SCR06_TEXT.items()} and all(sha(files[p])==h for _,p,h in SCR06_TEXT.values()),
+        "SCR06 exact profile pins")
+    require(policy["projection"]==SCR06_PROJECTION and sha(files[MACHINE["wire"][0]])==SCR06_PROJECTION["wireSHA256"] and
+        sha(files[MACHINE["openapi"][0]])==SCR06_PROJECTION["openapiSHA256"],"SCR06 projection source pins")
+    projection_summary=scr06_resource_projection(files)
+    area={v[0]:k for k,v in SCR06_TEXT.items()}
+    us=[u for u in ledger["sourceUnits"] if u["document"] in area]
+    byline={(area[u["document"]],u["line"]):u for u in us}
+    require(Counter(area[u["document"]] for u in us)=={"RL":51,"RT":23} and len(byline)==74,"SCR06 profile line inventory")
+    originals={o["id"]:o for o in ledger["obligations"]}
+    bindings={b["obligationID"]:b for b in ledger["currentBindings"]}
+    unit_ids={u["id"] for u in us}; scoped={i for i,b in bindings.items() if b["currentSource"]["sourceUnitID"] in unit_ids}
+    require(len(scoped)==141 and len(policy["candidateReviews"])==141 and {r["id"] for r in policy["candidateReviews"]}==scoped,"SCR06 candidate scope")
+    case_index={c["id"]:c for c in ledger["caseIndex"]}
+    def pending(r):require(r["independentReview"]=="PENDING" and r.get("actualEvidence","NOT_RUN")=="NOT_RUN","SCR06 evidence promotion")
+    def links(r):
+        ids=r["caseIDs"];require(len(ids)==len(set(ids)) and set(ids)<=set(case_index),"SCR06 case reference")
+    candidates=[]
+    for r in policy["candidateReviews"]:
+        pending(r);b=bindings[r["id"]]["currentSource"];u=byline[(r["area"],r["line"])]
+        require(b["sourceUnitID"]==u["id"] and r["sourceQuote"]==originals[r["id"]]["source"]["quote"] and
+            r["reviewedRequirement"]==originals[r["id"]]["requirement"] and r["rationale"].strip() and
+            r["disposition"] in {"RETAIN_CANDIDATE_WITH_LINE_RESIDUALS","REFINE_OR_QUALIFY_PARAPHRASE"},"SCR06 candidate review")
+        candidates.append({**r,"currentSource":b})
+    residual=[]
+    existing_ids=set(originals)|{r["id"] for r in scr04["residualCandidates"]+scr05["residualCandidates"]}
+    require([r["id"] for r in policy["residualCandidates"]]==[f"CDA-OBL-SCRSIX-{i:03}" for i in range(1,25)],"SCR06 residual inventory")
+    for r in policy["residualCandidates"]:
+        pending(r);links(r);u=byline[(r["area"],r["line"])]
+        require(r["id"] not in existing_ids and r["source"]["path"]==u["path"] and
+            r["source"]["excerpt"] in u["text"] and r["actor"] in {"provider","client","operator","application","conformance-assessor"} and
+            all(r[k].strip() for k in ("condition","requirement","remaining")) and
+            r["coverage"]==("CANDIDATE_PARTIAL" if r["caseIDs"] else "NO_EXPLICIT_CASE_IDENTIFIED"),"SCR06 residual binding")
+        src=scr01_refs([r["source"]],files)[0];require(src["line"]==r["line"],"SCR06 residual line")
+        residual.append({**r,"source":src,"sourceUnitID":u["id"]})
+    rows=[]
+    require(len(policy["sourceDispositions"])==74 and {(r["area"],r["line"]) for r in policy["sourceDispositions"]}==set(byline),"SCR06 source conservation")
+    for r in policy["sourceDispositions"]:
+        pending(r);u=byline[(r["area"],r["line"])]
+        require(r["source"]=={"path":u["path"],"excerpt":u["text"]} and r["rationale"].strip() and
+            r["disposition"] in {"CONTEXT_OR_METADATA","AUTHOR_REVIEWED_CONTRACT_CANDIDATE"},"SCR06 line disposition")
+        orig=sorted(i for i in scoped if bindings[i]["currentSource"]["sourceUnitID"]==u["id"])
+        extra=[x["id"] for x in residual if x["sourceUnitID"]==u["id"]]
+        rows.append({**r,"sourceUnitID":u["id"],"sourceSHA256":u["sourceSHA256"],"lineSHA256":u["lineSHA256"],
+            "byteStart":u["byteStart"],"byteEndExclusive":u["byteEndExclusive"],"originalIDs":orig,"residualIDs":extra,
+            "dispositionAcceptance":"PENDING_INDEPENDENT_REVIEW"})
+    require(Counter(i for r in rows for i in r["originalIDs"])==Counter(scoped) and
+        Counter(i for r in rows for i in r["residualIDs"])==Counter(r["id"] for r in residual),"SCR06 row/obligation conservation")
+    reviews=[]
+    require([r["caseID"] for r in policy["caseReviews"]]==[f"CDA-Q{i:03}" for i in range(1,13)]+[f"CDA-R{i:03}" for i in range(1,12)],"SCR06 case review scope")
+    for r in policy["caseReviews"]:
+        pending(r);c=case_index[r["caseID"]]
+        require(r["disposition"]=="PARTIAL_SCOPE" and r["rationale"].strip() and r["remaining"].strip(),"SCR06 case review")
+        reviews.append({**r,"expected":c["expected"],"evidenceRequired":c["evidenceRequired"],"seedLinks":c["seedLinks"],
+            "additionalCandidateIDs":[o["id"] for o in residual if r["caseID"] in o["caseIDs"]]})
+    require([r["id"] for r in policy["relations"]]==[f"SCR06-REL-{i:02}" for i in range(1,13)],"SCR06 relation inventory")
+    for r in policy["relations"]:
+        pending(r);require(r["from"]!=r["to"] and {r["from"],r["to"]}<=existing_ids and r["rationale"].strip() and
+            r["kind"] in {"MAPPING_CORRECTION","SHARED_NUCLEUS_ONLY","COMPLEMENT","SPECIALIZATION","DISTINCT_BRANCHES","DISTINCT_EVENTS"},"SCR06 relation")
+    require([r["id"] for r in policy["findings"]]==["SCR-F013"],"SCR06 finding inventory")
+    findings=[]
+    for r in policy["findings"]:
+        pending(r);links(r);require(r["decision"]=="PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED" and r["finding"].strip() and
+            r["proposedText"].strip() and len(r["sourceRefs"])>=4 and len(r["witnesses"])>=3,"SCR06 finding scope")
+        findings.append({**r,"sourceRefs":scr01_refs(r["sourceRefs"],files)})
+    w=load(files[MACHINE["wire"][0]]);op=load(files[MACHINE["openapi"][0]])
+    indexes={i for i,x in enumerate(w["operations"]) if x["id"] in SCR06_PROJECTION["operations"]}
+    paths={pointer_escape(x["path"]) for x in w["operations"] if x["id"] in SCR06_PROJECTION["operations"]}
+    def selected(k,p):
+        parts=p.split("/")
+        if k=="wire":return not p.startswith("/operations/") or int(parts[2]) in indexes
+        return k=="openapi" and ((p.startswith("/components/schemas/") and parts[3] in SCR06_PROJECTION["schemas"]) or
+            (p.startswith("/paths/") and parts[2] in paths))
+    vals={"wire":dict(leaves(w)),"openapi":dict(leaves(op))}
+    projection=[]
+    for u in ledger["structuredUnits"]:
+        k,ptr=u["input"],u["jsonPointer"]
+        if not selected(k,ptr):continue
+        require(ptr in vals[k] and canonical(vals[k][ptr])==canonical(u["value"]) and u["valueSHA256"]==sha(canonical(vals[k][ptr])) and
+            u["sourceSHA256"]==sha(files[u["path"]]),"SCR06 value binding")
+        if k=="wire":rule="Exact domain/edition/feature and selected operation wire projection; behavioral precedence remains separate."
+        elif ptr.startswith("/paths/"):rule="Pinned operation/query/body/status/media/cache projection; descriptive text and actual semantics need contract/runtime review."
+        else:rule="Closed record/snapshot schema and lexical/scalar projections; cross-field, exact byte, timestamp and transaction semantics remain open."
+        projection.append({"id":u["id"],"input":k,"path":u["path"],"pointer":ptr,"valueSHA256":u["valueSHA256"],
+            "sourceSHA256":u["sourceSHA256"],"rule":rule,"disposition":"RULE_CHECKED_STRUCTURAL_PROJECTION",
+            "semanticAdequacyAccepted":False,"independentReview":"PENDING","actualEvidence":"NOT_RUN"})
+    require(Counter(r["input"] for r in projection)=={"openapi":294,"wire":151} and len({r["id"] for r in projection})==445,"SCR06 projection inventory")
+    for k,v in vals.items():require({r["pointer"] for r in projection if r["input"]==k}=={p for p in v if selected(k,p)},"SCR06 projection completeness")
+    return rows,candidates,residual,reviews,findings,projection,projection_summary
+
+def scr06_consolidation(policy,files,ledger,scr05,scr04,t5,record,prior_policy,prior_files):
+    rows,candidates,residual,cases,findings,projection,ps=scr06_validate(policy,files,ledger,scr05,scr04)
+    tests=[]
+    def reject(name,fn):
+        try:fn()
+        except (ValueError,KeyError,IndexError,TypeError):tests.append(name)
+        else:raise ValueError("invalid SCR06 input accepted: "+name)
+    def bad(name,mutation):
+        q=copy.deepcopy(policy);mutation(q);reject(name,lambda:scr06_validate(q,files,ledger,scr05,scr04))
+    bad("scr06-baseline-drift",lambda q:q["baseline"].update(tree="0"*40))
+    bad("scr06-closure-promotion",lambda q:q["gate"].update(semanticClosure=True))
+    bad("scr06-source-omission",lambda q:q["sourceDispositions"].pop())
+    bad("scr06-source-drift",lambda q:q["sourceDispositions"][0]["source"].update(excerpt="__unbound__"))
+    bad("scr06-candidate-omission",lambda q:q["candidateReviews"].pop())
+    bad("scr06-candidate-promotion",lambda q:q["candidateReviews"][0].update(independentReview="APPROVED"))
+    bad("scr06-residual-case-drift",lambda q:q["residualCandidates"][0]["caseIDs"].append("CDA-Z999"))
+    bad("scr06-case-omission",lambda q:q["caseReviews"].pop())
+    bad("scr06-case-promotion",lambda q:q["caseReviews"][0].update(actualEvidence="PASS"))
+    bad("scr06-relation-drift",lambda q:q["relations"][0].update(to="CDA-OBL-UNKNOWN-999"))
+    bad("scr06-finding-promotion",lambda q:q["findings"][0].update(decision="RATIFIED"))
+    bad("scr06-projection-scope-drift",lambda q:q["projection"]["schemas"].pop())
+    f=dict(files);f[SCR06_EVID]+=b" ";reject("scr06-unapproved-evidence-edit",lambda:reconstruct_scr05_view(f,record,prior_policy))
+    f=dict(files);f[SCR05_POLICY]+=b" ";reject("scr06-prior-policy-drift",lambda:reconstruct_scr05_view(f,record,prior_policy))
+    f=dict(files);f[SCR05_RATIFICATION]+=b" ";reject("scr06-owner-record-drift",lambda:reconstruct_scr05_view(f,record,prior_policy))
+    # Exercise numerical and schema predicates independent of source hash checks.
+    def mutate_projection(name,path,fn):
+        f=dict(files);q=load(f[path]);fn(q);f[path]=canonical_owner_bytes(q);reject(name,lambda:scr06_resource_projection(f))
+    path=MACHINE["openapi"][0]
+    mutate_projection("scr06-row-limit-drift",path,lambda q:q["components"]["schemas"]["MessagePage"]["properties"]["messages"].update(maxItems=101))
+    mutate_projection("scr06-head-floor-shape-drift",path,lambda q:q["components"]["schemas"]["LogHead"]["properties"]["retentionFloor"].update(maxLength=19))
+    mutate_projection("scr06-raw-payload-bound-drift",path,lambda q:q["components"]["schemas"]["LogMessage"]["properties"]["payload"].update(maxLength=87383))
+    mutate_projection("scr06-closedAt-condition-drift",path,lambda q:q["components"]["schemas"]["LogHead"]["allOf"].clear())
+    mutate_projection("scr06-retention-constant-drift",path,lambda q:q["components"]["schemas"]["LogHead"]["properties"]["minimumRetentionSeconds"].update(const=1))
+    mutate_projection("scr06-wire-max-sequence-drift",MACHINE["wire"][0],lambda q:q.update(sequenceMax="18446744073709551615"))
+    mutate_projection("scr06-fetch-limit-drift",path,lambda q:next(p for p in q["paths"]["/v1/circles/{circleID}/messages"]["get"]["parameters"] if p.get("name")=="limit")["schema"].update(default="99"))
+    mutate_projection("scr06-fixture-limit-drift",MACHINE["capabilities-core"][0],lambda q:q["limits"].update(maxMembers=9))
+    model=scr06_models(ps["limits"])
+    # Preserve the exact old supplementary evidence review; bind its current
+    # source lines separately. The approved text doesn't change the 949 main ledger candidates.
+    doc={"id":SCR05_TEXT["EVID"][0],"path":SCR06_EVID,"scope":"conformance"}
+    oldunits,_=inventory([doc],prior_files);newunits,_=inventory([doc],files)
+    old_by_line={u["line"]:u for u in oldunits};new_by_line={u["line"]:u for u in newunits}
+    require(len(oldunits)==len(newunits)==17 and set(old_by_line)==set(new_by_line),"SCR06 evidence line conservation")
+    evidence_bindings=[]
+    for line,u in old_by_line.items():
+        v=new_by_line[line];r=next(r for r in scr05["sourceDispositions"] if r["area"]=="EVID" and r["line"]==line)
+        require(r["sourceUnitID"]==u["id"],"SCR06 old evidence binding")
+        evidence_bindings.append({"line":line,"historicalSource":u,"currentSource":v,
+            "disposition":"OWNER_RATIFIED_LINE_REPLACEMENT" if line in {14,16} else "REBOUND_UNCHANGED_LINE",
+            "priorReviewDisposition":r["disposition"],"independentReview":"PENDING"})
+    require({b["line"] for b in evidence_bindings if b["historicalSource"]["text"]!=b["currentSource"]["text"]}=={14,16},"SCR06 changed evidence line scope")
+    current_spans=scr01_refs([{"path":SCR06_EVID,"excerpt":f["acceptedText"]} for f in record["acceptedFindings"]],files)
+    # Rebind prior structural review units by pointer and unchanged value. Only
+    # current qualification file hash changes; no previous projection counts twice.
+    curr={u["id"]:u for u in ledger["sourceUnits"]+ledger["structuredUnits"]}
+    prior_author={r["sourceUnitID"] for r in scr04["sourceDispositions"]}|{r["id"] for r in scr04["structuredDispositions"]}|{
+        r["sourceUnitID"] for r in scr05["sourceDispositions"] if not r["supportingContractOutsideEditionInventory"]}
+    prior_proj=[]
+    for r in scr05["projectionDispositions"]:
+        u=curr[r["id"]]
+        require((u["input"],u["jsonPointer"],u["valueSHA256"])==(r["input"],r["pointer"],r["valueSHA256"]),"SCR06 prior projection value drift")
+        prior_proj.append({"id":r["id"],"input":r["input"],"pointer":r["pointer"],"valueSHA256":r["valueSHA256"],
+            "historicalSourceSHA256":r["sourceSHA256"],"currentSourceSHA256":u["sourceSHA256"],"disposition":r["disposition"],
+            "independentReview":"PENDING","actualEvidence":"NOT_RUN"})
+    author=prior_author|{r["sourceUnitID"] for r in rows};projected={r["id"] for r in prior_proj+projection}
+    require(len(prior_author)==152 and len(author)==226 and len(prior_proj)==2981 and len(projected)==3426 and
+        not author&projected and author|projected<=set(curr),"SCR06 progress distinct review types")
+    packages=[]
+    for q in t5["workPackages"]:
+        count=sum(i in author for i in q["unitIDs"]);proj=sum(i in projected for i in q["unitIDs"]);rem=q["count"]-count-proj
+        packages.append({"id":q["id"],"kind":q["kind"],"source":q["source"],"scope":q["scope"],"unitCount":q["count"],
+            "authorDispositionCount":count,"ruleCheckedProjectionCount":proj,"remainingWithoutEitherReview":rem,
+            "status":"AUTHOR_DISPOSITION_COMPLETE_PENDING_INDEPENDENT" if count==q["count"] else
+            "PROJECTION_COMPLETE_SEMANTIC_ADEQUACY_OPEN" if not rem and proj else "PARTIAL_OR_PENDING","independentReview":"PENDING"})
+    require(sum(q["unitCount"] for q in packages)==len(curr) and sum(q["authorDispositionCount"] for q in packages)==226 and
+        sum(q["ruleCheckedProjectionCount"] for q in packages)==3426,"SCR06 package conservation")
+    summary={"status":"SCR06_BOUNDED_RESOURCE_RETENTION_REVIEW_OPEN","ownerRatifiedFindingsCumulative":10,
+        "ownerRatifiedFindingsThisWave":2,"profileTextUnitsReviewed":len(rows),"originalCandidateReviews":len(candidates),
+        "additionalReviewCandidates":len(residual),"caseAdequacyReviews":len(cases),"relationReviews":len(policy["relations"]),
+        "newOwnerReviewFindings":len(findings),"projectionLeafUnitsThisWave":len(projection),"projectionByInput":dict(Counter(r["input"] for r in projection)),
+        "modelWitnesses":len(model),"modelWitnessStatus":"DESIGN_ONLY","authorDispositionUnitsCumulative":len(author),
+        "ruleCheckedProjectionUnitsCumulative":len(projected),"inventoryUnitsWithEitherReview":len(author|projected),
+        "inventoryUnitsWithoutEitherReview":len(curr)-len(author|projected),"inventoryUnits":len(curr),
+        "authorDispositionCompleteWorkPackages":sum(q["status"]=="AUTHOR_DISPOSITION_COMPLETE_PENDING_INDEPENDENT" for q in packages),
+        "projectionCompleteWorkPackages":sum(q["status"]=="PROJECTION_COMPLETE_SEMANTIC_ADEQUACY_OPEN" for q in packages),
+        "workPackagesAwaitingIndependentReview":len(packages),"acceptedCanonicalSemanticCount":None,
+        "independentReviewsAccepted":0,"semanticClosure":False,"actualCaseNOT_RUN":236,"AC-F014":"OPEN","normativeFreeze":False,"certification":"NONE",
+        "negativeChecks":{"passed":len(tests),"names":tests}}
+    return {"summary":summary,"ownerRatification":record,"ratifiedCurrentSpans":current_spans,
+        "supplementalEvidenceBindings":evidence_bindings,"sourceDispositions":rows,"candidateReviews":candidates,
+        "residualCandidates":residual,"caseReviews":cases,"relations":policy["relations"],"findings":findings,
+        "projectionDispositions":projection,"resourceProjection":ps,"priorProjectionBindings":prior_proj,
+        "designModelWitnesses":model,"workPackageProgress":packages,"gate":policy["gate"]}
+
 def build(bundle):
     e, evidence_hash, files = bundle_read(bundle)
     edition, manifest = load(files[EDITION]), load(files[MANIFEST])
@@ -2034,12 +2478,38 @@ def build(bundle):
     summary["negativeChecks"]["names"]+=scr04["summary"]["negativeChecks"]["names"]
     summary["negativeChecks"]["passed"]=len(summary["negativeChecks"]["names"])
     ledger["scr04Summary"]=scr04["summary"]
-    scr05=scr05_consolidation(load(files[SCR05_POLICY]),files,ledger,scr04,t5)
+    scr05_policy=load(files[SCR05_POLICY])
+    scr05_ratification=load(files[SCR05_RATIFICATION])
+    scr05_files=reconstruct_scr05_view(files,scr05_ratification,scr05_policy)
+    # Reconstruct the exact SCR05 inventory (including the old status and gates)
+    # to retain its historical report, rather than relabel prior proposals.
+    old_gates_units,_=inventory([d for d in docs if d["path"]=="specification/REVIEW-GATES.md"],scr05_files)
+    old_gates_by_line={u["line"]:u for u in old_gates_units}
+    scr05_units=[old_gates_by_line[u["line"]] if u["path"]=="specification/REVIEW-GATES.md" else u for u in units
+        if u["path"]!="specification/REVIEW-GATES.md" or u["line"] in old_gates_by_line]
+    scr05_machine,_=machine_inventory(scr05_files)
+    scr05_ledger={**ledger,"sourceUnits":scr05_units,"structuredUnits":scr05_machine}
+    t5_scr05=t5_consolidation(load(files[T5_POLICY]),scr05_ledger,scr05_files)
+    scr05=scr05_consolidation(scr05_policy,scr05_files,scr05_ledger,scr04,t5_scr05)
     summary["scr05"]=scr05["summary"]
     summary["negativeChecks"]["names"]+=scr05["summary"]["negativeChecks"]["names"]
     summary["negativeChecks"]["passed"]=len(summary["negativeChecks"]["names"])
     ledger["scr05Summary"]=scr05["summary"]
+    scr06=scr06_consolidation(load(files[SCR06_POLICY]),files,ledger,scr05,scr04,t5,scr05_ratification,scr05_policy,scr05_files)
+    summary["scr06"]=scr06["summary"]
+    summary["negativeChecks"]["names"]+=scr06["summary"]["negativeChecks"]["names"]
+    summary["negativeChecks"]["passed"]=len(summary["negativeChecks"]["names"])
+    ledger["scr06Summary"]=scr06["summary"]
     outputs = {"ledger.json": canonical(ledger), "summary.json": canonical(summary),
+               "scr06-review.json":canonical(scr06),
+               "scr06-source-dispositions.tsv":tsv(["sourceUnitID","area","line","disposition","originalIDs","residualIDs","rationale","independentReview"],
+                   ([r["sourceUnitID"],r["area"],r["line"],r["disposition"]," ".join(r["originalIDs"])," ".join(r["residualIDs"]),r["rationale"],r["independentReview"]] for r in scr06["sourceDispositions"])),
+               "scr06-projection-dispositions.tsv":tsv(["id","input","pointer","valueSHA256","disposition","rule","independentReview"],
+                   ([r["id"],r["input"],r["pointer"],r["valueSHA256"],r["disposition"],r["rule"],r["independentReview"]] for r in scr06["projectionDispositions"])),
+               "scr06-work-package-progress.tsv":tsv(["id","source","scope","units","authorDisposition","projection","remaining","status","independentReview"],
+                   ([r["id"],r["source"],r["scope"],r["unitCount"],r["authorDispositionCount"],r["ruleCheckedProjectionCount"],r["remainingWithoutEitherReview"],r["status"],r["independentReview"]] for r in scr06["workPackageProgress"])),
+               "scr06-findings.tsv":tsv(["id","classification","finding","proposedText","decision"],
+                   ([r["id"],r["classification"],r["finding"],r["proposedText"],r["decision"]] for r in scr06["findings"])),
                "scr05-review.json":canonical(scr05),
                "scr05-source-dispositions.tsv":tsv(["sourceUnitID","area","line","disposition","originalIDs","residualIDs","rationale","independentReview"],
                    ([r["sourceUnitID"],r["area"],r["line"],r["disposition"]," ".join(r["originalIDs"])," ".join(r["residualIDs"]),r["rationale"],r["independentReview"]] for r in scr05["sourceDispositions"])),
@@ -2107,12 +2577,12 @@ def main():
         require(not any(args.out.iterdir()), "traceability output must be empty")
         for path, b in outputs.items():
             (args.out/path).write_bytes(b)
-    print("PASS Q2-SCR-05 " + ("readback" if args.verify else "build") + ": " +
+    print("PASS Q2-SCR-06 " + ("readback" if args.verify else "build") + ": " +
           str(summary["documents"]) + " documents; " + str(summary["sourceUnits"]) + " nonblank source units; " +
           str(summary["structuredLeafUnits"]) + " JSON leaf units; " + str(summary["atomicSeedCandidates"]) +
           " curated obligation candidates; " + str(summary["casesWithSeedLinks"]) +
           "/236 case IDs linked by seed; " + str(summary["t5"]["casesWithCandidateAssociations"]) + "/236 associated after audit; " + str(summary["negativeChecks"]["passed"]) +
-          " negative checks; "+str(summary["scr05"]["authorDispositionUnitsCumulative"])+" bounded author-disposed inventory units; "+str(summary["scr05"]["ruleCheckedProjectionUnits"])+" rule-checked projection leaves; "+str(summary["scr05"]["supportingEvidenceTextUnitsAuthorReviewed"])+" supplemental evidence lines; "+str(summary["scr05"]["newOwnerReviewFindings"])+" proposed clarifications; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
+          " negative checks; "+str(summary["scr06"]["authorDispositionUnitsCumulative"])+" bounded author-disposed inventory units; "+str(summary["scr06"]["ruleCheckedProjectionUnitsCumulative"])+" cumulative rule-checked leaves; "+str(summary["scr06"]["modelWitnesses"])+" design-only observations; "+str(summary["scr06"]["newOwnerReviewFindings"])+" proposed clarifications; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
 
 if __name__ == "__main__":
     main()
