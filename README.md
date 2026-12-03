@@ -7,7 +7,7 @@
 | Specification | CDA |
 | Draft | 0.1.0-draft.19 |
 | API namespace | `/v1` |
-| Status | Integrated F03B-4 working candidate; not frozen or qualified |
+| Status | Integrated F03B-4 working candidate; Q1 baseline owner-ratified, Q2 review; not frozen or product-qualified |
 | Reference provider | CircleCloudflare |
 | Security protocol | MLS, RFC 9420; architecture, RFC 9750 |
 | Optional module | CDA-PUSH, same API and version namespace |

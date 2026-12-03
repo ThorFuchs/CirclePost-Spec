@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "Stable requirement-family crosswalk; not individual normative obligation coverage or passed evidence. Full obligation-level mapping remains AC-F014. Integrated candidate: all previous stable families retained; formation and bootstrap families point to the successor profile sections. Publication anchor validation remains NOT_RUN.",
+  "scope": "Stable requirement-family crosswalk; not individual normative obligation coverage or passed evidence. Full obligation-level mapping remains AC-F014. All 14 stable families are retained; Q1 validated the successor publication anchors. Revalidate each successor.",
   "groups": [
     {
       "id": "REQ-DISCOVERY",

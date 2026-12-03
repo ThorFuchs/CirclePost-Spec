@@ -1,11 +1,11 @@
 # CDA-0001 Open Issues
 
-**Status:** Items are open unless explicitly marked resolved by a reviewed decision record.
+**Status:** Items are open unless explicitly marked resolved by a reviewed decision record. The Q1 owner decision accepts technical integration/design and publication custody at the exact Q1 tree, not resolution of any remaining OI/AC security or product issue. Current qualification state: [REVIEW-GATES](REVIEW-GATES.md). Dated historical descriptions below retain their original scope.
 
 | ID | Topic | Decision / remaining work | Blocking area |
 |---|---|---|---|
-| OI-02 | Formation and roster binding | CIR-F02C successor integrated review candidate: exact intended roster, asynchronous pairing, protected OOB, commitments and readiness; independent security, real QR/MLS and provider qualification OPEN | Provisioning and activation |
-| OI-03 | Welcome delivery | CDA-D03 candidate excludes provider-assisted bootstrap from V1; contract, negative route and schema witnesses await review/qualification | V1 scope review |
+| OI-02 | Formation and roster binding | F03B-4 draft.19 integrated, F03B-1/2/3 design owner-ratified; exact intended roster, asynchronous pairing, protected OOB, commitments and readiness; independent security, real QR/MLS and provider qualification OPEN | Provisioning and activation |
+| OI-03 | Welcome delivery | CDA-D03 candidate excludes provider-assisted bootstrap from V1; contract, negative route and schema design witnesses executed at Q1; independent actual qualification remains open | V1 scope review |
 | OI-04 | Leave/closure | CDA-CL-001 / CDA-D04 candidate defines terminal first Leave, read-only survivors, further self-departure, receipt recovery and transaction gates; review/qualification pending | Circle lifecycle |
 | OI-05 | Retention and deletion | Owner-approved 90-day transport window and local ownership; CDA-RT-001 / CDA-D05 candidate defines logical expiry, ID replay, prefix cleanup and closed metadata retirement; review/qualification pending | Log and privacy |
 | OI-06 | Resource limits | Candidate 2–8 Members, unchanged per-Member and retained payload limits; full resource-envelope and namespace qualification OPEN | Capabilities and abuse controls |

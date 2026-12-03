@@ -379,7 +379,7 @@ These candidate requirements need actual parser/serialization, provider and inde
 | CDA-M021 | Native exact wire compatibility | Real Swift/Kotlin bounded parser/serialization, exact UInt64 and UTC roundtrip, payload and malformed JSON negatives, incompatible discovery stops private traffic and preserves unresolved local intent |
 | CDA-M022 | Native scoped evidence | Actual native and MLS binary, epoch exporter/readiness, UI/QR/share/import and device/runtime scopes with verifiable independent security review and complete applicable cases; accurate disclosure of unsupported phone-loss recovery and blocked CFW13. No synthetic model, copied file, reopened history or local signing witness promoted to product/network conformance. |
 
-## CIR-F02C review status
+## CIR-F02C review status (historical)
 
 The 236 CDA case IDs and five retired IDs are conserved. Nineteen case expectations are explicitly revised for async formation, membership/resource limits and exact edition compatibility. Historical draft.18 design suites are retained in the manifest inventory for traceability, not a qualified successor harness. See [formation crosswalk](conformance/formation-crosswalk.md) and [qualification status](conformance/qualification-status.json). No actual case executed for this edition.
 
@@ -394,3 +394,5 @@ Twelve existing case expectations are refined for the state, progress, abort, of
 ## CIR-F03B-3 readiness/UX/recovery correction candidate
 
 Seven existing case expectations are refined for the limited epoch-bound exporter/signer assurance, actual 2/3/5/8-member native usability and explicit unsupported lost-device recovery; the union now contains 31 revised IDs compared with draft.18. Original 236 active IDs and five retired IDs remain stable. All actual cases remain NOT_RUN; F03B-3's 99 test-only observations include real Ed25519 primitives and a deliberately synthetic shared epoch HMAC, never a genuine MLS-Exporter or native UX witness. CFW13 is still blocked by CR-02. No new server operation, local F02A/B shape or recovery authorization.
+
+**Current design evidence (Q1 baseline):** the 30 preserved design suites and deterministic publication passed at the exact Q1 tree; see [owner decision](../specification/review/cir-f03b4-q1/OWNER-RATIFICATION.json). These are not any of the 236 actual case results, which remain NOT_RUN. The 31 revised case expectations and historical baseline are preserved; Q2 has not changed case IDs or expectations.

@@ -37,7 +37,7 @@
 |---|---|---|---|
 | CFW01 | 3–6 | S/M/N/D two participants | NOT_RUN |
 | CFW02 | 3–6 | P/M/N/D multi-day, no all-peer simultaneous presence | NOT_RUN |
-| CFW03 | 1, 3–6 | S/M/N/D five participants; current CDA limit blocks | NOT_RUN |
+| CFW03 | 1, 3–6 | S/M/N/D five participants within the admitted 2–8-member candidate range; actual multi-peer evidence required | NOT_RUN |
 | CFW04 | 4, 5.5 | S/D missing slot blocks | NOT_RUN |
 | CFW05 | 3.1, 3.5 | S/P frozen roster | NOT_RUN |
 | CFW06 | 3.3–3.5 | S/M/N unintended invitation presentation, not proof of natural-person identity | NOT_RUN |

@@ -1230,8 +1230,11 @@
   ],
   "designSuiteInventory": {
     "count": 30,
-    "status": "HISTORICAL_BASELINE_NOT_RUN_ON_SUCCESSOR",
-    "note": "Runner and validators are not switched; reconcile actual successor adapters, scripts, fixtures and evidence acceptance before admission."
+    "status": "Q1_BASELINE_QUALIFIED_DESIGN_ONLY",
+    "note": "Successor runner switched at F03B-4. All 30 design suites PASS on the owner-ratified Q1 tree only; rerun each successor. No product PASS.",
+    "evidenceCommit": "92d6b9ce9272d32b47acaba267c03af9f63638a9",
+    "evidenceTree": "c8810eb60f2ebf7b2cf2775e1702a53b98d0bf84",
+    "run": 47091446070
   },
   "f03b1": {
     "revisedCaseIDs": [
@@ -1247,7 +1250,8 @@
       "CDA-Q009"
     ],
     "status": "CORRECTION_CANDIDATE_REVIEW_READY_NO_PRODUCT_PASS",
-    "note": "77 local review/primitive/model witness observations are not actual CDA or CFW case evidence. Real native/MLS/HPKE/provider, independent review and successor harness remain open."
+    "note": "77 local review/primitive/model witness observations are not actual CDA or CFW case evidence. Real native/MLS/HPKE/provider, independent review and successor harness remain open.",
+    "historyScope": "Status at original correction candidate creation; later owner ratification preserved in the separate record."
   },
   "f03b2": {
     "revisedCaseIDs": [
@@ -1266,7 +1270,8 @@
     ],
     "status": "CORRECTION_CANDIDATE_REVIEW_READY_NO_PRODUCT_PASS",
     "modelObservations": 134,
-    "note": "Review model only; actual provider/native/MLS/HPKE/storage/CI remain NOT_RUN."
+    "note": "Review model only; actual provider/native/MLS/HPKE/storage/CI remain NOT_RUN.",
+    "historyScope": "Status at original correction candidate creation; later owner ratification preserved in the separate record."
   },
   "f03b3": {
     "status": "CORRECTION_CANDIDATE_REVIEW_READY_NO_PRODUCT_PASS",
@@ -1282,7 +1287,7 @@
     "unionRevisedCases": 31,
     "reviewWitness": "99 local cases: 84 readiness with real Ed25519 signatures and synthetic HMAC epoch, 8 journey arithmetic, 7 recovery statuses; NO actual MLS exporter/native/provider tests",
     "ownerRatificationPrior": "CIR-F03B-2 OWNER-RATIFICATION.json at ratified commit 1cd366489bbffaab5be5b3033941b514b9f27d6d",
-    "currentOwnerRatification": "NOT_RATIFIED_BY_F03B3_WAVE",
+    "currentOwnerRatification": "OWNER_RATIFIED_DESIGN_INDEPENDENT_QUALIFICATION_OPEN",
     "cfw13": "NOT_RUN_BLOCKED_BY_CR02",
     "securityReview": "OPEN",
     "nativeUX": "NOT_RUN",
@@ -1290,14 +1295,33 @@
       "status": "OWNER_RATIFIED_DESIGN_INDEPENDENT_QUALIFICATION_OPEN",
       "commit": "f5ca40e8a6d0847acdd8f37d71f9fa0b4847d902",
       "recordBlob": "94ba267ce3678db160083a6e3896f49722f17f52"
-    }
+    },
+    "candidateCreationRatificationStatus": "NOT_RATIFIED_BY_F03B3_WAVE",
+    "historyScope": "Original correction-candidate witness status; separate owner ratification below."
   },
   "f03b4": {
-    "status": "SOURCE_INTEGRATION_CANDIDATE_CI_EVIDENCE_PENDING",
+    "status": "Q1_TECHNICAL_INTEGRATION_AND_CUSTODY_OWNER_RATIFIED",
     "manifestHarnessVersion": "0.1.7",
     "suiteIDsConserved": 30,
     "actualCaseStatus": "NOT_RUN",
-    "newEvidence": "Do not infer design execution from source migration. Inspect exact-commit CI design and reproducible publication receipts; actual native/MLS/HPKE/provider, independent security and freeze remain open.",
-    "cfw13": "NOT_RUN_BLOCKED_BY_CR02"
+    "newEvidence": "Exact Q1 CI and downloaded artifacts are owner-ratified at the recorded tree. Subsequent Q2 candidate needs separate qualification; actual native/MLS/HPKE/provider, independent security and freeze remain open.",
+    "cfw13": "NOT_RUN_BLOCKED_BY_CR02",
+    "initialStatus": "SOURCE_INTEGRATION_CANDIDATE_CI_EVIDENCE_PENDING"
+  },
+  "q1": {
+    "status": "OWNER_RATIFIED_TECHNICAL_INTEGRATION_AND_EVIDENCE_CUSTODY",
+    "record": "specification/review/cir-f03b4-q1/OWNER-RATIFICATION.json",
+    "commit": "92d6b9ce9272d32b47acaba267c03af9f63638a9",
+    "tree": "c8810eb60f2ebf7b2cf2775e1702a53b98d0bf84",
+    "run": 47091446070,
+    "designPASS": 30,
+    "actualCaseStatus": "NOT_RUN",
+    "certification": "NONE"
+  },
+  "q2": {
+    "status": "EDITORIAL_REVIEW_CANDIDATE",
+    "review": "specification/review/cir-f03b4-q2/README.md",
+    "scope": "Source authority, status, cross-profile editorial corrections and structural traceability; full obligation-level mapping and independent review remain open.",
+    "normativeFreeze": false
   }
 }

@@ -4,7 +4,7 @@
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
   "edition": "0.1.0-draft.19",
   "date": "2026-12-03",
-  "status": "Integrated Working Source Candidate — CIR-F03B-4 (not frozen or qualified)",
+  "status": "Integrated Working Source Candidate — Q1 baseline accepted; Q2 editorial review (not frozen or product-qualified)",
   "apiNamespace": "/v1",
   "normativeFreeze": false,
   "certification": "NONE",
@@ -362,5 +362,5 @@
       }
     ]
   },
-  "publicationReview": "Authoritative root working sources in the guarded review branch; 21 documents, original draft.18 and materialized review history remain pinned; actual deterministic publication build pending exact-commit evidence. No certification, freeze or public release."
+  "publicationReview": "Authoritative root working sources in the guarded review branch; 21 documents, original draft.18 and materialized review history remain pinned. Q1 deterministic publication and complete archive custody owner-ratified on its exact baseline; every successor requires new execution and evidence. No certification, freeze or public release."
 }

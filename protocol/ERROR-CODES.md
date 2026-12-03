@@ -1,6 +1,6 @@
 # CDA Error Code Catalogue
 
-**Draft 0.1.0-draft.18 · Stable machine-readable Problem Details codes**
+**Draft 0.1.0-draft.19 · Stable machine-readable Problem Details codes**
 
 All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
 
@@ -12,12 +12,12 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 401 | cda.authentication_failed | Proof is malformed, partial, unknown-scope or does not verify with the exact Circle-local Ed25519 key; uniform body for all | Stop retry loop; investigate credential/state |
 | 401 | cda.signature_expired | HTTP signature is outside the accepted time window | Create a fresh signature; check clock and profile limits |
 | 401 | cda.nonce_replayed | The HTTP signature nonce was already accepted | Do not replay the same signed request; create a fresh nonce |
-| 401 | cda.authorization_key_unknown | Reserved legacy diagnostic; MUST NOT be emitted by AC-02 candidate | Handle as generic invalid proof if encountered in an older draft |
-| 403 | cda.authorization_key_inactive | The resolved authorization key is not active | Complete the approved rotation/recovery process |
+| 401 | cda.authorization_key_unknown | Reserved legacy diagnostic; MUST NOT be emitted by draft.19 | Handle as generic invalid proof if encountered in an older draft |
+| 403 | cda.authorization_key_inactive | The resolved authorization key is not active | Use only an eligible current-key rotation or fresh Circle under CDA-KL-001; CR-02 lost-key reattachment is excluded |
 | 403 | cda.member_not_authorized | Authenticated Member is not allowed to perform this operation | Do not retry without a valid authorization change |
 | 404 | cda.resource_not_found | Circle or resource is unknown, intentionally undiscoverable, the former Welcome or reserved receipt/cursor path is unassigned in V1, or closed-resource ordinary access has expired | Treat as unavailable; never fall back to provider-assisted bootstrap; a lost Leave response alone does not establish departure |
 | 409 | cda.circle_conflict | CircleID already exists with different provisioning content | Do not overwrite; create/reconcile another CircleID |
-| 409 | cda.roster_commitment_conflict | Member confirmed a different roster commitment | Stop activation and restart formation review |
+| 409 | cda.roster_commitment_conflict | Member confirmed a different roster commitment | Enter sticky safety halt; do not adopt replacement context; reconcile or explicitly restart with a fresh formation under CDA-FP-001 |
 | 409 | cda.message_id_conflict | Same retained sender-scoped MessageID was reused with different bytes or predecessor | Stop and reconcile; never retarget a prepared record |
 | 409 | cda.head_changed | Absent fresh MessageID names a predecessor below the current head; no append | Pull and durably verify exact successor-slot evidence before preparing another attempt; no blind retry with a changed predecessor |
 | 409 | cda.authorization_key_rotation_pending | This Circle membership already has a pending key rotation | Complete or allow the existing rotation to expire |
@@ -26,9 +26,9 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 422 | cda.push_configuration_unsupported | Requested platform or mode is not advertised for this Push deployment | Use an advertised platform/mode or Pull only |
 | 409 | cda.authorization_key_rotation_conflict | A keyID was reused with different public key material or conflicts with an existing key | Generate a new 128-bit keyID |
 | 410 | cda.authorization_key_rotation_expired | Pending replacement key expired before confirmation | Start a new rotation with a new keyID |
-| 409 | cda.formation_already_active | Formation abort is no longer permitted | Use ordinary leave if needed |
-| 410 | cda.formation_aborted | Matching formation terminated by abort | Discard attempt; new Circle only |
-| 410 | cda.formation_expired | Signed formation deadline reached | Discard attempt; new Circle only |
+| 409 | cda.formation_already_active | Formation abort is no longer permitted for the exact matched active commitment | ActiveReported only; retain local stop/custody; validate authorized ordinary access before an explicit Leave if requested (CDA-FP-001 §§5.5, 6.3) |
+| 410 | cda.formation_aborted | Matching formation terminated by abort | Reconcile the eligible exact terminal proof and apply CDA-FP-001 §5.5 custody/non-reuse rules; restart only as a fresh Circle |
+| 410 | cda.formation_expired | Signed formation deadline reached | Distinguish first-provision expiry (no remote-history proof) from an eligible matching terminal result; retain unresolved custody under CDA-FP-001 §§5.5, 6.2.1, 6.3; no reuse |
 | 410 | cda.message_id_expired | No retained matching Append exists and its MessageID first-admission window has ended | Stop automatic retries; reconcile retained Pull/local state; never silently replace the ID |
 | 410 | cda.cursor_expired | Requested log range is no longer retained | Treat history as incomplete; do not silently continue MLS state |
 | 410 | cda.circle_closed | Authenticated remaining reader requested an operation disallowed after ordinary closure, including Append/rotation retry | Stop write/rotation/Push retries; reconcile retained history via Pull or form a new Circle |

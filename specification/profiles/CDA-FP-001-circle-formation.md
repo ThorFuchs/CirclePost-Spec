@@ -1,7 +1,7 @@
 # CDA-FP-001 — Intentional Asynchronous Circle Formation and Roster Binding
 
 **Status:** Integrated normative review candidate, OI-02/OI-03/OI-11 and independent crypto review OPEN.  
-**Edition:** 0.1.0-draft.19; **formation profile:** cda-formation-async-v1. **Correction candidate:** CIR-F03B-2; F03B-1 owner-ratified, independent admission still OPEN.  
+**Edition:** 0.1.0-draft.19; **formation profile:** cda-formation-async-v1. **Integrated design:** CIR-F03B-1/2/3 owner-ratified; F03B-4 root integration and Q1 technical evidence accepted; independent admission still OPEN.  
 **Source lineage:** CIR-FORM-R1, CIR-F01A/B, CIR-F02A/B. This profile replaces the prior co-present all-peer ceremony within this review edition only. The original draft.18 and its evidence remain separately pinned. No freeze, runtime admission or conformance claim.
 
 ## 1. Scope, invariants and identity
