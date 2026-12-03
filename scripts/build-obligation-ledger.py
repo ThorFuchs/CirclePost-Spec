@@ -28,7 +28,7 @@ SEED_SHARDS = (
 )
 # T1 is a historical immutable input. The prefix is not a semantic deduplication rule.
 SHARD_WAVES = ("Q2-T1", "Q2-T2-AUTH", "Q2-T2-FORMATION", "Q2-T3-DELIVERY", "Q2-T3-CONTINUITY", "Q2-T4-RESOURCES-WIRE", "Q2-T4-PUSH", "Q2-T4-EVIDENCE", "Q2-T5-RESIDUAL")
-# Exact qualified T4-R1 baseline inputs; future revisions require explicit reviewed migration.
+# Exact qualified T5 baseline inputs; future revisions require explicit reviewed migration.
 PRIOR_SHARD_PINS = {
     SEED: "97b0dac1e383042c7915a6c7f33092aa0269ea94f4c4a54f138c7cfe475b5b44",
     "protocol/conformance/traceability/obligations-t2-auth.json": "1e9abb0df03b3c75c3f5faef168b5b90f30534d2681c1fbb4064c24afde93507",
@@ -38,6 +38,7 @@ PRIOR_SHARD_PINS = {
     "protocol/conformance/traceability/obligations-t4-resources-wire.json": "9453a57fdce69d129d6cbb85d6eeba7570304d2b2a35bfe37ea6487a3f0c3652",
     "protocol/conformance/traceability/obligations-t4-push.json": "04e0b4e9a803cb8e8dc2e5c309b7e41a4addcee56b60d0737d5225fc283e8e60",
     "protocol/conformance/traceability/obligations-t4-evidence.json": "f500b4c1238934e6b2dbd9fc62265b4336f509691bf336bf561012a4f5dc9221",
+    "protocol/conformance/traceability/obligations-t5-residual.json": "65871e5defd751bd90e62bd6457d1f6ad7bde4afc89bce25528c3746a2fb31c5",
 }
 EDITION = "specification/publication/edition.json"
 MANIFEST = "protocol/conformance/manifest.json"
@@ -540,6 +541,158 @@ def t5_consolidation(policy, ledger, files):
         "relations":policy["relations"],"caseAudit":case_rows,"knownGaps":policy["gaps"],"corrections":policy["corrections"],
         "sourceReviewRouting":source_rows,"structuredReviewRouting":structured_rows,"workPackages":queues}
 
+SCR01_POLICY = "protocol/conformance/traceability/scr01-dispositions.json"
+SCR01_BASE_COMMIT = "e51f78e43cf72ef207cdc236338216ddfec6edcc"
+SCR01_BASE_TREE = "b8f55308c1e482ec5f46b0c05efe538bb83f7194"
+SCR01_T5_PIN = "4b4178be51c25e6224f727832e91c3d3a92944be413adfdec852a3c84b5d2537"
+
+def scr01_refs(refs, files):
+    bound=[]
+    for ref in refs:
+        path,excerpt=ref["path"],ref["excerpt"]
+        require(path in files and isinstance(excerpt,str) and excerpt.strip(), "unbound SCR source reference")
+        b=files[path]; raw=excerpt.encode("utf-8")
+        require(b.count(raw)==1,"missing/ambiguous SCR excerpt: "+path)
+        start=b.index(raw); end=start+len(raw)
+        line=b[:start].count(b"\n")+1
+        require(b"\n" not in raw,"SCR excerpt crosses source line")
+        bound.append({**ref,"sourceSHA256":sha(b),"line":line,"byteStart":start,"byteEndExclusive":end})
+    return bound
+
+def validate_scr01(policy, t5_policy, t5, ledger, files):
+    require(sha(files[T5_POLICY])==SCR01_T5_PIN,"qualified T5 overlay drift")
+    require(policy["schemaVersion"]==1 and policy["review"]=="Q2-SCR-01" and
+            policy["status"]=="FOCUSED_AUTHOR_REVIEW_CANDIDATE","invalid SCR01 state")
+    require(policy["baseline"]=={"commit":SCR01_BASE_COMMIT,"tree":SCR01_BASE_TREE,
+        "t5PolicySHA256":SCR01_T5_PIN,"residualShardSHA256":PRIOR_SHARD_PINS[SEED_SHARDS[-1]],
+        "sourceCandidates":949,"casePairs":1768},"SCR01 predecessor identity")
+    require(policy["gate"]=={"semanticClosure":False,"independentReviewComplete":False,
+        "actualCaseStatus":"NOT_RUN","ACF014":"OPEN","normativeFreeze":False,"certification":"NONE"},"SCR01 gate promotion")
+    require(len(ledger["obligations"])==949 and t5["summary"]["uniqueObligationCasePairs"]==1768 and
+            t5["summary"]["casesWithCandidateAssociations"]==236,"SCR01 baseline inventory")
+    oids={o["id"] for o in ledger["obligations"]}
+    def exact_set(rows, key, expected, label):
+        ids=[r[key] for r in rows]
+        require(len(ids)==len(set(ids)) and set(ids)==set(expected),"SCR01 incomplete/duplicate "+label)
+    def rationale(row):
+        require(isinstance(row["rationale"],str) and row["rationale"].strip() and
+                row["independentReview"]=="PENDING","SCR01 missing rationale or review promotion")
+    groups={g["id"]:g for g in t5_policy["groups"]}
+    exact_set(policy["groupReviews"],"id",groups,"group review")
+    for g in policy["groupReviews"]:
+        rationale(g)
+        require(g["reviewedMemberIDs"]==groups[g["id"]]["members"] and
+                g["disposition"] in {"SUPPORTED_NUCLEUS","RESTRICT_NUCLEUS"},"SCR01 invalid group decision")
+    relations={r["id"]:r for r in t5_policy["relations"]}
+    exact_set(policy["relationReviews"],"id",relations,"relation review")
+    for r in policy["relationReviews"]:
+        rationale(r); original=relations[r["id"]]
+        require((r["reviewedFrom"],r["reviewedTo"])==(original["from"],original["to"]) and
+                r["disposition"] in {"KEEP","REFINE"},"SCR01 relation binding")
+        if r["disposition"]=="REFINE":
+            require(("proposedDirection" in r) != ("proposedKind" in r),"SCR01 refinement must be explicit")
+            if "proposedDirection" in r:
+                d=r["proposedDirection"]
+                require(set(d)=={"narrower","broader"} and {d["narrower"],d["broader"]}=={original["from"],original["to"]},"SCR01 direction not bound")
+            if "proposedKind" in r: require(r["proposedKind"]=="EXCLUSION_BRANCH","SCR01 unknown proposed relation kind")
+        else: require("proposedDirection" not in r and "proposedKind" not in r,"SCR01 silent refinement")
+    old_cases={c["caseID"]:c for c in t5_policy["priorUnlinkedCases"]}
+    exact_set(policy["caseReviews"],"caseID",old_cases,"case review")
+    reviewed_cases=[]
+    for c in policy["caseReviews"]:
+        rationale(c)
+        require(c["reviewedObligationIDs"]==old_cases[c["caseID"]]["obligationIDs"] and
+                c["actualEvidence"]=="NOT_RUN" and c["disposition"] in {"SUPPORTED_ASSOCIATION","ADDITIONAL_SOURCE_BINDING"},"SCR01 case binding/promotion")
+        additional=c.get("proposedAdditionalObligationIDs",[])
+        require(len(additional)==len(set(additional)) and set(additional)<=oids and
+                not (set(additional)&set(c["reviewedObligationIDs"])),"SCR01 invalid additional case link")
+        bound=scr01_refs(c.get("sourceRefs",[]),files)
+        if c["disposition"]=="ADDITIONAL_SOURCE_BINDING": require(additional or bound,"SCR01 case refinement missing source")
+        else: require(not additional,"SCR01 silent case refinement")
+        reviewed_cases.append({**c,"sourceRefs":bound})
+    static={}
+    for r in policy["staticCodeScope"]:
+        p=r["path"]; require(p in files and p not in static,"SCR01 missing/duplicate static review source")
+        b=files[p]
+        git_blob=hashlib.sha1(b"blob "+str(len(b)).encode("ascii")+b"\0"+b).hexdigest()
+        require(git_blob==r["gitBlob"],"SCR01 static code drift: "+p)
+        static[p]={**r,"sourceSHA256":sha(b),"inspectionOnly":True}
+    require(set(static)=={"scripts/run-conformance.mjs","protocol/formation/cir-f02b/CIR-F02B-schema-check.py",".github/workflows/validate.yml"},"SCR01 static source scope")
+    gaps={g["obligationID"] for g in t5_policy["gaps"]}
+    exact_set(policy["gapDispositions"],"obligationID",gaps,"gap review")
+    for g in policy["gapDispositions"]:
+        rationale(g)
+        require(g["actualEvidence"]=="NOT_RUN" and g["newCaseID"] is None and
+                g["disposition"] in {"SOURCE_INSPECTED_WITNESS_OPEN","DEPLOYMENT_WITNESS_OPEN"},"SCR01 gap promotion")
+        paths=g["inspectedCodePaths"]
+        require(len(paths)==len(set(paths)) and set(paths)<=set(static) and
+                bool(paths)==(g["disposition"]=="SOURCE_INSPECTED_WITNESS_OPEN"),"SCR01 gap static scope")
+    exact_set(policy["corrections"],"obligationID",[c["obligationID"] for c in t5_policy["corrections"]],"mapping correction")
+    for c in policy["corrections"]:
+        rationale(c); require(c["disposition"]=="SOURCE_INTERPRETATION_SUPPORTED","SCR01 correction disposition")
+    exact_set(policy["findings"],"id",{"SCR-F001","SCR-F002","SCR-F003"},"finding")
+    reviewed_findings=[]
+    for f in policy["findings"]:
+        require(f["classification"] in {"CROSS_PROFILE_WORDING_CONFLICT","EXCEPTION_SCOPE_AMBIGUITY","CROSS_SECTION_RESULT_ALPHABET_AMBIGUITY"} and
+                f["decision"]=="PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED","SCR01 finding status")
+        require(f["finding"].strip() and f["proposedText"].strip() and len(f["witnesses"])>=2 and all(w.strip() for w in f["witnesses"]),"SCR01 finding missing reasoning/witness")
+        require(f["obligationIDs"] and set(f["obligationIDs"])<=oids and len(set(f["obligationIDs"]))==len(f["obligationIDs"]),"SCR01 finding obligation binding")
+        refs=scr01_refs(f["sourceRefs"],files)
+        require(len(refs)>=2,"SCR01 missing cross-contract source")
+        reviewed_findings.append({**f,"sourceRefs":refs})
+    return reviewed_cases,reviewed_findings,list(static.values())
+
+def scr01_negative_checks(policy,t5_policy,t5,ledger,files):
+    tests=[]
+    def bad(name,mutate):
+        q=copy.deepcopy(policy); mutate(q)
+        try:
+            validate_scr01(q,t5_policy,t5,ledger,files)
+        except (ValueError, KeyError):
+            tests.append(name)
+        else:
+            raise ValueError("invalid SCR01 review accepted: "+name)
+    bad("scr-baseline-drift",lambda q:q["baseline"].update(tree="0"*40))
+    bad("scr-gate-promotion",lambda q:q["gate"].update(semanticClosure=True))
+    bad("scr-missing-group-review",lambda q:q["groupReviews"].pop())
+    bad("scr-group-membership-drift",lambda q:q["groupReviews"][0]["reviewedMemberIDs"].reverse())
+    bad("scr-independent-review-promotion",lambda q:q["groupReviews"][0].update(independentReview="APPROVED"))
+    bad("scr-missing-relation-review",lambda q:q["relationReviews"].pop())
+    bad("scr-relation-endpoint-drift",lambda q:q["relationReviews"][0].update(reviewedTo="CDA-OBL-FP-027"))
+    bad("scr-case-evidence-promotion",lambda q:q["caseReviews"][0].update(actualEvidence="PASS"))
+    bad("scr-invalid-additional-link",lambda q:q["caseReviews"][0].update(proposedAdditionalObligationIDs=["CDA-OBL-UNKNOWN-999"]))
+    bad("scr-unbound-gap-case",lambda q:q["gapDispositions"][0].update(newCaseID="CDA-Z999"))
+    bad("scr-static-source-drift",lambda q:q["staticCodeScope"][0].update(gitBlob="0"*40))
+    bad("scr-missing-correction",lambda q:q["corrections"].pop())
+    bad("scr-missing-finding",lambda q:q["findings"].pop())
+    bad("scr-finding-excerpt-drift",lambda q:q["findings"][0]["sourceRefs"][0].update(excerpt="__unbound__"))
+    bad("scr-finding-ratification-promotion",lambda q:q["findings"][0].update(decision="RATIFIED"))
+    altered=dict(files); altered[T5_POLICY]=files[T5_POLICY]+b" "
+    try: validate_scr01(policy,t5_policy,t5,ledger,altered)
+    except ValueError: tests.append("scr-t5-overlay-pin-drift")
+    else: raise ValueError("qualified T5 overlay drift accepted")
+    return tests
+
+def scr01_consolidation(policy,t5_policy,t5,ledger,files):
+    cases,findings,static=validate_scr01(policy,t5_policy,t5,ledger,files)
+    tests=scr01_negative_checks(policy,t5_policy,t5,ledger,files)
+    summary={"status":"FOCUSED_AUTHOR_REVIEW_CANDIDATE_OPEN","policySHA256":sha(files[SCR01_POLICY]),
+        "t5PolicySHA256":SCR01_T5_PIN,"reviewedGroupProposals":len(policy["groupReviews"]),
+        "groupDispositions":dict(Counter(g["disposition"] for g in policy["groupReviews"])),
+        "reviewedRelationProposals":len(policy["relationReviews"]),
+        "relationDispositions":dict(Counter(r["disposition"] for r in policy["relationReviews"])),
+        "reviewedPreviouslyUnlinkedCases":len(cases),"caseDispositions":dict(Counter(c["disposition"] for c in cases)),
+        "reviewedGapPlans":len(policy["gapDispositions"]),"reviewedMappingCorrections":len(policy["corrections"]),
+        "newClarificationFindings":len(findings),"ownerRatifiedFindings":0,
+        "sourceOrStructuredUnitsAccepted":0,"independentReviewsAccepted":0,
+        "remainingGlobalWorkPackages":t5["summary"]["openWorkPackages"],
+        "semanticClosure":False,"actualCaseNOT_RUN":236,"AC-F014":"OPEN","normativeFreeze":False,"certification":"NONE",
+        "negativeChecks":{"passed":len(tests),"names":tests}}
+    return {"summary":summary,"baseline":policy["baseline"],"groupReviews":policy["groupReviews"],
+        "relationReviews":policy["relationReviews"],"caseReviews":cases,"gapDispositions":policy["gapDispositions"],
+        "corrections":policy["corrections"],"findings":findings,"staticCodeScope":static,
+        "gate":policy["gate"]}
+
 def build(bundle):
     e, evidence_hash, files = bundle_read(bundle)
     edition, manifest = load(files[EDITION]), load(files[MANIFEST])
@@ -629,7 +782,15 @@ def build(bundle):
     summary["negativeChecks"]["names"] += t5["summary"]["negativeChecks"]["names"]
     summary["negativeChecks"]["passed"] = len(summary["negativeChecks"]["names"])
     ledger["t5Summary"] = t5["summary"]
+    scr = scr01_consolidation(load(files[SCR01_POLICY]),load(files[T5_POLICY]),t5,ledger,files)
+    summary["scr01"] = scr["summary"]
+    summary["negativeChecks"]["names"] += scr["summary"]["negativeChecks"]["names"]
+    summary["negativeChecks"]["passed"] = len(summary["negativeChecks"]["names"])
+    ledger["scr01Summary"] = scr["summary"]
     outputs = {"ledger.json": canonical(ledger), "summary.json": canonical(summary),
+               "scr01-review.json":canonical(scr),
+               "scr01-findings.tsv":tsv(["id","classification","finding","proposedText","decision"],
+                    ([f["id"],f["classification"],f["finding"],f["proposedText"],f["decision"]] for f in scr["findings"])),
                "t5-consolidation.json":canonical(t5),
                "t5-case-audit.tsv":tsv(["caseID","suite","disposition","obligationIDs","additionalAuditIDs","actualEvidence"],
                     ([c["caseID"],c["suite"],c["disposition"]," ".join(c["obligationIDs"])," ".join(c["additionalAuditObligationIDs"]),c["actualEvidence"]] for c in t5["caseAudit"])),
@@ -661,12 +822,12 @@ def main():
         require(not any(args.out.iterdir()), "traceability output must be empty")
         for path, b in outputs.items():
             (args.out/path).write_bytes(b)
-    print("PASS Q2-T5 " + ("readback" if args.verify else "build") + ": " +
+    print("PASS Q2-SCR-01 " + ("readback" if args.verify else "build") + ": " +
           str(summary["documents"]) + " documents; " + str(summary["sourceUnits"]) + " nonblank source units; " +
           str(summary["structuredLeafUnits"]) + " JSON leaf units; " + str(summary["atomicSeedCandidates"]) +
           " curated obligation candidates; " + str(summary["casesWithSeedLinks"]) +
           "/236 case IDs linked by seed; " + str(summary["t5"]["casesWithCandidateAssociations"]) + "/236 associated after audit; " + str(summary["negativeChecks"]["passed"]) +
-          " negative checks. AC-F014 OPEN; actual case PASS not inferred.")
+          " negative checks; "+str(summary["scr01"]["newClarificationFindings"])+" proposed clarifications; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
 
 if __name__ == "__main__":
     main()

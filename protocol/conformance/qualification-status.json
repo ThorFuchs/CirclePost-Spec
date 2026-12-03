@@ -1408,5 +1408,24 @@
     "ACF014": "OPEN",
     "normativeFreeze": false,
     "certification": "NONE"
+  },
+  "q2scr01": {
+    "status": "FOCUSED_AUTHOR_REVIEW_CANDIDATE",
+    "inputCommit": "e51f78e43cf72ef207cdc236338216ddfec6edcc",
+    "inputTree": "b8f55308c1e482ec5f46b0c05efe538bb83f7194",
+    "review": "protocol/conformance/traceability/SCR01-REVIEW.md",
+    "policy": "protocol/conformance/traceability/scr01-dispositions.json",
+    "groupReviews": 14,
+    "relationReviews": 40,
+    "previouslyUnlinkedCaseReviews": 21,
+    "gapReviews": 4,
+    "correctionReviews": 4,
+    "proposedClarifications": 3,
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
   }
 }

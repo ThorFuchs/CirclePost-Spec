@@ -1,0 +1,937 @@
+{
+  "schemaVersion": 1,
+  "review": "Q2-SCR-01",
+  "status": "FOCUSED_AUTHOR_REVIEW_CANDIDATE",
+  "baseline": {
+    "commit": "e51f78e43cf72ef207cdc236338216ddfec6edcc",
+    "tree": "b8f55308c1e482ec5f46b0c05efe538bb83f7194",
+    "t5PolicySHA256": "4b4178be51c25e6224f727832e91c3d3a92944be413adfdec852a3c84b5d2537",
+    "residualShardSHA256": "65871e5defd751bd90e62bd6457d1f6ad7bde4afc89bce25528c3746a2fb31c5",
+    "sourceCandidates": 949,
+    "casePairs": 1768
+  },
+  "groupReviews": [
+    {
+      "id": "EQ-001",
+      "disposition": "SUPPORTED_NUCLEUS",
+      "rationale": "Same scoped retained exact retry, conditioned on active state and eligible proof; 200 original receipt, no row/expiry refresh. Preserve proof spend and separate authority finalization.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-RT-007",
+        "CDA-OBL-CORE-020"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-002",
+      "disposition": "SUPPORTED_NUCLEUS",
+      "rationale": "Same retained-ID mismatch in bytes OR predecessor, scoped and active after applicable proof; 409 message_id_conflict. Do not apply to absent/expired IDs or after closure.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-RT-008",
+        "CDA-OBL-CORE-022"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-003",
+      "disposition": "SUPPORTED_NUCLEUS",
+      "rationale": "No current-head disclosure for the fresh absent-ID predecessor mismatch branch, not for all errors or authorized Head. Preserve distinct stale 409 vs ahead 400.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-RT-010",
+        "CDA-OBL-CORE-019"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-004",
+      "disposition": "SUPPORTED_NUCLEUS",
+      "rationale": "Eligible fresh proof consumes nonce and correct lane in one serialized admission. Replay before rate check, pre-admission denial consumes neither; first provision has extra reservation conditions.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-AP-039",
+        "CDA-OBL-RL-039"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-005",
+      "disposition": "SUPPORTED_NUCLEUS",
+      "rationale": "Already admitted proof spend survives later denial, conflict or rollback. BR adds independent cut/fence; no union with new-message daily accounting.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-AP-061",
+        "CDA-OBL-RL-041",
+        "CDA-OBL-BR-060"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-006",
+      "disposition": "SUPPORTED_NUCLEUS",
+      "rationale": "Last distinct valid confirmation and initial-key/Circle activation share atomic transition; KL alone does not establish distinct count, deadline or abort-race predicates.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-FP-110",
+        "CDA-OBL-KL-006"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-007",
+      "disposition": "RESTRICT_NUCLEUS",
+      "rationale": "First closure (CL source) and any departing Member (KL) share all-key revocation. Keep later Leave separately and the historical verification-only receipt exception.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-CL-025",
+        "CDA-OBL-KL-026"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-008",
+      "disposition": "SUPPORTED_NUCLEUS",
+      "rationale": "First closure cancels all Circle pending rotations and revokes their pending keys; never alters unrelated Circles or creates new operational authority.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-CL-026",
+        "CDA-OBL-KL-027"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-009",
+      "disposition": "SUPPORTED_NUCLEUS",
+      "rationale": "At maximum assignable sequence, no new Append; eligible retained exact retry still possible. Keep generic 503, active eligibility and reserved floor separate.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-CORE-060",
+        "CDA-OBL-RT-055"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-010",
+      "disposition": "SUPPORTED_NUCLEUS",
+      "rationale": "Unknown/unverifiable proof after metadata retirement is uniform 401 without closure/tombstone facts. Distinguish all fields missing, still-verifiable proof at cutoff and 404; not all 401s prove retirement.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-CL-049",
+        "CDA-OBL-RT-045"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-011",
+      "disposition": "SUPPORTED_NUCLEUS",
+      "rationale": "Generic alert tap opens normal UI; no deep link or Circle inference. Retain the more explicit PM-017 prohibition in the combined nucleus.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-PM-017",
+        "CDA-OBL-PM-077"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-012",
+      "disposition": "RESTRICT_NUCLEUS",
+      "rationale": "Shared prohibition on provider comparison/aggregation/deduplication of token identity across Circles. Do not identify aggregation with a particular equality-index implementation or prohibit native platform coalescing.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-PT-077",
+        "CDA-OBL-PM-013"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-013",
+      "disposition": "SUPPORTED_NUCLEUS",
+      "rationale": "No design/model/fixture/scaffold evidence promoted to actual case PASS. Runner report and independent package admission are separate enforcement points.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-CF-007",
+        "CDA-OBL-CF-052"
+      ],
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "EQ-014",
+      "disposition": "RESTRICT_NUCLEUS",
+      "rationale": "Both preserve provider opacity; GLOB-012 additionally forbids a type-detection claim for arbitrary malicious-member payload. Retain distinct client prohibition and actual provider inspection witness.",
+      "reviewedMemberIDs": [
+        "CDA-OBL-CORE-002",
+        "CDA-OBL-GLOB-012"
+      ],
+      "independentReview": "PENDING"
+    }
+  ],
+  "relationReviews": [
+    {
+      "id": "REL-001",
+      "disposition": "KEEP",
+      "rationale": "Original receipt despite later head movement is a distinct consequence of retained exact retry; active, exact scope and proof still required.",
+      "reviewedFrom": "CDA-OBL-RT-007",
+      "reviewedTo": "CDA-OBL-CORE-014",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-002",
+      "disposition": "KEEP",
+      "rationale": "Closed exact retry is a narrower forbidden branch of closure precedence; no success or receipt refresh.",
+      "reviewedFrom": "CDA-OBL-RT-012",
+      "reviewedTo": "CDA-OBL-CORE-021",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-003",
+      "disposition": "KEEP",
+      "rationale": "No skipping is a constraint of the longest contiguous prefix; both row and raw-byte caps remain.",
+      "reviewedFrom": "CDA-OBL-CORE-029",
+      "reviewedTo": "CDA-OBL-RL-027",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-004",
+      "disposition": "REFINE",
+      "rationale": "Shared limit validation/cap; RL adds absent default and exact clamp method. Treat CORE-028 as shared subset of RL-026, not reverse implication or full alias.",
+      "reviewedFrom": "CDA-OBL-RL-026",
+      "reviewedTo": "CDA-OBL-CORE-028",
+      "independentReview": "PENDING",
+      "proposedDirection": {
+        "narrower": "CDA-OBL-CORE-028",
+        "broader": "CDA-OBL-RL-026"
+      }
+    },
+    {
+      "id": "REL-005",
+      "disposition": "KEEP",
+      "rationale": "Empty historical floor=head+1 is a special retained-state invariant; exact head conserved.",
+      "reviewedFrom": "CDA-OBL-RT-028",
+      "reviewedTo": "CDA-OBL-CORE-042",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-006",
+      "disposition": "KEEP",
+      "rationale": "After verification metadata retirement, the generic unverifiable-proof branch applies; do not confuse known proof at cutoff with unknown proof.",
+      "reviewedFrom": "CDA-OBL-AP-055",
+      "reviewedTo": "CDA-OBL-CL-049",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-007",
+      "disposition": "KEEP",
+      "rationale": "Unauthenticated allocation denial and nondisclosure are separate effects; both required.",
+      "reviewedFrom": "CDA-OBL-AP-040",
+      "reviewedTo": "CDA-OBL-RL-040",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-008",
+      "disposition": "KEEP",
+      "rationale": "Replay response code and replay-before-quota ordering require separate observations.",
+      "reviewedFrom": "CDA-OBL-AP-042",
+      "reviewedTo": "CDA-OBL-RL-037",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-009",
+      "disposition": "KEEP",
+      "rationale": "Pruning only when trusted now>expires; through expires inclusive even though new proof with expires==now is invalid. No early eviction.",
+      "reviewedFrom": "CDA-OBL-AP-043",
+      "reviewedTo": "CDA-OBL-RL-043",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-010",
+      "disposition": "KEEP",
+      "rationale": "Closed current-reader allowlist and other-operation denial complement; proof class, cutoff and receipt exception remain distinct.",
+      "reviewedFrom": "CDA-OBL-AP-063",
+      "reviewedTo": "CDA-OBL-CL-014",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-011",
+      "disposition": "KEEP",
+      "rationale": "Terminal formation E+300 inclusive proof eligibility and separately retained nonce until its own expires inclusive; neither extends active lifetime.",
+      "reviewedFrom": "CDA-OBL-AP-064",
+      "reviewedTo": "CDA-OBL-RT-052",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-012",
+      "disposition": "KEEP",
+      "rationale": "At C=closedAt+R ordinary access ends; still-verifiable proof gets nondisclosing 404. After key retirement use invalid-proof 401.",
+      "reviewedFrom": "CDA-OBL-CL-042",
+      "reviewedTo": "CDA-OBL-RT-044",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-013",
+      "disposition": "KEEP",
+      "rationale": "Both block new provision on uncertain ledger; RL adds no guessed reconstruction or free slots; do not infer missing object means unused.",
+      "reviewedFrom": "CDA-OBL-RL-074",
+      "reviewedTo": "CDA-OBL-BR-010",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-014",
+      "disposition": "KEEP",
+      "rationale": "Daily limit and admission test count<120; count only committed new records; reset on exact UTC day only.",
+      "reviewedFrom": "CDA-OBL-RL-012",
+      "reviewedTo": "CDA-OBL-RL-049",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-015",
+      "disposition": "KEEP",
+      "rationale": "Row cap and atomic admission count+1<=10000; measure after eligible prefix expiry.",
+      "reviewedFrom": "CDA-OBL-RL-008",
+      "reviewedTo": "CDA-OBL-RL-050",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-016",
+      "disposition": "KEEP",
+      "rationale": "Page payload cap 524288 counts raw decoded bytes, not base64 text; longest contiguous prefix.",
+      "reviewedFrom": "CDA-OBL-RL-007",
+      "reviewedTo": "CDA-OBL-RL-028",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-017",
+      "disposition": "KEEP",
+      "rationale": "Target semantic identity and exact FCM message.fid representation are distinct; no legacy-token/topic fallback. Current vendor qualification still needed.",
+      "reviewedFrom": "CDA-OBL-PT-088",
+      "reviewedTo": "CDA-OBL-PM-059",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-018",
+      "disposition": "KEEP",
+      "rationale": "Old target/profile invalidation precedes enabling new profile; new audience and fresh registration required; no reinterpreted old token.",
+      "reviewedFrom": "CDA-OBL-PT-105",
+      "reviewedTo": "CDA-OBL-PT-019",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-019",
+      "disposition": "KEEP",
+      "rationale": "Destructive recovery clears optional subscriptions/queue; independent monotone root/native credential policy is extra.",
+      "reviewedFrom": "CDA-OBL-PT-057",
+      "reviewedTo": "CDA-OBL-BR-029",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-020",
+      "disposition": "KEEP",
+      "rationale": "Callback-specific no visible background notification is a narrower instance of no user-visible interaction; actual device test required.",
+      "reviewedFrom": "CDA-OBL-PM-037",
+      "reviewedTo": "CDA-OBL-PM-076",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-021",
+      "disposition": "KEEP",
+      "rationale": "Provider result interpretation and client receipt interpretation are separate actors; native acceptance does not prove endpoint integration.",
+      "reviewedFrom": "CDA-OBL-PT-081",
+      "reviewedTo": "CDA-OBL-DR-012",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-022",
+      "disposition": "KEEP",
+      "rationale": "Local atomic integration/cursor is shared; MLS includes outbox and explicit dispositions. Preserve durable engine commit cuts.",
+      "reviewedFrom": "CDA-OBL-RT-013",
+      "reviewedTo": "CDA-OBL-MLS-043",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-023",
+      "disposition": "KEEP",
+      "rationale": "Native scheduled Pull is narrower; cancellation before commit preserves previous state; no callback exception to serialized writer.",
+      "reviewedFrom": "CDA-OBL-MLS-043",
+      "reviewedTo": "CDA-OBL-PM-072",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-024",
+      "disposition": "KEEP",
+      "rationale": "No stage merge at creation or receipt and exact ordered next own echo positive transition are complementary.",
+      "reviewedFrom": "CDA-OBL-MLS-034",
+      "reviewedTo": "CDA-OBL-MLS-037",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-025",
+      "disposition": "KEEP",
+      "rationale": "G03 prerequisite for activation request does not establish full local active-use gate; AExp and verified current active observation needed.",
+      "reviewedFrom": "CDA-OBL-FP-086",
+      "reviewedTo": "CDA-OBL-FP-005",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-026",
+      "disposition": "REFINE",
+      "rationale": "Treat ActiveReported error as EXCLUSION_BRANCH (not subtype of successful active use); it cannot satisfy matching active observation or clear local stop.",
+      "reviewedFrom": "CDA-OBL-FP-112",
+      "reviewedTo": "CDA-OBL-FP-005",
+      "independentReview": "PENDING",
+      "proposedKind": "EXCLUSION_BRANCH"
+    },
+    {
+      "id": "REL-027",
+      "disposition": "KEEP",
+      "rationale": "OOB-only bootstrap complements explicit failure/diagnostic route exclusion; no provider MLS-type filtering.",
+      "reviewedFrom": "CDA-OBL-MLS-011",
+      "reviewedTo": "CDA-OBL-GLOB-011",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-028",
+      "disposition": "KEEP",
+      "rationale": "Push hint cannot change original expiry; specific instance of event-independent retention.",
+      "reviewedFrom": "CDA-OBL-RT-004",
+      "reviewedTo": "CDA-OBL-PM-008",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-029",
+      "disposition": "KEEP",
+      "rationale": "Qualified positive Push requires every advertised platform-mode pair on actual devices, stronger than generic capability assertion.",
+      "reviewedFrom": "CDA-OBL-PM-052",
+      "reviewedTo": "CDA-OBL-CORE-048",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-030",
+      "disposition": "KEEP",
+      "rationale": "Provider positive feature advertisement vs client strict validation are distinct enforcement actors.",
+      "reviewedFrom": "CDA-OBL-PT-001",
+      "reviewedTo": "CDA-OBL-CORE-079",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-031",
+      "disposition": "KEEP",
+      "rationale": "Runner result no automated certification and separate freeze/product governance; neither grants approval.",
+      "reviewedFrom": "CDA-OBL-CF-027",
+      "reviewedTo": "CDA-OBL-CF-055",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-032",
+      "disposition": "KEEP",
+      "rationale": "Current-generation exact compare-and-delete is necessary, APNs comparable-clock threshold is additional; FCM branch has its own typed predicates.",
+      "reviewedFrom": "CDA-OBL-PT-078",
+      "reviewedTo": "CDA-OBL-PT-098",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-033",
+      "disposition": "KEEP",
+      "rationale": "APNs and FCM invalidation classifications are alternative branches; do not transfer APNs timestamp or FCM typed detail across platforms.",
+      "reviewedFrom": "CDA-OBL-PT-097",
+      "reviewedTo": "CDA-OBL-PT-102",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-034",
+      "disposition": "KEEP",
+      "rationale": "RL-013 ambiguous paraphrase corrected by GLOB-015: total lifetime records includes initial; original historical ID conserved.",
+      "reviewedFrom": "CDA-OBL-RL-013",
+      "reviewedTo": "CDA-OBL-GLOB-015",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-035",
+      "disposition": "KEEP",
+      "rationale": "Budget includes initial and historical states; same total-count core, not permission to delete or reuse keys.",
+      "reviewedFrom": "CDA-OBL-KL-011",
+      "reviewedTo": "CDA-OBL-GLOB-015",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-036",
+      "disposition": "KEEP",
+      "rationale": "New over-cap denial preserves existing current key and eligible ordinary operations; exact retained pending retry classified before cap.",
+      "reviewedFrom": "CDA-OBL-KL-003",
+      "reviewedTo": "CDA-OBL-RL-066",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-037",
+      "disposition": "KEEP",
+      "rationale": "Lifetime membership-scoped keyID nonreuse applies to new replacement admission; distinct Circle-wide public-key uniqueness remains.",
+      "reviewedFrom": "CDA-OBL-AP-008",
+      "reviewedTo": "CDA-OBL-KL-010",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-038",
+      "disposition": "KEEP",
+      "rationale": "Synthetic provider write consumes permanent ID; best-effort cleanup cannot restore that reservation.",
+      "reviewedFrom": "CDA-OBL-CF-037",
+      "reviewedTo": "CDA-OBL-CF-038",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "REL-039",
+      "disposition": "REFINE",
+      "rationale": "FP-039 high-bit rejection is narrower than FP-040 full canonical input admission. Record explicit narrower=FP-039, broader=FP-040; direction is opposite to REL-002 pattern.",
+      "reviewedFrom": "CDA-OBL-FP-039",
+      "reviewedTo": "CDA-OBL-FP-040",
+      "independentReview": "PENDING",
+      "proposedDirection": {
+        "narrower": "CDA-OBL-FP-039",
+        "broader": "CDA-OBL-FP-040"
+      }
+    },
+    {
+      "id": "REL-040",
+      "disposition": "KEEP",
+      "rationale": "Raw MemberID binding complements raw group_id and credential binding; typed IDs are not interchangeable.",
+      "reviewedFrom": "CDA-OBL-FP-021",
+      "reviewedTo": "CDA-OBL-MLS-003",
+      "independentReview": "PENDING"
+    }
+  ],
+  "caseReviews": [
+    {
+      "caseID": "CDA-G003",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Pending roster, outer R and pending keys are covered by combined source candidates; still need actual provider reservation/proof/authority cut and exact JCS bytes.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-001",
+        "CDA-OBL-FP-085",
+        "CDA-OBL-KL-005"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-G004",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Exact authorized provision retry reuses original reservation and returns status; no time/count reset, still-current initial creator proof.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-FP-107",
+        "CDA-OBL-RL-075"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-G005",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Different authorized body conflicts only after stored-key verification; no override. Invalid/unknown proof receives generic denial.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-003",
+        "CDA-OBL-AP-054"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-G006",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Distinct matching confirmations and atomic last confirmation support pending/unanimous expectation; exercise n=2..8 and deadline/abort race.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-004",
+        "CDA-OBL-FP-109",
+        "CDA-OBL-FP-110"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-G007",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Either formationID or R mismatch is a conflict that never counts. Need both negatives with otherwise eligible proof.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-FP-108"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-G009",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "All three proof fields missing gives 401 required; partial malformed gives generic failed, both fixed challenge. No resource lookup disclosure.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-005"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-A015",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Submitted creator key permitted only never-reserved initial provision. Verify actual proof and namespace authority, no stored-state fallback.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-002",
+        "CDA-OBL-FP-106"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-G010",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Invalid proof, accepted nonce replay and verified time expiry have distinct outcomes; case is broad rejection, not exact coverage of each branch.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-AP-055",
+        "CDA-OBL-AP-042",
+        "CDA-OBL-AP-056"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-G011",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Exact scope key resolution plus generic unknown-proof denial; identifier not credential; no allocation.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-AP-004",
+        "CDA-OBL-AP-055",
+        "CDA-OBL-GLOB-006"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-G013",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "CircleID/MemberID possession is insufficient; require qualified proof without revealing known/unknown scope.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-006"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-G022",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Pending initial key may not Append; no sequence/budget/storage/Push effect. Historical terminal proof classes are not operational.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-007"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-R011",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Expiry and nonrollback rules support negative expectation; actual physical residual deletion and qualified isolated recovery evidence remain missing.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-BR-028",
+        "CDA-OBL-BR-035",
+        "CDA-OBL-RT-002",
+        "CDA-OBL-RT-020",
+        "CDA-OBL-BR-039"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-W007",
+      "disposition": "ADDITIONAL_SOURCE_BINDING",
+      "rationale": "GLOB-008/009 establish route denial; AP §13 explicitly binds before proof and lookup (including key lookup) after bounded ingress. Bind this source separately; no blanket promise overriding infrastructure limits.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-008",
+        "CDA-OBL-GLOB-009"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "Return identical generic 404 before body parsing, proof, lookup or allocation."
+        }
+      ]
+    },
+    {
+      "caseID": "CDA-W008",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "GLOB-009/010 cover side-effect and dedicated bootstrap persistence exclusion; AP §13 reinforces rejection before proof/lookup/allocation. Actual route/schema inspection.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-009",
+        "CDA-OBL-GLOB-010"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "Return identical generic 404 before body parsing, proof, lookup or allocation."
+        }
+      ]
+    },
+    {
+      "caseID": "CDA-W009",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Client prohibition includes KeyPackage, Welcome, initial Commit and failure/expiry fallback. MLS/QR correctness and fresh attempt still need actual evidence.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-011",
+        "CDA-OBL-FP-111"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-W010",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Provider remains opaque even malicious-member arbitrary bytes; no parse/decrypt or claim of type detection. Do not equate transport opacity with actual valid MLS.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-012",
+        "CDA-OBL-CORE-002"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-G035",
+      "disposition": "ADDITIONAL_SOURCE_BINDING",
+      "rationale": "Current audit freezes closure facts and revokes keys but must explicitly link the state transition itself (CL-024). First Leave commits closed with formationOutcome unchanged.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-CL-003",
+        "CDA-OBL-CL-025",
+        "CDA-OBL-CL-026",
+        "CDA-OBL-CL-027"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING",
+      "proposedAdditionalObligationIDs": [
+        "CDA-OBL-CL-024"
+      ]
+    },
+    {
+      "caseID": "CDA-G038",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Departed key cannot authorize new Fetch; previously authorized in-flight snapshot may arrive and exact LeaveReceipt exception is not operational access.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-KL-028",
+        "CDA-OBL-CL-022",
+        "CDA-OBL-CL-016"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-G039",
+      "disposition": "ADDITIONAL_SOURCE_BINDING",
+      "rationale": "GLOB-013 is retention/timeout scoped and DR-010 only attests departure. Bind explicit CDA-0001 §6.7 no local-copy deletion claim; do not infer erasure from key removal.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-013",
+        "CDA-OBL-DR-010",
+        "CDA-OBL-RT-014"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING",
+      "sourceRefs": [
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "A 200 LeaveReceipt acknowledges durable departure and closure, not human consent, peer notification or deletion of local copies."
+        }
+      ]
+    },
+    {
+      "caseID": "CDA-P007",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Coalescence permitted because independent Pull reconciles; no guarantee of delivery, schedule or eventual catch-up under denied OS/service.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-GLOB-014",
+        "CDA-OBL-PM-012",
+        "CDA-OBL-PM-015",
+        "CDA-OBL-PM-014"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-P011",
+      "disposition": "SUPPORTED_ASSOCIATION",
+      "rationale": "Current exact generation and APNs comparable time condition are conjunctive; FCM typed invalidation separate; ambiguous errors preserve row. Actual qualified device/network and CAS evidence remain.",
+      "reviewedObligationIDs": [
+        "CDA-OBL-PT-078",
+        "CDA-OBL-PT-079",
+        "CDA-OBL-PT-095",
+        "CDA-OBL-PT-097",
+        "CDA-OBL-PT-098",
+        "CDA-OBL-PT-102"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    }
+  ],
+  "gapDispositions": [
+    {
+      "obligationID": "CDA-OBL-FP-027",
+      "disposition": "SOURCE_INSPECTED_WITNESS_OPEN",
+      "rationale": "F02B schema checker constructs a registry from the adjacent F02A/F02B resources. This is source-level support only: verify wrong/missing resource, digest/substitution, no external retrieval and native resolver. No actual case or dynamic witness executed.",
+      "inspectedCodePaths": [
+        "protocol/formation/cir-f02b/CIR-F02B-schema-check.py"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "newCaseID": null,
+      "independentReview": "PENDING"
+    },
+    {
+      "obligationID": "CDA-OBL-CORE-044",
+      "disposition": "DEPLOYMENT_WITNESS_OPEN",
+      "rationale": "TLS >=1.2 mandatory, TLS 1.3 recommended; test actual admitted endpoint/client versions and certificate/hostname. No live endpoint contacted and no negotiation evidence claimed.",
+      "inspectedCodePaths": [],
+      "actualEvidence": "NOT_RUN",
+      "newCaseID": null,
+      "independentReview": "PENDING"
+    },
+    {
+      "obligationID": "CDA-OBL-CF-033",
+      "disposition": "SOURCE_INSPECTED_WITNESS_OPEN",
+      "rationale": "Runner args reject remote-target options in design mode; spawnSync uses command+argv with no shell option. Must separately prove manifest allowlist and no external provider calls, including child commands. Not general network hermeticity.",
+      "inspectedCodePaths": [
+        "scripts/run-conformance.mjs"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "newCaseID": null,
+      "independentReview": "PENDING"
+    },
+    {
+      "obligationID": "CDA-OBL-CF-041",
+      "disposition": "SOURCE_INSPECTED_WITNESS_OPEN",
+      "rationale": "Runner code has design/provider branches, no deployment branch, CI contents:read; source-level scope not proof of actual credential or execution authority isolation. Qualify effective runtime and permission boundary separately.",
+      "inspectedCodePaths": [
+        "scripts/run-conformance.mjs",
+        ".github/workflows/validate.yml"
+      ],
+      "actualEvidence": "NOT_RUN",
+      "newCaseID": null,
+      "independentReview": "PENDING"
+    }
+  ],
+  "corrections": [
+    {
+      "obligationID": "CDA-OBL-RL-013",
+      "disposition": "SOURCE_INTERPRETATION_SUPPORTED",
+      "rationale": "SOURCE_CORRECTION_SUPPORTED: GLOB-015 and KL §3.1 explicitly count initial and all lifetime states within 64; do not alter original shard or allocate new slots.",
+      "independentReview": "PENDING"
+    },
+    {
+      "obligationID": "CDA-OBL-CORE-044",
+      "disposition": "SOURCE_INTERPRETATION_SUPPORTED",
+      "rationale": "MODALITY_CONFIRMED: HTTPS and TLS 1.2 minimum are hard constraints; TLS 1.3 RECOMMENDED. Do not combine into one mandatory 1.3 result.",
+      "independentReview": "PENDING"
+    },
+    {
+      "obligationID": "CDA-OBL-PM-074",
+      "disposition": "SOURCE_INTERPRETATION_SUPPORTED",
+      "rationale": "MODALITY_CONFIRMED: proposed witness limits are not separately owner-ratified hard numeric requirements; qualified OS allowance and monotone scheduling remain.",
+      "independentReview": "PENDING"
+    },
+    {
+      "obligationID": "CDA-OBL-CF-033",
+      "disposition": "SOURCE_INTERPRETATION_SUPPORTED",
+      "rationale": "SCOPE_CONFIRMED: no remote provider target and fixed allowlisted commands without shell interpolation; this is not a hermetic CI network prohibition.",
+      "independentReview": "PENDING"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SCR-F001",
+      "classification": "CROSS_PROFILE_WORDING_CONFLICT",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-CL-001-circle-closure.md",
+          "excerpt": "no extra state mutations other than replay protection."
+        },
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "Rate accounting includes eligible historic receipt proofs and all admitted idempotent retries."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "atomically consume nonce and lane charge."
+        }
+      ],
+      "obligationIDs": [
+        "CDA-OBL-CL-038",
+        "CDA-OBL-CL-037",
+        "CDA-OBL-RL-044",
+        "CDA-OBL-AP-039",
+        "CDA-OBL-AP-061"
+      ],
+      "finding": "CL §5's replay-only wording can be read as omitting the mandatory control-lane admission for exact historical LeaveReceipt proof; AP/RL require both.",
+      "proposedText": "Return exactly the original receipt with no live state or fresh timestamp and no privilege restoration. Do not mutate departure, closure or receipt facts; the normal atomic nonce and applicable control-lane proof admission under CDA-AP-001 §§15–16 and CDA-RL-001 §3 remains mandatory, with required continuity/maintenance bookkeeping under CDA-BR-001.",
+      "witnesses": [
+        "Fresh eligible exact receipt retry consumes one control admission and nonce, returns original receipt; no data-lane spend or receipt/time/state change.",
+        "Duplicate nonce rejected before quota; full control lane with fresh nonce returns 429 without consuming nonce or either lane.",
+        "Expired/wrong-scope proof denied before admission; after admitted later failure proof spend remains."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "id": "SCR-F002",
+      "classification": "EXCEPTION_SCOPE_AMBIGUITY",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+          "excerpt": "the new key becomes expired and MUST NOT authorize any request;"
+        },
+        {
+          "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+          "excerpt": "While active, only an exact matching confirmation signed with the retained expired replacement key establishes the historical 410 cda.authorization_key_rotation_expired error"
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "Eligible error only: 410 authorization_key_rotation_expired; never activate"
+        }
+      ],
+      "obligationIDs": [
+        "CDA-OBL-KL-022",
+        "CDA-OBL-AP-062"
+      ],
+      "finding": "KL §3.3 absolute prohibition is adjacent to a narrowly scoped eligible historical error proof; avoid confusing proof eligibility with operational confirmation or restoration.",
+      "proposedText": "The new key becomes expired and MUST NOT authorize an operational request or a successful rotation confirmation. Only the exact retained historical error proof specified below is eligible, under CDA-AP-001 §§15–16; no activation or other operational authority follows.",
+      "witnesses": [
+        "Active Circle exact retained expired replacement key matching confirmation with fresh valid proof: eligible 410 error only, proper control admission.",
+        "Other operation or nonmatching key denied by existing matrix; closure overrides expired-rotation diagnostics; retired/unverifiable scope uses applicable nondisclosing denial."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "id": "SCR-F003",
+      "classification": "CROSS_SECTION_RESULT_ALPHABET_AMBIGUITY",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "Adapter returns only normalized accepted, transient or a typed invalidation candidate containing platform"
+        },
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "Normalized result is accepted, transient, skipped (before native send), or {kind:\"invalid\",platform:\"fcm\"}"
+        }
+      ],
+      "obligationIDs": [
+        "CDA-OBL-PT-073",
+        "CDA-OBL-PT-078",
+        "CDA-OBL-PT-095"
+      ],
+      "finding": "PT §4 omits the pre-send skipped outcome explicitly admitted by §6; inconsistent result alphabet can cause unsafe fallback or misclassification.",
+      "proposedText": "The adapter returns only the normalized accepted, transient, skipped (before native send), or typed invalidation result specified in §6; no raw vendor result. Skipped and transient do not authorize deletion or automatic native retry.",
+      "witnesses": [
+        "Missing secret/stale config before send yields skipped or applicable safe transient under exact normalized §6 contract, no send, no deletion.",
+        "Transport ambiguity after possible send is transient, not skipped evidence of non-send or permission to replay. Only qualified typed invalidation can reach current-generation/time CAS."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED"
+    }
+  ],
+  "staticCodeScope": [
+    {
+      "path": "scripts/run-conformance.mjs",
+      "gitBlob": "464e28525422f9382b02f80df7d234f63387183e"
+    },
+    {
+      "path": "protocol/formation/cir-f02b/CIR-F02B-schema-check.py",
+      "gitBlob": "c08531e19fe875fb5fb5427a1f0fd42e059a1fbd"
+    },
+    {
+      "path": ".github/workflows/validate.yml",
+      "gitBlob": "c16730f6f65cd445a54645403bd51c13b081aeba"
+    }
+  ],
+  "gate": {
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
+  }
+}

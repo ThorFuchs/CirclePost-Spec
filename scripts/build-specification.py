@@ -82,6 +82,8 @@ def tracked_sources():
                        "scripts/build-specification.py",
                        "scripts/validate-specification-publication.py",
                        "scripts/build-obligation-ledger.py",
+                       "scripts/run-conformance.mjs",
+                       "protocol/formation/cir-f02b/CIR-F02B-schema-check.py",
                        ".github/workflows/validate.yml", "package.json"):
             selected.append(path)
     return sorted(set(selected))

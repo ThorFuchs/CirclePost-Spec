@@ -84,3 +84,7 @@ The owner authorized T4. [T4 review](../protocol/conformance/traceability/T4-REV
 ## Q2-T5 global traceability consolidation candidate
 
 The owner authorized T5. [T5 review](../protocol/conformance/traceability/T5-REVIEW.md) records the source-bound residual shard, immutable predecessor inventory, proposed shared-nucleus identities, distinct relations, exact predecessor-unlinked case audit, gap witness plans and total review routing. Technical consolidation is not semantic disposition acceptance or independent review; AC-F014 remains OPEN, actual cases NOT_RUN, CR-02/CFW13 blocked, no freeze. Full canonical equivalence, source/structured semantic review, coverage adequacy, independent review and publication rights still require explicit acceptance.
+
+## Q2-SCR-01 focused semantic closure review candidate
+
+The owner authorized the Q2 Semantic Closure Review. [SCR-01 review](../protocol/conformance/traceability/SCR01-REVIEW.md) and additive dispositions examine the T5 proposed identity groups, relations, previously unlinked case associations, gap plans and mapping corrections. Three proposed wording clarifications require owner disposition; the underlying normative sources and prior mapping records remain unchanged. No independent acceptance, global semantic closure or Q2 ratification inferred. Remaining source/structured obligations, case adequacy and publication rights must be reviewed before AC-F014 closure; actual cases NOT_RUN, CR-02/CFW13 blocked, no freeze.

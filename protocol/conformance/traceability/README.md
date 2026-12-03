@@ -52,3 +52,7 @@ The original T1 seed remains immutable. [T2 review](T2-REVIEW.md) documents the 
 ## 8. Q2-T5 consolidation candidate
 
 [T5 review](T5-REVIEW.md) documents the additive residual shard, immutable eight-shard pins, proposed identity groups and non-equivalence relations, exact predecessor-unlinked case audit and explicit gap witness plans. The combined build emits a total physical-source and structured-input review worklist and an additive bidirectional case-association view. Proposed representatives are not approved aliases, and all 949 source-specific candidates remain distinct historical records. Every source/JSON unit is routed for review, not marked semantically complete. Every existing case is associated after audit, not demonstrated adequately covered. AC-F014, independent review, actual product evidence and Q2 semantic closure remain OPEN. No freeze.
+
+## 9. Q2-SCR-01 focused semantic review
+
+[SCR-01 review](SCR01-REVIEW.md) and its [dispositions](scr01-dispositions.json) record the author-side semantic examination of the 14 T5 group proposals, 40 relation proposals, 21 previously unlinked case audits, four gap plans and four mapping corrections. Three clarification findings await owner disposition. All nine prior shards and the T5 policy are pinned; no canonical aliases, source-unit closure or effective case-link amendments are inferred from the overlay. Static harness inspection is not execution or actual conformance. All remaining semantic review work packages and AC-F014 stay open. No independent review, freeze or product PASS.
