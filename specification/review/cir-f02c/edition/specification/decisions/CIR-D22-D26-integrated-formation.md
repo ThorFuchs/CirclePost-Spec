@@ -12,3 +12,7 @@
 | CIR-D26 | Two repositories: Circle-Delivery-API authoritative spec and reference provider; Circle-SDK implementation | No independent normative fork or runtime bootstrap before admission |
 
 Concrete HPKE, QR, formation signing/recipient credentials, MLS-Exporter, exact wire labels, resource and freshness bounds are proposed technical details, not independently qualified owner decisions. All former CDA security guarantees remain subject to their own evidence. See [CDA-FP-001](../profiles/CDA-FP-001-circle-formation.md) and [review gates](../REVIEW-GATES.md).
+
+## CIR-F03B-3 product/security design candidates (NOT owner-ratified by this record)
+
+The owner-ratified D22–D26 directions and F03B-1/F03B-2 decisions are unchanged. For F03A-08, the proposed signed MLS-Exporter readiness assurance must be scoped to honest-client group epoch/context agreement, not individual exclusive proof or global consensus. For F03A-10, the native UX must show intended/paired/G01/G02/G03/provider-active states truthfully and avoid requiring 112 manual sharing actions at eight Members; no batch wire grammar is admitted. For F03A-12, stable human membership and replaceable-device *direction* do not authorize lost-phone reattachment: current Circle recovery remains CR-02 gated and CFW13 NOT_RUN. These proposal-level scope choices require explicit owner/independent reviewer disposition before first product release, not a presumed ratification or provider feature. The integrated CDA-FP-001 remains the normative semantic source for this review edition.

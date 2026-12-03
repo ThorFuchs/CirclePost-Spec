@@ -69,3 +69,7 @@
 | CFW32 | 3–6 | M/N/D Apple–Android end-to-end | NOT_RUN |
 
 The original external witness IDs are additional client/formation planning identities; they do not replace or inflate the 236 existing CDA cases or revive the five retired IDs. CFW13 remains gated by CR-02.
+
+## CIR-F03B-3 review-only scope annotation
+
+F03A-08: CFW09/10/23/25/26/30/31 and CDA-F105/M013/M022 require actual group-state/signer/epoch/fork evidence, not the synthetic exporter model. F03A-10: CFW02/03/14/16/32 require actual native human interaction and OOB carrier measurements, not merely counts. F03A-12: CFW13 remains NOT_RUN and BLOCKED_BY_CR02 for active device replacement; a fresh Circle, same-device process restart or local content backup does not count as recovery. All FORM-01–28 and CFW01–32 IDs and the 236 CDA cases/five retired IDs are conserved. No synthetic review observation is promoted to product PASS.

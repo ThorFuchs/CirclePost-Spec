@@ -1,0 +1,659 @@
+{
+  "status": "REVIEW_WITNESS_NOT_MLS_OR_NATIVE_CONFORMANCE",
+  "nCases": 99,
+  "counts": {
+    "readiness": 84,
+    "journey": 8,
+    "recovery": 7
+  },
+  "journey": [
+    {
+      "members": 2,
+      "directPairings": 1,
+      "qrScans": 2,
+      "pairTransfers": 5,
+      "finalizationTransfers": 3,
+      "readinessDeliveries": 2,
+      "totalProtectedTransfers": 10
+    },
+    {
+      "members": 3,
+      "directPairings": 2,
+      "qrScans": 4,
+      "pairTransfers": 10,
+      "finalizationTransfers": 6,
+      "readinessDeliveries": 6,
+      "totalProtectedTransfers": 22
+    },
+    {
+      "members": 5,
+      "directPairings": 4,
+      "qrScans": 8,
+      "pairTransfers": 20,
+      "finalizationTransfers": 12,
+      "readinessDeliveries": 20,
+      "totalProtectedTransfers": 52
+    },
+    {
+      "members": 8,
+      "directPairings": 7,
+      "qrScans": 14,
+      "pairTransfers": 35,
+      "finalizationTransfers": 21,
+      "readinessDeliveries": 56,
+      "totalProtectedTransfers": 112
+    }
+  ],
+  "recovery": {
+    "sameDeviceProcessRestart": "QUALIFIED_PERSISTENCE_REQUIRED",
+    "deviceReplacement": "BLOCKED_CR02",
+    "phoneLoss": "NEW_CIRCLE_ONLY_NOT_OLD_MEMBERSHIP",
+    "cloudHistory": "USER_HISTORY_ONLY_NO_MLS_KEYS",
+    "extraDevice": "NOT_ADMITTED",
+    "httpKeyRotation": "REQUIRES_CURRENT_KEY",
+    "freshCircle": "NO_AUTOMATIC_HISTORY_TRANSFER"
+  },
+  "syntheticCrypto": "Actual Ed25519 signing and checking; synthetic shared exporter is HMAC NOT MLS; purpose is to demonstrate group-wide derivability and independent signature assurance limits.",
+  "cases": [
+    {
+      "group": "readiness-2",
+      "id": "valid-complete",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-2",
+      "id": "active-only-after-provider-and-confirmation",
+      "expected": "LOCAL_ACTIVE",
+      "observed": "LOCAL_ACTIVE"
+    },
+    {
+      "group": "readiness-2",
+      "id": "not-active-without-own-confirmation",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-2",
+      "id": "not-active-on-pending-provider",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-2",
+      "id": "missing-signer",
+      "expected": "INCOMPLETE",
+      "observed": "INCOMPLETE"
+    },
+    {
+      "group": "readiness-2",
+      "id": "duplicate-signer",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-2",
+      "id": "unbound-signer",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-2",
+      "id": "wrong-roster-commitment",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-2",
+      "id": "wrong-intended-manifest",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-2",
+      "id": "wrong-context",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-2",
+      "id": "wrong-slot",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-2",
+      "id": "wrong-epoch-witness",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-2",
+      "id": "forged-signature",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-2",
+      "id": "expired-statement",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-2",
+      "id": "before-epoch-state",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-2",
+      "id": "missing-bound-roster",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-2",
+      "id": "local-stop-even-provider-active",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-2",
+      "id": "wrong-epoch",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-2",
+      "id": "relay-preserves-original-signature",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-2",
+      "id": "shared-group-derivability",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "group": "readiness-2",
+      "id": "shared-exporter-not-individual-signature",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "group": "readiness-3",
+      "id": "valid-complete",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-3",
+      "id": "active-only-after-provider-and-confirmation",
+      "expected": "LOCAL_ACTIVE",
+      "observed": "LOCAL_ACTIVE"
+    },
+    {
+      "group": "readiness-3",
+      "id": "not-active-without-own-confirmation",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-3",
+      "id": "not-active-on-pending-provider",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-3",
+      "id": "missing-signer",
+      "expected": "INCOMPLETE",
+      "observed": "INCOMPLETE"
+    },
+    {
+      "group": "readiness-3",
+      "id": "duplicate-signer",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-3",
+      "id": "unbound-signer",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-3",
+      "id": "wrong-roster-commitment",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-3",
+      "id": "wrong-intended-manifest",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-3",
+      "id": "wrong-context",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-3",
+      "id": "wrong-slot",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-3",
+      "id": "wrong-epoch-witness",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-3",
+      "id": "forged-signature",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-3",
+      "id": "expired-statement",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-3",
+      "id": "before-epoch-state",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-3",
+      "id": "missing-bound-roster",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-3",
+      "id": "local-stop-even-provider-active",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-3",
+      "id": "wrong-epoch",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-3",
+      "id": "relay-preserves-original-signature",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-3",
+      "id": "shared-group-derivability",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "group": "readiness-3",
+      "id": "shared-exporter-not-individual-signature",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "group": "readiness-5",
+      "id": "valid-complete",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-5",
+      "id": "active-only-after-provider-and-confirmation",
+      "expected": "LOCAL_ACTIVE",
+      "observed": "LOCAL_ACTIVE"
+    },
+    {
+      "group": "readiness-5",
+      "id": "not-active-without-own-confirmation",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-5",
+      "id": "not-active-on-pending-provider",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-5",
+      "id": "missing-signer",
+      "expected": "INCOMPLETE",
+      "observed": "INCOMPLETE"
+    },
+    {
+      "group": "readiness-5",
+      "id": "duplicate-signer",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-5",
+      "id": "unbound-signer",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-5",
+      "id": "wrong-roster-commitment",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-5",
+      "id": "wrong-intended-manifest",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-5",
+      "id": "wrong-context",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-5",
+      "id": "wrong-slot",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-5",
+      "id": "wrong-epoch-witness",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-5",
+      "id": "forged-signature",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-5",
+      "id": "expired-statement",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-5",
+      "id": "before-epoch-state",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-5",
+      "id": "missing-bound-roster",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-5",
+      "id": "local-stop-even-provider-active",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-5",
+      "id": "wrong-epoch",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-5",
+      "id": "relay-preserves-original-signature",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-5",
+      "id": "shared-group-derivability",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "group": "readiness-5",
+      "id": "shared-exporter-not-individual-signature",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "group": "readiness-8",
+      "id": "valid-complete",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-8",
+      "id": "active-only-after-provider-and-confirmation",
+      "expected": "LOCAL_ACTIVE",
+      "observed": "LOCAL_ACTIVE"
+    },
+    {
+      "group": "readiness-8",
+      "id": "not-active-without-own-confirmation",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-8",
+      "id": "not-active-on-pending-provider",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-8",
+      "id": "missing-signer",
+      "expected": "INCOMPLETE",
+      "observed": "INCOMPLETE"
+    },
+    {
+      "group": "readiness-8",
+      "id": "duplicate-signer",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-8",
+      "id": "unbound-signer",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-8",
+      "id": "wrong-roster-commitment",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-8",
+      "id": "wrong-intended-manifest",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-8",
+      "id": "wrong-context",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-8",
+      "id": "wrong-slot",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-8",
+      "id": "wrong-epoch-witness",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-8",
+      "id": "forged-signature",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-8",
+      "id": "expired-statement",
+      "expected": "REJECT",
+      "observed": "REJECT"
+    },
+    {
+      "group": "readiness-8",
+      "id": "before-epoch-state",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-8",
+      "id": "missing-bound-roster",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-8",
+      "id": "local-stop-even-provider-active",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-8",
+      "id": "wrong-epoch",
+      "expected": "BLOCK",
+      "observed": "BLOCK"
+    },
+    {
+      "group": "readiness-8",
+      "id": "relay-preserves-original-signature",
+      "expected": "G03_READY",
+      "observed": "G03_READY"
+    },
+    {
+      "group": "readiness-8",
+      "id": "shared-group-derivability",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "group": "readiness-8",
+      "id": "shared-exporter-not-individual-signature",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "group": "journey",
+      "id": "counts-2",
+      "expected": 10,
+      "observed": 10
+    },
+    {
+      "group": "journey",
+      "id": "only-initiator-pairing-2",
+      "expected": 1,
+      "observed": 1
+    },
+    {
+      "group": "journey",
+      "id": "counts-3",
+      "expected": 22,
+      "observed": 22
+    },
+    {
+      "group": "journey",
+      "id": "only-initiator-pairing-3",
+      "expected": 2,
+      "observed": 2
+    },
+    {
+      "group": "journey",
+      "id": "counts-5",
+      "expected": 52,
+      "observed": 52
+    },
+    {
+      "group": "journey",
+      "id": "only-initiator-pairing-5",
+      "expected": 4,
+      "observed": 4
+    },
+    {
+      "group": "journey",
+      "id": "counts-8",
+      "expected": 112,
+      "observed": 112
+    },
+    {
+      "group": "journey",
+      "id": "only-initiator-pairing-8",
+      "expected": 7,
+      "observed": 7
+    },
+    {
+      "group": "recovery",
+      "id": "sameDeviceProcessRestart",
+      "expected": "QUALIFIED_PERSISTENCE_REQUIRED",
+      "observed": "QUALIFIED_PERSISTENCE_REQUIRED"
+    },
+    {
+      "group": "recovery",
+      "id": "deviceReplacement",
+      "expected": "BLOCKED_CR02",
+      "observed": "BLOCKED_CR02"
+    },
+    {
+      "group": "recovery",
+      "id": "phoneLoss",
+      "expected": "NEW_CIRCLE_ONLY_NOT_OLD_MEMBERSHIP",
+      "observed": "NEW_CIRCLE_ONLY_NOT_OLD_MEMBERSHIP"
+    },
+    {
+      "group": "recovery",
+      "id": "cloudHistory",
+      "expected": "USER_HISTORY_ONLY_NO_MLS_KEYS",
+      "observed": "USER_HISTORY_ONLY_NO_MLS_KEYS"
+    },
+    {
+      "group": "recovery",
+      "id": "extraDevice",
+      "expected": "NOT_ADMITTED",
+      "observed": "NOT_ADMITTED"
+    },
+    {
+      "group": "recovery",
+      "id": "httpKeyRotation",
+      "expected": "REQUIRES_CURRENT_KEY",
+      "observed": "REQUIRES_CURRENT_KEY"
+    },
+    {
+      "group": "recovery",
+      "id": "freshCircle",
+      "expected": "NO_AUTOMATIC_HISTORY_TRANSFER",
+      "observed": "NO_AUTOMATIC_HISTORY_TRANSFER"
+    }
+  ],
+  "limits": [
+    "No RFC 9420 engine, real exporter_secret or actual MLS state checked",
+    "No native share/import, QR scanning, offline or UI event instrumentation",
+    "No durable rollback or provider test",
+    "No independent crypto signoff or product conformance PASS"
+  ]
+}

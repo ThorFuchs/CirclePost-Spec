@@ -154,7 +154,8 @@
     "actualMLS": "NOT_RUN",
     "actualNativeAndProvider": "NOT_RUN",
     "independentCrypto": "OPEN",
-    "stateModel": "134 expected local design observations (108 base + 26 edge); authenticated inputs, clocks, persistence and provider transactions abstract; product NOT_RUN"
+    "stateModel": "134 expected local design observations (108 base + 26 edge); authenticated inputs, clocks, persistence and provider transactions abstract; product NOT_RUN",
+    "f03b3": "99 model/real Ed25519 signature observations only; synthetic shared exporter NOT MLS; actual native/engine/provider/independent review NOT_RUN"
   },
   "state": {
     "status": "CIR-F03B-2_CORRECTION_CANDIDATE",
@@ -214,6 +215,90 @@
       "untrustedOrOutOfOrderNoAllocation": true,
       "conflictingAuthenticatedBytes": "sticky halt",
       "postStopOnlyPreviouslyPreparedAuthorizedAdvisory": true
+    }
+  },
+  "assurance": {
+    "status": "CIR-F03B-3_REVIEW_CANDIDATE",
+    "authority": "CDA-FP-001 §5.4.1 and §5.6, CDA-MLS-001 §2, independent review required",
+    "goal": "conditional honest-client local authenticated epoch/context agreement, NOT individual MLS secret possession or global consensus",
+    "exporter": {
+      "standard": "RFC9420-8.5",
+      "label": "CIR/async/1/readiness",
+      "context": "JCS_UTF8(F02A exporterContext exactly profile/circleID/formationID/rosterCommitment/claimed MemberID)",
+      "length": 32,
+      "fromActualVerifiedEpoch": 1,
+      "groupWideDerivation": true,
+      "exclusivePerMemberProof": false,
+      "forbiddenUse": [
+        "CDA transport",
+        "ordinary MLS log",
+        "diagnostic",
+        "encryption key",
+        "account recovery token"
+      ],
+      "registryStatus": "OPEN"
+    },
+    "signer": {
+      "exactReadyBody": true,
+      "pinnedFormationEd25519Signature": true,
+      "oneUniqueSignerPerMemberID": true,
+      "completeInitialRoster": true,
+      "localNonrollbackLock": true
+    },
+    "localActivation": [
+      "G01 full intended binding",
+      "G02 verified real epoch1 MLS",
+      "G03 complete distinct signed readiness",
+      "own CDA confirmation exposed",
+      "matching authenticated CDA Active",
+      "not stopped, conflicting or closed"
+    ],
+    "threatAssumptions": [
+      "honest bound participant",
+      "honest initiator human attestation",
+      "noncollusion and uncompromised signer keys",
+      "actual MLS validation",
+      "qualified native nonrollback persistence",
+      "conforming single-descriptor CDA"
+    ],
+    "negative": [
+      "missing/duplicate signer",
+      "invalid signature",
+      "different I/R/slot/group",
+      "wrong exporter epoch",
+      "stopped client with remote Active",
+      "malicious initiator identity substitution not solved",
+      "authorized peer collusion not solved",
+      "provider equivocation not solved"
+    ],
+    "qualification": "INDEPENDENT_CRYPTO_AND_ACTUAL_ENGINE_NOT_RUN"
+  },
+  "product": {
+    "status": "REVIEW_CANDIDATE",
+    "members": [
+      2,
+      3,
+      5,
+      8
+    ],
+    "logicalTransferFormula": "(n+8)*(n-1)",
+    "directPairingsFormula": "n-1",
+    "qrObservationsFormula": "2*(n-1)",
+    "maxExampleAt8": {
+      "humanPairs": 7,
+      "QR": 14,
+      "protectedEnvelopes": 112
+    },
+    "nativeUxGate": "No manual key sync, no one-action-per-envelope workflow; require real Apple/Android review",
+    "batchWireAuthorized": false,
+    "newRestOperations": 0,
+    "recovery": {
+      "initialDevicesPerMembership": 1,
+      "stableMemberID": true,
+      "lostPhoneSameCircle": "BLOCKED_CR02",
+      "cloudDocumentRestoreNotMembership": true,
+      "cfw13": "NOT_RUN_BLOCKED_BY_CR02",
+      "fullProductV1Scope": "OWNER_DECISION_OPEN"
     }
   }
 }

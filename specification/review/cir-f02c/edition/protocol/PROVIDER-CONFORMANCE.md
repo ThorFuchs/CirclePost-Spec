@@ -44,7 +44,7 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-A020 | Rotation confirmation | New key proves possession; provider atomically activates new and retires old |
 | CDA-A021 | Rotation expiry | At 3600s pending key expires; old key remains active |
 | CDA-A022 | Old-key retirement | Old key is rejected for all operations after successful confirmation |
-| CDA-A023 | Lost-key recovery | Provider offers no account/admin reset; recovery requires new Circle and MLS group |
+| CDA-A023 | Lost-key recovery | Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires fresh CircleID/MLS group and direct trust, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED. |
 | CDA-A024 | KeyID non-reuse | Never reuse keyID in membership or canonical public key anywhere in Circle lifetime records |
 | CDA-A025 | Member leave | All authorization keys for the departed Member are revoked |
 | CDA-G010 | Invalid/replayed request proof | Rejected |
@@ -250,9 +250,9 @@ Client/MLS gates (NOT_RUN until real native and MLS qualification):
 | CDA-F102 | Invitation scope | Reject stale or superseded invitation/session, substituted origin/ID/profile/version/suite, altered intended agreement or conflicting binding; exact H/HE/F/E, monotonic pair and nested time predicates, no future tolerance; durable unbound-only reissue, no reassignment after binding, lost attestation via exact retry or historical B; prebinding decline local only; fresh restart credentials |
 | CDA-F103 | Actual KeyPackage validation | Validate exact complete TLS MLSMessage mls_key_package (MLS 1.0), signature/lifetime/credential/leaf, exact full-message digest and single use; one signed revision-1 offer, no same-attempt renewal; reject bare/wrapped substitution, wrong type/version, truncation/trailing bytes, expired/reused package or changed selection |
 | CDA-F104 | Actual MLS Welcome and tree | All peers join actual epoch 1, same raw group_id, suite, roster and common exact complete TLS MLSMessage mls_welcome; reject wrong framing/type/version, trailing bytes, substituted Welcome/ratchet tree/GroupInfo/credential |
-| CDA-F105 | Epoch authenticator | Compute exact TLS serialization of actual verified GroupContext at epoch 1, hash exact complete common Welcome bytes, encode raw 16-byte group_id once and actual 32-byte epoch authenticator without rehash; compare common commitments; independently verify full per-member signed purpose-bound readiness with reviewed actual MLS exporter or admitted successor; missing/conflicting evidence blocks; no exclusive possession claim |
+| CDA-F105 | Epoch authenticator | On actual verified RFC 9420 epoch-1 state, locally derive MLS-Exporter with exact purpose label, per-claimed-MemberID F02A JCS Context and 32-byte result; verify the independent pinned Ed25519 original ready signature and exact I/R/slot/group context, one distinct signer for every bound MemberID and nonrollback one-context lock. No early application use before own confirmation and matching active CDA; reject wrong/missing/duplicate/context-fork/stop, and expressly do NOT claim signer-exclusive exporter possession, civil identity or unconditional global consensus. Independent crypto review mandatory. |
 | CDA-F106 | Crash and local abort | No resurrected attempt, reused KeyPackage or emitted application message before verified active; durable exposure flags, mutually exclusive safe-discard/retain conditions, sticky stop/terminal, uncertain active custody past E+300, explicit discard/Leave only; bound-only advisory authority and late-context safety halt; exact phase-advanced response retry and budget behavior |
-| CDA-F107 | Native interop | Actual Swift/Kotlin direct pairing and asynchronous multi-day formation, genuine MLS state equality in circles of 2, 3, 4, 5 and 8 members; protected carrier and native persistence/adversarial negatives, early bounded noncreator activation rendezvous and exact late retry; no automatic Leave or new endpoint |
+| CDA-F107 | Native interop | Actual Swift/Kotlin physical initiator-to-peer QR pairing, multi-day asynchronous formation and genuine MLS/state agreement in circles of 2/3/5/8 members; measure human QR scans and explicit consent separately from up to 112 logical encrypted transfers at n=8, native share/import automation, incomplete/out-of-order/declined/expired workflows, accessibility, stop/active provenance and no manual key synchronization. Preserve protected recipient/canonical/nonce semantics; no unreviewed carrier format, automatic Leave or new REST endpoint. |
 
 The formation fixture validates canonical hashing and genuine HTTP signatures with synthetic MLS inputs, not these native/MLS or deployed-provider gates.
 
@@ -274,7 +274,7 @@ These are client/MLS integration requirements, not additional Provider HTTP beha
 | CDA-M010 | Atomic local integration | Crash/restart witnesses for engine state, cursor, local application effects, dispositions and outbox; local rollback uncertainty fails closed, no duplicate integration |
 | CDA-M011 | Ratchet limits and epoch erasure | Per-lane generation and sender/receiver forward-distance bounds including burned attempts, no skipped-key cache; old/forked secrets erased as soon as safe, no unqualified PCS or backup rollback claim |
 | CDA-M012 | Closure and loss recovery | Sticky terminal no-send state, ordered retained drain through finalHead, no MLS Remove/rejoin; erase operational secrets on drain/abandonment; successor requires fresh formation |
-| CDA-M013 | Independent engine and native interoperability | Pinned actual RFC 9420/IETF MLS vectors plus 2-, 4- and 8-member Swift/Kotlin mixed-engine or independently driven interoperability, persistence/fault/race negatives and reviewed evidence; async formation variants separately |
+| CDA-M013 | Independent engine and native interoperability | Independently reviewed RFC 9420 vectors and genuine Swift/Kotlin mixed-engine or independently driven interoperability at n=2/3/5/8, including exact GroupContext, epoch authenticator and actual MLS-Exporter label/context/length. Compare original complete signer credentials/readiness, shared-group derivability versus individual Ed25519 signature, group fork/collusion limitations, crash and persistence evidence. No synthetic exporter/HMAC model promotion. |
 
 The ordered-state policy witness and synthetic fixture are not an MLS implementation or cryptographic/interop qualification.
 
@@ -339,7 +339,7 @@ These are candidate obligations. Local policy, storage witnesses and portable pr
 | CDA-M016 | Successor-slot reconciliation | Own echo settles attempt; different fully verified peer record at exact successor slot proves nonacceptance under consistent log; no reprepare on generic conflict/timeout, invalid or missing evidence |
 | CDA-M017 | Offline retry and generation safety | Fresh protection only after durable losing-slot evidence, catch-up and still-valid intent; burned generations never reused; enforce sender forward bound and bounded contention scheduling |
 | CDA-M018 | Closure, gaps and contradictory evidence | Stale/future/gap blocks cursor; conflicting receipt blocks even after losing slot; cancellation cannot recall accepted/in-flight record; no auto successor/resend |
-| CDA-M019 | Actual offline native interoperability | Real 2-, 4- and 8-member mixed-engine catch-up across epochs, slot races, faulted native outbox/receipt reconciliation, erasure and rollback tests; measure contention and availability |
+| CDA-M019 | Actual offline native interoperability | Real mixed-engine offline native catch-up, platform share/import workflows and human journey at n=2/3/5/8; actual interrupted/duplicate/late OOB, app lifecycle, ciphertext and sender-generation burns, protected state and rollback cuts, slot races and measured availability. No promised background delivery or manual one-item-per-envelope UX. |
 
 ## AC-04 operational and native gates
 
@@ -352,7 +352,7 @@ These candidate requirements need actual independent authority, execution-fence,
 | CDA-B015 | Uncertain commit and no takeover | Lost acquire/local/finalize response, interruption, stale instance and rollback fail closed; no timeout takeover, no effect replay, spent proof and reservation conserved |
 | CDA-B016 | Maintenance scheduling | Earliest required deadline and at most 24h operational cleanup checkpoint; alarm duplicates/retries revalidate fence and trusted time; overdue/uncertain state blocks rather than serves expired bytes |
 | CDA-B017 | Production operational isolation | Actual external authority, independent credentials, enforceable storage and publication fence, no production PITR/historical backup, bounded work/latency/cost and incident procedure verified |
-| CDA-M020 | Native operational-state backup boundary | No live-state restore/cloning in initial SDK; separate user history, device-bound protected state, crash/reinstall/lock/rollback handling and no successor auto-send |
+| CDA-M020 | Native operational-state backup boundary | No unqualified live MLS/state restore, cloning or automatic lost-device same-MemberID reattachment; separate user-owned local/cloud history and device-bound protected state; same-device restart only from qualified current nonrollback storage, enforce reinstall/lock/rollback failure boundaries. CR-02 device replacement gated, CFW13 NOT_RUN. |
 | CDA-P025 | Native target profile | Positive Push requires cda-native-target-v1 and cda-push-token-v1; direct APNs and FCM-registered FID via message.fid only; fresh audience and registration after target change, no legacy fallback |
 | CDA-P026 | Narrow native capability | Mapper/transport receive only token, mode and fixed event; static audience/endpoint/credentials, no Circle context, root, callback, redirects, raw vendor details or identifying logs; actual isolation and egress qualified |
 | CDA-P027 | Conservative native error classification | Qualified bounded strict native response parser; only APNs typed 410 with timestamp or explicit FCM UNREGISTERED typed 404 candidates; ambiguous/credential/transport failures preserve subscription |
@@ -377,7 +377,7 @@ These candidate requirements need actual parser/serialization, provider and inde
 | CDA-V009 | Evidence provenance and custody | Distinct out-of-band trusted executor/reviewer keys, exact manifest/source/build/config/environment scope binding, signature and artifact hash/byte verification, no model/probe promotion |
 | CDA-V010 | Evidence coverage and independent review | All required scoped cells exactly once, explicit applicability and reviewed discovery, actual evidence per method and accepted independent decisions; failure/incomplete blocks; no certification |
 | CDA-M021 | Native exact wire compatibility | Real Swift/Kotlin bounded parser/serialization, exact UInt64 and UTC roundtrip, payload and malformed JSON negatives, incompatible discovery stops private traffic and preserves unresolved local intent |
-| CDA-M022 | Native scoped evidence | Actual native/MLS build and device/runtime scope bound to independently reviewed artifacts and complete cases; no synthetic promotion or unreviewed compatibility assertion |
+| CDA-M022 | Native scoped evidence | Actual native and MLS binary, epoch exporter/readiness, UI/QR/share/import and device/runtime scopes with verifiable independent security review and complete applicable cases; accurate disclosure of unsupported phone-loss recovery and blocked CFW13. No synthetic model, copied file, reopened history or local signing witness promoted to product/network conformance. |
 
 ## CIR-F02C review status
 
@@ -390,3 +390,7 @@ Ten existing case expectations are refined for the exact key, binary and tempora
 ## CIR-F03B-2 correction candidate
 
 Twelve existing case expectations are refined for the state, progress, abort, offer and replay contracts; the union of revised existing IDs relative to draft.18 is 28. All 236 active IDs and five retired IDs are conserved and actual cases remain NOT_RUN. The new state model is review evidence only, not a provider or native qualification.
+
+## CIR-F03B-3 readiness/UX/recovery correction candidate
+
+Seven existing case expectations are refined for the limited epoch-bound exporter/signer assurance, actual 2/3/5/8-member native usability and explicit unsupported lost-device recovery; the union now contains 31 revised IDs compared with draft.18. Original 236 active IDs and five retired IDs remain stable. All actual cases remain NOT_RUN; F03B-3's 99 test-only observations include real Ed25519 primitives and a deliberately synthetic shared epoch HMAC, never a genuine MLS-Exporter or native UX witness. CFW13 is still blocked by CR-02. No new server operation, local F02A/B shape or recovery authorization.

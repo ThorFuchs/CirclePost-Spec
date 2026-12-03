@@ -20,7 +20,7 @@
     "baselineCaseCount": 236,
     "successorCaseCount": 236,
     "caseIDsConservedExactly": true,
-    "revisedCases": 28,
+    "revisedCases": 31,
     "retiredIDsConserved": [
       "CDA-W001",
       "CDA-W002",
@@ -119,6 +119,46 @@
       "unionRevisedCases": 28,
       "allActualCasesNotRun": true,
       "dispositionsBlob": "778dcbd45dfc71e46f607f20c1af47cb2712dfd8"
+    },
+    "priorF03B2RevisedCases": 28,
+    "f03b3": {
+      "inputCommit": "fea56dc421d6e320ea0eea3bbbc924aaa6a73342",
+      "inputTree": "327a785e22087d62ef68e6068ddebbda4785ef3d",
+      "ownerRatificationBlob": "7524ab78ee8ea848d2dd191b7167c645a14b2b73",
+      "previousIntegrationReceipt": "c062eca31e966059eb7a87b006bf46933b650839",
+      "priorArtifactMatches": 95,
+      "currentArtifactInventory": 95,
+      "correctedArtifactCount": 12,
+      "findings": [
+        "CIR-F03A-08",
+        "CIR-F03A-10",
+        "CIR-F03A-12"
+      ],
+      "reviewWitnesses": {
+        "readiness": 84,
+        "journey": 8,
+        "recovery": 7,
+        "total": 99,
+        "sourceBlob": "034bbdabc6dc926b0959cfe3dd268cbc8f936474",
+        "resultBlob": "87d36686ce502091d5783c92cba4f55a8e0ff29d",
+        "syntheticExporterNotMLS": true,
+        "realEd25519Only": true
+      },
+      "restOperations": 12,
+      "restSchemas": 15,
+      "newPublicOperations": 0,
+      "formationShapesChanged": false,
+      "caseIDs": 236,
+      "retiredIDs": 5,
+      "designSuiteIDs": 30,
+      "refinedCaseExpectations": 7,
+      "unionRevisedCases": 31,
+      "allActualCasesNotRun": true,
+      "currentOwnerRatification": "F03B-2 ratified; F03B-3 candidate proposals still pending",
+      "cfw13": "NOT_RUN_BLOCKED_BY_CR02",
+      "securityReview": "OPEN",
+      "nativeUX": "NOT_RUN",
+      "actualProductTests": "NOT_RUN"
     }
   },
   "artifactInventory": [
@@ -164,25 +204,27 @@
     },
     {
       "path": "protocol/conformance/formation-crosswalk.md",
-      "sha": "cd531fc1b9f4fc3d9a75f492c1d7111eb41e94b0",
+      "sha": "bc4f6d7a505133fe36ee18515ddbef56a1d5e005",
       "source": "F01B-A FORM/CFW mapping",
-      "kind": "transformed"
+      "kind": "transformed",
+      "previousBlob": "cd531fc1b9f4fc3d9a75f492c1d7111eb41e94b0",
+      "correctionWave": "CIR-F03B-3"
     },
     {
       "path": "protocol/conformance/manifest.json",
-      "sha": "b3c2ab1198ee69d11f176302f6dac550c6363469",
+      "sha": "47b86f698d4f0fe3476de4f4c4259cca5852e1c4",
       "source": "protocol/conformance/manifest.json",
       "kind": "transformed",
-      "previousBlob": "3a280e2f71ee3fe23fcb8f51604a5192ead95e5d",
-      "correctionWave": "CIR-F03B-2"
+      "previousBlob": "b3c2ab1198ee69d11f176302f6dac550c6363469",
+      "correctionWave": "CIR-F03B-3"
     },
     {
       "path": "protocol/conformance/qualification-status.json",
-      "sha": "c832aacfa8f513295cd2a3ee88ecd81051b3588e",
+      "sha": "65fbf23e3bb8b123754c4d5db8493871201e6a9f",
       "source": "baseline manifest and F02A crosswalk",
       "kind": "transformed",
-      "previousBlob": "a72c971c499850a21bbc47fc728a59cfda4d552e",
-      "correctionWave": "CIR-F03B-2"
+      "previousBlob": "c832aacfa8f513295cd2a3ee88ecd81051b3588e",
+      "correctionWave": "CIR-F03B-3"
     },
     {
       "path": "protocol/conformance/README.md",
@@ -440,27 +482,27 @@
     },
     {
       "path": "protocol/formation/wire-admission-contract.json",
-      "sha": "821663d0e7754b2e632ac9d401e7ec918e695257",
+      "sha": "1115e64f7686a7b9e7d524f4891636981a1edd6f",
       "source": "CIR-F03A-01–03 and corrected CDA-FP-001 predicates",
       "kind": "new-review-semantic-index",
-      "correctionWave": "CIR-F03B-2",
-      "previousBlob": "32698e2d754fff27fb21ff72ccca819096efe9fe"
+      "correctionWave": "CIR-F03B-3",
+      "previousBlob": "821663d0e7754b2e632ac9d401e7ec918e695257"
     },
     {
       "path": "protocol/MLS-ENGINE-QUALIFICATION.md",
-      "sha": "80e2b1aac7980da629f71747d6f03b1f9bb934ce",
+      "sha": "64f7a3621a04dc2c6b99fc8ea354890f3244722b",
       "source": "protocol/MLS-ENGINE-QUALIFICATION.md",
       "kind": "transformed",
-      "previousBlob": "2965768fbad240ac25fa9593ed54f70be76ee148",
-      "correctionWave": "CIR-F03B-2"
+      "previousBlob": "80e2b1aac7980da629f71747d6f03b1f9bb934ce",
+      "correctionWave": "CIR-F03B-3"
     },
     {
       "path": "protocol/PROVIDER-CONFORMANCE.md",
-      "sha": "0f808888e72a3de2177ed9ce5bc8f63e2e2d73aa",
+      "sha": "93ef55e53bcaccb8436af95b71119df261ba93b1",
       "source": "protocol/PROVIDER-CONFORMANCE.md",
       "kind": "transformed",
-      "previousBlob": "a552e33456131ce653d1da99a25bd9519cd1c569",
-      "correctionWave": "CIR-F03B-2"
+      "previousBlob": "0f808888e72a3de2177ed9ce5bc8f63e2e2d73aa",
+      "correctionWave": "CIR-F03B-3"
     },
     {
       "path": "README.md",
@@ -470,11 +512,11 @@
     },
     {
       "path": "security/THREAT-MODEL.md",
-      "sha": "8954a4a0fa95983ade870cbd55fd7b927b111c8a",
+      "sha": "6bacfe3cdcfa2d8653ea1b420869fbb950e159e8",
       "source": "security/THREAT-MODEL.md",
       "kind": "transformed",
-      "previousBlob": "2c447d8fcd541b11c948fd3d51979b7e3ebb0fa9",
-      "correctionWave": "CIR-F03B-2"
+      "previousBlob": "8954a4a0fa95983ade870cbd55fd7b927b111c8a",
+      "correctionWave": "CIR-F03B-3"
     },
     {
       "path": "specification/CDA-0001-circle-delivery-api.md",
@@ -584,9 +626,11 @@
     },
     {
       "path": "specification/decisions/CIR-D22-D26-integrated-formation.md",
-      "sha": "cad181617e4583a98e74d1862764e0682976ad48",
+      "sha": "c0ff329099f2f564698b01cfa65b1a8dde8f46ab",
       "source": null,
-      "kind": "new-review-document"
+      "kind": "new-review-document",
+      "previousBlob": "cad181617e4583a98e74d1862764e0682976ad48",
+      "correctionWave": "CIR-F03B-3"
     },
     {
       "path": "specification/OPEN-ISSUES.md",
@@ -644,25 +688,27 @@
     },
     {
       "path": "specification/profiles/CDA-FP-001-circle-formation.md",
-      "sha": "29a244b4d43521e8a488e55a86a7feb35af20469",
+      "sha": "626c064e8266496f872ae65622af09c35e80b0e6",
       "source": "specification/profiles/CDA-FP-001-circle-formation.md",
       "kind": "transformed",
-      "previousBlob": "b366c31ef77aaffdc81e4f8ca55904bd2d5beb79",
-      "correctionWave": "CIR-F03B-2"
+      "previousBlob": "29a244b4d43521e8a488e55a86a7feb35af20469",
+      "correctionWave": "CIR-F03B-3"
     },
     {
       "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
-      "sha": "9a6158460182afaf2e08619069698891984a46a8",
+      "sha": "bf17096e514b8271aa74f841fae85d8937e047ef",
       "source": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
-      "kind": "byte-identical"
+      "kind": "byte-identical",
+      "previousBlob": "9a6158460182afaf2e08619069698891984a46a8",
+      "correctionWave": "CIR-F03B-3"
     },
     {
       "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
-      "sha": "80136741e1fe040a5d76c5cec3a10911a3e5fc5c",
+      "sha": "ac17c9c1b9d8ca9fa01e665e389f4e7e4299cf8a",
       "source": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
       "kind": "transformed",
-      "previousBlob": "96903e7bb6ea677595faf03782759bea7faf3249",
-      "correctionWave": "CIR-F03B-2"
+      "previousBlob": "80136741e1fe040a5d76c5cec3a10911a3e5fc5c",
+      "correctionWave": "CIR-F03B-3"
     },
     {
       "path": "specification/profiles/CDA-PM-001-push-modes.md",
@@ -716,11 +762,11 @@
     },
     {
       "path": "specification/REVIEW-GATES.md",
-      "sha": "8ebc49cc1d0ac3907a14279963bc5f72bc693977",
+      "sha": "0e94490a5800242af8cc3c4df14cca89ee65a610",
       "source": null,
       "kind": "new-review-document",
-      "previousBlob": "31aeab19d3910a5241dfbc7888b259f87f9bc725",
-      "correctionWave": "CIR-F03B-2"
+      "previousBlob": "8ebc49cc1d0ac3907a14279963bc5f72bc693977",
+      "correctionWave": "CIR-F03B-3"
     },
     {
       "path": "specification/review/AC-01-architecture-review.md",
@@ -735,6 +781,7 @@
     "No crypto/native/provider or repository CI rerun; historical witness bytes conserved, not promoted.",
     "Legacy harness and actual source admission remain gated; all actual successor cases NOT_RUN.",
     "F03B-1 adds a local primitive and model witness; no real MLS parser/engine, native HPKE or provider execution. Full schema, SQL/harness, publication, CI and independent security review remain open.",
-    "F03B-2 model executes abstract state/event predicates; no actual native/engine/provider/HPKE/storage/HTTP/CI, full schema or publication qualification. No independent review closure or freeze."
+    "F03B-2 model executes abstract state/event predicates; no actual native/engine/provider/HPKE/storage/HTTP/CI, full schema or publication qualification. No independent review closure or freeze.",
+    "CIR-F03B-3 records conditional shared-exporter assurance, native human journey and CR-02 recovery boundary, with 99 local review/signature-model observations only. No genuine MLS exporter, native end-to-end/UX, independent crypto review or production conformance."
   ]
 }

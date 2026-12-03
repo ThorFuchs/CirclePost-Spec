@@ -1216,7 +1216,10 @@
     "CDA-F007",
     "CDA-F009",
     "CDA-F010",
-    "CDA-F106"
+    "CDA-F106",
+    "CDA-A023",
+    "CDA-M020",
+    "CDA-M022"
   ],
   "retiredIDs": [
     "CDA-W001",
@@ -1264,5 +1267,24 @@
     "status": "CORRECTION_CANDIDATE_REVIEW_READY_NO_PRODUCT_PASS",
     "modelObservations": 134,
     "note": "Review model only; actual provider/native/MLS/HPKE/storage/CI remain NOT_RUN."
+  },
+  "f03b3": {
+    "status": "CORRECTION_CANDIDATE_REVIEW_READY_NO_PRODUCT_PASS",
+    "caseExpectationChanges": [
+      "CDA-A023",
+      "CDA-F105",
+      "CDA-F107",
+      "CDA-M013",
+      "CDA-M019",
+      "CDA-M020",
+      "CDA-M022"
+    ],
+    "unionRevisedCases": 31,
+    "reviewWitness": "99 local cases: 84 readiness with real Ed25519 signatures and synthetic HMAC epoch, 8 journey arithmetic, 7 recovery statuses; NO actual MLS exporter/native/provider tests",
+    "ownerRatificationPrior": "CIR-F03B-2 OWNER-RATIFICATION.json at ratified commit 1cd366489bbffaab5be5b3033941b514b9f27d6d",
+    "currentOwnerRatification": "NOT_RATIFIED_BY_F03B3_WAVE",
+    "cfw13": "NOT_RUN_BLOCKED_BY_CR02",
+    "securityReview": "OPEN",
+    "nativeUX": "NOT_RUN"
   }
 }

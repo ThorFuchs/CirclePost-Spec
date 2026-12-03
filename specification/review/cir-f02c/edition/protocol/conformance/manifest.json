@@ -504,7 +504,7 @@
     {
       "id": "CDA-A023",
       "title": "Lost-key recovery",
-      "expected": "Provider offers no account/admin reset; recovery requires new Circle and MLS group",
+      "expected": "Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires fresh CircleID/MLS group and direct trust, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED.",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1793,7 +1793,7 @@
     {
       "id": "CDA-F105",
       "title": "Epoch authenticator",
-      "expected": "Compute exact TLS serialization of actual verified GroupContext at epoch 1, hash exact complete common Welcome bytes, encode raw 16-byte group_id once and actual 32-byte epoch authenticator without rehash; compare common commitments; independently verify full per-member signed purpose-bound readiness with reviewed actual MLS exporter or admitted successor; missing/conflicting evidence blocks; no exclusive possession claim",
+      "expected": "On actual verified RFC 9420 epoch-1 state, locally derive MLS-Exporter with exact purpose label, per-claimed-MemberID F02A JCS Context and 32-byte result; verify the independent pinned Ed25519 original ready signature and exact I/R/slot/group context, one distinct signer for every bound MemberID and nonrollback one-context lock. No early application use before own confirmation and matching active CDA; reject wrong/missing/duplicate/context-fork/stop, and expressly do NOT claim signer-exclusive exporter possession, civil identity or unconditional global consensus. Independent crypto review mandatory.",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1809,7 +1809,7 @@
     {
       "id": "CDA-F107",
       "title": "Native interop",
-      "expected": "Actual Swift/Kotlin direct pairing and asynchronous multi-day formation, genuine MLS state equality in circles of 2, 3, 4, 5 and 8 members; protected carrier and native persistence/adversarial negatives, early bounded noncreator activation rendezvous and exact late retry; no automatic Leave or new endpoint",
+      "expected": "Actual Swift/Kotlin physical initiator-to-peer QR pairing, multi-day asynchronous formation and genuine MLS/state agreement in circles of 2/3/5/8 members; measure human QR scans and explicit consent separately from up to 112 logical encrypted transfers at n=8, native share/import automation, incomplete/out-of-order/declined/expired workflows, accessibility, stop/active provenance and no manual key synchronization. Preserve protected recipient/canonical/nonce semantics; no unreviewed carrier format, automatic Leave or new REST endpoint.",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1937,7 +1937,7 @@
     {
       "id": "CDA-M013",
       "title": "Independent engine and native interoperability",
-      "expected": "Pinned actual RFC 9420/IETF MLS vectors plus 2-, 4- and 8-member Swift/Kotlin mixed-engine or independently driven interoperability, persistence/fault/race negatives and reviewed evidence; async formation variants separately",
+      "expected": "Independently reviewed RFC 9420 vectors and genuine Swift/Kotlin mixed-engine or independently driven interoperability at n=2/3/5/8, including exact GroupContext, epoch authenticator and actual MLS-Exporter label/context/length. Compare original complete signer credentials/readiness, shared-group derivability versus individual Ed25519 signature, group fork/collusion limitations, crash and persistence evidence. No synthetic exporter/HMAC model promotion.",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -2375,7 +2375,7 @@
     {
       "id": "CDA-M019",
       "title": "Actual offline native interoperability",
-      "expected": "Real 2-, 4- and 8-member mixed-engine catch-up across epochs, slot races, faulted native outbox/receipt reconciliation, erasure and rollback tests; measure contention and availability",
+      "expected": "Real mixed-engine offline native catch-up, platform share/import workflows and human journey at n=2/3/5/8; actual interrupted/duplicate/late OOB, app lifecycle, ciphertext and sender-generation burns, protected state and rollback cuts, slot races and measured availability. No promised background delivery or manual one-item-per-envelope UX.",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -2440,7 +2440,7 @@
     {
       "id": "CDA-M020",
       "title": "Native operational-state backup boundary",
-      "expected": "No live-state restore/cloning in initial SDK; separate user history, device-bound protected state, crash/reinstall/lock/rollback handling and no successor auto-send",
+      "expected": "No unqualified live MLS/state restore, cloning or automatic lost-device same-MemberID reattachment; separate user-owned local/cloud history and device-bound protected state; same-device restart only from qualified current nonrollback storage, enforce reinstall/lock/rollback failure boundaries. CR-02 device replacement gated, CFW13 NOT_RUN.",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -2647,7 +2647,7 @@
     {
       "id": "CDA-M022",
       "title": "Native scoped evidence",
-      "expected": "Actual native/MLS build and device/runtime scope bound to independently reviewed artifacts and complete cases; no synthetic promotion or unreviewed compatibility assertion",
+      "expected": "Actual native and MLS binary, epoch exporter/readiness, UI/QR/share/import and device/runtime scopes with verifiable independent security review and complete applicable cases; accurate disclosure of unsupported phone-loss recovery and blocked CFW13. No synthetic model, copied file, reopened history or local signing witness promoted to product/network conformance.",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
