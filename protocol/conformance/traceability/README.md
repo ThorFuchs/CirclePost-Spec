@@ -1,0 +1,38 @@
+# CIR-F03B-4-Q2-T1 — Normative obligation inventory and traceability
+
+**Status:** source inventory and curated mapping seed candidate; not semantic coverage closure, independent review, product qualification or freeze.  
+**Input:** 65438dc2cf8ed699915e8299467ae8091c9f2efd / 5540c3989c79619c8f9590c0f908c0a0fdce4753 (qualified Q2 editorial candidate).  
+**Authorization:** owner requested Q2-T1; no full Q2 or AC-F014 ratification inferred.
+
+## 1. Four distinct layers
+
+1. **Authority:** current root CDA-0001, its twelve profiles, Error Catalogue and the relevant machine contracts. The edition inventory distinguishes supporting security, evidence and informative documents. Historical materialized editions are not competing authorities.
+2. **Source inventory:** every nonblank physical UTF-8 line of all 21 published documents; exact path, source and line SHA-256, line number, byte slice, heading context and signals. BCP 14 and implicit-language flags are discovery aids only, never automatic normative/non-normative classification. Tables, bare conditions, algorithms, metadata, headings and informative material are retained. The whole-file digest binds whitespace and line terminators, too. Ten explicit JSON inputs (OpenAPI, wire and formation indexes/schemas, manifest, family and qualification indexes, Core/Push capability projections) additionally receive a complete scalar/empty-container leaf inventory with JSON Pointer and deterministic value digest.
+3. **Atomic obligation ledger:** human-curated IDs CDA-OBL-<profile>-<ordinal>, actor, precondition, requirement, exact unique source excerpt and source byte span, one or more family IDs, candidate case links, residual evidence/coverage notes. Seed source SHA-256 values bind to the Q2 baseline. A source line may support several obligations; a touched line is only partially decomposed and is never automatically closed.
+4. **Cases and evidence:** many-to-many links to existing case identities, with positive/negative/boundary/race/review roles. Reverse index includes every case, even if not yet linked. Source coverage and product evidence are independent. DIRECT means the existing case specification directly addresses the curated behavior; PARTIAL means additional explicit witnesses or mapping work are required. NO_CASE_IDENTIFIED permits recording an obligation without a found case; it is not proof no applicable case exists. All links are candidate mappings pending independent semantic review; all actual case evidence NOT_RUN.
+
+## 2. Identity and review discipline
+
+- Source unit IDs use the document identity, a prefix of the SHA-256 of exact line bytes (excluding line terminator) and occurrence ordinal for identical lines within that document. They survive movement of an otherwise unchanged uniquely occurring line. Changed text receives a new source ID; insertion/removal/reordering of identical repeated lines may change occurrence binding and requires explicit review. Detect collisions. JSON source IDs use input identity and pointer digest; array reindexing must be reviewed. Neither kind is a permanent semantic obligation ID.
+- Assign an atomic ID once. Keep it through nonsemantic source movement; on a semantic revision retain history and explicitly review the ID/requirement mapping, split/merge/supersession, and impacted witnesses; never recycle retired identities. The seed is explicit tracked data; the generator does not auto-create atomic IDs. The source digest pin forces deliberate re-review on edits to a seeded profile. Future waves need a migration/retirement ledger for semantic changes; this initial seed does not implement a history workflow for later revisions.
+- Do not infer semantic obligations solely from capitalized keywords or assign a case merely by shared words. Enumerate actor, trigger, state, ordering, exact values, forbidden transitions, observable effects and exceptions. Decompose conjuncts with distinct testable effects and precedence rules; preserve compound conditions where inseparable. Cross-family links are visible rather than forced into a single family. Distinguish references/definitions/rationale from behavior during semantic review, with explicit dispositions rather than deletion.
+- Do not convert a case link, design-suite result, synthetic cryptographic vector or source coverage into a product PASS. Independent security and actual native/MLS/HPKE/provider execution remain separate.
+
+## 3. T1 seed and remaining gates
+
+The curated seed in [obligations.json](obligations.json) contains 44 candidate obligations in three targeted areas: delivery receipt exclusion and evidence semantics (DR), selected formation custody/activation/retry rules (FP), and selected retention/Append rules (RT). Selection prioritizes implicit clauses, negative requirements, state and clock boundaries. It is not a complete decomposition of even those three profiles. Examples of partial coverage include exact retry-budget boundary witnesses, E+601 custody, pre-processing rejection side effects, response non-disclosure and native receipt presentation. These remain review/test-design findings, not new normative requirements or invented test IDs.
+
+T1 completion scope is the reproducible inventory, stable explicit seed, referential integrity, negative tests of ledger admission and artifact readback. The rest of Q2 requires human semantic decomposition and explicit disposition of every normative obligation and relevant structured contract; complete exact case mapping and independently reviewed positive/negative/temporal/race coverage; classify informative source units; review proposed case additions explicitly and preserve all existing IDs. AC-F014 remains OPEN, including publication-rights review. CR-02/CFW13 remains blocked. Q3/Q4/Q5 are not admitted by this work.
+
+## 4. Reproduction and evidence
+
+The publication workflow builds the ledger twice from independently rebuilt, validated publication bundles, compares the complete outputs, regenerates during readback verification and checks every output SHA-256. It preserves a separate private artifact, cda-obligation-traceability. The generator is included in the hash-bound publication source bundle. No new design-suite or conformance-case identity is created.
+
+Run against the downloaded/extracted publication bundle, using its own exact generator:
+
+    python3 source/scripts/build-obligation-ledger.py . --out /tmp/cda-traceability
+    python3 source/scripts/build-obligation-ledger.py . --out /tmp/cda-traceability --verify
+
+Use empty output directory for build. The separate traceability artifact contains ledger.json (all source and machine units, curated obligations and reverse case index), summary.json, obligations.tsv, source-units.tsv, case-index.tsv, and SHA256SUMS. The artifact is bound to the exact publication evidence digest and CI checkout tree. Verify the archive and rerun independently before acceptance. The 13 negative mutation checks reject duplicate IDs/links, drifted or missing source binding, unknown/retired case or family, invalid link role, missing residual, false no-case state, empty direct links and evidence/review promotion. These are ledger validation tests, not protocol conformance cases.
+
+All 236 cases (167 Core, 40 Push, 29 Client/MLS), 5 retired IDs, 14 families, 30 design-suite IDs, 28 FORM and 32 CFW remain conserved. Normative prose, actual case catalogue/manifest, wire contracts, schemas, fixtures and provider code are unchanged; only review/status, publication custody and traceability tooling are edited. No freeze, merge, SDK implementation, provider deployment or public publication.

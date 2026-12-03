@@ -56,6 +56,21 @@ jobs:
           "$py" scripts/validate-specification-publication.py "$RUNNER_TEMP/cda-specification-repeat"
           diff -qr "$RUNNER_TEMP/cda-specification" "$RUNNER_TEMP/cda-specification-repeat"
           sha256sum "$RUNNER_TEMP/cda-specification/index.html" "$RUNNER_TEMP/cda-specification/publication-evidence.json"
+      - name: Build and verify Q2-T1 traceability inventory
+        run: |
+          py="$RUNNER_TEMP/cda-pub-venv/bin/python"
+          "$py" scripts/build-obligation-ledger.py "$RUNNER_TEMP/cda-specification" --out "$RUNNER_TEMP/cda-traceability"
+          "$py" scripts/build-obligation-ledger.py "$RUNNER_TEMP/cda-specification-repeat" --out "$RUNNER_TEMP/cda-traceability-repeat"
+          diff -qr "$RUNNER_TEMP/cda-traceability" "$RUNNER_TEMP/cda-traceability-repeat"
+          "$py" scripts/build-obligation-ledger.py "$RUNNER_TEMP/cda-specification" --out "$RUNNER_TEMP/cda-traceability" --verify
+          (cd "$RUNNER_TEMP/cda-traceability" && sha256sum -c SHA256SUMS)
+      - name: Preserve traceability inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: cda-obligation-traceability
+          path: ${{ runner.temp }}/cda-traceability/
+          if-no-files-found: error
+          retention-days: 30
       - name: Preserve private specification bundle
         uses: actions/upload-artifact@v4
         with:

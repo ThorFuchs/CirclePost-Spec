@@ -9,7 +9,7 @@
 | Gate | State | Evidence / next boundary |
 |---|---|---|
 | Q1 technical integration and evidence custody | OWNER_RATIFIED | [Exact owner decision](review/cir-f03b4-q1/OWNER-RATIFICATION.json); original 30/30 design suites and full archive custody on the Q1 tree only |
-| Q2 normative consistency and editorial closure | REVIEW_CANDIDATE | [Q2 review](review/cir-f03b4-q2/README.md); requalify this successor, complete obligation-level traceability and independent reading before closure |
+| Q2 normative consistency and editorial closure | REVIEW_CANDIDATE | [Q2 review](review/cir-f03b4-q2/README.md); [Q2-T1 inventory and mapping seed](../protocol/conformance/traceability/README.md); complete semantic decomposition and independent reading before closure |
 | Q3 independent security and cryptographic review | OPEN | Independent crypto, assurance, state/persistence and protocol security disposition |
 | Q4 interoperability and implementability review | OPEN | Genuine engine, exact Swift/Kotlin JCS, native carrier and provider feasibility evidence as required; not product certification |
 | Q5 formal specification freeze | GATED | Resolve mandatory conflicts and material open review findings, exact source admission and explicit separate owner decision |
@@ -64,3 +64,7 @@ The root specification/protocol sources, OpenAPI, fixture and harness now form t
 ## Q1 owner ratification and Q2 scope (2026-12-03)
 
 The Q1 owner decision is bound to the exact candidate and tree in the record above; subsequent edits require their own technical qualification. Historical F03B-4 receipts retain their original scope, not the status of the Q2 successor. Q2 is an editorial consistency candidate; no material protocol decision or independent security finding is closed by this work. AC-F014 full obligation-level coverage and the independent review gates remain explicit.
+
+## Q2-T1 inventory and traceability build candidate
+
+The owner authorized Q2-T1 after reviewing the Q2 editorial qualification report; this is not full Q2 owner ratification. The exact predecessor Q2 tree is preserved. T1 creates a deterministic physical-source and structured-input inventory, manually curated atomic mapping candidates and separate coverage/evidence states. It does not declare the total count of normative obligations or full semantic coverage. See [traceability procedure](../protocol/conformance/traceability/README.md). Successor execution and independent semantic review remain gated. AC-F014 stays OPEN, actual case results remain NOT_RUN, certification NONE, no freeze.

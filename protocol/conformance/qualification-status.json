@@ -1323,5 +1323,19 @@
     "review": "specification/review/cir-f03b4-q2/README.md",
     "scope": "Source authority, status, cross-profile editorial corrections and structural traceability; full obligation-level mapping and independent review remain open.",
     "normativeFreeze": false
+  },
+  "q2t1": {
+    "status": "SOURCE_INVENTORY_AND_CURATED_TRACEABILITY_SEED_CANDIDATE",
+    "inputCommit": "65438dc2cf8ed699915e8299467ae8091c9f2efd",
+    "inputTree": "5540c3989c79619c8f9590c0f908c0a0fdce4753",
+    "review": "protocol/conformance/traceability/README.md",
+    "seed": "protocol/conformance/traceability/obligations.json",
+    "generator": "scripts/build-obligation-ledger.py",
+    "semanticCoverageComplete": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
   }
 }

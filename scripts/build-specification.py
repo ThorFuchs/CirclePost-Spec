@@ -81,6 +81,7 @@ def tracked_sources():
         elif path in ("README.md", "providers/cloudflare/README.md",
                        "scripts/build-specification.py",
                        "scripts/validate-specification-publication.py",
+                       "scripts/build-obligation-ledger.py",
                        ".github/workflows/validate.yml", "package.json"):
             selected.append(path)
     return sorted(set(selected))
