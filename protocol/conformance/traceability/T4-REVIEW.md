@@ -27,7 +27,7 @@ Platform/API wording is mapped from the pinned draft, not independently revalida
 
 ## Additional explicit uncovered candidates
 
-The previous FP-027 offline schema-resolution candidate stays NO_CASE_IDENTIFIED. T4 additionally records CORE-044 (TLS minimum/recommended version negotiation deployment witness), CF-033 (design-runner isolation/no shell interpolation), and CF-042 (runner cannot deploy/enable Worker). These are targeted findings of no explicit case identified, not proof no suitable case exists. Review whether separate harness/operational qualification is appropriate before allocating new actual-case IDs. Review the exact identifiers and residual notes in the generated ledger.
+The previous FP-027 offline schema-resolution candidate stays NO_CASE_IDENTIFIED. T4 additionally records CORE-044 (TLS minimum/recommended version negotiation deployment witness), CF-033 (design-runner isolation/no shell interpolation), and CF-041 (runner cannot deploy/enable Worker). These are targeted findings of no explicit case identified, not proof no suitable case exists. Review whether separate harness/operational qualification is appropriate before allocating new actual-case IDs. Review the exact identifiers and residual notes in the generated ledger.
 
 ## Technical gate
 
