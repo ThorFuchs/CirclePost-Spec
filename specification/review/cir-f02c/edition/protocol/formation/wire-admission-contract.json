@@ -145,7 +145,7 @@
     },
     "activeRetry": "existing exact scope/current initial key rule independent of E; HTTP time still applies",
     "terminalReceipt": "now<=E+300 inclusive; no receipt admission E+301; retain admitted nonces through their signature expiry",
-    "abort": "Time bounds only; F03A-06 phase/authority remains open"
+    "abort": "Exact authority and time matrix CDA-FP-001 §5.2.1; bound signers only, no relay or prebinding abort; unknown/conflicting context permits bounded safety halt only."
   },
   "qualification": {
     "shapeSchemaChanges": 0,
@@ -153,6 +153,67 @@
     "originalRecipes": "unchanged synthetic F02A/B shapes, historical results not promoted; F03B-1 separate witness",
     "actualMLS": "NOT_RUN",
     "actualNativeAndProvider": "NOT_RUN",
-    "independentCrypto": "OPEN"
+    "independentCrypto": "OPEN",
+    "stateModel": "134 expected local design observations (108 base + 26 edge); authenticated inputs, clocks, persistence and provider transactions abstract; product NOT_RUN"
+  },
+  "state": {
+    "status": "CIR-F03B-2_CORRECTION_CANDIDATE",
+    "authority": "CDA-FP-001 §§3.5,4.1,5.2.1,5.3.1,5.5,6.2.1,6.3–6.4; prose authoritative; index is not executable state machine.",
+    "exposureFlags": [
+      "RExp",
+      "PExp",
+      "AExp",
+      "U"
+    ],
+    "safeDiscard": "!RExp && !PExp && !AExp && !U",
+    "retainOnStop": "RExp || PExp || AExp || U",
+    "terminalFactsSticky": true,
+    "localStopSticky": true,
+    "explicitIrreversibleDiscardAllowed": true,
+    "automaticCredentialDiscardAtEPlusGrace": false,
+    "activationRendezvous": {
+      "noncreatorAfterG03BeforeKnownProvision": true,
+      "creatorFirstValidatedProvisionRequired": true,
+      "preEAttemptBudget": 64,
+      "maxAttemptsPerForegroundEpisode": 12,
+      "afterEUserRequestedOnly": true,
+      "afterEMaxAttemptsPerEpisode": 8,
+      "lateOnlyPreviouslyExposedExactRequest": true,
+      "minimumBackoffSeconds": "max(min(60,2^(k-1)), valid Retry-After if applicable)",
+      "freshHTTPProofEachRetry": true,
+      "automaticAfterStop": false,
+      "automaticLeave": false,
+      "genericUnknownProofIsNotNonexistence": true,
+      "persistNextNotBeforeAcrossEpisodes": true,
+      "firstProvisionExpiredWithoutHistory": "no new admission; unknown remote history; no custody release",
+      "activeAbortError": "after current-key authorization and exact immutable commitment comparison: active-reported only; mismatch roster_commitment_conflict"
+    },
+    "advisory": {
+      "provisionalSenderAllowed": false,
+      "onlyImmutableBoundSigner": true,
+      "relayAllowed": false,
+      "preFNullContextDeadline": "HEnd",
+      "knownFDeadline": "E",
+      "unknownContext": "bounded safety halt; never adopt context",
+      "activeOrTerminalNoEffect": true
+    },
+    "keyPackage": {
+      "offerRevision": 1,
+      "renewalWithinAttempt": false,
+      "exactOriginalRetry": true,
+      "completeSelectionLockBeforeStaging": true,
+      "durableConsumeIntent": true,
+      "uncertainConsumption": "halt; no reuse"
+    },
+    "replay": {
+      "maxAcceptedIDs": 1024,
+      "exactEligibleDuplicateNoCharge": true,
+      "exactCachedResponseAfterPhaseAdvance": true,
+      "nonReadyRewrap": false,
+      "readyRelayPreservesOriginalStatement": true,
+      "untrustedOrOutOfOrderNoAllocation": true,
+      "conflictingAuthenticatedBytes": "sticky halt",
+      "postStopOnlyPreviouslyPreparedAuthorizedAdvisory": true
+    }
   }
 }

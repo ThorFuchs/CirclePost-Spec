@@ -1,0 +1,687 @@
+{
+  "status": "REVIEW_MODEL_ONLY_NOT_PRODUCT_CONFORMANCE",
+  "counts": {
+    "custody": 28,
+    "provider": 7,
+    "rendezvous": 26,
+    "abort": 18,
+    "offer": 15,
+    "replay": 14
+  },
+  "total": 108,
+  "cases": {
+    "custody": [
+      {
+        "id": "exposure-mask-0",
+        "expected": [
+          true,
+          "discard"
+        ],
+        "observed": [
+          true,
+          "discard"
+        ]
+      },
+      {
+        "id": "exposure-mask-1",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-2",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-3",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-4",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-5",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-6",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-7",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-8",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-9",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-10",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-11",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-12",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-13",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-14",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "exposure-mask-15",
+        "expected": [
+          true,
+          "retain"
+        ],
+        "observed": [
+          true,
+          "retain"
+        ]
+      },
+      {
+        "id": "ready-before-g12",
+        "expected": false,
+        "observed": false
+      },
+      {
+        "id": "confirm-before-g03",
+        "expected": false,
+        "observed": false
+      },
+      {
+        "id": "ready-exposure-before-io",
+        "expected": "retain",
+        "observed": "retain"
+      },
+      {
+        "id": "confirm-exposure-before-io",
+        "expected": "retain",
+        "observed": "retain"
+      },
+      {
+        "id": "stopped-no-confirm",
+        "expected": false,
+        "observed": false
+      },
+      {
+        "id": "at-E-no-new-confirm",
+        "expected": false,
+        "observed": false
+      },
+      {
+        "id": "late-active-stopped",
+        "expected": false,
+        "observed": false
+      },
+      {
+        "id": "late-active-live",
+        "expected": true,
+        "observed": true
+      },
+      {
+        "id": "active-without-own-confirm",
+        "expected": "conflict",
+        "observed": "conflict"
+      },
+      {
+        "id": "generic-401-no-proof",
+        "expected": "retain",
+        "observed": "retain"
+      },
+      {
+        "id": "terminal-no-revival",
+        "expected": "closed",
+        "observed": "closed"
+      },
+      {
+        "id": "active-regression",
+        "expected": "conflict",
+        "observed": "conflict"
+      }
+    ],
+    "provider": [
+      {
+        "id": "duplicate-not-quorum",
+        "expected": {
+          "phase": "pending",
+          "c": [
+            "A"
+          ]
+        },
+        "observed": {
+          "phase": "pending",
+          "c": [
+            "A"
+          ]
+        }
+      },
+      {
+        "id": "last-confirm-wins",
+        "expected": "active",
+        "observed": "active"
+      },
+      {
+        "id": "abort-wins",
+        "expected": "aborted",
+        "observed": "aborted"
+      },
+      {
+        "id": "expiry-at-E",
+        "expected": "expired",
+        "observed": "expired"
+      },
+      {
+        "id": "abort-at-E-expired",
+        "expected": "expired",
+        "observed": "expired"
+      },
+      {
+        "id": "active-not-expired",
+        "expected": "active",
+        "observed": "active"
+      },
+      {
+        "id": "expired-no-resurrection",
+        "expected": "expired",
+        "observed": "expired"
+      }
+    ],
+    "rendezvous": [
+      {
+        "id": "early-member",
+        "expected": "confirm",
+        "observed": "confirm"
+      },
+      {
+        "id": "creator-first",
+        "expected": "put",
+        "observed": "put"
+      },
+      {
+        "id": "creator-after-pending",
+        "expected": "confirm",
+        "observed": "confirm"
+      },
+      {
+        "id": "g03-missing",
+        "expected": "block",
+        "observed": "block"
+      },
+      {
+        "id": "expired",
+        "expected": "block",
+        "observed": "block"
+      },
+      {
+        "id": "stop",
+        "expected": "block",
+        "observed": "block"
+      },
+      {
+        "id": "budget",
+        "expected": "block",
+        "observed": "block"
+      },
+      {
+        "id": "incompatible",
+        "expected": "block",
+        "observed": "block"
+      },
+      {
+        "id": "clock",
+        "expected": "block",
+        "observed": "block"
+      },
+      {
+        "id": "loss",
+        "expected": "retry-if-bounded",
+        "observed": "retry-if-bounded"
+      },
+      {
+        "id": "early-401",
+        "expected": "retry-if-bounded",
+        "observed": "retry-if-bounded"
+      },
+      {
+        "id": "known-401",
+        "expected": "pause-unknown",
+        "observed": "pause-unknown"
+      },
+      {
+        "id": "expired-proof",
+        "expected": "pause-unknown",
+        "observed": "pause-unknown"
+      },
+      {
+        "id": "missing-proof",
+        "expected": "pause-unknown",
+        "observed": "pause-unknown"
+      },
+      {
+        "id": "404",
+        "expected": "pause-unknown",
+        "observed": "pause-unknown"
+      },
+      {
+        "id": "429",
+        "expected": "retry-if-bounded",
+        "observed": "retry-if-bounded"
+      },
+      {
+        "id": "503",
+        "expected": "retry-if-bounded",
+        "observed": "retry-if-bounded"
+      },
+      {
+        "id": "pending",
+        "expected": "retry-if-bounded",
+        "observed": "retry-if-bounded"
+      },
+      {
+        "id": "active",
+        "expected": "validate-status",
+        "observed": "validate-status"
+      },
+      {
+        "id": "conflict",
+        "expected": "conflict-stop",
+        "observed": "conflict-stop"
+      },
+      {
+        "id": "expiry",
+        "expected": "terminal",
+        "observed": "terminal"
+      },
+      {
+        "id": "unknown-410",
+        "expected": "pause-unknown",
+        "observed": "pause-unknown"
+      },
+      {
+        "id": "backoff",
+        "expected": [
+          1,
+          2,
+          60,
+          90
+        ],
+        "observed": [
+          1,
+          2,
+          60,
+          90
+        ]
+      },
+      {
+        "id": "late-exact-confirm",
+        "expected": "reconcile-exact",
+        "observed": "reconcile-exact"
+      },
+      {
+        "id": "late-no-exposure",
+        "expected": "block",
+        "observed": "block"
+      },
+      {
+        "id": "late-not-creator",
+        "expected": "block",
+        "observed": "block"
+      }
+    ],
+    "abort": [
+      {
+        "id": "bound-early",
+        "expected": "stop",
+        "observed": "stop"
+      },
+      {
+        "id": "unbound",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "stale-unbound",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "unknown-signer",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "relay",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "already-active",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "terminal",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "early-expired",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "early-future",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "early-R-without-F",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "wrong-early-deadline",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "bound-final",
+        "expected": "stop",
+        "observed": "stop"
+      },
+      {
+        "id": "bound-final-R",
+        "expected": "stop",
+        "observed": "stop"
+      },
+      {
+        "id": "unknown-F",
+        "expected": "conflict-halt",
+        "observed": "conflict-halt"
+      },
+      {
+        "id": "wrong-F",
+        "expected": "conflict-halt",
+        "observed": "conflict-halt"
+      },
+      {
+        "id": "unknown-R",
+        "expected": "conflict-halt",
+        "observed": "conflict-halt"
+      },
+      {
+        "id": "wrong-R",
+        "expected": "conflict-halt",
+        "observed": "conflict-halt"
+      },
+      {
+        "id": "late-earlier-phase",
+        "expected": "stop",
+        "observed": "stop"
+      }
+    ],
+    "offer": [
+      {
+        "id": "first",
+        "expected": "admit",
+        "observed": "admit"
+      },
+      {
+        "id": "same",
+        "expected": "duplicate",
+        "observed": "duplicate"
+      },
+      {
+        "id": "new-revision",
+        "expected": "reject",
+        "observed": "reject"
+      },
+      {
+        "id": "same-revision-conflict",
+        "expected": "conflict-halt",
+        "observed": "conflict-halt"
+      },
+      {
+        "id": "after-lock-different",
+        "expected": "conflict-halt",
+        "observed": "conflict-halt"
+      },
+      {
+        "id": "after-lock-same",
+        "expected": "duplicate",
+        "observed": "duplicate"
+      },
+      {
+        "id": "no-missing-after-lock",
+        "expected": "reject",
+        "observed": "reject"
+      },
+      {
+        "id": "stop",
+        "expected": "reject",
+        "observed": "reject"
+      },
+      {
+        "id": "selected",
+        "expected": "lock",
+        "observed": "lock"
+      },
+      {
+        "id": "wrong-own",
+        "expected": "block",
+        "observed": "block"
+      },
+      {
+        "id": "expired",
+        "expected": "block",
+        "observed": "block"
+      },
+      {
+        "id": "burned",
+        "expected": "block",
+        "observed": "block"
+      },
+      {
+        "id": "uncertain",
+        "expected": "block",
+        "observed": "block"
+      },
+      {
+        "id": "conflicting-lock",
+        "expected": "conflict-halt",
+        "observed": "conflict-halt"
+      },
+      {
+        "id": "exact-lock",
+        "expected": "lock",
+        "observed": "lock"
+      }
+    ],
+    "replay": [
+      {
+        "id": "first",
+        "expected": "admit",
+        "observed": "admit"
+      },
+      {
+        "id": "duplicate-after-advance",
+        "expected": "resend-exact",
+        "observed": "resend-exact"
+      },
+      {
+        "id": "duplicate-no-reply",
+        "expected": "duplicate",
+        "observed": "duplicate"
+      },
+      {
+        "id": "same-id-other",
+        "expected": "conflict-halt",
+        "observed": "conflict-halt"
+      },
+      {
+        "id": "invalid-same-id",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "stopped-retry",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "expired-retry",
+        "expected": "ignore",
+        "observed": "ignore"
+      },
+      {
+        "id": "semantic-conflict",
+        "expected": "conflict-halt",
+        "observed": "conflict-halt"
+      },
+      {
+        "id": "rewrapped-pair",
+        "expected": "reject-rewrap",
+        "observed": "reject-rewrap"
+      },
+      {
+        "id": "relayed-ready",
+        "expected": "admit-id-only",
+        "observed": "admit-id-only"
+      },
+      {
+        "id": "out-of-order",
+        "expected": "defer-no-allocation",
+        "observed": "defer-no-allocation"
+      },
+      {
+        "id": "budget-new",
+        "expected": "budget-stop",
+        "observed": "budget-stop"
+      },
+      {
+        "id": "budget-existing",
+        "expected": "resend-exact",
+        "observed": "resend-exact"
+      },
+      {
+        "id": "budget-relay",
+        "expected": "budget-stop",
+        "observed": "budget-stop"
+      }
+    ]
+  },
+  "limitations": [
+    "Authenticated inputs and provider transitions are abstract facts; no real cryptography, network, durable storage, clock or MLS state executed.",
+    "Directed boundary and race examples plus exhaustive four-bit exposure partition only; not exhaustive protocol model checking.",
+    "No existing product-case PASS inferred."
+  ]
+}

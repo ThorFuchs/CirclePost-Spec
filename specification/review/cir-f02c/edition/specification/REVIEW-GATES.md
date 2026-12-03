@@ -26,3 +26,7 @@ Findings CIR-F03A-01–03 have integrated correction candidate text for exact bi
 ## Owner ratification of CIR-F03B-1 (2026-12-03)
 
 The owner explicitly ratified the technical design at commit e8d0e4622286c64d08ad80288e66385949634d64 / tree 5b59d966986de5a59ef2081a57db77da4f04622a and authorized F03B-2. Findings 01–03 are now OWNER_RATIFIED_DESIGN; independent security, real native/MLS/HPKE/provider evidence and effective edition admission remain OPEN. The exact ratification record is [OWNER-RATIFICATION.json](../../../cir-f03b1/OWNER-RATIFICATION.json). The prior disposition and review evidence are immutable. No freeze, merge or implementation claim.
+
+## CIR-F03B-2 correction candidate (2026-12-03)
+
+Findings 04–07 and 09 now have integrated candidate corrections for sticky stop/exposure custody, bounded activation rendezvous, binding-scoped advisory stop, single revision-1 KeyPackage offer and phase-advanced exact retries. No new REST operation or local JSON shape. The F03B-1 owner ratification is conserved. F03B-2 is CORRECTED_CANDIDATE_REVIEW_READY, not yet owner-ratified or independently closed. Model observations (134: 108 base + 26 edge) do not qualify actual durable storage, cryptography, native/MLS/provider behavior or CI. Remaining untouched findings: 08, 10, 11, 12. Independent security and effective edition/freeze remain OPEN/GATED. Single-offer no-renewal, narrow prebinding abort authority and bounded scheduling/custody are newly selected engineering candidates.

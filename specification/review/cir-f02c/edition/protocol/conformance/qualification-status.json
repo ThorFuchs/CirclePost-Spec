@@ -1209,7 +1209,14 @@
     "CDA-V006",
     "CDA-V007",
     "CDA-F103",
-    "CDA-F104"
+    "CDA-F104",
+    "CDA-F004",
+    "CDA-F005",
+    "CDA-F006",
+    "CDA-F007",
+    "CDA-F009",
+    "CDA-F010",
+    "CDA-F106"
   ],
   "retiredIDs": [
     "CDA-W001",
@@ -1238,5 +1245,24 @@
     ],
     "status": "CORRECTION_CANDIDATE_REVIEW_READY_NO_PRODUCT_PASS",
     "note": "77 local review/primitive/model witness observations are not actual CDA or CFW case evidence. Real native/MLS/HPKE/provider, independent review and successor harness remain open."
+  },
+  "f03b2": {
+    "revisedCaseIDs": [
+      "CDA-F004",
+      "CDA-F005",
+      "CDA-F006",
+      "CDA-F007",
+      "CDA-F009",
+      "CDA-F010",
+      "CDA-F012",
+      "CDA-F102",
+      "CDA-F103",
+      "CDA-F106",
+      "CDA-F107",
+      "CDA-M003"
+    ],
+    "status": "CORRECTION_CANDIDATE_REVIEW_READY_NO_PRODUCT_PASS",
+    "modelObservations": 134,
+    "note": "Review model only; actual provider/native/MLS/HPKE/storage/CI remain NOT_RUN."
   }
 }

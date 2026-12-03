@@ -1,0 +1,19 @@
+// CIR-F03B-2 edge review model. No product conformance.
+function edgeReview(){
+ const checks=[];function check(id,actual,expected){if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error(id+" mismatch "+JSON.stringify({actual,expected}));checks.push({id,expected,observed:actual});}
+ // The input fields represent already authenticated/validated abstract facts.
+ const H=100,HE=H+604800,MAX=253402300799;
+ function unknownAbort(x){if(!x.bound||!x.auth||!x.scope||x.active||x.terminal||x.relay||!x.f||x.r&&!x.f)return "ignore";if(!(H<=x.issued&&x.issued<=x.now&&x.now<x.expires&&x.expires<HE+86400&&x.expires-x.issued<=86400&&x.expires+601<=MAX))return "ignore";return "halt-not-adopt";}
+ const a={bound:true,auth:true,scope:true,active:false,terminal:false,relay:false,f:"opaque-F0",r:"opaque-R",issued:HE-10,now:HE,expires:HE+300};
+ for(const [id,d,e] of [["unknown-valid",{},"halt-not-adopt"],["unknown-not-bound",{bound:false},"ignore"],["unknown-outside",{scope:false},"ignore"],["unknown-future",{issued:HE+1},"ignore"],["unknown-expired",{now:HE+300},"ignore"],["unknown-excess-window",{expires:HE+86400},"ignore"],["unknown-overlong",{issued:HE-86399,expires:HE+300},"ignore"],["unknown-active",{active:true},"ignore"],["unknown-relay",{relay:true},"ignore"],["unknown-no-F",{f:null},"ignore"]])check(id,unknownAbort({...a,...d}),e);
+ function scheduling(x){if(!x.trusted||!x.compatible||x.stopped||x.total>=64||x.episode>=12||x.now>=x.E)return "block";return x.now<x.nextNotBefore?"wait":"eligible";}
+ const r={trusted:true,compatible:true,stopped:false,total:7,episode:0,now:499,nextNotBefore:500,E:600};
+ check("foreground-reentry-preserves-deadline",scheduling(r),"wait");check("at-retry-deadline",scheduling({...r,now:500}),"eligible");check("deadline-beyond-E",scheduling({...r,now:600,nextNotBefore:650}),"block");check("episode-budget",scheduling({...r,now:500,episode:12}),"block");check("durable-total-budget",scheduling({...r,now:500,total:64}),"block");
+ function correlated(s,reply){if(!reply.valid||reply.ordinal!==s.currentOrdinal||reply.ordinal<=s.lastIntegrated)return "ignore";if(s.terminal)return "ignore";if(s.active&&reply.outcome==="pending")return "conflict-halt";if(reply.outcome==="active-reported")return "report-only";if(reply.outcome==="first-provision-elapsed")return "no-new-admission-not-history";return "integrate";}
+ const state={currentOrdinal:4,lastIntegrated:3,terminal:false,active:false};const reply={ordinal:4,valid:true,outcome:"active"};
+ for(const [id,d,sd,e] of [["matching-current",{},{},"integrate"],["old-flight",{ordinal:2},{},"ignore"],["duplicate-integrated",{},{lastIntegrated:4},"ignore"],["invalid-response",{valid:false},{},"ignore"],["after-terminal",{},{terminal:true},"ignore"],["regress-after-active",{outcome:"pending"},{active:true},"conflict-halt"],["active-error-not-full",{outcome:"active-reported"},{},"report-only"],["first-provision-expiry-not-history",{outcome:"first-provision-elapsed"},{},"no-new-admission-not-history"]])check(id,correlated({...state,...sd},{...reply,...d}),e);
+ function abortActive(exact,authorized){return !authorized?"normal-denial":exact?"formation_already_active":"roster_commitment_conflict";}
+ check("active-abort-exact",abortActive(true,true),"formation_already_active");check("active-abort-conflict",abortActive(false,true),"roster_commitment_conflict");check("active-abort-no-proof",abortActive(true,false),"normal-denial");
+ return {status:"REVIEW_MODEL_ONLY_NOT_PRODUCT_CONFORMANCE",total:checks.length,cases:checks,limitations:["No actual transport, cryptographic verification, provider transaction or durable clock executed.","Unknown context and response classifications are directed examples with authenticated input abstracted."]};
+}
+console.log(JSON.stringify(edgeReview(),null,2));
