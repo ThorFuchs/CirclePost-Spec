@@ -1,0 +1,2222 @@
+{
+  "schemaVersion": 1,
+  "review": "Q2-SCR-02",
+  "status": "FOCUSED_AUTHOR_REVIEW_CANDIDATE",
+  "baseline": {
+    "commit": "88c426c0b82aca6892f168c93cc062433663d7fb",
+    "tree": "68dbe2bb724dcb760f37e3cc5096a1a69893fc20",
+    "priorReviewPolicySHA256": "897d7620ec45330a995328b8a718ac875d95753762386b179c9c3804d072de70"
+  },
+  "scope": [
+    {
+      "area": "PROOF",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "A denial before proof admission never consumes nonce or Member lane."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "Only a correctly verified proof may receive 401 cda.signature_expired."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "Revalidate all section 8 time predicates BEFORE nonce lookup/prune/insert."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "If still eligible but the authorization class changed (for example operational Leave to historical receipt), deny 403 cda.member_not_authorized and require fresh proof; no silent upgrade/downgrade."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "Spent nonce/lane never refunded even on denial, conflict, unavailable response or rollback."
+        },
+        {
+          "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+          "excerpt": "Rate accounting includes eligible historic receipt proofs and all admitted idempotent retries."
+        }
+      ],
+      "status": "AUTHOR_REVIEW_CANDIDATE",
+      "independentReview": "PENDING"
+    },
+    {
+      "area": "PROVISION",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "for first provisioning use submitted creator key only if authoritative namespace confirms ID never reserved."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "For first provision reserve/commit nonce, initial lane and authoritative namespace reservation with initial state in one qualified transaction or fail-closed protocol;"
+        },
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "Before reservation, nonce/lane insertion or initial state allocation, and again atomically at protected admission/mutation, validate exact descriptor times in §3.2.1 after applicable proof checks."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Never infer no commit from no HTTP response, expired lease or timeout."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Namespace reservation precedes initial allocation; uncertain in-flight reservations remain occupied, and authoritative retirement releases only live capacity after terminal proof windows and cleanup."
+        }
+      ],
+      "status": "AUTHOR_REVIEW_CANDIDATE",
+      "independentReview": "PENDING"
+    },
+    {
+      "area": "FORMATION",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "For fresh admission F <= receiver now < E."
+        },
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "The last unique confirmation and activation of all initial keys and the Circle MUST be one serializable transaction"
+        },
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "Require G03 and AExp plus no stop, conflict, unknown continuity or verified closure for local active operation"
+        },
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "After E no automatic polling: explicit user-requested reconciliation, bounded to at most eight attempts per episode using fresh proof and same backoff."
+        },
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "An authenticated active report alone does not unlock payload."
+        },
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "1024 distinct authenticated admitted IDs exhausted"
+        }
+      ],
+      "status": "AUTHOR_REVIEW_CANDIDATE",
+      "independentReview": "PENDING"
+    },
+    {
+      "area": "ROTATION",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+          "excerpt": "after current authorization, active-state/deadline recheck and proof admission, classify an exact still-pending same Member/newKeyID/public key retry first: return original pending result/expiry, no new key slot;"
+        },
+        {
+          "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+          "excerpt": "The pending rotation expires exactly 3,600 seconds (one hour) after that time."
+        },
+        {
+          "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+          "excerpt": "The new key becomes expired and MUST NOT authorize an operational request or a successful rotation confirmation. Only the exact retained historical error proof specified below is eligible, under CDA-AP-001 §§15–16; no activation or other operational authority follows."
+        },
+        {
+          "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+          "excerpt": "Actual point validation MUST use a qualified cryptographic library"
+        }
+      ],
+      "status": "AUTHOR_REVIEW_CANDIDATE",
+      "independentReview": "PENDING"
+    },
+    {
+      "area": "CLOSURE",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-CL-001-circle-closure.md",
+          "excerpt": "Return exactly the original receipt with no live state or fresh timestamp and no privilege restoration. Do not mutate departure, closure or receipt facts; the normal atomic nonce and applicable control-lane proof admission under CDA-AP-001 §§15–16 and CDA-RL-001 §3 remains mandatory, with required continuity/maintenance bookkeeping under CDA-BR-001."
+        },
+        {
+          "path": "specification/profiles/CDA-CL-001-circle-closure.md",
+          "excerpt": "The first successful Leave is the serialization point for terminal closure."
+        },
+        {
+          "path": "specification/profiles/CDA-CL-001-circle-closure.md",
+          "excerpt": "A read selected and authorized atomically before departure can finish transmitting later; no new snapshot may be selected for that departed Member."
+        },
+        {
+          "path": "specification/profiles/CDA-CL-001-circle-closure.md",
+          "excerpt": "The receipt is bound to the exact keyID that authorized departure."
+        }
+      ],
+      "status": "AUTHOR_REVIEW_CANDIDATE",
+      "independentReview": "PENDING"
+    },
+    {
+      "area": "TERMINAL",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "A terminal formation receipt is eligible through E+300 inclusive only; retain already admitted replay records through each signature's own expiry, at most E+600 for terminal-proof admissions, and retire only when CDA-RT-001 allows."
+        },
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "E+601 is a conservative representability witness for the next cleanup-eligible second, not a new receipt window, required fixed deletion time, or active-membership expiry."
+        },
+        {
+          "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+          "excerpt": "At now>=C, all ordinary access (including new Leave, provisioning/activation retry and reads) ends with generic 404 without closure facts for still-verifiable scoped proof;"
+        },
+        {
+          "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+          "excerpt": "A minimal permanent non-reuse tombstone containing only CircleID survives for the operational Provider namespace;"
+        },
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "Do not destroy protected reconciliation credentials automatically at E+300 or E+601 if active is still possible or outcome is unknown."
+        }
+      ],
+      "status": "AUTHOR_REVIEW_CANDIDATE",
+      "independentReview": "PENDING"
+    },
+    {
+      "area": "ADAPTER",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "The adapter returns only the normalized accepted, transient, skipped (before native send), or typed invalidation result specified in §6; no raw vendor result. Skipped and transient do not authorize deletion or automatic native retry."
+        },
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "Normalized result is accepted, transient, skipped (before native send), or {kind:\"invalid\",platform:\"fcm\"}"
+        }
+      ],
+      "status": "AUTHOR_REVIEW_CANDIDATE",
+      "independentReview": "PENDING"
+    }
+  ],
+  "matrix": [
+    {
+      "id": "AP16-01",
+      "key": "FIRST_PROVISION",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Never reserved / valid submitted creator proof | Provision only; exact valid descriptor E−F=86400 and F<=trusted now<E, representable E+601 under CDA-FP-001 §3.2.1 | Eligible new provision; atomically reserve/persist; 422 semantic_error for unequal window/future F, 410 formation_expired for a verified elapsed valid interval, generic 503 if required horizon/authority uncertain; no denied initial reservation or proof admission |"
+      },
+      "rationale": "New-only descriptor and reservation gate, before admission; existing retry never uses this branch.",
+      "caseIDs": [
+        "CDA-F001",
+        "CDA-F003",
+        "CDA-F011",
+        "CDA-H012",
+        "CDA-Q010",
+        "CDA-B008",
+        "CDA-B014"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-02",
+      "key": "PENDING_FORMATION",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Pending / exact initial pending key | Creator provision retry, own activation or abort before deadline | Eligible; evaluate commitment/conflict after admission |"
+      },
+      "rationale": "Creator-only provision retry or own activation/abort, strict before E; mismatch/conflict only after eligible admission.",
+      "caseIDs": [
+        "CDA-F004",
+        "CDA-F006",
+        "CDA-F007",
+        "CDA-F009",
+        "CDA-H012"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-03",
+      "key": "PENDING_DENIAL",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Pending / initial pending key | Other operation or noncreator provision | 403 authorization_key_inactive; wrong creator role for provision 403 member_not_authorized |"
+      },
+      "rationale": "Noncreator provision is wrong role 403 member_not_authorized; other ordinary operations 403 inactive; no admission.",
+      "caseIDs": [
+        "CDA-A016",
+        "CDA-F008",
+        "CDA-H012"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-04",
+      "key": "ACTIVE_ORDINARY",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Active / current key | Head, Fetch, Append, own Leave, rotation register, Push register/unregister | Eligible ordinary operation |"
+      },
+      "rationale": "Current nondeparted key, ordinary operations only; current-state and operation-time rechecks; unsupported Push after gates.",
+      "caseIDs": [
+        "CDA-H009",
+        "CDA-H012",
+        "CDA-G015",
+        "CDA-L001",
+        "CDA-P002"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-05",
+      "key": "ACTIVE_ORIGINAL_RETRY",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Active / initial key still current | Creator provision retry or own activation retry | Eligible original formation retry; no deadline reset |"
+      },
+      "rationale": "Exact original creator provision or own confirmation using still-current initial key; E not membership expiry.",
+      "caseIDs": [
+        "CDA-F004",
+        "CDA-F010",
+        "CDA-F011",
+        "CDA-H012"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-06",
+      "key": "ACTIVE_ABORT_ERROR",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Active / current key | Formation abort | Eligible error only: after exact stored formationID/rosterCommitment comparison, 409 formation_already_active for matching scope, otherwise 409 roster_commitment_conflict; no state mutation |"
+      },
+      "rationale": "Current key; exact matching scope active-only 409, mismatch 409 conflict; no lifecycle mutation, admitted proof still spent.",
+      "caseIDs": [
+        "CDA-F009",
+        "CDA-F012",
+        "CDA-H009"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-07",
+      "key": "PENDING_REPLACEMENT",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Active / pending replacement key | Exact matching confirmation before rotation expiry | Eligible rotation confirmation |"
+      },
+      "rationale": "Exact replacement confirmation strictly before rotation expiry; never ordinary use.",
+      "caseIDs": [
+        "CDA-A019",
+        "CDA-A020",
+        "CDA-A021",
+        "CDA-H012"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-08",
+      "key": "CONFIRMED_REPLACEMENT_RETRY",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Active / current confirmed replacement key | Exact own matching previously confirmed rotation | Eligible idempotent confirmation |"
+      },
+      "rationale": "Current confirmed replacement can return exact original result with fresh proof; no other rotation.",
+      "caseIDs": [
+        "CDA-A020",
+        "CDA-H012"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-09",
+      "key": "EXPIRED_REPLACEMENT_ERROR",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Active / expired replacement key | Exact matching confirmation of retained expired rotation | Eligible error only: 410 authorization_key_rotation_expired; never activate |"
+      },
+      "rationale": "Exact retained expired replacement confirmation, active only; control admission, 410 only, no reactivation.",
+      "caseIDs": [
+        "CDA-A021",
+        "CDA-H011"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-10",
+      "key": "OTHER_INACTIVE",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Active / other known inactive key | Any nonmatching operation | 403 authorization_key_inactive |"
+      },
+      "rationale": "Verified known inactive active-Circle proof without exact exception denied before admission.",
+      "caseIDs": [
+        "CDA-A022",
+        "CDA-H012"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-11",
+      "key": "CLOSED_READER_BEFORE_C",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Closed/activated / current remaining reader before closedAt+90d | Head, Fetch, own Leave | Eligible retained read/self-departure |"
+      },
+      "rationale": "Only current reader Head/Fetch/own Leave before C; preserve frozen finalHead and original expiry.",
+      "caseIDs": [
+        "CDA-L005",
+        "CDA-L008",
+        "CDA-L009",
+        "CDA-R008"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-12",
+      "key": "CLOSED_READER_OTHER_BEFORE_C",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Closed/activated / current remaining reader before cutoff | Every other assigned operation | 410 circle_closed; no admission or Push/rotation/Append retry |"
+      },
+      "rationale": "410 circle_closed before admission for remaining current reader; overrides retry/optional feature.",
+      "caseIDs": [
+        "CDA-L005",
+        "CDA-L007",
+        "CDA-G023",
+        "CDA-H012"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-13",
+      "key": "CLOSED_INACTIVE_BEFORE_C",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Closed/activated / known inactive nondeparted key before cutoff | Any operation | 403 authorization_key_inactive |"
+      },
+      "rationale": "Known inactive nondeparted proof before C: 403 inactive without closure facts.",
+      "caseIDs": [
+        "CDA-L005",
+        "CDA-H012"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-14",
+      "key": "DEPARTED_EXACT_RECEIPT",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Closed/activated / departed key | Exact revoked key, own bodyless Leave, matching immutable receipt, now < receiptExpiresAt and departure before closed cutoff | Eligible receipt only, 200 original; may survive cutoff |"
+      },
+      "rationale": "Exact revoked authorizing key/scope/bodyless Leave; departure before C, now strictly before receiptExpiresAt; 200 original plus control admission.",
+      "caseIDs": [
+        "CDA-L006",
+        "CDA-H010",
+        "CDA-Q008",
+        "CDA-R008"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-15",
+      "key": "DEPARTED_OR_CUTOFF_DENIAL",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Closed/activated / departed nonmatching or expired receipt; known remaining key at/after cutoff | Other operations | Generic 404 resource_not_found |"
+      },
+      "rationale": "Verified nonmatching/expired departure proof or known remaining key at/after C: nondisclosing 404; metadata retirement changes to generic 401.",
+      "caseIDs": [
+        "CDA-L006",
+        "CDA-H010",
+        "CDA-R008"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-16",
+      "key": "TERMINAL_FORMATION_PROOF",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Closed/aborted or expired / exact retained initial historical key | Matching original formation request (creator only for provision), now <= expiresAt+300 | Eligible terminal proof only: original aborter's matching abort 200; otherwise 410 formation_aborted or formation_expired |"
+      },
+      "rationale": "Exact initial retained historical scoped request through E+300 inclusive; original aborter's matching abort 200, otherwise proper 410; no operational rights.",
+      "caseIDs": [
+        "CDA-F010",
+        "CDA-F011",
+        "CDA-H010",
+        "CDA-Q009"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "AP16-17",
+      "key": "TERMINAL_OTHER_DENIAL",
+      "source": {
+        "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+        "excerpt": "| Closed/aborted or expired / other verified known proof or after terminal window | Any | Generic 404 resource_not_found |"
+      },
+      "rationale": "Other verified proof or after terminal window: generic 404; no admission; after metadata retirement unverifiable generic 401.",
+      "caseIDs": [
+        "CDA-F010",
+        "CDA-F011",
+        "CDA-H010",
+        "CDA-R008"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "SCR02-W001",
+      "area": "PROOF",
+      "operation": "leaveCircle",
+      "condition": "All proof headers absent",
+      "expectedStatus": 401,
+      "expectedCode": "cda.authentication_required",
+      "proofAdmission": "NONE",
+      "effect": "No operation, fixed challenge; no key-dependent diagnostic.",
+      "caseIDs": [
+        "CDA-G009",
+        "CDA-H003",
+        "CDA-H004"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W002",
+      "area": "PROOF",
+      "operation": "leaveCircle",
+      "condition": "Partial or unverifiable proof, including unknown scope",
+      "expectedStatus": 401,
+      "expectedCode": "cda.authentication_failed",
+      "proofAdmission": "NONE",
+      "effect": "Same nondisclosing invalid-proof body/challenge; no claimed Member allocation.",
+      "caseIDs": [
+        "CDA-H004",
+        "CDA-A002"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W003",
+      "area": "PROOF",
+      "operation": "leaveCircle",
+      "condition": "Verified proof but time or authority uncertain",
+      "expectedStatus": 503,
+      "expectedCode": "cda.provider_unavailable",
+      "proofAdmission": "NONE",
+      "effect": "No protected details or new snapshot; uncertain ticket remains quarantined if applicable.",
+      "caseIDs": [
+        "CDA-H009",
+        "CDA-B010",
+        "CDA-B015"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W004",
+      "area": "PROOF",
+      "operation": "leaveCircle",
+      "condition": "Cryptographically verified proof expires before proof admission",
+      "expectedStatus": 401,
+      "expectedCode": "cda.signature_expired",
+      "proofAdmission": "NONE",
+      "effect": "No nonce lookup/admission or Member charge; preserve independent maintenance.",
+      "caseIDs": [
+        "CDA-A010",
+        "CDA-H008"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W005",
+      "area": "PROOF",
+      "operation": "leaveCircle",
+      "condition": "Eligible proof nonce replay with control lane also full",
+      "expectedStatus": 401,
+      "expectedCode": "cda.nonce_replayed",
+      "proofAdmission": "NONE",
+      "effect": "Replay denial precedes quota; neither newly charged.",
+      "caseIDs": [
+        "CDA-A012",
+        "CDA-H008",
+        "CDA-Q003"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W006",
+      "area": "PROOF",
+      "operation": "leaveCircle",
+      "condition": "Eligible fresh proof but control lane full",
+      "expectedStatus": 429,
+      "expectedCode": "cda.rate_limited",
+      "proofAdmission": "NONE",
+      "effect": "Retry-After to next UTC minute; no nonce or either lane consumed.",
+      "caseIDs": [
+        "CDA-Q003",
+        "CDA-H008",
+        "CDA-Q008"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W007",
+      "area": "PROOF",
+      "operation": "leaveCircle",
+      "condition": "Proof admitted; signature expires before operation",
+      "expectedStatus": 401,
+      "expectedCode": "cda.signature_expired",
+      "proofAdmission": "CONTROL",
+      "effect": "No protected operation, proof spend retained.",
+      "caseIDs": [
+        "CDA-H009",
+        "CDA-Q004"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W008",
+      "area": "PROOF",
+      "operation": "leaveCircle",
+      "condition": "Operational Leave admitted; same key now eligible only for exact receipt",
+      "expectedStatus": 403,
+      "expectedCode": "cda.member_not_authorized",
+      "proofAdmission": "CONTROL",
+      "effect": "No silent class change; require fresh proof; earlier spend stays.",
+      "caseIDs": [
+        "CDA-H009",
+        "CDA-H010",
+        "CDA-L006"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W009",
+      "area": "PROVISION",
+      "operation": "provisionCircle",
+      "condition": "Well-formed verified never-reserved descriptor with F in future or unequal E-F, horizon otherwise representable",
+      "expectedStatus": 422,
+      "expectedCode": "cda.semantic_error",
+      "proofAdmission": "NONE",
+      "effect": "No reservation, nonce, lane or initial state.",
+      "caseIDs": [
+        "CDA-F001",
+        "CDA-F011",
+        "CDA-Q010"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W010",
+      "area": "PROVISION",
+      "operation": "provisionCircle",
+      "condition": "Well-formed verified never-reserved descriptor with exact interval and now>=E; horizon representable",
+      "expectedStatus": 410,
+      "expectedCode": "cda.formation_expired",
+      "proofAdmission": "NONE",
+      "effect": "No remote-history proof or initial allocation.",
+      "caseIDs": [
+        "CDA-F011",
+        "CDA-F010"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W011",
+      "area": "PROVISION",
+      "operation": "provisionCircle",
+      "condition": "Verified new descriptor but E+601 unrepresentable or trusted authority uncertain",
+      "expectedStatus": 503,
+      "expectedCode": "cda.provider_unavailable",
+      "proofAdmission": "NONE",
+      "effect": "No admitted new Circle; do not infer rollback from uncertain reservation.",
+      "caseIDs": [
+        "CDA-F011",
+        "CDA-Q010",
+        "CDA-B015"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W012",
+      "area": "PROVISION",
+      "operation": "provisionCircle",
+      "condition": "Eligible verified first provision, full canonical descriptor and authority finalized",
+      "expectedStatus": 201,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "Reserve permanent ID and live envelope once, initialize creator admission and exact pending roster, no confirmation.",
+      "caseIDs": [
+        "CDA-F001",
+        "CDA-Q010",
+        "CDA-B014"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W013",
+      "area": "PROVISION",
+      "operation": "provisionCircle",
+      "condition": "Exact eligible creator initial-key retry of pending Circle before E",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "Same pending status; no extra reservation, time reset or confirmation clearing.",
+      "caseIDs": [
+        "CDA-F004",
+        "CDA-Q010"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W014",
+      "area": "PROVISION",
+      "operation": "provisionCircle",
+      "condition": "Eligible existing creator initial-key retry but different canonical body",
+      "expectedStatus": 409,
+      "expectedCode": "cda.circle_conflict",
+      "proofAdmission": "CONTROL",
+      "effect": "No overwrite or new allocation.",
+      "caseIDs": [
+        "CDA-F004",
+        "CDA-F005"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W015",
+      "area": "PROVISION",
+      "operation": "provisionCircle",
+      "condition": "Verified noncreator initial pending proof attempts provision",
+      "expectedStatus": 403,
+      "expectedCode": "cda.member_not_authorized",
+      "proofAdmission": "NONE",
+      "effect": "No authorization, allocation or proof admission.",
+      "caseIDs": [
+        "CDA-A016",
+        "CDA-H012",
+        "CDA-F003"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W016",
+      "area": "FORMATION",
+      "operation": "confirmCircleActivation",
+      "condition": "Noncreator valid local request before creator provision is known; no provider key exists",
+      "expectedStatus": 401,
+      "expectedCode": "cda.authentication_failed",
+      "proofAdmission": "NONE",
+      "effect": "Only bounded pre-E rendezvous may retry; no inference of nonexistence.",
+      "caseIDs": [
+        "CDA-F005",
+        "CDA-F106"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W017",
+      "area": "FORMATION",
+      "operation": "confirmCircleActivation",
+      "condition": "Eligible pending exact initial key, wrong formationID or R",
+      "expectedStatus": 409,
+      "expectedCode": "cda.roster_commitment_conflict",
+      "proofAdmission": "CONTROL",
+      "effect": "No distinct confirmation increment.",
+      "caseIDs": [
+        "CDA-F006",
+        "CDA-H009"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W018",
+      "area": "FORMATION",
+      "operation": "confirmCircleActivation",
+      "condition": "Eligible pending exact matching nonfinal confirmation before E",
+      "expectedStatus": 202,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "One distinct Member confirmation or exact duplicate; remain pending.",
+      "caseIDs": [
+        "CDA-F006",
+        "CDA-F007"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W019",
+      "area": "FORMATION",
+      "operation": "confirmCircleActivation",
+      "condition": "Last distinct confirmation wins before E, independently finalized",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "All initial keys and Circle active in one serializable mutation.",
+      "caseIDs": [
+        "CDA-F007",
+        "CDA-A016"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W020",
+      "area": "FORMATION",
+      "operation": "confirmCircleActivation",
+      "condition": "Already active exact original own confirmation after E, still-current initial key",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "Original active status only; no reactivation or deadline reset; local gate still separate.",
+      "caseIDs": [
+        "CDA-F010",
+        "CDA-F011"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W021",
+      "area": "FORMATION",
+      "operation": "abortCircleFormation",
+      "condition": "Pending eligible explicit matching abort wins before E",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "Atomically close aborted, revoke initial keys, immutable terminal outcome.",
+      "caseIDs": [
+        "CDA-F009",
+        "CDA-F010"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W022",
+      "area": "FORMATION",
+      "operation": "abortCircleFormation",
+      "condition": "Active current key matching exact scope",
+      "expectedStatus": 409,
+      "expectedCode": "cda.formation_already_active",
+      "proofAdmission": "CONTROL",
+      "effect": "ActiveReported only; no closure, no local payload permission.",
+      "caseIDs": [
+        "CDA-F009",
+        "CDA-F012"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W023",
+      "area": "FORMATION",
+      "operation": "abortCircleFormation",
+      "condition": "Active current key with mismatched formationID or R",
+      "expectedStatus": 409,
+      "expectedCode": "cda.roster_commitment_conflict",
+      "proofAdmission": "CONTROL",
+      "effect": "Safety conflict, no lifecycle mutation.",
+      "caseIDs": [
+        "CDA-F009",
+        "CDA-F012"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W024",
+      "area": "FORMATION",
+      "operation": "confirmCircleActivation",
+      "condition": "Pending reaches E, exact retained eligible historical original activation proof",
+      "expectedStatus": 410,
+      "expectedCode": "cda.formation_expired",
+      "proofAdmission": "CONTROL",
+      "effect": "Expiry precedes admission; historical error only, no new confirmation.",
+      "caseIDs": [
+        "CDA-F007",
+        "CDA-F010",
+        "CDA-F011"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W025",
+      "area": "ROTATION",
+      "operation": "registerAuthorizationKeyRotation",
+      "condition": "Current active eligible proof, exact still-pending identical retry",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "Original pending result; no deadline reset, key slot or key-state mutation.",
+      "caseIDs": [
+        "CDA-A018",
+        "CDA-C006"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W026",
+      "area": "ROTATION",
+      "operation": "registerAuthorizationKeyRotation",
+      "condition": "Current active proof; valid new registration reuses old ID or Circle public key",
+      "expectedStatus": 409,
+      "expectedCode": "cda.authorization_key_rotation_conflict",
+      "proofAdmission": "CONTROL",
+      "effect": "Reuse conflict precedes pending/budget; no slot consumed.",
+      "caseIDs": [
+        "CDA-C005",
+        "CDA-C006"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W027",
+      "area": "ROTATION",
+      "operation": "registerAuthorizationKeyRotation",
+      "condition": "Current active proof; fresh ID/key but another rotation pending",
+      "expectedStatus": 409,
+      "expectedCode": "cda.authorization_key_rotation_pending",
+      "proofAdmission": "CONTROL",
+      "effect": "Pending precedence before lifetime cap.",
+      "caseIDs": [
+        "CDA-C006",
+        "CDA-A018"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W028",
+      "area": "ROTATION",
+      "operation": "registerAuthorizationKeyRotation",
+      "condition": "Current active proof; otherwise valid new ID/key, 64 lifetime records",
+      "expectedStatus": 409,
+      "expectedCode": "cda.key_budget_exhausted",
+      "proofAdmission": "CONTROL",
+      "effect": "No slot, preserve current key and ordinary rights.",
+      "caseIDs": [
+        "CDA-C006",
+        "CDA-Q009"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W029",
+      "area": "ROTATION",
+      "operation": "registerAuthorizationKeyRotation",
+      "condition": "Verified eligible registration proof but invalid new point/encoding",
+      "expectedStatus": 422,
+      "expectedCode": "cda.semantic_error",
+      "proofAdmission": "CONTROL",
+      "effect": "No pending replacement; qualified point validation remains required.",
+      "caseIDs": [
+        "CDA-C005",
+        "CDA-C006"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W030",
+      "area": "ROTATION",
+      "operation": "confirmAuthorizationKeyRotation",
+      "condition": "Eligible exact pending replacement before expiry",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "Atomically retire old, activate new, preserve exactly one current key.",
+      "caseIDs": [
+        "CDA-A020"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W031",
+      "area": "ROTATION",
+      "operation": "confirmAuthorizationKeyRotation",
+      "condition": "Eligible exact now-current confirmed replacement retry",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "Return original confirmed rotation result, no new transition.",
+      "caseIDs": [
+        "CDA-A020",
+        "CDA-H012"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W032",
+      "area": "ROTATION",
+      "operation": "confirmAuthorizationKeyRotation",
+      "condition": "Exact expired replacement at rotation expiry, Circle still active",
+      "expectedStatus": 410,
+      "expectedCode": "cda.authorization_key_rotation_expired",
+      "proofAdmission": "CONTROL",
+      "effect": "Historical error only; old key remains active, no successful confirmation.",
+      "caseIDs": [
+        "CDA-A021",
+        "CDA-H011"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W033",
+      "area": "ROTATION",
+      "operation": "appendMessage",
+      "condition": "Expired replacement key attempts ordinary Append while active",
+      "expectedStatus": 403,
+      "expectedCode": "cda.authorization_key_inactive",
+      "proofAdmission": "NONE",
+      "effect": "No nonce or lane admission, no operational authority.",
+      "caseIDs": [
+        "CDA-A019",
+        "CDA-H011"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W034",
+      "area": "CLOSURE",
+      "operation": "leaveCircle",
+      "condition": "Eligible current key, first Leave wins before competing Append/rotation",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "Freeze head/time, revoke leaver keys, cancel pending rotations, remove Push, immutable receipt.",
+      "caseIDs": [
+        "CDA-L002",
+        "CDA-L003",
+        "CDA-L007",
+        "CDA-L011"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W035",
+      "area": "CLOSURE",
+      "operation": "appendMessage",
+      "condition": "Closed current remaining key before C attempts identical Append retry",
+      "expectedStatus": 410,
+      "expectedCode": "cda.circle_closed",
+      "proofAdmission": "NONE",
+      "effect": "No retry success or admission; retention unchanged.",
+      "caseIDs": [
+        "CDA-L003",
+        "CDA-L005"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W036",
+      "area": "CLOSURE",
+      "operation": "registerPushSubscription",
+      "condition": "Closed current remaining key before C requests unsupported Push",
+      "expectedStatus": 410,
+      "expectedCode": "cda.circle_closed",
+      "proofAdmission": "NONE",
+      "effect": "Closure precedes unsupported feature; no admission or subscription effect.",
+      "caseIDs": [
+        "CDA-L005",
+        "CDA-H012"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W037",
+      "area": "CLOSURE",
+      "operation": "getCircleHead",
+      "condition": "Closed current remaining key before C, authorized snapshot",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "proofAdmission": "DATA",
+      "effect": "Frozen head, current floor; not proof of local peer receipt.",
+      "caseIDs": [
+        "CDA-L005",
+        "CDA-L008",
+        "CDA-L009"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W038",
+      "area": "CLOSURE",
+      "operation": "leaveCircle",
+      "condition": "Closed current nondeparted reader leaves before C",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "Only own departure and receipt; preserve original closure facts.",
+      "caseIDs": [
+        "CDA-L004",
+        "CDA-L005"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W039",
+      "area": "CLOSURE",
+      "operation": "leaveCircle",
+      "condition": "Exact eligible former-key LeaveReceipt retry before strict receipt deadline (may be after C)",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "Immutable receipt, one control admission and nonce; no data-lane spend or departure mutation.",
+      "caseIDs": [
+        "CDA-L006",
+        "CDA-H010",
+        "CDA-Q008"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W040",
+      "area": "CLOSURE",
+      "operation": "leaveCircle",
+      "condition": "Verified former proof for own receipt at/after receiptExpiresAt",
+      "expectedStatus": 404,
+      "expectedCode": "cda.resource_not_found",
+      "proofAdmission": "NONE",
+      "effect": "Generic denial; no new receipt or time extension.",
+      "caseIDs": [
+        "CDA-L006",
+        "CDA-R008"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W041",
+      "area": "CLOSURE",
+      "operation": "fetchMessages",
+      "condition": "Closed departed Member attempts read with known verified key",
+      "expectedStatus": 404,
+      "expectedCode": "cda.resource_not_found",
+      "proofAdmission": "NONE",
+      "effect": "No new snapshot; earlier authorized in-flight snapshot may arrive.",
+      "caseIDs": [
+        "CDA-L005",
+        "CDA-L008"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W042",
+      "area": "TERMINAL",
+      "operation": "getCircleHead",
+      "condition": "Closed current remaining key at C, still verifiable",
+      "expectedStatus": 404,
+      "expectedCode": "cda.resource_not_found",
+      "proofAdmission": "NONE",
+      "effect": "No ordinary access or closure fact disclosure.",
+      "caseIDs": [
+        "CDA-R008",
+        "CDA-H012"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W043",
+      "area": "TERMINAL",
+      "operation": "getCircleHead",
+      "condition": "After verification metadata retirement, unknown/unverifiable former key",
+      "expectedStatus": 401,
+      "expectedCode": "cda.authentication_failed",
+      "proofAdmission": "NONE",
+      "effect": "No tombstone, nonexistence or closure assertion.",
+      "caseIDs": [
+        "CDA-H004",
+        "CDA-R008"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W044",
+      "area": "TERMINAL",
+      "operation": "abortCircleFormation",
+      "condition": "Exact matching original aborter historical proof at E+300, aborted state, fresh proof",
+      "expectedStatus": 200,
+      "expectedCode": null,
+      "proofAdmission": "CONTROL",
+      "effect": "Original terminal receipt only; no deadline extension.",
+      "caseIDs": [
+        "CDA-F010",
+        "CDA-F011",
+        "CDA-Q009"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W045",
+      "area": "TERMINAL",
+      "operation": "confirmCircleActivation",
+      "condition": "Exact matching historical initial proof at E+300, expired state, fresh proof",
+      "expectedStatus": 410,
+      "expectedCode": "cda.formation_expired",
+      "proofAdmission": "CONTROL",
+      "effect": "Historical error only; nonce may remain through own expires.",
+      "caseIDs": [
+        "CDA-F010",
+        "CDA-F011",
+        "CDA-Q009"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "SCR02-W046",
+      "area": "TERMINAL",
+      "operation": "abortCircleFormation",
+      "condition": "Still-verifiable historical terminal proof at E+301",
+      "expectedStatus": 404,
+      "expectedCode": "cda.resource_not_found",
+      "proofAdmission": "NONE",
+      "effect": "No proof admission or historical receipt; outstanding nonce custody independent.",
+      "caseIDs": [
+        "CDA-F010",
+        "CDA-F011",
+        "CDA-Q009"
+      ],
+      "status": "DESIGN_WITNESS_PLAN",
+      "actualEvidence": "NOT_RUN"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SCR-F004",
+      "disposition": "SOURCE_CONSISTENT_COMPOSITION_EXECUTION_OPEN",
+      "finding": "First provisioning is a special combined proof/reservation/state admission; ordinary later protected operations have a distinct durable proof cut. No known prior commit may be refunded; uncertain reservation/ticket remains occupied/quarantined until qualified exact reconciliation. A local commit is not acknowledged success without independent finalization.",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "For first provision reserve/commit nonce, initial lane and authoritative namespace reservation with initial state in one qualified transaction or fail-closed protocol;"
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Never infer no commit from no HTTP response, expired lease or timeout."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Namespace reservation precedes initial allocation; uncertain in-flight reservations remain occupied, and authoritative retirement releases only live capacity after terminal proof windows and cleanup."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "A successful local transaction without independent finalization is not an externally acknowledged success."
+        }
+      ],
+      "caseIDs": [
+        "CDA-Q010",
+        "CDA-B008",
+        "CDA-B014",
+        "CDA-B015",
+        "CDA-F011"
+      ],
+      "ownerDecisionRequired": false
+    },
+    {
+      "id": "SCR-F005",
+      "disposition": "SOURCE_CONSISTENT_BOUNDARIES_EXECUTION_OPEN",
+      "finding": "E+300 inclusive is last terminal historical proof admission; individual admitted nonce retained through expires<=E+600 inclusive, prune only afterwards. E+601 is representability guard, not active expiry, local custody deadline or mandated instant of retirement.",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "A terminal formation receipt is eligible through E+300 inclusive only; retain already admitted replay records through each signature's own expiry, at most E+600 for terminal-proof admissions, and retire only when CDA-RT-001 allows."
+        },
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "E+601 is a conservative representability witness for the next cleanup-eligible second, not a new receipt window, required fixed deletion time, or active-membership expiry."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "Retain nonce through expires inclusive; prune only after expiry."
+        }
+      ],
+      "caseIDs": [
+        "CDA-F010",
+        "CDA-F011",
+        "CDA-Q009",
+        "CDA-H010"
+      ],
+      "ownerDecisionRequired": false
+    },
+    {
+      "id": "SCR-F006",
+      "disposition": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "finding": "CL §3 gives 403 for a known inactive nondeparted key without explicitly limiting that branch to before C; AP §16 and RT §5 define generic 404 for still-verifiable ordinary access at/after C. Explicitly bind CL's inactive row to before C, preserve the narrow earned receipt exception and generic unknown proof after retirement.",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-CL-001-circle-closure.md",
+          "excerpt": "A known still-non-departed inactive key cannot authorize a closed operation; return 403 cda.authorization_key_inactive after valid proof, with no closure metadata."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "| Closed/activated / known inactive nondeparted key before cutoff | Any operation | 403 authorization_key_inactive |"
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "| Closed/activated / departed nonmatching or expired receipt; known remaining key at/after cutoff | Other operations | Generic 404 resource_not_found |"
+        },
+        {
+          "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+          "excerpt": "At now>=C, all ordinary access (including new Leave, provisioning/activation retry and reads) ends with generic 404 without closure facts for still-verifiable scoped proof;"
+        }
+      ],
+      "proposedText": "Before the closed ordinary-access cutoff C, a known still-non-departed inactive key cannot authorize a closed operation; return 403 cda.authorization_key_inactive after valid proof, with no closure metadata. At or after C a still-verifiable remaining key receives nondisclosing 404 under CDA-AP-001 §16 and CDA-RT-001 §5; after verification metadata retirement apply the generic unverifiable-proof denial. Previously earned exact LeaveReceipt eligibility remains separate.",
+      "caseIDs": [
+        "CDA-L005",
+        "CDA-H012",
+        "CDA-R008"
+      ],
+      "ownerDecisionRequired": true
+    },
+    {
+      "id": "SCR-F007",
+      "disposition": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "finding": "FP §6.1 says 'previously nonexistent' while AP §15 requires authoritative never-reserved ID for submitted creator key verification. Local absence is not authoritative nonuse. FP §6.1 also describes unauthorized caller uniformly as authentication failure whereas AP distinguishes verified wrong-role/inactive proof. Make the exact AP decision order explicit without adding proof classes.",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "For a previously nonexistent Circle, verify the signature against the creator's included public key and keyID,"
+        },
+        {
+          "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+          "excerpt": "unknown/unauthorized callers get the normal nondisclosing authentication failure."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "for first provisioning use submitted creator key only if authoritative namespace confirms ID never reserved."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "| Pending / initial pending key | Other operation or noncreator provision | 403 authorization_key_inactive; wrong creator role for provision 403 member_not_authorized |"
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "Invalid scope never reaches table."
+        }
+      ],
+      "proposedText": "For a first provisioning request, use the submitted creator public key and keyID only when authoritative namespace continuity confirms that the CircleID has never been reserved, under CDA-AP-001 §§15–16. Local absence, tombstone or uncertain reservation is not that evidence. Unverifiable proofs receive the uniform authentication denial; cryptographically verified but ineligible role/key proofs receive the applicable nondisclosing AP decision. No submitted-key fallback for existing or previously reserved IDs.",
+      "caseIDs": [
+        "CDA-F003",
+        "CDA-F005",
+        "CDA-H004",
+        "CDA-H012",
+        "CDA-Q010",
+        "CDA-B008"
+      ],
+      "ownerDecisionRequired": true
+    }
+  ],
+  "gate": {
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
+  },
+  "formationMatrix": [
+    {
+      "id": "FP-TEMPORAL-01",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Freeze / manifest | Durable H before first usable invitation, HEnd=H+604800 representable; no editable roster after freeze. |"
+      },
+      "rationale": "Freeze must precede invitation, checked HEnd and immutable roster; no Provider allocation.",
+      "caseIDs": [
+        "CDA-F102",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-02",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Invitation issue and direct use | H <= invite.issuedAt < invite.expiresAt <= HEnd. A fresh receiving/use event satisfies invite.issuedAt <= local now < invite.expiresAt. No future tolerance. Only current authorized generation may bind. |"
+      },
+      "rationale": "Invitation fresh use has strict half-open interval and current generation; old invitation only historic evidence.",
+      "caseIDs": [
+        "CDA-F102"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-03",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Q1 / Q2 direct session | Creator persists qStart with H <= invite.issuedAt <= qStart < Q1.expiresAt <= min(qStart+1800, invite.expiresAt, HEnd). Q2 binds exact Q1/session. Each peer starts its own monotonic timer at local first session entry; require elapsed < 1800 seconds, Q1.expiresAt > trusted local now and the known invitation/H cutoff at every direct admission; no inference of remote elapsed time from Q1 alone. |"
+      },
+      "rationale": "Both local monotonic timers and Q1 absolute bound apply; no proof of other device elapsed time.",
+      "caseIDs": [
+        "CDA-F101",
+        "CDA-F102",
+        "CDA-F107"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-04",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Fresh direct pair transfers | The five direct kinds have expiresAt exactly Q1.expiresAt. Sender issues during its valid current pair session; receiver requires H <= outer.issuedAt <= local now < outer.expiresAt and local monotonic elapsed < 1800; when M/invitation is first obtained verify these bounds before qualification. Exact causal links and phase order remain mandatory. |"
+      },
+      "rationale": "All five direct transfer kinds require exact Q1 expiry and causal step; not enough to validate timestamp.",
+      "caseIDs": [
+        "CDA-F101",
+        "CDA-F102"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-05",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Acceptance and binding | acceptedAt >= invite.issuedAt and H <= acceptedAt <= boundAt < Q1.expiresAt <= invite.expiresAt <= HEnd. For own-slot null invitation use H <= acceptedAt <= boundAt < HEnd. Creator must actually durably admit the binding before HEnd and the applicable direct-session cutoff, not merely accept a timestamp claiming it. Invitee may later validate the same already-admitted signed binding in B as historical evidence, not create a fresh binding. |"
+      },
+      "rationale": "Durable acceptance/binding before cutoff; historic signed B may repair lost attestation, cannot bind anew.",
+      "caseIDs": [
+        "CDA-F102",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-06",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Finalization start | All boundAt <= F, H <= F < HEnd, E=F+86400. For fresh admission F <= receiver now < E. FStart can arrive after HEnd while E is valid; existing accepted historical invitation/acceptance times do not have to be live now. |"
+      },
+      "rationale": "FStart is single immutable F/E and may arrive after HEnd while E valid; no new H window.",
+      "caseIDs": [
+        "CDA-F102",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-07",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| MLS offer and selected package | F <= offeredAt < E. Actual KeyPackage lifetime is checked independently under §4.1/CDA-MLS-001 at each required RFC use, not inferred from offeredAt. |"
+      },
+      "rationale": "Offer interval does not replace actual RFC KeyPackage lifetime checks; one selected package.",
+      "caseIDs": [
+        "CDA-F103"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-08",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Fresh finalization transfers | For finalization-start, keypackage-offer, initial-group and readiness, expiresAt exactly E and F <= outer.issuedAt <= local now < E. No fresh admission at E. |"
+      },
+      "rationale": "Fresh finalization transfer uses exact E; at E no new admission.",
+      "caseIDs": [
+        "CDA-F102",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-09",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Signed readiness | F <= ready.issuedAt < E; full G01/G02, durable one-context lock and signer authorization precede emission. Fresh delivery/relay is within the same E window. Already validated durable evidence may support later observation of a committed active state, not a new confirmation after E. |"
+      },
+      "rationale": "Readiness requires actual group/lock and time; old validated evidence may support observation but not new confirmation.",
+      "caseIDs": [
+        "CDA-F105",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-10",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Nested signed records | Every nested record's issuance/event timestamp (invite.issuedAt, accept.acceptedAt, attest.boundAt, start.issuedAt, offer.offeredAt, ready.issuedAt) MUST be <= its containing fresh transfer.issuedAt. Each is also checked against its own historical interval and binding. A historical record's old expiry does not invalidate already admitted evidence. Its own expired invitation may not authorize a new acceptance. Do not replace causality checks with signed timestamp ordering or silently re-date a record; where clocks disagree wait for a trusted admissible instant, or stop. |"
+      },
+      "rationale": "Nested records retain historic timing and causal links; no fresh acceptance based on expired invitation.",
+      "caseIDs": [
+        "CDA-F102",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-11",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Advisory abort | Only an authorized immutable binding under §5.2.1; null F0/R uses exactly HEnd and H<=issuedAt<=now<HEnd, nonnull F0 uses its verified F/E window and expiresAt=E. For an unknown committed context apply only the bounded safety-halt rule of §5.2.1, never adopt its clock or context. No prebinding abort authority. |"
+      },
+      "rationale": "Advisory abort needs immutable bound authority and applicable fresh window; unknown context can only halt.",
+      "caseIDs": [
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-12",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| First CDA provision | Provider trusted now satisfies F <= now < E, E-F=86400 exactly; full representability and initial roster/proof/reservation conditions of §6.1. |"
+      },
+      "rationale": "First Provider admission has exact interval/horizon and never-reserved proof gate.",
+      "caseIDs": [
+        "CDA-F001",
+        "CDA-F011",
+        "CDA-Q010"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-13",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Pending provision retry / activation / abort | Recheck actual stored F <= now < E at protected admission and transaction; at now >= E resolve pending expiry, no new activation or deadline reset. |"
+      },
+      "rationale": "Pending operations strictly before E at both admission and protected operation; expiry wins at E.",
+      "caseIDs": [
+        "CDA-F007",
+        "CDA-F009",
+        "CDA-F011",
+        "CDA-H009"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-14",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Already-active retry | Exact original creator provision or own activation retry only with still-eligible initial/current key and exact scope, as in §6 and CDA-AP-001. E does not expire an already active Circle; current HTTP proof is still required. |"
+      },
+      "rationale": "Already-active exact retry after E requires still-current initial key; E not membership expiry.",
+      "caseIDs": [
+        "CDA-F004",
+        "CDA-F010",
+        "CDA-F011"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-15",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Aborted/expired historical proof | Exact eligible original formation proof through now <= E+300, inclusive; only terminal receipt/error. At E+301 no historical formation receipt eligibility. Preserve outstanding admitted nonce facts until after their own signature expiry; §6.3 and CDA-RT-001 govern retirement. |"
+      },
+      "rationale": "Terminal proof through E+300 inclusive only; outstanding nonce survives its own expiry inclusive.",
+      "caseIDs": [
+        "CDA-F010",
+        "CDA-F011",
+        "CDA-Q009"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TEMPORAL-16",
+      "section": "TEMPORAL",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| HTTP signature time | CDA-AP-001 §8 unchanged, including created <= now+60, expires>now, expires>created, expires-created<=300, created>=now−300 and expires-now<=300. This is proof freshness, not permission for a future descriptor F or fresh OOB message. |"
+      },
+      "rationale": "HTTP time validity and OOB/formation freshness independent; no positive OOB skew.",
+      "caseIDs": [
+        "CDA-A010",
+        "CDA-H008",
+        "CDA-F011"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TRANSFER_AUTHORITY-01",
+      "section": "TRANSFER_AUTHORITY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| pair-challenge / pair-response / pair-confirm | §3.5 | Direct ordered session only |"
+      },
+      "rationale": "Each direct challenge, response and confirmation must use exact direct session and order; no relay.",
+      "caseIDs": [
+        "CDA-F101",
+        "CDA-F102",
+        "CDA-F107"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TRANSFER_AUTHORITY-02",
+      "section": "TRANSFER_AUTHORITY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| acceptance / attestation | F02A wrapper | Direct session; historical signed evidence may appear later in B, not as fresh binding |"
+      },
+      "rationale": "Direct acceptance/attestation; later historical B evidence is not new binding.",
+      "caseIDs": [
+        "CDA-F101",
+        "CDA-F102"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TRANSFER_AUTHORITY-03",
+      "section": "TRANSFER_AUTHORITY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| finalization-start | {boundRoster,start} | Initiator → every bound member; verify B and signed start against pinned M, complete roster, F/E |"
+      },
+      "rationale": "Initiator-only start per attempt; validate B and FStart against pinned complete manifest.",
+      "caseIDs": [
+        "CDA-F102",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TRANSFER_AUTHORITY-04",
+      "section": "TRANSFER_AUTHORITY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| keypackage-offer | {offer,keyPackage} | Noncreator → initiator; verify current signed offer and exact decoded TLS KeyPackage digest/engine validity under F0 |"
+      },
+      "rationale": "Noncreator to initiator, original signed revision-1 offer and actual full MLSMessage validation.",
+      "caseIDs": [
+        "CDA-F103"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TRANSFER_AUTHORITY-05",
+      "section": "TRANSFER_AUTHORITY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| initial-group | {finalizationCommitment,selectedPackages,welcome,groupContextDigest,formationContextCommitment,rosterCommitment} | Initiator → each noncreator, after exact selection lock; selectedPackages contains exactly one {offer,keyPackage} per noncreator in ASCII MemberID order; no creator placeholder |"
+      },
+      "rationale": "Creator to noncreator, exact selection lock and one ordered package per noncreator, actual Welcome/state.",
+      "caseIDs": [
+        "CDA-F103",
+        "CDA-F104"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TRANSFER_AUTHORITY-06",
+      "section": "TRANSFER_AUTHORITY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| readiness | Exact F02A signed ready wrapper | Original bound signer, or authorized bound relay to another bound recipient, only for the same verified formation; preserve original wrapper/signature |"
+      },
+      "rationale": "Only original bound signer or authorized bound relay; verify original signed statement separately, count once.",
+      "caseIDs": [
+        "CDA-F105",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-TRANSFER_AUTHORITY-07",
+      "section": "TRANSFER_AUTHORITY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| abort | {finalizationCommitment,rosterCommitment}, each nullable | Original immutable bound signer to authorized recipient under §5.2.1; never provisional/superseded session, no relay or authoritative global abort |"
+      },
+      "rationale": "Advisory original bound signer only; no relay, no global abort or automatic Provider action.",
+      "caseIDs": [
+        "CDA-F106",
+        "CDA-F107"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-ADVISORY_STOP-01",
+      "section": "ADVISORY_STOP",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Draft, no admitted binding, unknown/superseded/unbound sender, mismatched scope, invalid signature, relay | Reject/no effect; never allocate abort state, adopt new identity, or change roster. A delayed prebinding decline is not a protocol veto. |"
+      },
+      "rationale": "Unauthenticated/unbound/mismatched/superseded/relayed input rejected without effect or durable allocation.",
+      "caseIDs": [
+        "CDA-F101",
+        "CDA-F102",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-ADVISORY_STOP-02",
+      "section": "ADVISORY_STOP",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Bound, unfinished; null F0 and R | Sender emitted before it fixed F0; H<=issuedAt<=now<HEnd, expiresAt exactly HEnd, same admitted binding and I. A delayed valid stop remains sticky even if receiver already advanced to F0/R before HEnd. No reduced roster or continuation of this attempt. |"
+      },
+      "rationale": "Fresh lower-context stop with null F0/R remains sticky in unfinished bound receiver even after advancing context.",
+      "caseIDs": [
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-ADVISORY_STOP-03",
+      "section": "ADVISORY_STOP",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Bound, unfinished; nonnull F0, null R | Sender fixed F0 but not R; require exact known F0, F<=issuedAt<=now<E, expiresAt exactly E. Receiver's later locally locked R does not invalidate this earlier-context stop. |"
+      },
+      "rationale": "Known F0/null R stop is admissible within exact E; receiver's later R does not override stop.",
+      "caseIDs": [
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-ADVISORY_STOP-04",
+      "section": "ADVISORY_STOP",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Bound, unfinished; nonnull F0 and R | Require both exact known commitments and the same F/E interval. No adoption of claimed commitments. R without F0 is inadmissible. |"
+      },
+      "rationale": "Both known exact commitments required; R without F0 rejected.",
+      "caseIDs": [
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-ADVISORY_STOP-05",
+      "section": "ADVISORY_STOP",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Bound, unfinished; authenticated nonnull F0 or R unknown or conflicting locally | If all independently knowable scope, signature, canonical fields and fresh outer time predicates hold, enter sticky safety halt (not authoritative abort or trust in the claimed context). With known F/E enforce exact E and F<=issuedAt; without F/E, require H<=issuedAt<=now<expiresAt<HEnd+86400 with expiresAt-issuedAt<=86400 and representable terminal horizon (evaluate the HEnd+86400 comparison with checked wider arithmetic, not as a promised deadline). This conservative unknown-context bound only permits a halt, not admission of F/E, activation or credential replacement. |"
+      },
+      "rationale": "Authenticated unknown/conflicting context only safety halt under bounded independently knowable predicates; never adopt context.",
+      "caseIDs": [
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-ADVISORY_STOP-06",
+      "section": "ADVISORY_STOP",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Locally active, or already verified terminal/closed | No local activation-state change and no network operation caused by advisory abort. May present an informational conflict warning; ordinary closure requires authorized CDA operations. |"
+      },
+      "rationale": "Already locally active or verified terminal: advisory cannot mutate activation state or cause network operation.",
+      "caseIDs": [
+        "CDA-F106",
+        "CDA-F107"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-REPLAY-01",
+      "section": "REPLAY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| New expected phase, valid time and authority, budget available | Atomically persist input identity/effect and response/continuity intent before I/O. If response generation cannot be proven durable after a crash, halt rather than re-sign/re-encrypt uncertain bytes. |"
+      },
+      "rationale": "Persist expected input identity, effect and exact response intent before I/O; uncertain response generation halts.",
+      "caseIDs": [
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-REPLAY-02",
+      "section": "REPLAY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Exact previously accepted envelope ID and bytes, original session/attempt still eligible, even if phase advanced | No second mutation or engine execution. Return duplicate disposition; if a response was prepared and is still authorized and time-valid, retransmit those identical cached bytes. Do not regenerate signatures, HPKE randomness or timestamps. No duplicate budget charge. |"
+      },
+      "rationale": "Exact eligible duplicate after phase advance may retransmit exact cached bytes only; no second effect or budget charge.",
+      "caseIDs": [
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-REPLAY-03",
+      "section": "REPLAY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Same ID but different authenticated bytes in current scope | Sticky conflict halt; never overwrite. Invalid/unauthenticated bytes cannot trigger this conflict or allocate replay state. |"
+      },
+      "rationale": "Authenticated same-ID different bytes cause sticky conflict; invalid/unauthenticated bytes never allocate/conflict.",
+      "caseIDs": [
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-REPLAY-04",
+      "section": "REPLAY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| New ID with same semantic payload | Rewrapping is prohibited for direct pair and all other non-readiness types; reject without allocation. Readiness alone may have a new recipient-specific authenticated relay wrapper for the unchanged original ready bytes; count new admitted ID but never a second ready signer. Same original signer with different signed ready statement is a conflict, not another slot. |"
+      },
+      "rationale": "New-ID rewrap disallowed except authorized readiness relay preserving original ready bytes; count new ID, never signer twice.",
+      "caseIDs": [
+        "CDA-F105",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-REPLAY-05",
+      "section": "REPLAY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Future phase / missing dependency | Return deferred/reject, no durable accepted-ID allocation and no engine use. Sender may re-present its exact original envelope when prerequisites are met; no unbounded queue. |"
+      },
+      "rationale": "Future phase/missing dependency defers or rejects without allocation or engine use.",
+      "caseIDs": [
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-REPLAY-06",
+      "section": "REPLAY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| 1024 distinct authenticated admitted IDs exhausted | Block new admissions, retain existing replay facts, permit exact eligible cached retries only; no eviction, reset or deadline extension. User may stop/restart explicitly. |"
+      },
+      "rationale": "At 1024 accepted IDs no new admission; exact eligible cached retry still possible, no eviction/reset/extension.",
+      "caseIDs": [
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-LOCAL_CUSTODY-01",
+      "section": "LOCAL_CUSTODY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Freeze / slot bind / FStart | Durably record exact I/slot evidence/F0 and deadlines before I/O; no provider reservation during human formation. |"
+      },
+      "rationale": "Freeze, binding and FStart persisted before I/O; no reservation during human phase.",
+      "caseIDs": [
+        "CDA-F102",
+        "CDA-F106",
+        "CDA-Q010"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-LOCAL_CUSTODY-02",
+      "section": "LOCAL_CUSTODY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Group validated, own ready prepared | G01/G02 and exact selection/group lock; persist exact own ready and RExp before output. G03 only after full distinct readiness set. |"
+      },
+      "rationale": "Actual verified G01/G02/selection lock before own ready; mark RExp, G03 only distinct complete set.",
+      "caseIDs": [
+        "CDA-F103",
+        "CDA-F104",
+        "CDA-F105",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-LOCAL_CUSTODY-03",
+      "section": "LOCAL_CUSTODY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Complete G03, not stopped, time/compatibility valid | Creator may provision and then confirm under §6.2.1; noncreator may attempt own activation even before it knows provisioning succeeded. Record PExp/AExp and exact requests before exposure. |"
+      },
+      "rationale": "G03 and current compatibility/time/role before exposure; creator must observe matching provision before own confirmation.",
+      "caseIDs": [
+        "CDA-F004",
+        "CDA-F105",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-LOCAL_CUSTODY-04",
+      "section": "LOCAL_CUSTODY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Matching active status | Require G03 and AExp plus no stop, conflict, unknown continuity or verified closure for local active operation; if AExp absent, matching apparent active status is a safety conflict under honest-key assumptions. An authenticated active report alone does not unlock payload. |"
+      },
+      "rationale": "Local active needs G03, AExp, matching status, no stop/conflict/U/verified closure; ActiveReported insufficient.",
+      "caseIDs": [
+        "CDA-F105",
+        "CDA-F106",
+        "CDA-F012"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-LOCAL_CUSTODY-05",
+      "section": "LOCAL_CUSTODY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Local stop, no RExp AND no PExp AND no AExp AND no U | Safe discard of unfinished operational credentials and MLS state after recording sticky stop/non-reuse, under qualified honest-client assumptions. No assertion of global closure. |"
+      },
+      "rationale": "All four exposure/uncertainty flags false is safe-discard branch only with sticky stop/nonreuse; no remote terminal claim.",
+      "caseIDs": [
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-LOCAL_CUSTODY-06",
+      "section": "LOCAL_CUSTODY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Local stop, any RExp OR PExp OR AExp OR U | Sticky stop and no new confirmation or payload; preserve minimal protected reconciliation material until exact terminal result or explicit irreversible local discard. Keep any known F0/R and original request exposure, never reconstruct missing credentials/commitments or sign from uncertain custody. |"
+      },
+      "rationale": "Any exposure/uncertainty retains minimal protected custody; no new confirmation, payload or reconstructed keys.",
+      "caseIDs": [
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-LOCAL_CUSTODY-07",
+      "section": "LOCAL_CUSTODY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Pending expiry / local E reached | No new first provisioning, confirmation or fresh OOB. E alone is not proof of actual remote outcome. Exact late reconciliation only under §6.2.1 and §6.3. |"
+      },
+      "rationale": "E alone ends new activity, not remote evidence; only eligible explicit late reconciliation.",
+      "caseIDs": [
+        "CDA-F010",
+        "CDA-F011",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-LOCAL_CUSTODY-08",
+      "section": "LOCAL_CUSTODY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Matching aborted/expired or verified ordinary closed result | Record exact authoritative terminal outcome before retiring live operational state; preserve any independently required receipt custody/non-reuse and local history. No revival. |"
+      },
+      "rationale": "Persist eligible exact terminal outcome before retiring live state; receipt custody/nonreuse/history independently retained.",
+      "caseIDs": [
+        "CDA-F010",
+        "CDA-F106",
+        "CDA-L012"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-LOCAL_CUSTODY-09",
+      "section": "LOCAL_CUSTODY",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Activation may have won / active report after local stop | Remain stopped; do not silently activate. Show known/unknown outcome and offer explicitly authorized reconciliation or ordinary Leave where eligible. No automatic Leave or new Circle. |"
+      },
+      "rationale": "Active report after local stop never clears stop; explicit authorized reconciliation/Leave only.",
+      "caseIDs": [
+        "CDA-F106",
+        "CDA-F107",
+        "CDA-L012"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-RENDEZVOUS-01",
+      "section": "RENDEZVOUS",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Timeout/lost response; valid 503 provider_unavailable; 429 rate_limited with valid Retry-After | Unknown/previous observation preserved; bounded exact retry if eligible. Invalid or missing required Retry-After pauses rather than guessing. |"
+      },
+      "rationale": "Timeout/valid 503/valid 429 preserves unknown or prior observation; valid Retry-After bounds exact retry; no inference of noncommit.",
+      "caseIDs": [
+        "CDA-F004",
+        "CDA-F005",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-RENDEZVOUS-02",
+      "section": "RENDEZVOUS",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Noncreator activation, generic 401 authentication_failed, no prior positive provider observation, locally checked exact pinned proof and compatible discovery | Early rendezvous MAY retry within budget/deadline. Same generic response can mean invalid proof or unavailable roster; never infer nonexistence, disclose a key, change proof mode or allocate a new Circle. |"
+      },
+      "rationale": "Only early noncreator generic failed proof before prior positive observation permits bounded exact pre-E rendezvous.",
+      "caseIDs": [
+        "CDA-F005",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-RENDEZVOUS-03",
+      "section": "RENDEZVOUS",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Other 401 (including signature_expired, nonce_replayed, authentication_required), generic 401 after positive observation, 403, 404, malformed/unexpected response or incompatible discovery | Pause automatic scheduling, keep unknown/previous observation and custody; explicit correction/reconciliation with exact allowed proof, no downgrade. Do not treat 404 as confirmed abort. |"
+      },
+      "rationale": "Other denials, invalid/malformed results or incompatible discovery pause automatic work; no proof of abort or key replacement.",
+      "caseIDs": [
+        "CDA-F010",
+        "CDA-F012",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-RENDEZVOUS-04",
+      "section": "RENDEZVOUS",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Matching provision 201 pending or retry 200 pending | Validate full CircleStatus, then creator may send own confirmation before E. A response to an unrelated request is never status evidence. |"
+      },
+      "rationale": "Creator validates exact pending status before own confirmation; unrelated response is not evidence.",
+      "caseIDs": [
+        "CDA-F004",
+        "CDA-F006",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-RENDEZVOUS-05",
+      "section": "RENDEZVOUS",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Activation 202 pending | Validate exact scope/state/count/E; persist pending observation. Exact retry may poll for activation before E, never increment distinct-member count twice. |"
+      },
+      "rationale": "Activation 202 means matching pending observation only; distinct count conserved; retry bounded.",
+      "caseIDs": [
+        "CDA-F006",
+        "CDA-F007",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-RENDEZVOUS-06",
+      "section": "RENDEZVOUS",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Matching 200 active | Validate exact scope/state/count/E; observe active. Local payload requires §5.5, G03, AExp and not stopped. |"
+      },
+      "rationale": "Matching 200 active establishes observation, not standalone local-use permission.",
+      "caseIDs": [
+        "CDA-F105",
+        "CDA-F106",
+        "CDA-F012"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-RENDEZVOUS-07",
+      "section": "RENDEZVOUS",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| 409 circle_conflict or roster_commitment_conflict | Sticky safety halt; do not replace descriptor, scope or keys. |"
+      },
+      "rationale": "409 scope/commitment conflicts cause sticky halt; no substitute scope/body/credentials.",
+      "caseIDs": [
+        "CDA-F005",
+        "CDA-F006",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "FP-RENDEZVOUS-08",
+      "section": "RENDEZVOUS",
+      "source": {
+        "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+        "excerpt": "| Correlated valid 410 formation_aborted / formation_expired / circle_closed for the exact authorized operation and pinned scope | Persist the exact reported outcome. Because a creator's provision 410 formation_expired can be a first-admission rejection rather than a historical terminal proof, if no prior verified provider state establishes which case applies, record expiry of further admission with remote history Unknown; do not treat it as definitive terminal custody release. No further activation. A mere generic 401/404 is not such evidence. Unknown 410 code or invalid representation pauses. |"
+      },
+      "rationale": "Correlated exact 410 may establish terminal outcome, except first-provision expiry may only establish admission expired and history Unknown.",
+      "caseIDs": [
+        "CDA-F010",
+        "CDA-F011",
+        "CDA-F106"
+      ],
+      "status": "SOURCE_REVIEWED_CANDIDATE",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    }
+  ]
+}

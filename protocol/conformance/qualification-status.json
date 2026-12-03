@@ -1426,6 +1426,43 @@
     "actualCaseStatus": "NOT_RUN",
     "ACF014": "OPEN",
     "normativeFreeze": false,
+    "certification": "NONE",
+    "ratification": {
+      "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
+      "record": "specification/review/cir-f03b4-q2-scr01/OWNER-RATIFICATION.json",
+      "commit": "88c426c0b82aca6892f168c93cc062433663d7fb",
+      "tree": "68dbe2bb724dcb760f37e3cc5096a1a69893fc20",
+      "findings": [
+        "SCR-F001",
+        "SCR-F002",
+        "SCR-F003"
+      ],
+      "scope": "Exact three accepted texts, no other mapping/semantic or product admission; successor integration independently gated."
+    }
+  },
+  "q2scr02": {
+    "status": "FOCUSED_AUTHOR_REVIEW_AND_RATIFIED_SOURCE_MIGRATION_CANDIDATE",
+    "inputCommit": "88c426c0b82aca6892f168c93cc062433663d7fb",
+    "inputTree": "68dbe2bb724dcb760f37e3cc5096a1a69893fc20",
+    "review": "protocol/conformance/traceability/SCR02-REVIEW.md",
+    "policy": "protocol/conformance/traceability/scr02-dispositions.json",
+    "ratifiedClarifications": 3,
+    "AP16Rows": 17,
+    "FPTableRows": 52,
+    "scenarioPlans": 46,
+    "sourceConsistentFindings": [
+      "SCR-F004",
+      "SCR-F005"
+    ],
+    "ownerReviewFindings": [
+      "SCR-F006",
+      "SCR-F007"
+    ],
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
     "certification": "NONE"
   }
 }

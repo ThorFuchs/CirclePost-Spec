@@ -81,7 +81,7 @@ The confirmation operation MUST be idempotent at the resource level. A retry sig
 
 If confirmation has not been accepted by the expiry time:
 - the pending rotation becomes expired;
-- the new key becomes expired and MUST NOT authorize any request;
+- The new key becomes expired and MUST NOT authorize an operational request or a successful rotation confirmation. Only the exact retained historical error proof specified below is eligible, under CDA-AP-001 §§15–16; no activation or other operational authority follows.
 - the old key remains active;
 - the Member MAY begin another rotation with a new, never-before-used keyID.
 

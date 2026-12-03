@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "decision": "CIR-Q2-SCR01-OWNER-RATIFICATION",
+  "date": "2026-12-03",
+  "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
+  "ownerStatement": "Ich ratifiziere alle drei SCR-01-Findings in der vorgeschlagenen Fassung. Bitte im Entscheidungsregister festhalten und mit SCR-02 fortfahren.",
+  "ratifiedCommit": "88c426c0b82aca6892f168c93cc062433663d7fb",
+  "ratifiedTree": "68dbe2bb724dcb760f37e3cc5096a1a69893fc20",
+  "reviewPolicySHA256": "897d7620ec45330a995328b8a718ac875d95753762386b179c9c3804d072de70",
+  "qualification": {
+    "run": 47124332977,
+    "actualCheckout": "fb05397f66abba68bcfe0f36526a249208b29a03",
+    "designSuitesPASS": 30,
+    "ledgerNegativeChecksPASS": 70,
+    "reviewURL": "https://github.com/ThorFuchs/Circle-Delivery-API/pull/2#issuecomment-7381167632"
+  },
+  "acceptedFindings": [
+    {
+      "id": "SCR-F001",
+      "acceptedText": "Return exactly the original receipt with no live state or fresh timestamp and no privilege restoration. Do not mutate departure, closure or receipt facts; the normal atomic nonce and applicable control-lane proof admission under CDA-AP-001 §§15–16 and CDA-RL-001 §3 remains mandatory, with required continuity/maintenance bookkeeping under CDA-BR-001.",
+      "scope": "Exact source clarification; no independent qualification claim",
+      "witnesses": [
+        "Fresh eligible exact receipt retry consumes one control admission and nonce, returns original receipt; no data-lane spend or receipt/time/state change.",
+        "Duplicate nonce rejected before quota; full control lane with fresh nonce returns 429 without consuming nonce or either lane.",
+        "Expired/wrong-scope proof denied before admission; after admitted later failure proof spend remains."
+      ]
+    },
+    {
+      "id": "SCR-F002",
+      "acceptedText": "The new key becomes expired and MUST NOT authorize an operational request or a successful rotation confirmation. Only the exact retained historical error proof specified below is eligible, under CDA-AP-001 §§15–16; no activation or other operational authority follows.",
+      "scope": "Exact source clarification; no independent qualification claim",
+      "witnesses": [
+        "Active Circle exact retained expired replacement key matching confirmation with fresh valid proof: eligible 410 error only, proper control admission.",
+        "Other operation or nonmatching key denied by existing matrix; closure overrides expired-rotation diagnostics; retired/unverifiable scope uses applicable nondisclosing denial."
+      ]
+    },
+    {
+      "id": "SCR-F003",
+      "acceptedText": "The adapter returns only the normalized accepted, transient, skipped (before native send), or typed invalidation result specified in §6; no raw vendor result. Skipped and transient do not authorize deletion or automatic native retry.",
+      "scope": "Exact source clarification; no independent qualification claim",
+      "witnesses": [
+        "Missing secret/stale config before send yields skipped or applicable safe transient under exact normalized §6 contract, no send, no deletion.",
+        "Transport ambiguity after possible send is transient, not skipped evidence of non-send or permission to replay. Only qualified typed invalidation can reach current-generation/time CAS."
+      ]
+    }
+  ],
+  "migration": [
+    {
+      "findingID": "SCR-F001",
+      "document": "cda-cl-001",
+      "path": "specification/profiles/CDA-CL-001-circle-closure.md",
+      "oldSHA256": "8b74defd765dd5f00ee33f07dcf12123aa2d043691a9a7bdba3c673ad5e0aeb7",
+      "newSHA256": "63b1f5bfc5dbf02eb0ec677fb4b01613750c86e4c3aceaba3ed285760809aea7",
+      "oldText": "Return exactly the original receipt with no live state or fresh timestamp, no privilege restoration, no extra state mutations other than replay protection.",
+      "newText": "Return exactly the original receipt with no live state or fresh timestamp and no privilege restoration. Do not mutate departure, closure or receipt facts; the normal atomic nonce and applicable control-lane proof admission under CDA-AP-001 §§15–16 and CDA-RL-001 §3 remains mandatory, with required continuity/maintenance bookkeeping under CDA-BR-001.",
+      "replacementObligationID": "CDA-OBL-CL-038",
+      "currentRequirement": "Return the exact immutable receipt without live state, fresh timestamps, privilege restoration or departure/closure/receipt mutation. Atomic nonce/control-lane admission and qualified continuity/maintenance bookkeeping remain mandatory."
+    },
+    {
+      "findingID": "SCR-F002",
+      "document": "cda-kl-001",
+      "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+      "oldSHA256": "f7c66f84ed55c20b38314a56fe632238cc507b3c64593c30b390c2463a1015e4",
+      "newSHA256": "e6a3a325c7fc704ecf88d18adc7c4be0f3fc0e6e49075f1128f591c6f6b00fb8",
+      "oldText": "the new key becomes expired and MUST NOT authorize any request;",
+      "newText": "The new key becomes expired and MUST NOT authorize an operational request or a successful rotation confirmation. Only the exact retained historical error proof specified below is eligible, under CDA-AP-001 §§15–16; no activation or other operational authority follows.",
+      "replacementObligationID": "CDA-OBL-KL-022",
+      "currentRequirement": "An expired replacement key cannot authorize operational use or successful confirmation; only the exact retained eligible historical error proof under AP §§15–16 is allowed."
+    },
+    {
+      "findingID": "SCR-F003",
+      "document": "cda-pt-001",
+      "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+      "oldSHA256": "956fb9c78dc25dd1d58cb8d8b553a2d35720859bda6a14e56f2c5f5d8b236f71",
+      "newSHA256": "749ac6df51247880c615a39779a4bf2bfb854fb94fd470226e92a2536153cfef",
+      "oldText": "Adapter returns only normalized accepted, transient or a typed invalidation candidate containing platform and, for APNs, a bounded invalidation timestamp as specified in section 6; no raw vendor result.",
+      "newText": "The adapter returns only the normalized accepted, transient, skipped (before native send), or typed invalidation result specified in §6; no raw vendor result. Skipped and transient do not authorize deletion or automatic native retry.",
+      "replacementObligationID": "CDA-OBL-PT-073",
+      "currentRequirement": "The exact normalized §6 result alphabet is accepted, transient, skipped before send, or typed invalidation; no raw result, deletion or automatic native retry from skipped/transient."
+    }
+  ],
+  "excluded": [
+    "Other SCR01 proposed identity, relation and case-link dispositions",
+    "Independent semantic/security/crypto acceptance",
+    "AC-F014 or Q2 closure, new product evidence, freeze, merge, implementation admission or release"
+  ],
+  "authorizedNext": "Q2-SCR-02 — Proof, Formation & Lifecycle Consistency"
+}
