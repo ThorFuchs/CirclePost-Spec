@@ -504,7 +504,7 @@
     {
       "id": "CDA-A023",
       "title": "Lost-key recovery",
-      "expected": "Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires fresh CircleID/MLS group and direct trust, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED.",
+      "expected": "Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires fresh CircleID/MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CDA-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED.",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [

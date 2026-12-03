@@ -255,7 +255,7 @@ The rotation registration and confirmation endpoints are:
 
 A request signed by the pending new key MUST be accepted only at its matching confirmation endpoint while the Circle is active. After successful confirmation, the old key MUST NOT authorize any further operation. While the Circle is active, repeating an already completed confirmation with a fresh nonce and the now-active new key MUST return the original confirmed rotation result. Closure cancels all still-pending rotations and disallows further rotation operations (CDA-CL-001).
 
-If the current private key is lost, the Provider MUST NOT provide account-based, email-based or administrative key replacement. The Member MUST establish a new Circle through the QR/out-of-band formation process and a new MLS group. The Provider MUST NOT silently transplant the old Circle roster or log into the new Circle.
+If the current private key is lost, the Provider MUST NOT provide account-based, email-based or administrative key replacement. Unless an already authorized, durably committed Phase 1 can be completed using its securely retained exact eligible pending replacement key under CDA-KL-001 section 4, the Member MUST establish a new Circle through the QR/out-of-band formation process and a new MLS group. The Provider MUST NOT silently transplant the old Circle roster or log into the new Circle.
 
 ### 5.7 Separation from MLS credentials
 

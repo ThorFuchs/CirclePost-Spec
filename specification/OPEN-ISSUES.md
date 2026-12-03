@@ -32,7 +32,7 @@ The normative V1 defaults are:
 - 128-bit random keyID and nonce, each canonical unpadded base64url;
 - atomic nonce consumption and replay retention through signature expiry;
 - two-phase key rotation, with a one-hour pending period;
-- loss of the current private key requires new QR pairing and a new Circle/MLS group; no server-side account recovery.
+- loss of the current private key requires new QR pairing and a new Circle/MLS group unless the already authorized Phase 2 exception in CDA-KL-001 section 4 applies; no server-side account recovery.
 
 The complete contracts are [CDA-AP-001 — HTTP Authentication Profile](profiles/CDA-AP-001-http-authentication.md) and [CDA-KL-001 — Authorization Key Lifecycle](profiles/CDA-KL-001-authorization-key-lifecycle.md). The decision record is [CDA-D01](decisions/CDA-D01-http-endpoint-authentication.md).
 
