@@ -72,3 +72,7 @@ The owner authorized Q2-T1 after reviewing the Q2 editorial qualification report
 ## Q2-T2 identity, authentication and formation mapping candidate
 
 The owner authorized T2. [T2 review](../protocol/conformance/traceability/T2-REVIEW.md) records the source-bound AP/KL/FP/MLS expansion, distinct shard provenance and residual semantic gaps. This is not exhaustive semantic mapping, independent acceptance, or a full Q2 ratification. T1-R1 and historical evidence remain pinned. Actual cases stay NOT_RUN; AC-F014 OPEN; no freeze. The next planned mapping area is Delivery, Persistence & Lifecycle (T3), with remaining T2 coverage and deduplication to be reviewed before global closure.
+
+## Q2-T3 delivery, persistence and lifecycle mapping candidate
+
+The owner authorized T3. [T3 review](../protocol/conformance/traceability/T3-REVIEW.md) records the CORE/RT/CL/MLS/BR mapping extension and prior-shard conservation. This is not exhaustive semantic coverage or a full Q2 ratification. Prior T1/T2 evidence remains pinned; actual cases NOT_RUN, AC-F014 OPEN, no freeze. T4 is the next planned mapping area; complete T2/T3 semantic dispositions and independent review remain required before global closure.

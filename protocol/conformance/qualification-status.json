@@ -1354,5 +1354,22 @@
     "ACF014": "OPEN",
     "normativeFreeze": false,
     "certification": "NONE"
+  },
+  "q2t3": {
+    "status": "CURATED_DELIVERY_PERSISTENCE_LIFECYCLE_MAPPING_CANDIDATE",
+    "inputCommit": "8046b8de9f774860c3656b25f52bf4f5dcc42571",
+    "inputTree": "6e36b16436f271937b80d63d1009f6438171d777",
+    "review": "protocol/conformance/traceability/T3-REVIEW.md",
+    "shards": [
+      "protocol/conformance/traceability/obligations-t3-delivery.json",
+      "protocol/conformance/traceability/obligations-t3-continuity.json"
+    ],
+    "priorShardsConserved": true,
+    "semanticCoverageComplete": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
   }
 }

@@ -40,3 +40,7 @@ All 236 cases (167 Core, 40 Push, 29 Client/MLS), 5 retired IDs, 14 families, 30
 ## 5. Q2-T2 extension
 
 The original T1 seed remains immutable. [T2 review](T2-REVIEW.md) documents the two source-pinned successor shards, 210 new candidate mappings and explicit residuals. The generator combines T1 and T2 in a single ledger with per-shard provenance, cross-shard ID and source-pin checks, per-wave counts and NO_CASE_IDENTIFIED inventory. The initial T1 counts above refer to that historical seed, not the combined ledger. Candidate IDs remain source-specific until reviewed semantic alias/split/merge disposition; no coverage percentage or full semantic decomposition is claimed.
+
+## 6. Q2-T3 extension
+
+[T3 review](T3-REVIEW.md) documents the two source-pinned delivery/lifecycle and MLS/recovery shards. All three T1/T2 input shards are now byte-pinned by SHA-256, with explicit changed/missing negative checks. Preserve IDs and original source bindings. The combined ledger is not a deduplicated atomic obligation inventory; all source-specific candidate mappings and remaining semantic gaps require review before Q2 closure. No actual product evidence is promoted.

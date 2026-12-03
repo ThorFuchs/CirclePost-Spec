@@ -19,9 +19,17 @@ SEED_SHARDS = (
     SEED,
     "protocol/conformance/traceability/obligations-t2-auth.json",
     "protocol/conformance/traceability/obligations-t2-formation.json",
+    "protocol/conformance/traceability/obligations-t3-delivery.json",
+    "protocol/conformance/traceability/obligations-t3-continuity.json",
 )
 # T1 is a historical immutable input. The prefix is not a semantic deduplication rule.
-SHARD_WAVES = ("Q2-T1", "Q2-T2-AUTH", "Q2-T2-FORMATION")
+SHARD_WAVES = ("Q2-T1", "Q2-T2-AUTH", "Q2-T2-FORMATION", "Q2-T3-DELIVERY", "Q2-T3-CONTINUITY")
+# Exact qualified T2 baseline inputs; future revisions require explicit reviewed migration.
+PRIOR_SHARD_PINS = {
+    SEED: "97b0dac1e383042c7915a6c7f33092aa0269ea94f4c4a54f138c7cfe475b5b44",
+    "protocol/conformance/traceability/obligations-t2-auth.json": "1e9abb0df03b3c75c3f5faef168b5b90f30534d2681c1fbb4064c24afde93507",
+    "protocol/conformance/traceability/obligations-t2-formation.json": "92330d1368450460b3e3a5c0d566bebb703ab77524525a97b8c7c4b7b78929c7",
+}
 EDITION = "specification/publication/edition.json"
 MANIFEST = "protocol/conformance/manifest.json"
 FAMILIES = "specification/publication/requirement-families.json"
@@ -256,6 +264,27 @@ def negative_checks(seed, units, docs, cases, families):
     bad("empty-direct-links", lambda s: s["obligations"][0].update(caseLinks=[]))
     return tests
 
+def verify_prior_shards(files):
+    for path, digest in PRIOR_SHARD_PINS.items():
+        require(path in files and sha(files[path]) == digest, "qualified prior shard changed or missing: " + path)
+
+def prior_pin_negative_checks(files):
+    tests = []
+    for path in PRIOR_SHARD_PINS:
+        for mode in ("changed", "missing"):
+            modified = dict(files)
+            if mode == "changed":
+                modified[path] = files[path] + b" "
+            else:
+                del modified[path]
+            try:
+                verify_prior_shards(modified)
+            except ValueError:
+                tests.append("prior-shard-" + mode + "-" + PurePosixPath(path).name)
+            else:
+                raise ValueError("prior shard conservation failure accepted: " + path)
+    return tests
+
 def map_shards(shards, units, docs, cases, families):
     require(tuple(path for path, _ in shards) == SEED_SHARDS, "missing, reordered or duplicate shard")
     result, seen, pinned = [], set(), {}
@@ -313,6 +342,7 @@ def build(bundle):
     edition, manifest = load(files[EDITION]), load(files[MANIFEST])
     families = load(files[FAMILIES])["groups"]
     qual = load(files[QUALIFICATION])
+    verify_prior_shards(files)
     shards = [(path, load(files[path])) for path in SEED_SHARDS]
     seed = shards[0][1]
     require(edition["edition"] == e["edition"] == manifest["protocolVersion"] == qual["edition"], "edition mismatch")
@@ -330,7 +360,7 @@ def build(bundle):
     machine_units, machine_inputs = machine_inventory(files)
     obligations = map_shards(shards, units, per_doc, cases, families)
     tests = negative_checks(seed, units, per_doc, cases, families)
-    extra_tests = shard_negative_checks(shards, units, per_doc, cases, families)
+    extra_tests = shard_negative_checks(shards, units, per_doc, cases, families) + prior_pin_negative_checks(files)
     shard_inventory = [{"path":path,"wave":wave,"sha256":sha(files[path]),"baseline":data["baseline"],
                         "obligationCandidates":len(data["obligations"])}
                        for (path,data),wave in zip(shards,SHARD_WAVES)]
@@ -362,6 +392,7 @@ def build(bundle):
                "edition": e["edition"], "gitCommit": e["gitCommit"], "gitTree": e["gitTree"],
                "publicationEvidenceSHA256": evidence_hash, "seedSHA256": sha(files[SEED]),
                "shardInventory": shard_inventory,
+               "qualifiedPriorShardPins": PRIOR_SHARD_PINS,
                "documents": len(docs), "profiles": 12, "sourceUnits": len(units),
                "sourceUnitsByDocumentRole": dict(Counter(u["documentRole"] for u in units)),
                "sourceUnitsWithBCP14Tokens": sum("BCP14_TOKEN" in u["signals"] for u in units),
@@ -385,7 +416,7 @@ def build(bundle):
                                "JSON units are leaf/empty-container pointers, not an exhaustive semantic decomposition of schema interactions.",
                                "DIRECT/PARTIAL are candidate relationships to case specifications, not passed tests or complete coverage; a touched line may contain other obligations.",
                                "IDs of exact text lines survive line movement; changed text creates a new source ID and duplicate-identical-line ordinal changes need review. Atomic IDs are maintained explicitly and never auto-reused.",
-                               "The T1 and T2 shards are deliberately incomplete; they are source-specific candidates, not a deduplicated canonical obligation count. Semantic overlaps across profiles and all residual conditions require review; no complete requirement count or coverage percentage is claimed."]}
+                               "The T1, T2 and T3 shards are deliberately incomplete; they are source-specific candidates, not a deduplicated canonical obligation count. Semantic overlaps across profiles and all residual conditions require review; no complete requirement count or coverage percentage is claimed."]}
     ledger = {"summary": summary, "documents": per_doc, "structuredInputs": machine_inputs,
               "sourceUnits": units, "structuredUnits": machine_units, "obligations": obligations,
               "caseIndex": case_index, "requirementFamilies": families,
@@ -417,7 +448,7 @@ def main():
         require(not any(args.out.iterdir()), "traceability output must be empty")
         for path, b in outputs.items():
             (args.out/path).write_bytes(b)
-    print("PASS Q2-T1 " + ("readback" if args.verify else "build") + ": " +
+    print("PASS Q2-T3 " + ("readback" if args.verify else "build") + ": " +
           str(summary["documents"]) + " documents; " + str(summary["sourceUnits"]) + " nonblank source units; " +
           str(summary["structuredLeafUnits"]) + " JSON leaf units; " + str(summary["atomicSeedCandidates"]) +
           " curated obligation candidates; " + str(summary["casesWithSeedLinks"]) +

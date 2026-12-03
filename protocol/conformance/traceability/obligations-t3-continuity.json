@@ -1,0 +1,4665 @@
+{
+  "schemaVersion": 1,
+  "status": "CURATED_MAPPING_CANDIDATES_NOT_INDEPENDENTLY_REVIEWED",
+  "baseline": {
+    "commit": "8046b8de9f774860c3656b25f52bf4f5dcc42571",
+    "tree": "6e36b16436f271937b80d63d1009f6438171d777",
+    "sourceSHA256": {
+      "cda-mls-001": "a3aa687710de037fa7877f9f06725583e5e1a1b421598ef1647c0c351f530769",
+      "cda-br-001": "d753d4f3692b46675cf2fe0d42fb26e478511e118a42316077eb37e887330302"
+    }
+  },
+  "wave": "Q2-T3-CONTINUITY",
+  "obligations": [
+    {
+      "id": "CDA-OBL-MLS-014",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "each Append consists of exactly one complete RFC 9420 TLS-serialized MLSMessage with version 1 and wire_format mls_private_message (0x0002)"
+      },
+      "actor": "client",
+      "condition": "Prepare or admit log message",
+      "requirement": "Require exact single MLS 1.0 PrivateMessage.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual engine framing, unsupported type/version.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-015",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "no prefix/suffix, concatenation, trailing bytes, alternative encoding, fragmentation or compression."
+      },
+      "actor": "client",
+      "condition": "Parse protected log record",
+      "requirement": "Reject extra framing, alternate encoding and unsupported compression/fragmentation.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each malformed binary variant.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-016",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Allowed content types: application and the self-update Commit in section 4."
+      },
+      "actor": "client",
+      "condition": "Accept log content type",
+      "requirement": "Allow application or valid self-update Commit only.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual disallowed content types.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-017",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "The full serialized record must be 1..65536 bytes, including MLS overhead;"
+      },
+      "actor": "client",
+      "condition": "Prepare or receive record",
+      "requirement": "Enforce full serialized 1..65536-byte ceiling.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M005",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V004",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "0/1/65536/65537 bytes with overhead.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-018",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Allocate CDA-Message-ID before MLS protection."
+      },
+      "actor": "client",
+      "condition": "Prepare actual send",
+      "requirement": "Allocate MessageID before protection.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-APPEND"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M009",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M014",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Do not allocate at offline draft creation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-019",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "[\"CDA/1/MLS-log\",providerOrigin,circleID,memberID,messageID,atHead]"
+      },
+      "actor": "client",
+      "condition": "Build AAD",
+      "requirement": "Use exact compact prescribed array with bound predecessor and scope.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-APPEND"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M015",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Byte-exact cross-engine AAD and field negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-020",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Verify the exact bytes after full MLS authentication"
+      },
+      "actor": "client",
+      "condition": "Receive MLS record",
+      "requirement": "Verify exact AAD bytes after full MLS authentication.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Wrong but well-shaped AAD.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-021",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "match the actual verified MLS sender leaf identity and signature key to the pinned roster AND the log senderMemberID."
+      },
+      "actor": "client",
+      "condition": "Verify actual sender",
+      "requirement": "Match actual MLS credential/leaf key against pinned roster and log sender.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Header relabel and wrong leaf/key.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-022",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Do not trust unauthenticated header data, CDA HTTP proof or provider metadata as MLS identity."
+      },
+      "actor": "client",
+      "condition": "Determine MLS sender",
+      "requirement": "Do not substitute transport proof or metadata for actual MLS identity.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Valid HTTP proof with invalid MLS sender.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-023",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Do not place application data, display names or global identifiers in authenticated_data."
+      },
+      "actor": "client",
+      "condition": "Construct log AAD",
+      "requirement": "Exclude application content, names and global identifiers.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit egress and cleartext metadata inspection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-024",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "The recipient reconstructs it as exact sequence minus one; reject any mismatch, including relabeled position."
+      },
+      "actor": "client",
+      "condition": "Verify received position",
+      "requirement": "Derive exact predecessor from sequence minus one; reject mismatched AAD.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-APPEND"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M015",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Position relabel and >2^53.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-025",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A prior unbound draft AAD MUST NOT be accepted as fallback."
+      },
+      "actor": "client",
+      "condition": "Receive prior-edition AAD",
+      "requirement": "Reject unbound old AAD, no fallback.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M015",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Old draft and wrong version.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-026",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "The initial roster, leaf identity/signature-key binding, suite, group_id and GroupContext extensions stay immutable."
+      },
+      "actor": "client",
+      "condition": "Verify postactivation epoch transition",
+      "requirement": "Conserve fixed roster, credential bindings, suite, group and extensions.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each altered invariant.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-027",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Subsequent member-originated Commits are only RFC 9420 empty-proposal Commits with populated fresh UpdatePath"
+      },
+      "actor": "client",
+      "condition": "Prepare/validate postactivation Commit",
+      "requirement": "Require empty-proposal Commit with fresh populated UpdatePath.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual valid but disallowed Commit forms.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-028",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "No standalone proposals, Add/Remove/Update proposal, PSK, ReInit, external Commit, external sender or GroupContextExtensions change."
+      },
+      "actor": "client",
+      "condition": "Postactivation MLS operation",
+      "requirement": "Reject enumerated unsupported proposal/Commit/sender/extension forms.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exercise each form with actual engine.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-029",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "The sender and receiver enforce the same policy after full MLS validation; merely checking outer framing is insufficient."
+      },
+      "actor": "client",
+      "condition": "Send or receive MLS state transition",
+      "requirement": "Apply same full-engine and profile validation on both sides.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual cryptographic validity plus policy negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-030",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Verify the resulting roster and epoch increment (exact uint64, no wrap), not just the proposal count."
+      },
+      "actor": "client",
+      "condition": "Validate candidate epoch transition",
+      "requirement": "Verify resulting roster and exact next epoch without wrap.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M007",
+          "role": "race"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit epoch overflow and resulting-tree mismatch.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-031",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "CDA HTTP key rotation is independent of MLS epochs."
+      },
+      "actor": "client",
+      "condition": "Rotate HTTP authorization key",
+      "requirement": "Do not couple HTTP key rotation to MLS epoch or roster.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-A020",
+          "role": "race"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual independent rotation and epoch observations.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-032",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Before preparing outgoing data/Commit, reconcile the available ordered log to a current active Head with durable cursor=head and no unresolved gap or conflicting receipt."
+      },
+      "actor": "client",
+      "condition": "Prepare application/Commit",
+      "requirement": "Require verified current active head, durable cursor=head and no unresolved evidence.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M014",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Offline catch-up, missing gap and contradictory receipt.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-033",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Use a single local serialized writer per Circle and at most one unresolved prepared outbound record."
+      },
+      "actor": "client",
+      "condition": "Prepare outgoing attempts",
+      "requirement": "Enforce one serialized writer and one unresolved record per Circle.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M009",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M014",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-M020",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Concurrent tasks/devices and crash.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-034",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A staged local Commit MUST NOT merge into the live epoch at creation or on HTTP AppendReceipt."
+      },
+      "actor": "client",
+      "condition": "Stage local Commit or receive receipt",
+      "requirement": "Do not merge staged epoch until ordered exact own echo.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M007",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M009",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Receipt-before-echo and restart.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-035",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Persist its exact bytes and staged engine state plus consumed/burned sender-ratchet state before external visibility."
+      },
+      "actor": "client",
+      "condition": "Before Commit exposure",
+      "requirement": "Persist exact bytes, staged branch and generation burns.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M009",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual storage and engine crash cuts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-036",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "The first fully MLS-verified, policy-admissible current-epoch Commit in the common CDA sequence order wins;"
+      },
+      "actor": "client",
+      "condition": "Ordered valid Commit",
+      "requirement": "Apply first fully verified admissible current-epoch Commit in common order.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Both concurrent Commit orders.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-037",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "exact own echo merges the corresponding staged Commit only when that entry is next in the log."
+      },
+      "actor": "client",
+      "condition": "Receive own staged Commit echo",
+      "requirement": "Merge exact matching stage only at next sequence.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M007",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M009",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Wrong/delayed/duplicate echo and receipt alone.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-038",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A winning peer Commit advances to the verified next epoch; a winning application does not."
+      },
+      "actor": "client",
+      "condition": "Integrate verified winning peer record",
+      "requirement": "Advance epoch only on allowed winning Commit, not application.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M007",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Competing peer application vs Commit.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-039",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Never merge competing branches, reconstruct a pending Commit from plaintext, or roll back sending generations."
+      },
+      "actor": "client",
+      "condition": "Resolve competing branch or uncertain stage",
+      "requirement": "Do not branch merge, regenerate Commit or roll back generations.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M007",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual engine staging and rollback negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-040",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Every Append, not just Commits, uses the same predecessor gate."
+      },
+      "actor": "client",
+      "condition": "Prepare any log record",
+      "requirement": "Apply conditional predecessor to application as well as Commit.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-APPEND"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M015",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-C001",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Both message types.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-041",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "MLS authenticates content, not universal broadcast consistency."
+      },
+      "actor": "client",
+      "condition": "Assess common log assurance",
+      "requirement": "Do not infer universal log consistency from MLS authentication.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M013",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Independent threat review and provider equivocation scenarios.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-042",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Process entries strictly by contiguous exact decimal CDA sequence"
+      },
+      "actor": "client",
+      "condition": "Receive retained log page",
+      "requirement": "Process only contiguous exact next sequence.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Missing/reordered and >2^53 inputs.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-043",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Before moving cursor, persist engine state, application effect or explicit disposition, and outbox changes atomically (or with verified crash-recoverable equivalent)."
+      },
+      "actor": "client",
+      "condition": "Integrate next record",
+      "requirement": "Persist engine, app effect/disposition, outbox and cursor atomically.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Fault before and after each persistence boundary.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-044",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Never apply a later entry before an unresolved earlier entry."
+      },
+      "actor": "client",
+      "condition": "Unresolved earlier log entry",
+      "requirement": "Block later processing.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No skip after invalid earlier message.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-045",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Own messages may not be decryptable by the sender engine; exact locally authenticated/created durable outbox identity, bytes, digest, epoch and staged state are required for an own echo."
+      },
+      "actor": "client",
+      "condition": "Admit own echo",
+      "requirement": "Require exact durable own outbox witness when processing own echo.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M007",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M009",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Every mismatched/missing field and engine state.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-046",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Sender metadata or receipt alone is insufficient."
+      },
+      "actor": "client",
+      "condition": "Validate own echo",
+      "requirement": "Do not accept merely based on sender metadata or AppendReceipt.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M007",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Missing local witness.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-047",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Old epoch: no previous epoch secrets retained."
+      },
+      "actor": "client",
+      "condition": "Receive stale epoch",
+      "requirement": "Retain no previous epoch secrets.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M011",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual engine storage/secret lifecycle.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-048",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Record a local diagnostic/incomplete-history flag and block at the prior durable cursor, without claiming cryptographic validation or advancing state."
+      },
+      "actor": "client",
+      "condition": "Stale record observed",
+      "requirement": "Record incomplete history and block without advancing cursor/claiming authentication.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Old epoch parsed but not cryptographically authenticated.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-049",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "quarantine/block at the prior durable cursor, stop new sends, do not advance ratchet or integrate unverified content."
+      },
+      "actor": "client",
+      "condition": "Future/invalid/missing record or uncertain persistence",
+      "requirement": "Block cursor and sends; do not integrate or advance state.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each failure, restart and preserved state.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-050",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "no server repair, skipped Commit, snapshot transplant or automatic rejoin."
+      },
+      "actor": "client",
+      "condition": "Reconcile invalid or incomplete log",
+      "requirement": "Do not repair via server, skip Commit, transplant snapshot or auto-rejoin.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M020",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Native repair/restore negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-051",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A stale outer epoch is not authenticated merely by parsing it."
+      },
+      "actor": "client",
+      "condition": "Classify stale record",
+      "requirement": "Do not label parsed stale outer metadata authenticated.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Native diagnostics and assurance boundary.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-052",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A crash before durability MUST NOT have exposed bytes."
+      },
+      "actor": "client",
+      "condition": "Crash during preparation",
+      "requirement": "No I/O before durable protected attempt.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M009",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual I/O and storage cut.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-053",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "If generation consumption or external visibility is uncertain, fail closed; never restore a pre-send ratchet and encrypt different bytes under the same generation."
+      },
+      "actor": "client",
+      "condition": "Uncertain burn/exposure after crash",
+      "requirement": "Fail closed; never roll back and reuse generation.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M009",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M011",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Crash/rollback and exact generation evidence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-054",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A fresh HTTP proof may retransmit identical bytes/ID/atHead while eligible under CDA-RT-001;"
+      },
+      "actor": "client",
+      "condition": "Eligible exact retry",
+      "requirement": "Retry only exact prepared bytes/ID/predecessor with fresh HTTP proof.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-APPEND"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M015",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-A014",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Lost reply and immutable retry.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-055",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "If a durable receipt is already known, require its MessageID, digest and sequence to match the ordered own echo; conflicting evidence blocks processing."
+      },
+      "actor": "client",
+      "condition": "Known receipt and own echo",
+      "requirement": "Require exact receipt/echo match; block on conflict.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each receipt field mismatch.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-056",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A late matching receipt for an already integrated own record cannot change the cursor, epoch or a newer outbox."
+      },
+      "actor": "client",
+      "condition": "Late matching receipt after integration",
+      "requirement": "Do not mutate cursor, epoch or newer outbox.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M016",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit newer outbox and duplicate receipt witness.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-057",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Ordered own echo settles local integration, not peer delivery."
+      },
+      "actor": "client",
+      "condition": "Integrate exact own echo",
+      "requirement": "Do not infer peer delivery from own integration.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M010",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-E004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Native status semantics.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-058",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "After durable verified integration of a different Member's record at atHead+1, and only if there is no contradictory known receipt"
+      },
+      "actor": "client",
+      "condition": "Assess losing prepared attempt",
+      "requirement": "Require exact durable verified other-Member successor slot and no contradictory receipt before nonacceptance.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M016",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Wrong slot/sender and contradictory receipt.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-059",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Persist that disposition, release the outbox and preserve the original local application intent;"
+      },
+      "actor": "client",
+      "condition": "Verified losing-slot evidence established",
+      "requirement": "Persist nonacceptance, release attempt and preserve user intent.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M016",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M017",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Crash between disposition and new attempt.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-060",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A generic 409/head movement/timeout/410 alone is not sufficient local evidence for re-encryption."
+      },
+      "actor": "client",
+      "condition": "Conflict, timeout or expiry alone",
+      "requirement": "Do not infer nonacceptance or re-encrypt from generic transport outcome.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M016",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All listed outcome classes.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-061",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "zero previous epochs retained, zero skipped generation key cache (ordered lane)"
+      },
+      "actor": "client",
+      "condition": "Operate current MLS state",
+      "requirement": "Retain neither prior epoch nor skipped-generation key cache.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M011",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual memory/engine state evidence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-062",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "at most 1024 forward generation steps from next expected generation per sender/content ratchet;"
+      },
+      "actor": "client",
+      "condition": "Receive current-epoch generation",
+      "requirement": "Enforce forward-distance <=1024 per sender/lane.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M011",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "1023/1024/1025 and independent lanes.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-063",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "no more than 4096 generated records per sender per ratchet lane per epoch including abandoned/burned generations (valid generations 0..4095)."
+      },
+      "actor": "client",
+      "condition": "Generate record",
+      "requirement": "Enforce 4096 per sender/lane/epoch, including burned generations.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M011",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-M017",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "4095/4096 and abandoned attempts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-064",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Use the stricter engine/AEAD bound if applicable; never wrap or derive an unbounded attacker-selected distance."
+      },
+      "actor": "client",
+      "condition": "Apply engine limits",
+      "requirement": "Use stricter bound and prevent wrap/unbounded derivation.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M011",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Specific engine bound below CDA limit and overflow.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-065",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A current-epoch message exceeding bounds is a blocking failure, not a cursor jump."
+      },
+      "actor": "client",
+      "condition": "Receive generation beyond bound",
+      "requirement": "Block without cursor jump.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M011",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Boundary failure and later entry.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-066",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Delete used/unused skipped secrets promptly and erase previous/forked state once the ordered durable transition is established."
+      },
+      "actor": "client",
+      "condition": "Durable epoch/branch transition",
+      "requirement": "Erase skipped/previous/forked secrets at safe boundary.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M011",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual secret lifecycle, crash and nonrollback.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-067",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A Member SHOULD opportunistically propose a self-update before sending after seven days since its own last accepted path contribution"
+      },
+      "actor": "client",
+      "condition": "Online reconciled member after seven days",
+      "requirement": "Prefer self-update before sending subject to specified conditions.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M011",
+          "role": "positive"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit timing and SHOULD exceptions; no unconditional PCS guarantee.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-068",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "no clock-triggered automatic group close or PCS deadline."
+      },
+      "actor": "client",
+      "condition": "Self-update recommendation due",
+      "requirement": "Do not auto-close or claim mandatory PCS deadline from clock.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M011",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M012",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Native scheduling and assurance review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-069",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Upon verified closure persist sticky no-send state;"
+      },
+      "actor": "client",
+      "condition": "Verify closure",
+      "requirement": "Persist terminal no-send state.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-CLOSURE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M012",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-L012",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Restart and stale active snapshot.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-070",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "remaining authorized readers may only process already accepted entries in order through frozen finalHead under the same epoch rules."
+      },
+      "actor": "client",
+      "condition": "Closed current reader",
+      "requirement": "Drain only already accepted ordered records through finalHead.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-CLOSURE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M012",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-L009",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Gap/invalid entry blocks drain.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-071",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "When drain completes, or local user explicitly abandons access, erase live operational MLS secrets/staged state"
+      },
+      "actor": "client",
+      "condition": "Drain complete or explicit local abandonment",
+      "requirement": "Erase operational MLS/staged state logically.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-CLOSURE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M012",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Native custody and erasure timing.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-072",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "keeping only the distinct CDA credential needed for its bounded LeaveReceipt reconciliation when necessary."
+      },
+      "actor": "client",
+      "condition": "Departed or abandoned endpoint with unresolved receipt",
+      "requirement": "Keep only separately scoped necessary CDA receipt credential.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-CLOSURE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M012",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-L006",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Exact key custody and limited reconciliation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-073",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A successor uses entirely fresh IDs, keys and MLS group."
+      },
+      "actor": "client",
+      "condition": "Explicit new Circle",
+      "requirement": "Use fresh identity/key/group scope, no reuse.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-CLOSURE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M012",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M020",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual native fresh formation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-074",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A local application draft, committed application revision or explicitly queued send intent is not an MLS record."
+      },
+      "actor": "application",
+      "condition": "Offline application editing",
+      "requirement": "Keep local intent separate from actual MLS record.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M014",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No implicit transport preparation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-075",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Do not allocate a MessageID, consume a generation or create a staged Commit merely for editing offline."
+      },
+      "actor": "client",
+      "condition": "Edit offline without preparing attempt",
+      "requirement": "Do not allocate ID, burn generation or stage Commit.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M014",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual offline edits and restarts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-076",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "The local application MUST preserve the user's information independently of transport success."
+      },
+      "actor": "application",
+      "condition": "Transport failure or offline state",
+      "requirement": "Preserve local user information independent of acceptance.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M014",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-R009",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual native durable history.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-077",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Persist the original intent reference, immutable bytes, MessageID, predecessor, ratchet burn and any staged Commit before transmission."
+      },
+      "actor": "client",
+      "condition": "Prepare outbound attempt",
+      "requirement": "Persist all exact immutable attempt state before I/O.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M009",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M014",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Crash cuts and original intent reference.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-078",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "An exact verified own echo at predecessor+1 resolves local transport acceptance;"
+      },
+      "actor": "client",
+      "condition": "Verified own echo at successor slot",
+      "requirement": "Resolve acceptance only for exact own echo.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M016",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-M009",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact record and position.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-079",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A timeout, 409 head_changed, advanced Head or missing receipt alone is not that evidence."
+      },
+      "actor": "client",
+      "condition": "Generic uncertainty or head movement",
+      "requirement": "Do not conclude nonacceptance without verified losing-slot evidence.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M016",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each generic failure.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-080",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Never retarget a prepared record, even if its ID was never accepted."
+      },
+      "actor": "client",
+      "condition": "Prepared record under contention",
+      "requirement": "Do not change prepared predecessor.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M015",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M016",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Unaccepted attempt cannot be moved.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-081",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Only after durable evidence of nonacceptance and complete subsequent catch-up MAY the SDK prepare a new attempt for the still-valid intent with fresh MessageID, fresh protection and current predecessor."
+      },
+      "actor": "client",
+      "condition": "Verified loss and subsequent catch-up",
+      "requirement": "Permit fresh protection only after durable loss, full catch-up and still-valid intent.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M017",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-M016",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All conjuncts and no auto-resubmit uncertainty.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-082",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Burned generations MUST NOT be reused."
+      },
+      "actor": "client",
+      "condition": "New attempt after verified loss",
+      "requirement": "Never reuse burned generation.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M017",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M011",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Abandoned and failed send generations.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-083",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Never auto-send into a successor Circle."
+      },
+      "actor": "client",
+      "condition": "Explicit successor formed",
+      "requirement": "Do not auto-send old intent.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-CLOSURE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M020",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual native successor.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-084",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A user cancellation cannot recall an accepted or in-flight record."
+      },
+      "actor": "client",
+      "condition": "User cancels intent",
+      "requirement": "Do not claim cancellation recalls accepted/in-flight content.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-E006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Before/after provider acceptance.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-085",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "After cancellation do not transmit or retry it again; retain the exact attempt for Pull reconciliation."
+      },
+      "actor": "client",
+      "condition": "Cancelled prepared intent",
+      "requirement": "Stop transmission/retries, retain exact attempt for readback.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Retry scheduler and persisted cancellation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-086",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Do not prepare a replacement for the cancelled intent, even after nonacceptance is established."
+      },
+      "actor": "client",
+      "condition": "Cancelled intent later verified lost",
+      "requirement": "Do not reprepare cancelled intent.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M017",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Losing-slot after cancellation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-087",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "An exact accepted echo is still processed."
+      },
+      "actor": "client",
+      "condition": "Cancelled intent later accepted echo",
+      "requirement": "Integrate exact accepted echo despite cancellation.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M018",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Cancelled and in-flight success race.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-088",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A prepared generation MUST NOT exceed this baseline by more than 1024, MUST be unused and within the existing 4096-record limit; abandoned attempts count."
+      },
+      "actor": "client",
+      "condition": "Prepare generation in current lane",
+      "requirement": "Enforce baseline distance, uniqueness and total count including abandoned attempts.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M017",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-M011",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Own-echo baseline and total cap independently.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-089",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A peer application occupying the slot does not reset this baseline."
+      },
+      "actor": "client",
+      "condition": "Peer application wins slot",
+      "requirement": "Do not reset sending generation baseline.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M017",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Repeated contention.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-090",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A verified epoch transition resets the lane for the fresh epoch."
+      },
+      "actor": "client",
+      "condition": "Verified next epoch",
+      "requirement": "Reset lane only for fresh verified epoch.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M011",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M017",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Invalid or staged transition must not reset.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-091",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Use bounded scheduling and backoff; neither fairness nor throughput nor unconditional delivery is guaranteed."
+      },
+      "actor": "client",
+      "condition": "Retry/contend after verified slot loss",
+      "requirement": "Use bounded scheduler/backoff, no unconditional liveness claim.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M017",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M019",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Exact local scheduling and measured UX.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-092",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Store live membership/private keys, MLS state, consumed-generation/outbox state and cursor in device-bound protected storage, with one serialized writer per Circle."
+      },
+      "actor": "client",
+      "condition": "Persist live endpoint state",
+      "requirement": "Keep operational state device-bound with one serialized writer.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M020",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual Keychain/Keystore and ownership.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-093",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Exclude live operational state from migratable OS/app backups and cross-device sync;"
+      },
+      "actor": "client",
+      "condition": "Configure native backups/sync",
+      "requirement": "Exclude live state from migration and sync.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M020",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual OS backup/reinstall/restore tests.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-094",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "a platform secure store or backup exclusion by itself is not a nonrollback proof."
+      },
+      "actor": "client",
+      "condition": "Assess current-state evidence",
+      "requirement": "Do not infer continuity solely from secure store or exclusion.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M020",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Independent qualified rollback mechanism.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-095",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "A restored installation MUST NOT resume an old membership unless the exact latest live state, single-writer ownership and nonrollback continuity are independently established by a qualified mechanism."
+      },
+      "actor": "client",
+      "condition": "Restored installation",
+      "requirement": "Reject old membership resumption absent independent current-state proof.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M020",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual reinstall/rollback/cloning negatives; initial profile excludes migration.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-096",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "on reinstall/device loss/uncertain rollback, preserve only separately backed-up local application history, mark prior Circle communication unavailable and form a fresh Circle explicitly if desired."
+      },
+      "actor": "client",
+      "condition": "Reinstall, device loss or uncertain rollback",
+      "requirement": "Preserve separate history, old communication unavailable; fresh Circle only if explicit.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M020",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M022",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual lost-device UX; CR-02 remains gated.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-097",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Do not clone a live membership across devices."
+      },
+      "actor": "client",
+      "condition": "Cross-device state handling",
+      "requirement": "Do not clone live membership.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M020",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Parallel device/writer negative.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-098",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Lock/unavailable keys or OS suspension defer work; no plaintext key export or weaker storage fallback."
+      },
+      "actor": "client",
+      "condition": "Protected key unavailable or OS suspension",
+      "requirement": "Defer work; no insecure fallback/export.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M020",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual lock and suspension behavior.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-099",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Native job interruption before durable integration leaves prior cursor; after commit restart from current state."
+      },
+      "actor": "client",
+      "condition": "Interrupted native integration",
+      "requirement": "Keep prior cursor before commit; resume current after commit.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M020",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each native lifecycle crash cut.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-100",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "no background job may bypass conditional Append or current-state checks."
+      },
+      "actor": "client",
+      "condition": "Background native execution",
+      "requirement": "Apply same predecessor/current-state checks.",
+      "familyIDs": [
+        "REQ-MLS",
+        "REQ-APPEND"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M019",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Native background race and no bypass.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-101",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Preserve local information and unresolved prepared bytes on compatibility or wire failure; no fallback."
+      },
+      "actor": "client",
+      "condition": "Discovery or wire incompatibility",
+      "requirement": "Preserve local info and exact attempt; stop incompatible traffic, no fallback.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual incompatible profiles and malformed wire.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-001",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Disaster recovery MUST NOT cause security rollback."
+      },
+      "actor": "operator",
+      "condition": "Recovery operation",
+      "requirement": "Do not allow security state rollback.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual restoration and independent authority.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-002",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "The initial reference deployment MUST NOT create application-managed historical snapshots, exports, replicas for archival recovery or payload backups"
+      },
+      "actor": "operator",
+      "condition": "Initial provider deployment",
+      "requirement": "Exclude application-managed historical recovery/archival copies.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B011",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B017",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Inspect deployed storage/privileges/configuration.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-003",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "MUST NOT invoke production point-in-time restore."
+      },
+      "actor": "operator",
+      "condition": "Initial production incident",
+      "requirement": "Do not invoke historical production PITR.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B011",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B017",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual platform permissions and isolated witness.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-004",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Do not export plaintext tokens, roots, MLS material, raw request bodies or persistent payload diagnostics."
+      },
+      "actor": "operator",
+      "condition": "Operational diagnostics/export",
+      "requirement": "Do not export enumerated sensitive material.",
+      "familyIDs": [
+        "REQ-RECOVERY",
+        "REQ-PUSH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B001",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-T010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual logs, support exports and secrets custody.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-005",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Document each actual storage class, retention/deletion policy, access, residual-copy exposure, key custody and evidence/unknowns before deployment;"
+      },
+      "actor": "operator",
+      "condition": "Predeployment review",
+      "requirement": "Document residual copies, policies, access, custody and evidence limitations.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B001",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B012",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual storage-class and vendor evidence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-006",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Never calculate an asserted physical deletion deadline by adding it to the 90-day window."
+      },
+      "actor": "operator",
+      "condition": "Report physical deletion",
+      "requirement": "PITR window plus logical retention is not physical-erasure deadline.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B001",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual claims and vendor residual review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-007",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "An interrupted deployment, historical image, uncertain durable write, suspected rollback, corrupted storage or namespace/clock discontinuity MUST enter operational quarantine for the affected scope before serving any private operation."
+      },
+      "actor": "provider",
+      "condition": "Any listed continuity uncertainty",
+      "requirement": "Quarantine affected scope before private effects.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B007",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each uncertainty/rollback case.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-008",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Quarantine is not a protocol Circle state and never fabricates a Leave/abort/receipt."
+      },
+      "actor": "provider",
+      "condition": "Operational quarantine",
+      "requirement": "Do not invent protocol state or receipt.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact response/state conservation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-009",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Return generic 503 cda.provider_unavailable without protected details, no fresh read snapshot, mutation, nonce consumption, provision, dispatch admission or success receipt."
+      },
+      "actor": "provider",
+      "condition": "Uncertain current authority",
+      "requirement": "Fail closed with generic 503 and no new protected effects.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Instrument all protected effects and nondisclosure.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-010",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Disable provisioning for the affected namespace if its current authoritative reservation/non-reuse ledger is uncertain."
+      },
+      "actor": "provider",
+      "condition": "Uncertain namespace ledger",
+      "requirement": "Block provisioning in affected namespace.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No reservation release or ID reuse.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-011",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "If scope cannot be safely determined, fence the entire namespace."
+      },
+      "actor": "operator",
+      "condition": "Unknown affected scope",
+      "requirement": "Fence entire namespace until scope safely determined.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit unknown-scope escalation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-012",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "No timeout or operator override may grant access."
+      },
+      "actor": "operator",
+      "condition": "Unresolved quarantine",
+      "requirement": "Do not grant access via timeout/admin override.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual credentials and privilege bypass.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-013",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "establish an independently durable, current, nonrollback authority outside every common rollback domain and a serialized, enforceable fencing protocol."
+      },
+      "actor": "operator",
+      "condition": "Before destructive recovery admission",
+      "requirement": "Qualify independent current nonrollback authority and enforceable fence.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B002",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Independent storage/credentials/admin/restore domain.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-014",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Revoke/drain or fence older writers, readers, dispatchers, alarms and recovery sessions before destructive action."
+      },
+      "actor": "operator",
+      "condition": "Before destructive action",
+      "requirement": "Ensure older executions cannot act.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B002",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each execution path and in-flight effects.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-015",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "A restored object cannot authorize itself or issue its own continuity witness."
+      },
+      "actor": "provider",
+      "condition": "Restored state seeks authority",
+      "requirement": "Reject in-image/self-issued continuity authorization.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B013",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Restored old markers and stale credentials.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-016",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Require exclusive current recovery generation, authenticated exact identity/build/configuration, complete latest committed cut (including commits whose response was lost), no unresolved transaction or reservation, current trusted time and a verified state commitment covering all relevant data."
+      },
+      "actor": "operator",
+      "condition": "Candidate service recovery",
+      "requirement": "Require all current exclusive authority/cut/identity/time predicates.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Independently remove each condition; lost acknowledged/unacknowledged result.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-017",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "The authority must be durably advanced consistently with every externally visible state change;"
+      },
+      "actor": "provider",
+      "condition": "Expose protected result",
+      "requirement": "Advance independent authority consistently before external state visibility.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Cross-store commit/finalize cuts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-018",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "No merely comparing timestamps, last acknowledged Append, head, an in-image marker, signed stale checkpoint or bookmark is sufficient."
+      },
+      "actor": "operator",
+      "condition": "Assess recovery evidence",
+      "requirement": "Reject each insufficient standalone continuity witness.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B013",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Older signed checkpoint and incomplete cut.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-019",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Do not preserve indefinite per-message history/digests in the authority; current commitments and required reservation facts only, retire with lifecycle."
+      },
+      "actor": "provider",
+      "condition": "Authority persistence",
+      "requirement": "Store bounded current commitments/reservations, no indefinite per-message history.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B001",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual authority schema and retirement, no payload.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-020",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Only a verified **exact latest complete committed cut** may be a candidate for service resumption."
+      },
+      "actor": "operator",
+      "condition": "Resume protected service",
+      "requirement": "Require verified exact latest complete committed cut.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Older/partial state including lost responses.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-021",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Never replay a partial or older cut, merge guessed rows, reset counters, advance floor over still-retained lost entries, reallocate a CircleID or invent receipts."
+      },
+      "actor": "provider",
+      "condition": "Recovery reconciliation",
+      "requirement": "Do not reconstruct guessed state, reset counters, skip retained entries, reuse ID or invent receipt.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each partial/corrupt cut and lost retained row.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-022",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "formation descriptor/commitments, confirmations, deadlines, terminal state, immutable closure/finalHead and all departure receipts;"
+      },
+      "actor": "operator",
+      "condition": "Validate candidate logical cut",
+      "requirement": "Conserve formation, terminal, closure and receipt data.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B003",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each field mismatch.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-023",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "all current/retired/revoked/expired/pending keys and rotations, consumed nonces still required by their expiry, proof and daily quota windows and lifetime key budget;"
+      },
+      "actor": "operator",
+      "condition": "Validate candidate logical cut",
+      "requirement": "Conserve all key/rotation, replay and admission counters.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each state and budget.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-024",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "exact head/floor, complete ordered retained payload suffix with original IDs, bytes, digests and acceptance times, resource counters, clock watermark;"
+      },
+      "actor": "operator",
+      "condition": "Validate candidate logical cut",
+      "requirement": "Conserve exact complete retained log and watermark.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Head/floor regression, missing or altered row and clock.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-025",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "namespace permanent non-reuse and live/in-flight reservations; unknown/quarantined objects remain reserved;"
+      },
+      "actor": "operator",
+      "condition": "Validate namespace cut",
+      "requirement": "Preserve tombstones and live/uncertain reservations.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Unknown/in-flight capacity not freed.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-026",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "optional protected subscription generation/config and current trusted root version policy (never import roots from a Circle image)."
+      },
+      "actor": "operator",
+      "condition": "Validate recovery Push state",
+      "requirement": "Verify protected generation/root policy; never restore roots from Circle image.",
+      "familyIDs": [
+        "REQ-RECOVERY",
+        "REQ-PUSH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Stale token/root generation and disabled root.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-027",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Under exclusive current fence, verify actual durable state before cleanup, reconcile trusted nonregressing time"
+      },
+      "actor": "provider",
+      "condition": "Recovery before cleanup",
+      "requirement": "Verify actual state and trusted nonregressing time under current fence.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B007",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B013",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Clock and state changes before cleanup.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-028",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "apply original expiry, pending/terminal formation deadlines, receipt/nonce windows, rotation expiry and retention/retirement atomically under their existing profiles."
+      },
+      "actor": "provider",
+      "condition": "Recovery deadline reconciliation",
+      "requirement": "Apply original deadlines atomically, no extension or revival.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B007",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each boundary and concurrent state change.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-029",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Discard all optional Push subscriptions and queued work after destructive recovery, requiring fresh authorized registration and current independently managed roots/credentials."
+      },
+      "actor": "provider",
+      "condition": "Destructive recovery admitted",
+      "requirement": "Discard subscription/work state, require fresh registration.",
+      "familyIDs": [
+        "REQ-RECOVERY",
+        "REQ-PUSH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No resurrected tokens or stale work.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-030",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Never dispatch under a stale generation or disabled root."
+      },
+      "actor": "provider",
+      "condition": "Recovered Push path",
+      "requirement": "Reject stale generation or disabled root dispatch.",
+      "familyIDs": [
+        "REQ-RECOVERY",
+        "REQ-PUSH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual admission before network effect.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-031",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Reconcile resource counters and reservation state, verify resulting state and advance authority/fence atomically or with a qualified fail-closed protocol **before** reopening any route."
+      },
+      "actor": "operator",
+      "condition": "Before recovery reopening",
+      "requirement": "Reconcile counters/reservations and advance current authority before route access.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B008",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B013",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Interrupted reconciliation and fence cut.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-032",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Failure/interruption at any stage leaves quarantine; a stale recovery session cannot release a newer fence."
+      },
+      "actor": "provider",
+      "condition": "Recovery interruption or stale session",
+      "requirement": "Stay quarantined; reject stale release of newer fence.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each failure and stale execution.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-033",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "A restored state that is unavailable/incomplete remains unavailable, not a new Circle or a successful 404 pretending the ID never existed."
+      },
+      "actor": "provider",
+      "condition": "Restored incomplete state",
+      "requirement": "Report unavailable rather than create/reclassify as nonexistent.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Nondisclosure and no new allocation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-034",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "There is no public recovery endpoint or client-controlled reset."
+      },
+      "actor": "provider",
+      "condition": "API admission",
+      "requirement": "No public recovery/reset operation.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit route and privilege boundary inspection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-035",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Ordinary restart may continue only from current authoritative durable state under qualified storage guarantees and current fencing/configuration."
+      },
+      "actor": "provider",
+      "condition": "Ordinary process restart",
+      "requirement": "Resume only from qualified current durable state and fence/configuration.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Current ordinary restart vs historical restore.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-036",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "If continuity cannot be proven, retain non-reuse and reservation protection, disable service for affected scope and disclose availability deviation to operators/users via appropriate non-disclosing operational channels."
+      },
+      "actor": "operator",
+      "condition": "Unproven continuity",
+      "requirement": "Retain reservations, disable service and disclose deviation without protected details.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B012",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Operational incident and user communication.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-037",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Perform safe logical expiry and cleanup under trusted time while quarantined where possible without sacrificing non-reuse;"
+      },
+      "actor": "operator",
+      "condition": "Quarantined safe cleanup possible",
+      "requirement": "Apply trusted-time cleanup without weakening nonreuse.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B007",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit quarantine maintenance boundary.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-038",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "If safe cleanup/identity custody cannot be established, isolate and escalate the incident; report the deviation, do not claim retention or physical deletion compliance."
+      },
+      "actor": "operator",
+      "condition": "Unqualified cleanup or identity custody",
+      "requirement": "Isolate/escalate and disclose deviation without false compliance.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B001",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B012",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Incident procedure and review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-039",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Never run a destructive qualification against user data."
+      },
+      "actor": "operator",
+      "condition": "Recovery qualification",
+      "requirement": "Use isolated test data, never destructive tests on user data.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B011",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B012",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit environment isolation review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-040",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Before any private service is enabled, qualify a current-cut authority independent of the Circle database and every common rollback domain, including credentials, administration, storage restoration and deployment configuration."
+      },
+      "actor": "operator",
+      "condition": "Enable private provider service",
+      "requirement": "Qualify independent authority across all rollback domains.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B017",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual external authority and independent access.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-041",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Different tables, Durable Objects, or database files in the same rollback domain are not independence evidence."
+      },
+      "actor": "operator",
+      "condition": "Review independence",
+      "requirement": "Reject mere storage-object separation as independent authority evidence.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B013",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B017",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual shared failure/rollback domain analysis.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-042",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "the authority stores namespace reservation/non-reuse facts and only bounded current per-Circle continuity records"
+      },
+      "actor": "provider",
+      "condition": "Persist authority metadata",
+      "requirement": "Limit authority to reservation/nonreuse and bounded current continuity records.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Exact schema, metadata count/cost and retirement.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-043",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "at most one unresolved operation ticket."
+      },
+      "actor": "provider",
+      "condition": "Authority state admission",
+      "requirement": "Enforce at most one unresolved ticket per scope.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Concurrent acquires and uncertain outstanding ticket.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-044",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "No MLS keys, tokens, raw payloads, per-message digest history, user directory or historical backup."
+      },
+      "actor": "provider",
+      "condition": "Authority storage",
+      "requirement": "Exclude secrets, payload, per-message history, directory and backup.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B001",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual storage/audit and negative leakage tests.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-045",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "A complete state commitment is a collision-resistant digest of a reviewed unambiguous canonical encoding of the entire logical cut defined in section 4"
+      },
+      "actor": "operator",
+      "condition": "Implement current-cut commitment",
+      "requirement": "Qualify exact collision-resistant commitment over complete logical cut.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Independent encoding, field conservation and negative mutations.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-046",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Scope, schema and encoding version are bound."
+      },
+      "actor": "provider",
+      "condition": "Compute/verify state commitment",
+      "requirement": "Bind exact scope/schema/encoding version.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit cross-scope/version substitution negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-047",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Define and qualify encoding, coverage, cost and reconciliation in the actual deployment."
+      },
+      "actor": "operator",
+      "condition": "Admit incremental/full commitment design",
+      "requirement": "Qualify encoding coverage and cost/reconciliation.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B017",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual latency/work/cost and field coverage.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-048",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Every protected read, proof-admission transaction, mutation, cleanup/alarm, provision/retire transition and Push admission/result mutation MUST pass the same current authority gate."
+      },
+      "actor": "provider",
+      "condition": "Any protected operation",
+      "requirement": "Require same current authority gate for all enumerated paths.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B016",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each path and bypass negative.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-049",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Public unassigned routes and syntax/invalid-proof denials do not allocate Circle state or tickets."
+      },
+      "actor": "provider",
+      "condition": "Public or invalid request",
+      "requirement": "Allocate no Circle state or continuity ticket for public/unassigned or invalid-proof denial.",
+      "familyIDs": [
+        "REQ-RECOVERY",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Instrument syntax, unassigned route and invalid-proof paths.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-050",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "On uncertainty return generic 503 under CDA-AP-001's nondisclosure ordering, without new protected snapshot."
+      },
+      "actor": "provider",
+      "condition": "Uncertain authority at admission",
+      "requirement": "Generic 503 without protected snapshot, obey nondisclosure precedence.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Unverifiable vs verified scope and outage ordering.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-051",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Independently validate the current fence, revision, build/configuration, complete pre-cut and namespace reservation."
+      },
+      "actor": "provider",
+      "condition": "Before ticket acquisition",
+      "requirement": "Verify all current pre-cut/identity/reservation conditions independently.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B013",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each stale/mismatched component.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-052",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Acquire an exclusive, single-use, fresh operation ticket by durable compare-and-set at the authority."
+      },
+      "actor": "provider",
+      "condition": "Eligible operation acquisition",
+      "requirement": "Acquire fresh exclusive single-use ticket by durable CAS.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Concurrent acquire and CAS failure.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-053",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Record its expected pre-cut and execution identity; no second ticket while outstanding."
+      },
+      "actor": "provider",
+      "condition": "Ticket acquired",
+      "requirement": "Bind pre-cut and execution; deny second outstanding ticket.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Lost acquisition and competing requests.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-054",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Do not acquire a ticket from a restored Circle image alone."
+      },
+      "actor": "provider",
+      "condition": "Restored image requests ticket",
+      "requirement": "Require independent authority beyond restored image.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B013",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B014",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Old image ticket marker.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-055",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Enforce that ticket at the actual storage/snapshot boundary and every external-effect publication path."
+      },
+      "actor": "provider",
+      "condition": "Storage/snapshot or publication effect",
+      "requirement": "Enforce actual ticket at each effect boundary.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B002",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Stale process after await and external effects.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-056",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Recheck the relevant CDA proof, current time, state and deadlines at their existing serialization points."
+      },
+      "actor": "provider",
+      "condition": "Operation under ticket",
+      "requirement": "Recheck proof/time/state/deadlines at effect.",
+      "familyIDs": [
+        "REQ-RECOVERY",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-H009",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Expiry and lifecycle race.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-057",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Commit the operation and its exact post-cut binding to this ticket in the same local transaction;"
+      },
+      "actor": "provider",
+      "condition": "Local operation transaction",
+      "requirement": "Atomically bind exact post-cut to ticket and operation.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Crash before/during/after local commit.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-058",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "reject a second local execution of the same (scope,fence,revision,ticket,execution), including a read-only ticket."
+      },
+      "actor": "provider",
+      "condition": "Repeated same execution identity",
+      "requirement": "Reject duplicate local execution, including read-only.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Replay with persisted marker and read-only duplicate.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-059",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "The binding is bounded current transaction metadata outside the self-referential logical-cut digest, not a second authority or historical log;"
+      },
+      "actor": "provider",
+      "condition": "Store ticket binding",
+      "requirement": "Keep bounded transaction binding outside logical digest, not alternative authority/history.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Exact encoding and self-reference exclusion.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-060",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "A separately admitted proof still has its own durable cut and never refunds nonce/lane on a later failed operation."
+      },
+      "actor": "provider",
+      "condition": "Failed later operation after admitted proof",
+      "requirement": "Conserve proof-admission cut and nonce/lane spend.",
+      "familyIDs": [
+        "REQ-RECOVERY",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-H009",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Cross-store proof/operation failure cuts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-061",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "While the execution is still exclusively authorized, verify durable local completion and submit the exact post-cut and ticket to the independent authority."
+      },
+      "actor": "provider",
+      "condition": "Finalize operation",
+      "requirement": "Verify local durable completion and submit exact ticket/post-cut under current authority.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Mismatch and fence loss before finalize.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-062",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Atomically finalize the ticket and advance revision to the next value with the new cut."
+      },
+      "actor": "provider",
+      "condition": "Authority finalize",
+      "requirement": "Atomically finalize ticket and update revision/cut.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Concurrent finalize, crash and revision monotonicity.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-063",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Only the still-live continuation may consume the successful finalize acknowledgement once to publish the already selected authorized result, provided the execution fence has not been revoked."
+      },
+      "actor": "provider",
+      "condition": "Publish operation result",
+      "requirement": "Permit once only live continuation with current fence and successful finalize.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Stale/lost finalize acknowledgement, revocation before publish.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-064",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Do not reconstruct a publication permit from a persisted marker or a prior result."
+      },
+      "actor": "provider",
+      "condition": "Resume after interruption",
+      "requirement": "Do not reconstruct permit from prior marker/result.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B015",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B014",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Restart and previously finalized ticket replay.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-065",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Native dispatch admission is finalized before any native network send;"
+      },
+      "actor": "provider",
+      "condition": "Push dispatch network effect",
+      "requirement": "Finalize admission before native send.",
+      "familyIDs": [
+        "REQ-RECOVERY",
+        "REQ-PUSH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual external-effect boundary.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-066",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "No replay of a prior finalization as a new authority grant or new response."
+      },
+      "actor": "provider",
+      "condition": "Prior finalization replay",
+      "requirement": "Reject reuse as new grant/response.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B015",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact old ticket and response replay.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-067",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Unknown acquire/local-commit/finalize outcome, mismatch, interruption or fence loss MUST stop that execution from publishing further results."
+      },
+      "actor": "provider",
+      "condition": "Any listed uncertain execution outcome",
+      "requirement": "Stop result publication for that execution.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Every uncertainty cut and no effect replay.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-068",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "If finalization is known to have succeeded but its response was lost, a new request may proceed only after a fresh independently verified current cut and grant; the abandoned continuation cannot publish."
+      },
+      "actor": "provider",
+      "condition": "Lost successful finalization reply",
+      "requirement": "Require fresh independent cut/grant for new request; old continuation cannot publish.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Lost acknowledgement and retry.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-069",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "If any outstanding ticket remains or continuity cannot be proven, quarantine the scope."
+      },
+      "actor": "provider",
+      "condition": "Outstanding ticket or unproved continuity",
+      "requirement": "Quarantine scope.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B015",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Restart with unresolved ticket.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-070",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Never infer no commit from no HTTP response, expired lease or timeout."
+      },
+      "actor": "provider",
+      "condition": "Uncertain operation outcome",
+      "requirement": "Do not infer noncommit from transport timeout or lease.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B015",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Committed response-lost and uncommitted cases.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-071",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "No automatic release/takeover of an outstanding ticket."
+      },
+      "actor": "provider",
+      "condition": "Outstanding unresolved ticket",
+      "requirement": "Forbid automatic release/takeover.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B015",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Timeout and process restart.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-072",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "No blind replay of the operation or reset of counters."
+      },
+      "actor": "provider",
+      "condition": "Unknown operation outcome",
+      "requirement": "Do not blindly replay or reset counters.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B015",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Proof/budget persistence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-073",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "The execution gate MUST actually prevent an older process from mutating authoritative storage or admitting new external effects after loss of authority."
+      },
+      "actor": "operator",
+      "condition": "Old execution loses authority",
+      "requirement": "Enforce storage/external-effect fence, not only flag.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B002",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B017",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual platform stale execution and storage isolation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-074",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "A flag, expiring lease, cached check, or checking a fence only before an await is insufficient."
+      },
+      "actor": "operator",
+      "condition": "Qualify execution gate",
+      "requirement": "Reject these insufficient fencing implementations.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B013",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual delayed await/old writer and lease negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-075",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Revoke/drain or independently fence old executions and confirm that fact before any administrative resolution."
+      },
+      "actor": "operator",
+      "condition": "Administrative incident resolution",
+      "requirement": "Prove old executions revoked/drained/fenced first.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B002",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual execution exclusivity and independent credentials.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-076",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "If the deployed platform cannot enforce it, do not enable service."
+      },
+      "actor": "operator",
+      "condition": "Platform cannot enforce gate",
+      "requirement": "Keep private service disabled.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B017",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B013",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual platform admission and fail-closed deployment.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-077",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Namespace reservation precedes initial allocation; uncertain in-flight reservations remain occupied, and authoritative retirement releases only live capacity after terminal proof windows and cleanup."
+      },
+      "actor": "provider",
+      "condition": "Provision/retire resource",
+      "requirement": "Reserve before allocate; preserve uncertain reservations; release only live capacity after eligible retirement.",
+      "familyIDs": [
+        "REQ-RECOVERY",
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B008",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-Q010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Crash before allocation and terminal proof windows.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-078",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Permanent non-reuse never releases."
+      },
+      "actor": "provider",
+      "condition": "Retire live Circle",
+      "requirement": "Retain permanent ID nonreuse even when releasing live capacity.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-R008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Reprovision and restore negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-079",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "A successful local transaction without independent finalization is not an externally acknowledged success."
+      },
+      "actor": "provider",
+      "condition": "Local commit completed, authority finalize pending",
+      "requirement": "Do not acknowledge success without finalization.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Local commit lost finalize.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-080",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Use the earliest required deadline and a periodic cleanup checkpoint no later than 24h while operational."
+      },
+      "actor": "provider",
+      "condition": "Schedule maintenance",
+      "requirement": "Use earliest deadline and at most 24h checkpoint.",
+      "familyIDs": [
+        "REQ-RECOVERY",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B016",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-R010",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All deadline classes and daily bound.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-081",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Alarms are triggers, not authorization or proof of time."
+      },
+      "actor": "provider",
+      "condition": "Alarm invocation",
+      "requirement": "Do not treat alarm as current authority or trusted clock.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B016",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Stale and duplicate alarm.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-082",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Every invocation/retry rechecks current authority and trusted time; run idempotent deadline reconciliation under the same operation gate."
+      },
+      "actor": "provider",
+      "condition": "Alarm or retry",
+      "requirement": "Recheck authority/time and idempotently reconcile under same gate.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B016",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B014",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "At-least-once and stale fence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-083",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Expired content is never exposed while waiting for an alarm;"
+      },
+      "actor": "provider",
+      "condition": "Delayed maintenance alarm",
+      "requirement": "Deny expired content regardless of alarm delivery.",
+      "familyIDs": [
+        "REQ-RECOVERY",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B016",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-R002",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Logical cutoff and missed alarm.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-084",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "monitor overdue cleanup and quarantine if continuity or safe cleanup is uncertain."
+      },
+      "actor": "operator",
+      "condition": "Failed/overdue maintenance",
+      "requirement": "Monitor and quarantine uncertain scope.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B016",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Repeated failure and missed deadlines.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-085",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Bound scan and transaction work; no partial visible expired prefix."
+      },
+      "actor": "provider",
+      "condition": "Perform maintenance",
+      "requirement": "Bound work and prevent partial expired-prefix visibility.",
+      "familyIDs": [
+        "REQ-RECOVERY",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B016",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-R003",
+          "role": "race"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual multi-batch work and snapshot witness.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-BR-086",
+      "source": {
+        "document": "cda-br-001",
+        "quote": "Do not depend on a vendor promise of exact callback timing."
+      },
+      "actor": "operator",
+      "condition": "Qualify maintenance",
+      "requirement": "Do not assume exact alarm callback time.",
+      "familyIDs": [
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B016",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Measure delayed/duplicate platform alarm behavior.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    }
+  ]
+}
