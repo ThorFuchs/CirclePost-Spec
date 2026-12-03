@@ -4,15 +4,15 @@
 
 | ID | Topic | Decision / remaining work | Blocking area |
 |---|---|---|---|
-| OI-02 | Formation and roster binding | CDA-FP-001 draft.5 and CDA-D02 specify a complete baseline candidate. Review of new profile choices, actual MLS/QR and provider implementation qualification pending | Provisioning and activation |
+| OI-02 | Formation and roster binding | CIR-F02C successor integrated review candidate: exact intended roster, asynchronous pairing, protected OOB, commitments and readiness; independent security, real QR/MLS and provider qualification OPEN | Provisioning and activation |
 | OI-03 | Welcome delivery | CDA-D03 candidate excludes provider-assisted bootstrap from V1; contract, negative route and schema witnesses await review/qualification | V1 scope review |
 | OI-04 | Leave/closure | CDA-CL-001 / CDA-D04 candidate defines terminal first Leave, read-only survivors, further self-departure, receipt recovery and transaction gates; review/qualification pending | Circle lifecycle |
 | OI-05 | Retention and deletion | Owner-approved 90-day transport window and local ownership; CDA-RT-001 / CDA-D05 candidate defines logical expiry, ID replay, prefix cleanup and closed metadata retirement; review/qualification pending | Log and privacy |
-| OI-06 | Resource limits | CDA-RL-001 / CDA-D06 fixed V1 resource envelope, per-Member lanes, atomic append admission and namespace reservations; review/qualification pending | Capabilities and abuse controls |
+| OI-06 | Resource limits | Candidate 2–8 Members, unchanged per-Member and retained payload limits; full resource-envelope and namespace qualification OPEN | Capabilities and abuse controls |
 | OI-07 | Push token protection | CDA-PT-001 / CDA-D07 candidate defines scope-bound randomized token encryption, key lifecycle, generation-safe dispatch and adapter isolation; review/qualification pending | CDA-PUSH |
 | OI-08 | Push modes | CDA-PM-001 / CDA-D08 defines generic-alert and background-wakeup, APNs/FCM mapping, one-hour hint expiry, app-wide mode coalescing and Pull behavior; review/qualification pending | CDA-PUSH |
 | OI-09 | Provider conformance | CDA-CF-001 / CDA-D09 candidate: complete catalogue inventory, common runner/report, portable bounded HTTP probes and strict evidence gates; full live case execution and independent review remain open | Conformance |
-| OI-10 | MLS profile compatibility | CDA-MLS-001 / CDA-D10 candidate fixes MLS 1.0 suite 0x0001, QR-pinned credentials, exact framing/AAD, ordered self-updates and durable client state; real MLS engine/native interop and review pending | Client interoperability |
+| OI-10 | MLS profile compatibility | CDA-MLS-001 successor initial binding, actual epoch/readiness and same suite, framing/AAD and postactivation log; real MLS/HPKE/native/storage and independent review OPEN | Client interoperability |
 | OI-11 | Welcome bootstrap location | CDA-D03 candidate makes out-of-band formation exclusive for V1; review together with OI-03. Real MLS and local transfer qualification remain OI-02/OI-10 gates | Formation scope review |
 | OI-12 | Provider backup semantics | CDA-BR-001 / CDA-D12 candidate: continuity proof, external fencing and quarantine, no automatic historical restore or app-managed backups for initial Cloudflare deployment; actual platform/operational review pending | Privacy |
 | OI-13 | Optional delivery receipts | CDA-DR-001 / CDA-D13 candidate excludes endpoint delivery/read/processing receipt APIs, shared cursors and receipt storage from V1; ordinary opaque application acknowledgement remains possible | V1 scope review |
@@ -96,3 +96,7 @@ AC-03 draft.16 candidate: conditional Append, offline intent and lifetime Circle
 AC-04 draft.17: operational/native candidate CDA-AC04. AC-F008–F010 remain open for actual implementation, platform and independent qualification. No production recovery or native Push service enabled.
 
 AC-05 draft.18 proposes exact wire bounds, edition compatibility and independently reviewed case evidence. AC-F011–F013 remain open pending actual implementation and independent review. No specification freeze or live qualification.
+
+## CIR-F02C integrated review gates
+
+See [review admission gates](REVIEW-GATES.md). The prior AC-01–05 decisions and findings remain conserved. CR-02 active membership recovery is separately open; do not weaken existing lost-key restrictions. No effective edition, production, SDK bootstrap or specification freeze follows from the materialized review candidate.

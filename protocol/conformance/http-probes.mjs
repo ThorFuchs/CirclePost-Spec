@@ -29,7 +29,7 @@ function member(){
 }
 export function syntheticCircle(origin,t=now()){
  canonicalOrigin(origin);
- const a=member(),b=member(),D={formationProfile:"cda-formation-v1",circleID:randomID(),formationID:randomID(),providerOrigin:origin,creatorMemberID:a.memberID,issuedAt:t,expiresAt:t+86400,roster:[a,b].sort((x,y)=>x.memberID<y.memberID?-1:1).map(({memberID,authorizationKey})=>({memberID,authorizationKey}))};
+ const a=member(),b=member(),D={formationProfile:"cda-formation-async-v1",circleID:randomID(),formationID:randomID(),providerOrigin:origin,creatorMemberID:a.memberID,issuedAt:t,expiresAt:t+86400,roster:[a,b].sort((x,y)=>x.memberID<y.memberID?-1:1).map(({memberID,authorizationKey})=>({memberID,authorizationKey}))};
  // Synthetic, provider-observable commitment only. No local MLS ceremony.
  const C=randomBytes(32).toString("base64url"),R=hash(Buffer.from("CDA/1/roster-commitment\0"+canonical({descriptor:D,formationContextCommitment:C})));
  return {a,b,D,provision:{...D,formationContextCommitment:C,rosterCommitment:R},confirmation:{formationID:D.formationID,rosterCommitment:R},path:"/v1/circles/"+D.circleID};

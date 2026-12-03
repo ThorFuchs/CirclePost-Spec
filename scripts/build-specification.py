@@ -74,7 +74,7 @@ def tracked_sources():
         p = PurePosixPath(path)
         # Explicit publishing boundary: documentation, schema and synthetic
         # fixtures only. No operational databases, secrets or provider code.
-        if (path.startswith(("specification/", "protocol/", "security/"))
+        if (not path.startswith("specification/review/cir-f02c/edition/") and path.startswith(("specification/", "protocol/", "security/"))
                 and p.suffix in (".md", ".json", ".txt")
                 and not any(part.startswith(".") for part in p.parts)):
             selected.append(path)
@@ -122,7 +122,7 @@ def main():
     for name in ("core", "push"):
         assert js("protocol/fixtures/capabilities-"+name+".json")["version"] == version
     docs = edition["documents"]
-    assert len(docs) == 19 and len({d["id"] for d in docs}) == len(docs)
+    assert len(docs) == 21 and len({d["id"] for d in docs}) == len(docs)
     assert len([d for d in docs if d["path"].startswith("specification/profiles/")]) == 12
     source_paths = tracked_sources()
     source_set = set(source_paths)

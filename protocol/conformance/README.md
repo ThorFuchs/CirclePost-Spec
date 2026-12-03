@@ -1,6 +1,6 @@
 # CDA conformance runner
 
-This is the OI-09 review candidate, not an official certification program. Use a clean checkout of the exact reviewed harness revision with Node 22, Python 3 (SQLite) and Git. No credentials or dependencies are installed by the runner.
+This is the OI-09 review candidate, not an official certification program. Use a clean checkout of the exact reviewed harness revision with Node 22, Python 3 (SQLite) and Git. No credentials or dependencies are installed by the runner. For the successor formation design suite install Python jsonschema==4.26.0 and cryptography==46.0.4 in a separate environment; use Node 22 and Git. CI records resolved dependency versions.
 
 ## Local design evidence (no network)
 
@@ -8,7 +8,7 @@ This is the OI-09 review candidate, not an official certification program. Use a
 npm run conformance:design -- --out /tmp/cda-design.json
 ```
 
-Executes all 16 previous validators (11 Node, five SQLite/Python), the harness self-test and the MLS policy design witness and three backup/receipt-boundary witnesses (30 total). Exit 0 means the design commands passed; it never means a Provider is conformant. The report inventories 236 normative cases, all NOT_RUN in design mode. The local real Worker must fail the public discovery self-test; a synthetic test double exercises runner branches only. The output path must not already exist. The design report captures bounded synthetic command output and hashes, including warnings; no live request body is logged.
+Executes the 30 preserved design-suite identities using the successor manifest and harness 0.1.7; the formation suite now checks asynchronous F02A graphs and all 15 named REST/ten transfer shape variants via Draft 2020-12, fresh HTTP primitive witnesses and recorded F03B-2/3 models. These do not replace the real MLS/HPKE/native/persistent-state gates. Exit 0 means the design commands passed; it never means a Provider is conformant. The report inventories 236 normative cases, all NOT_RUN in design mode. The local real Worker must fail the public discovery self-test; a synthetic test double exercises runner branches only. The output path must not already exist. The design report captures bounded synthetic command output and hashes, including warnings; no live request body is logged.
 
 ## Portable provider probes
 
@@ -35,3 +35,5 @@ AC-03 adds signed conditional append, offline intent and lifetime Circle-local k
 AC-04 adds operational-policy, operational-sql and native-response design suites. The 224-case inventory separates actual Core (157), optional Push (40) and native client/MLS (27). The two-store witness does not establish independent rollback domains, and synthetic reply facts do not establish native transport/parser trust.
 
 AC-05: portable HTTP observations no longer set normative case PASS or FAIL; independent reviewed case evidence is a separate offline package. See [review-evidence.md](review-evidence.md), wire-contract.json, wire-policy and review-policy. Actual case qualification remains NOT_RUN. Three new design suites; 236 cases (167 Core, 40 Push, 29 Client/MLS), 14 families. Restricted schema subset checks are not general JSON Schema validation.
+
+F03B-4: all 30 executable suite paths remain present; historical .18 results are not imported. The actual complete runner result and publication build must be inspected at the exact candidate commit. The F02B actual HPKE known-answer and F03B-1 native-library primitive reruns require their separately compatible OpenSSL/libsodium environments; they are not silently promoted by the successor formation design suite. The first release is scoped to the one-device profile; CFW13 remains separately blocked. All product cases remain NOT_RUN unless independently qualified.

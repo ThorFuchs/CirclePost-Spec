@@ -4,7 +4,7 @@
  */
 import { checkedSecond, deadline, RETENTION_SECONDS } from "./retention-policy.ts";
 export const LIMITS = Object.freeze({
-  "maxMembers": 4,
+  "maxMembers": 8,
   "maxMessageBytes": 65536,
   "maxControlBodyBytes": 16384,
   "maxRequestTargetBytes": 4096,

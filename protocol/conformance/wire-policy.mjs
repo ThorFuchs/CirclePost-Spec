@@ -163,11 +163,11 @@ export function validateNamed(api,name,v){
  semanticTree(v);
  if(name==="CircleProvision"){
   check(v.providerOrigin.length<=512&&new URL(v.providerOrigin).protocol==="https:"&&new URL(v.providerOrigin).origin===v.providerOrigin,"origin");
-  check(v.expiresAt===v.issuedAt+86400&&v.roster.some(x=>x.memberID===v.creatorMemberID),"formation deadline/creator");
+  check(v.expiresAt===v.issuedAt+86400&&v.expiresAt<=MAX_SECOND-601&&v.roster.some(x=>x.memberID===v.creatorMemberID),"formation deadline/creator");
   const ids=v.roster.map(x=>x.memberID),pub=v.roster.map(x=>x.authorizationKey.publicKey);
   check(ids.every((x,i)=>i===0||ids[i-1]<x)&&new Set(pub).size===pub.length,"roster order/key uniqueness");
  }
- if(name==="CircleStatus")check(v.confirmationsReceived<=v.rosterSize&&(v.formationOutcome!=="activated"||v.confirmationsReceived===v.rosterSize),"confirmation count");
+ if(name==="CircleStatus")check(v.confirmationsReceived<=v.rosterSize&&(v.formationOutcome!=="activated"||v.confirmationsReceived===v.rosterSize)&&(v.state!=="pending"||v.confirmationsReceived<v.rosterSize),"confirmation count");
  if(name==="LogHead")check(BigInt(v.retentionFloor)<=BigInt(v.head)+1n,"floor/head");
  if(name==="LeaveReceipt")check(v.closedAt<=v.departedAt&&v.receiptExpiresAt===v.departedAt+86400,"leave deadlines");
  if(name==="AuthorizationKeyRotationStatus"){
@@ -190,7 +190,7 @@ export function compatibility(data,fixture,edition,api){
  check(features(a)&&features(b)&&features(data.formationProfiles),"feature list");
  check(a.length===fixture.supportedCoreFeatures.length&&fixture.supportedCoreFeatures.every(v=>a.includes(v))&&!b.some(v=>a.includes(v)),"required features");
  check(equal(data.limits,fixture.limits)&&equal(data.retention,fixture.retention)&&equal(data.welcomeDelivery,{supported:false}),"fixed profile");
- check(data.namespaceCapacity.maxLiveCircles<=data.namespaceCapacity.maxLifetimeCircleIDs&&data.formationProfiles.includes("cda-formation-v1"),"capacity/profile");
+ check(data.namespaceCapacity.maxLiveCircles<=data.namespaceCapacity.maxLifetimeCircleIDs&&data.formationProfiles.length===1&&data.formationProfiles[0]==="cda-formation-async-v1","capacity/profile");
  const p=data.push;if(p?.supported===true)check(b.includes("push")&&p.tokenProtectionProfile==="cda-push-token-v1"&&p.targetProfile==="cda-native-target-v1","positive push");
  else check(!b.includes("push")&&(p===undefined||equal(p,{supported:false})),"negative push");
  return true;

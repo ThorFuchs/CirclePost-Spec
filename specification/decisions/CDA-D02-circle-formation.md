@@ -1,19 +1,8 @@
-# CDA-D02 — Circle Formation and Roster Binding
+# CDA-D02 — Intentional Asynchronous Circle Formation and Roster Binding
 
-**Status:** Proposed profile for review; product principles previously accepted.
-**Date:** 2026-11-30
-**Contract:** [CDA-FP-001](../profiles/CDA-FP-001-circle-formation.md)
+**Status:** Successor integrated review candidate; owner-directed product architecture O1–O3, technical/security qualification open.  
+**Contract:** [CDA-FP-001](../profiles/CDA-FP-001-circle-formation.md).
 
-## Accepted constraints
+The prior co-present all-peer ceremony is superseded in this candidate only. CIR-FORM-R1 establishes frozen intended human membership, 2–8 initially single-device Members, initiator-mediated trust, n−1 direct pairings, separate 7-day human formation/30-minute individual pairing/24-hour finalization, explicit consent, actual MLS group verification and complete authenticated readiness. Use existing stable MemberID, separate MLS/CDA and proposed temporary formation credentials, canonical JCS commitments, protected OOB HPKE with independent signatures, and proposed MLS-Exporter readiness under stated assumptions. Candidate details require independent review, actual native and MLS evidence. No global identity authority, provider-assisted bootstrap, dynamic human membership, permanent coordinator or application payload before verified active. Preserve the existing ten-field technical provisioning projection, independent signed member confirmations, atomic activation/abort/expiry, terminal receipt and non-reuse. CR-02 remains gated. See original draft.18 decision at the pinned baseline for history; no former profile fallback. No effective freeze or implementation permission.
 
-Accountless, fixed roster, equal peers, independently generated Circle-local Ed25519 authorization keys, separate MLS signing keys, QR/out-of-band trust, no global key directory. The Provider is not a trusted identity authority and never gets MLS secrets.
-
-## Candidate decisions
-
-Use RFC 8785 canonical JSON and domain-separated SHA-256 commitments. All peers personally scan every peer's offer and final ready commitment. Bind provider origin, Circle and formation IDs, exact sorted routing roster and exact MLS epoch-1 state. Creator is a temporary coordinator. Use out-of-band KeyPackages and one common Welcome with embedded ratchet tree; require explicit local full-commitment comparison. Provider recomputes the routing/outer commitment, but not the private MLS transcript. Require each Member's separate RFC 9421 activation; final confirmation and activation are atomic. Abort/expiry close the pending Circle; retry is restricted, no reset or ID reuse.
-
-The 30-minute local ceremony, 24-hour activation deadline, one-Commit initial epoch, BasicCredential binding and explicit abort operation are proposed profile choices introduced by this sprint. They are not IETF requirements. The physical ceremony is deliberately O(n²); larger or remote groups are not the target. Mandatory baseline does not rely on provider-assisted Welcome, Push, or a global identity service. The subsequent [CDA-D03 candidate](CDA-D03-welcome-bootstrap-boundary.md) explicitly excludes provider-assisted bootstrap from V1 without changing the formation transcript.
-
-## Remaining qualification
-
-Review the draft before merge. MLS engine, cipher suite and actual Welcome processing require MLS-00 / OI-10 qualification; OI-03/OI-11 scope review is handled by CDA-D03; OI-04 active leave remains separate. Provider persistence, HTTP/QR parsing, secure storage, limits, and independent security review remain open. No deployment or production conformance claim.
+CIR-F03B-2 candidate: use the exact lifecycle and state contracts of CDA-FP-001 §§3.5,4.1,5.2.1,5.3.1,5.5 and 6.2.1. Preserve one complete fixed roster, no prebinding protocol veto, no within-attempt KeyPackage renewal, bounded exact activation retries and separate local stop/provider outcome. No new route, administrative role or automatic Leave. Independent review and actual evidence remain open.

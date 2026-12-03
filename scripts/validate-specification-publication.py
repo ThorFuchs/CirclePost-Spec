@@ -41,14 +41,14 @@ class Inspect(HTMLParser):
         assert not any(k.startswith("on") for k in a)
         if "id" in a:self.ids.append(a["id"])
         if tag=="h1":self.h1+=1
-        if tag in ("h2","h3","h4","h5","h6") and a.get("id","").startswith(("cda-","ac-01")):self.headings+=1
+        if tag in ("h2","h3","h4","h5","h6") and a.get("id","").startswith(("cda-","ac-01","cir-")):self.headings+=1
         if "href" in a:self.hrefs.append(a["href"])
         if tag=="section" and "data-source" in a:self.docs.append(a["data-source"])
 p=Inspect();text=(out/"index.html").read_text(encoding="utf-8");p.feed(text)
 assert p.h1==1 and p.headings==e["headings"]
 ids=set(p.ids);assert len(ids)==len(p.ids)
 assert p.docs==[d["path"] for d in edition["documents"]]
-assert e["renderedDocuments"]==len(p.docs)==19
+assert e["renderedDocuments"]==len(p.docs)==21
 assert e["companionProfiles"]==12 and e["requirementFamilies"]==len(families)==14
 assert {x["id"].lower() for x in manifest["cases"]}<=ids and e["catalogueCases"]==236
 assert {x["id"].lower() for x in families}<=ids

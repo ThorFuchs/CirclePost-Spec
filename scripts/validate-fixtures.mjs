@@ -13,7 +13,7 @@ if (page?.messages?.length!==2||page?.messages?.[1]?.sequence!=="42"||page?.next
 if (expired?.status!==410||expired?.code!=="cda.cursor_expired") failures.push("Cursor-expired fixture invalid");
 if (wakeup&&Object.keys(wakeup).some(k=>["circleID","memberID","messageID","sender","content","payload"].includes(k))) failures.push("Push fixture leaks protected metadata");
 if (!provision?.roster?.every(m=>/^[A-Za-z0-9_-]{22}$/.test(m.authorizationKey?.keyID??"")&&m.authorizationKey?.algorithm==="ed25519"&&/^[A-Za-z0-9_-]{43}$/.test(m.authorizationKey?.publicKey??"")&&!Object.hasOwn(m.authorizationKey,"privateKey"))) failures.push("Provision fixture must contain only correctly encoded Circle-local Ed25519 public keys");
-if (!core?.formationProfiles?.includes("cda-formation-v1") || !push?.formationProfiles?.includes("cda-formation-v1")) failures.push("Missing formation profile discovery");
+if (JSON.stringify(core?.formationProfiles)!=='["cda-formation-async-v1"]' || JSON.stringify(push?.formationProfiles)!=='["cda-formation-async-v1"]') failures.push("Missing formation profile discovery");
 if (signature?.status!=="valid-test-vector"||signature?.signatureValueLengthOctets!==64) failures.push("HTTP signature fixture must be a valid 64-octet Ed25519 test vector");
 if (signature?.circleScope?.algorithm!=="ed25519"||!signature?.request?.headers?.["Content-Digest"]?.startsWith("sha-256=:")) failures.push("HTTP signature fixture must use Ed25519 and RFC 9530 Content-Digest");
 if (signature?.request?.headers?.["Signature-Input"]?.includes("alg=")) failures.push("HTTP signature fixture must omit runtime alg parameter");

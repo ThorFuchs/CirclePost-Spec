@@ -30,3 +30,5 @@ AC-03 adds signed conditional append, offline intent and lifetime Circle-local k
 AC-04 adds the independent continuity gate, native isolation and FID target contract with 12 new cases. Historical sprint descriptions remain historical. No actual provider or native qualification.
 
 AC-05 adds wire-contract inventory and a separate REQ-EVIDENCE family (14 total); all 236 case IDs conserved/extended. Obligation-level normative coverage remains AC-F014. Independent review evidence is not a publication or design certificate.
+
+CIR-F03B-4: publication consumes the authoritative root candidate draft.19 with 21 documents (including formation crosswalk and review gates), 12 profiles, 14 requirement families, and 236 cases. The earlier cir-f02c/edition snapshot is excluded from the generated source bundle as a competing copy; exact history remains in Git. The deterministic two-build validation and independently inspected publication evidence are still required. No W3C/IETF endorsement or freeze.

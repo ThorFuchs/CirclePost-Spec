@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.18",
+    "version": "0.1.0-draft.19",
     "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: fixed 90-day per-message transport retention, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed logical resource profile and configured namespace reservations. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. Existing append and leave receipts unchanged. AC-01 aligns existing canonical encoding and media-type contracts; unresolved review findings are recorded separately. No new operation or schema. AC-02 defines raw ingress, no-store, private challenge and ordered eligibility/admission; no new operation/schema. AC-03 introduces mandatory conditional Append, authenticated predecessor and Circle-local key continuity before first V1 release. AC-04: independent operational gate; optional Push targetProfile cda-native-target-v1 and narrow native boundary. No new operation or schema. AC-05 exact wire bounds and edition compatibility; see Appendix G and protocol/conformance/wire-contract.json."
   },
   "servers": [
@@ -2335,7 +2335,7 @@
           },
           "version": {
             "type": "string",
-            "const": "0.1.0-draft.18",
+            "const": "0.1.0-draft.19",
             "maxLength": 32,
             "description": "Exact review edition; no implicit draft compatibility or release claim."
           },
@@ -2362,7 +2362,7 @@
             ],
             "properties": {
               "maxMembers": {
-                "const": 4
+                "const": 8
               },
               "maxMessageBytes": {
                 "const": 65536
@@ -2630,10 +2630,10 @@
               "maxLength": 64
             },
             "uniqueItems": true,
-            "description": "Conforming formation profiles, including cda-formation-v1 for this candidate.",
-            "maxItems": 32,
+            "description": "Exact successor formation profile for this candidate edition; no implicit downgrade or legacy fallback.",
+            "maxItems": 1,
             "contains": {
-              "const": "cda-formation-v1"
+              "const": "cda-formation-async-v1"
             }
           },
           "namespaceCapacity": {
@@ -2685,7 +2685,7 @@
         ],
         "properties": {
           "formationProfile": {
-            "const": "cda-formation-v1"
+            "const": "cda-formation-async-v1"
           },
           "circleID": {
             "type": "string",
@@ -2718,13 +2718,13 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 253402300799,
-            "description": "UTC Unix seconds, safe integer; expiresAt=issuedAt+86400. Exact UTC Unix-second representable range, Appendix G."
+            "description": "Exact UTC Unix second F, committed finalization start after full qualified human roster. First verified admission requires F<=provider now<E and E-F=86400; no descriptor future-issued tolerance. HTTP signature time is separate. See CDA-FP-001 §3.2.1 and §6.1 for semantic admission and status precedence."
           },
           "expiresAt": {
             "type": "integer",
             "minimum": 0,
             "maximum": 253402300799,
-            "description": "UTC Unix seconds, safe integer; expiresAt=issuedAt+86400. Exact UTC Unix-second representable range, Appendix G."
+            "description": "Exact fixed finalization deadline E=F+86400. Strict new/pending admission cutoff; no sliding deadline. At first admission E+601 MUST be representable for terminal proof/nonce cleanup horizon. This is not an active-membership expiry or extended receipt window; see CDA-FP-001 §3.2.1 and §6.3."
           },
           "roster": {
             "type": "array",
@@ -2750,7 +2750,7 @@
               "additionalProperties": false
             },
             "description": "Strictly increasing ASCII MemberID; no repeated MemberIDs or public keys.",
-            "maxItems": 4
+            "maxItems": 8
           },
           "formationContextCommitment": {
             "type": "string",
@@ -2832,12 +2832,12 @@
           "rosterSize": {
             "type": "integer",
             "minimum": 2,
-            "maximum": 4
+            "maximum": 8
           },
           "confirmationsReceived": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 4
+            "maximum": 8
           },
           "formationID": {
             "type": "string",
@@ -2850,7 +2850,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 253402300799,
-            "description": "UTC Unix seconds, safe integer; expiresAt=issuedAt+86400. Exact UTC Unix-second representable range, Appendix G."
+            "description": "Immutable original finalization deadline E, equal to the pinned provision descriptor; no renewal. Already activated outcome is not expired by E. Exact UTC Unix-second domain, CDA-FP-001 §6.4 and CDA-0001 Appendix G."
           },
           "formationOutcome": {
             "enum": [

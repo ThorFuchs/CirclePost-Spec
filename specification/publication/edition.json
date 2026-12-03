@@ -2,9 +2,9 @@
   "document": "CDA-0001",
   "title": "Circle Delivery API",
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
-  "edition": "0.1.0-draft.18",
-  "date": "2026-12-02",
-  "status": "Independent Specification Draft — AC-05 review",
+  "edition": "0.1.0-draft.19",
+  "date": "2026-12-03",
+  "status": "Integrated Working Source Candidate — CIR-F03B-4 (not frozen or qualified)",
   "apiNamespace": "/v1",
   "normativeFreeze": false,
   "certification": "NONE",
@@ -122,6 +122,18 @@
       "path": "protocol/MLS-ENGINE-QUALIFICATION.md",
       "scope": "informative",
       "title": "MLS engine qualification plan"
+    },
+    {
+      "id": "cir-formation-crosswalk",
+      "path": "protocol/conformance/formation-crosswalk.md",
+      "scope": "conformance",
+      "title": "Formation requirements and witness crosswalk"
+    },
+    {
+      "id": "cir-f02c-gates",
+      "path": "specification/REVIEW-GATES.md",
+      "scope": "informative",
+      "title": "Integrated review and admission gates"
     }
   ],
   "references": {
@@ -245,6 +257,11 @@
         "id": "JSONSCHEMA202012",
         "title": "JSON Schema Draft 2020-12",
         "url": "https://json-schema.org/draft/2020-12/"
+      },
+      {
+        "id": "RFC7748",
+        "title": "Elliptic Curves for Security",
+        "url": "https://www.rfc-editor.org/rfc/rfc7748"
       }
     ],
     "informative": [
@@ -345,5 +362,5 @@
       }
     ]
   },
-  "publicationReview": "The bibliography classifications are proposed; the complete obligation-level applicability and reference-version review remains open."
+  "publicationReview": "Authoritative root working sources in the guarded review branch; 21 documents, original draft.18 and materialized review history remain pinned; actual deterministic publication build pending exact-commit evidence. No certification, freeze or public release."
 }

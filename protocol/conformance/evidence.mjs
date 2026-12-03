@@ -18,7 +18,7 @@ export function parseCatalogue(text){
 export function validateManifest(m,catalogue){
  assert.equal(m.schemaVersion,1);
  assert.match(m.protocolVersion,/^0\.1\.0-draft\.\d+$/);
- assert.equal(m.harnessVersion,"0.1.6");
+ assert.equal(m.harnessVersion,"0.1.7");
  assert.equal(m.catalogue,"protocol/PROVIDER-CONFORMANCE.md");
  const rows=parseCatalogue(catalogue);
  assert.equal(rows.length,236);

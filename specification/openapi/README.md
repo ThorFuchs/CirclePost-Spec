@@ -1,6 +1,6 @@
 # OpenAPI document
 
-cda-v1.json is the machine-readable OpenAPI 3.1 representation of CDA Draft 0.1.0-draft.18.
+cda-v1.json is the machine-readable OpenAPI 3.1 representation of CDA Draft 0.1.0-draft.19.
 
 Protected operations use the accepted Ed25519-per-Circle-membership direction with RFC 9421 HTTP Message Signatures. OpenAPI models the `CDA-Member-ID`, `Signature-Input` and `Signature` headers as header security schemes. Requests carrying content also require the RFC 9530 `Content-Digest` header.
 
@@ -20,7 +20,7 @@ CDA-PM-001 fixes the semantics of the existing `generic-alert` and `background-w
 
 CDA-CF-001 adds no wire route or schema. The separate conformance manifest is not part of provider capability discovery; it inventories the behavioral requirements and records which evidence remains outstanding.
 
-CDA-MLS-001 adds no Provider schema or endpoint. The cda-formation-v1 client profile pins MLS version/suite inside the existing local invitation commitment; the Provider receives only the existing opaque formationContextCommitment. MLSMessage content remains opaque application/octet-stream.
+CDA-MLS-001 adds no Provider schema or endpoint. The cda-formation-async-v1 client profile pins MLS version/suite inside the immutable intended manifest and final local commitment; the Provider receives only the existing opaque formationContextCommitment. MLSMessage content remains opaque application/octet-stream.
 
 OI-12 adds no wire recovery route or protocol state. Quarantine uses existing generic 503. OI-13 prohibits positive receipt/cursor feature names, no deliveryReceipts marker, no recipient tracking; existing AppendReceipt and LeaveReceipt schemas and 12 operations are unchanged.
 
@@ -33,3 +33,7 @@ AC-03 changes required Append query to atHead, signed by @target-uri; response 4
 AC-04 adds required positive Push targetProfile=cda-native-target-v1, with no change to the 12 operations/15 schemas or negative Push shape. The existing token field denotes canonical APNs device token or FCM-registered FID; no silent legacy conversion. Internal continuity gate and native result classification have no public wire resources.
 
 AC-05 exact candidate edition, closed capabilities/Problem and bounded fields; all operation/status/body pairs are inventoried in protocol/conformance/wire-contract.json and checked against OpenAPI. Schema validity cannot prove exact raw syntax, payload decode, calendar semantics, cross-field invariants or actual implementation; design subset checks fail unknown keywords. No added operation or named schema.
+
+CIR-F02C materializes the twelve checked projection paths: exact successor edition and singleton formation profile, 2–8 technical Members/confirmation bounds, F/E meaning; all ten path objects, twelve operations, fifteen schemas and required provisioning/activation/status fields conserved. No effective edition advertisement or provider claim. Candidate fixtures are synthetic and not signed live provider evidence; exact semantic/schema and runner qualification remain open.
+
+CIR-F03B-1 clarifies the formation descriptor time semantics in CircleProvision and the pinned immutable deadline in CircleStatus (description-only change; REST shapes, operations and status matrix unchanged). Schema validation alone does not establish F/E, trusted time, exact lifecycle or checked terminal proof horizon; CDA-FP-001 §3.2.1 and CDA-AP-001 own those predicates. The existing 422/410/503 response meanings apply after applicable proof checks. No new proof or route.

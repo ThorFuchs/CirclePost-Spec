@@ -4,9 +4,9 @@ import { LIMITS as L, MAX_LIVE_NONCES, bodyDecision, ingressDecision, rosterDeci
 import { decideAppendID, RETENTION_SECONDS as R } from "../providers/cloudflare/src/retention-policy.ts";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
 const api=await read("specification/openapi/cda-v1.json"),cap=api.components.schemas.Capabilities, schemas=api.components.schemas;
-const expected={maxMembers:4,maxMessageBytes:65536,maxControlBodyBytes:16384,maxRequestTargetBytes:4096,maxRequestHeaderBytes:16384,maxPageSize:100,maxPagePayloadBytes:524288,maxRetainedMessages:10000,maxRetainedPayloadBytes:16777216,dataRequestsPerMemberPerMinute:60,controlRequestsPerMemberPerMinute:12,newAppendsPerMemberPerDay:120,maxLifetimeKeysPerMember:64,maxPushSubscriptionsPerMember:1,maxPushTokenBytes:4096,pendingFormationSeconds:86400,minimumRetentionSeconds:7776000};
+const expected={maxMembers:8,maxMessageBytes:65536,maxControlBodyBytes:16384,maxRequestTargetBytes:4096,maxRequestHeaderBytes:16384,maxPageSize:100,maxPagePayloadBytes:524288,maxRetainedMessages:10000,maxRetainedPayloadBytes:16777216,dataRequestsPerMemberPerMinute:60,controlRequestsPerMemberPerMinute:12,newAppendsPerMemberPerDay:120,maxLifetimeKeysPerMember:64,maxPushSubscriptionsPerMember:1,maxPushTokenBytes:4096,pendingFormationSeconds:86400,minimumRetentionSeconds:7776000};
 assert.deepEqual(L,expected); assert.equal(R,L.minimumRetentionSeconds);
-assert.equal(MAX_LIVE_NONCES,1728);
+assert.equal(MAX_LIVE_NONCES,3456);
 assert.deepEqual(cap.properties.limits.required.sort(),Object.keys(expected).sort());
 assert.equal(cap.properties.limits.additionalProperties,false);
 for(const [k,v] of Object.entries(expected))assert.equal(cap.properties.limits.properties[k].const,v);
@@ -16,7 +16,7 @@ for(const name of ["capabilities-core","capabilities-push"]){
   assert(!Object.hasOwn(c.namespaceCapacity,"occupancy"));
 }
 assert(cap.required.includes("namespaceCapacity"));
-assert.equal(schemas.CircleProvision.properties.roster.maxItems,4);
+assert.equal(schemas.CircleProvision.properties.roster.maxItems,8);
 assert.equal(schemas.MessagePage.properties.messages.maxItems,100);
 const ops=Object.values(api.paths).flatMap(x=>Object.values(x)).filter(x=>x.operationId);
 assert.equal(ops.length,12);
@@ -26,7 +26,7 @@ assert.equal(api.components.responses.RateLimited.headers["Retry-After"].schema.
 let ingress=0;
 for(const [v,a,status] of [[0,true,400],[1,true,200],[65536,true,200],[65537,true,413],[16384,false,200],[16385,false,413]]){assert.equal(bodyDecision(v,a).status,status);ingress++;}
 for(const [a,b,s] of [[4096,16384,200],[4097,1,414],[1,16385,431]]){assert.equal(ingressDecision(a,b),s);ingress++;}
-for(const [n,s] of [[0,422],[1,422],[2,200],[3,200],[4,200],[5,422]]){assert.equal(rosterDecision(n),s);ingress++;}
+for(const [n,s] of [[0,422],[1,422],[2,200],[3,200],[4,200],[5,200],[6,200],[7,200],[8,200],[9,422]]){assert.equal(rosterDecision(n),s);ingress++;}
 assert.throws(()=>bodyDecision(-1,true));assert.throws(()=>bodyDecision(1.5,true));
 assert.equal(pageLimit(),100);assert.equal(pageLimit("1"),1);assert.equal(pageLimit("100"),100);assert.equal(pageLimit("101"),100);assert.equal(pageLimit("9".repeat(300)),100);
 for(const v of ["","0","01","-1","+1","1.5","1e2"," 1","1\n"])assert.throws(()=>pageLimit(v));
@@ -93,5 +93,5 @@ assert.equal(namespaceAdmission(ceilings,0,3,"tombstoned",true).status,404);
 assert.equal(namespaceAdmission(ceilings,0,0,"new",false).status,503);
 assert.throws(()=>namespaceAdmission(ceilings,2,1,"new",true));
 assert.throws(()=>namespaceAdmission({maxLiveCircles:4,maxLifetimeCircleIDs:3},0,0,"new",true));
-console.log("PASS CDA-RL-001: 17 fixed capability limits, "+ingress+" ingress/roster boundaries, exact contiguous page row/byte cap, "+admissions+" proof-lane admissions plus replay/rollover/isolation negatives, 1728 nonce bound, daily and retained row/byte admission incl. multi-row expiry delay, key/Push limits and namespace reservation policy.");
+console.log("PASS CDA-RL-001: 17 fixed capability limits, "+ingress+" ingress/roster boundaries, exact contiguous page row/byte cap, "+admissions+" proof-lane admissions plus replay/rollover/isolation negatives, 3456 nonce bound, daily and retained row/byte admission incl. multi-row expiry delay, key/Push limits and namespace reservation policy.");
 console.log("NOT_RUN actual authenticated dispatch, streaming ingress, namespace coordinator, pre-auth abuse, physical capacity/cost, MLS and deployment qualification.");

@@ -5,7 +5,7 @@ import { decideClosure, createLeaveReceipt, validBodylessLeaveShape, LEAVE_RECEI
 import worker from "../providers/cloudflare/src/index.ts";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
 const fixture=async n=>read("protocol/fixtures/"+n+".json");
-const api=await read("specification/openapi/cda-v1.json"), p=await fixture("circle-provision");
+const api=await read("specification/openapi/cda-v1.json"), p=await fixture("circle-provision-provider-regression");
 const first=await fixture("leave-receipt-first"), later=await fixture("leave-receipt-later");
 const head=await fixture("log-head-closed"), page=await fixture("message-page-closed"), active=await fixture("message-page");
 const route=api.paths["/v1/circles/{circleID}/leave"].post, schemas=api.components.schemas;

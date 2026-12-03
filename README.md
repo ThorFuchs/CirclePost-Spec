@@ -5,14 +5,18 @@
 | Item | Current value |
 |---|---|
 | Specification | CDA |
-| Draft | 0.1.0-draft.18 |
+| Draft | 0.1.0-draft.19 |
 | API namespace | `/v1` |
-| Status | Working Draft; not an approved standard |
+| Status | Integrated F03B-4 working candidate; not frozen or qualified |
 | Reference provider | CircleCloudflare |
 | Security protocol | MLS, RFC 9420; architecture, RFC 9750 |
 | Optional module | CDA-PUSH, same API and version namespace |
 
 CDA defines a minimal server-side delivery contract for small, explicitly formed Circles. A Circle is the routing and authorization boundary. Its members maintain independent local application state. The provider stores and orders opaque MLS messages; it does not own application meaning or MLS secrets.
+
+## Current source authority — CIR-F03B-4
+
+The root specification and protocol artifacts on this guarded review branch are the integrated successor working sources for draft.19 / cda-formation-async-v1. The previous materialized edition at [the ratification commit](https://github.com/ThorFuchs/Circle-Delivery-API/tree/58e9931f345e6fd1d037373b328895838bdd69c8/specification/review/cir-f02c/edition) is an immutable historical review snapshot, not an alternative normative source. The draft.18 base remains pinned at 48fbd1985b72363482c49d00e0ec1860c587e50c. Eleven owner-ratified design findings, independent crypto/native/provider evidence still open; CR-02 lost-device replacement excluded. Read [review gates](specification/REVIEW-GATES.md). The reference Worker remains fail closed. No merge, effective release, deployment or SDK bootstrap authorized.
 
 ## Start here
 
@@ -87,3 +91,5 @@ AC-03 draft.16 proposes a mandatory immutable Append predecessor to prevent hone
 AC-04 draft.17 proposes independent continuity tickets, no production historical restore, FID-only FCM with explicit target profile, native credential/adapter isolation and bounded client reconciliation/no live-state backup migration. No actual provider/device qualification.
 
 AC-05 draft.18 proposes bounded exact wire representations and edition compatibility, explicit status/body inventory, and independent signed evidence custody. All design results remain distinct from live/native qualification; see CDA-AC05 and Appendix G.
+
+CIR-F03B-4: root working-source migration, asynchronous formation vectors and executable design harness candidate (30 stable suite IDs). Run the design and publication jobs on a clean exact checkout; inspect actual evidence before any freeze. The older AC-05 paragraphs are historical. See [F03B-4 integration](specification/review/cir-f03b4/README.md).

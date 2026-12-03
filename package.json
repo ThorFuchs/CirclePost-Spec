@@ -1,7 +1,7 @@
 {
   "name": "circle-delivery-api",
   "private": true,
-  "version": "0.1.0-draft.18",
+  "version": "0.1.0-draft.19",
   "type": "module",
   "scripts": {
     "validate:openapi": "node scripts/validate-openapi.mjs",
@@ -28,6 +28,7 @@
     "validate:native-response": "node --experimental-transform-types scripts/validate-native-response.mjs",
     "validate:wire-policy": "node --experimental-transform-types scripts/validate-wire-policy.mjs",
     "validate:review-evidence": "node scripts/validate-review-evidence.mjs",
-    "conformance:verify-review": "node scripts/verify-review-evidence.mjs"
+    "conformance:verify-review": "node scripts/verify-review-evidence.mjs",
+    "validate:schemas": "node scripts/validate-formation.mjs"
   }
 }

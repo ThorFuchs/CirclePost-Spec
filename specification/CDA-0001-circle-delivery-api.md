@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.18 |
-| Status | Independent Specification Draft — AC-05 review |
-| Date | 2026-12-02 |
+| Version | 0.1.0-draft.19 |
+| Status | Integrated working source candidate — CIR-F03B-4 |
+| Date | 2026-12-03 |
 | API namespace | `/v1` |
 | Optional module | CDA-PUSH |
 | Reference provider | CircleCloudflare |
@@ -15,11 +15,13 @@
 
 > This document is a working specification, not an approved IETF RFC or W3C Recommendation. Open decisions are listed in [OPEN-ISSUES.md](OPEN-ISSUES.md). A provider MUST NOT claim CDA V1 conformance while mandatory profile decisions or conformance requirements remain unimplemented.
 
+The successor edition is the authoritative working candidate source within the guarded review branch, not published, frozen, merged or advertised. The original draft.18 stays independently preserved; no runtime qualification is inferred.
+
 ## Abstract
 
 The Circle Delivery API (CDA) specifies a minimal HTTPS REST service for private, end-to-end encrypted Communication Circles.
 
-A Circle is a deliberately established group of two to four cryptographically authenticated endpoints in the V1 profile. Each Circle has a Circle-scoped membership roster and a persistent, ordered message log. Members retrieve messages non-destructively using independent local cursors.
+A Circle is a deliberately established group of two to eight fixed human memberships (initially one cryptographically authenticated endpoint per membership) in the V1 profile. Each Circle has a Circle-scoped membership roster and a persistent, ordered message log. Members retrieve messages non-destructively using independent local cursors.
 
 CDA defines Circle provisioning and activation, endpoint authorization, append-only message delivery, ordered retrieval, log-head and retention-gap reporting, and Circle leave/closure behavior. Initial MLS KeyPackage and Welcome exchange is exclusively out of band under CDA-FP-001; provider-assisted bootstrap is outside V1 (CDA-D03 candidate).
 
@@ -34,7 +36,9 @@ The capitalized requirement terms **MUST**, **MUST NOT**, **REQUIRED**, **SHALL*
 ### 1.1 Definitions
 
 - **Circle:** A private communication group with a CircleID, a fixed active roster for the initial profile, and one persistent ordered log.
-- **Member:** A cryptographically authenticated application endpoint within one Circle.
+- **Member:** A cryptographically authenticated application endpoint acting for one fixed human membership within one Circle; initially one endpoint per human.
+- **Membership:** A stable human Circle-local membership; V1 uses the same MemberID as its initial technical projection, not a device credential. Recovery remains separately gated.
+- **Formation:** Client-side intended roster, pairing, group establishment and readiness, distinct from provider provisioning and active log access.
 - **MemberID:** An opaque identifier scoped to exactly one Circle. It is not a global person or account identifier.
 - **CircleID:** An opaque identifier for a Circle. It is an address, not an authorization credential.
 - **HTTP Authorization Key:** A dedicated Ed25519 key pair for one Member's CDA HTTP requests. Its private key remains on that endpoint; its public verification key is registered only in the corresponding Circle roster. It is distinct from MLS credentials and MLS private keys.
@@ -112,7 +116,7 @@ The response MUST describe:
 - CDA protocol and exact supported edition identifier, with the compatibility rules in section 3.3 and Appendix G;
 - supported Core features in `supportedCoreFeatures`;
 - supported optional features in `supportedOptionalFeatures`;
-- implemented formation profiles in `formationProfiles` (CDA-FP-001 candidate requires cda-formation-v1);
+- implemented formation profiles in `formationProfiles` (exactly the singleton cda-formation-async-v1 for this candidate edition);
 - the exact V1 resource profile and configured namespace capacity ceilings under CDA-RL-001, including message/page bytes, roster, retained rows/bytes, per-Member request/append budgets and metadata bounds;
 - the fixed V1 time-based retention contract (7776000 seconds from durable message acceptance), including the matching minimum and maximum logical retention and first-admission MessageID window;
 - the explicit V1 negative capability marker `welcomeDelivery: {"supported":false}`;
@@ -126,29 +130,29 @@ A Core-conformant Provider MUST advertise all mandatory Core features, including
 
 ### 3.3 Version compatibility
 
-The major version is encoded in the URL path. The current review edition is 0.1.0-draft.18; /v1 denotes the proposed major, not a released protocol. A client MUST require an explicitly implemented and qualified edition from its local allowlist, not infer compatibility from /v1 or a version prefix. During this pre-release series require exact edition equality. No implicit upgrade, downgrade, fallback or automatic retry to another version. A released V1 will use 1.0.0 after freeze; later explicitly approved compatible editions MAY be added to the client allowlist only after contract/evidence review. A change in required behavior, field meaning, authentication or cursor semantics after release requires a new major. See Appendix G for feature and discovery compatibility. Unknown required features or inconsistent capability facts fail closed; bounded unknown optional feature names may be ignored, never used as permission to invoke unknown endpoints.
+The major version is encoded in the URL path. The current review edition is 0.1.0-draft.19; /v1 denotes the proposed major, not a released protocol. A client MUST require an explicitly implemented and qualified edition from its local allowlist, not infer compatibility from /v1 or a version prefix. During this pre-release series require exact edition equality. No implicit upgrade, downgrade, fallback or automatic retry to another version. A released V1 will use 1.0.0 after freeze; later explicitly approved compatible editions MAY be added to the client allowlist only after contract/evidence review. A change in required behavior, field meaning, authentication or cursor semantics after release requires a new major. See Appendix G for feature and discovery compatibility. Unknown required features or inconsistent capability facts fail closed; bounded unknown optional feature names may be ignored, never used as permission to invoke unknown endpoints.
 
 ## 4. Circle identity, provisioning and activation
 
 ### 4.1 Identifiers and trust bootstrap
 
-The initial Circle Formation profile is [CDA-FP-001](profiles/CDA-FP-001-circle-formation.md), a normative candidate under OI-02 review. CircleID, formationID, MemberID and keyID are fresh 128-bit random values encoded as canonical unpadded base64url (22 characters). Identifiers are not authorization credentials. Every participant pins the exact provider HTTPS origin, verified peer offers and full roster commitment through direct physical QR verification. A Provider-supplied roster MUST NOT replace this trust evidence.
+The initial Circle Formation profile is [CDA-FP-001](profiles/CDA-FP-001-circle-formation.md). CircleID, formationID, MemberID and keyID retain canonical fresh 128-bit encodings. Each MemberID is the stable Circle-local MembershipID, not a device/global account. The initiator authenticates each intended peer in direct physical QR pairing; each participant verifies the complete immutable intended agreement, initiator-attested bindings, actual MLS group and complete signed readiness. Provider origin is pinned and approved; a provider-supplied roster MUST NOT replace this trust evidence. The 7-day human formation and individual 30-minute pairing are client-only; fixed 24-hour finalization begins after all slots are bound. No server bootstrap or local payload before qualification.
 
 ### 4.2 Provisioning
 
-PUT /v1/circles/{circleID} provisions a pending Circle after local formation readiness. The request body is the canonical RFC 8785 JCS serialization of the flattened routing descriptor plus formationContextCommitment and rosterCommitment defined in CDA-FP-001. It includes the immutable roster, creatorMemberID, circleID, formationID, providerOrigin, formationProfile, issuedAt and expiresAt. The Provider recomputes the outer rosterCommitment from the descriptor and opaque formationContextCommitment. It MUST NOT receive the local MLS transcript, raw epoch authenticator, KeyPackages or Welcome in this request.
+PUT /v1/circles/{circleID} provisions a pending Circle after local formation readiness. The request body is the canonical RFC 8785 JCS serialization of the flattened routing descriptor plus formationContextCommitment and rosterCommitment defined in CDA-FP-001. It includes the immutable technical roster, creatorMemberID, circleID, formationID, providerOrigin, formationProfile, issuedAt (finalization start F) and expiresAt (F+86400). No server reservation in the human-formation window. Only the exact successor profile is admitted; local manifest labels, slots and formation credentials are not CDA fields. The Provider recomputes the outer rosterCommitment from the descriptor and opaque formationContextCommitment. It MUST NOT receive the local MLS transcript, raw epoch authenticator, KeyPackages or Welcome in this request. First verified admission requires E−F=86400, F<=provider now<E and representable E+601, with exact error precedence and atomic admission under CDA-FP-001 §§3.2.1,6.1 and CDA-AP-001. HTTP signature skew is independent. A matching already-active retry remains governed by existing current initial-key rules, not new-first-admission freshness.
 
 For a new Circle, verify the creator's RFC 9421 proof against the submitted creator public key and atomically reserve the ID, consume the nonce and store the pending roster. For an existing Circle, verify against the stored creator initial key; never replace it with a submitted key. A matching retry with a fresh signature returns 200 current status without resetting confirmations or expiry; first success returns 201. Different content is 409 cda.circle_conflict for an authorized caller. No ID reuse.
 
 ### 4.3 Activation and formation abort
 
-POST /v1/circles/{circleID}/activation carries the canonical object {formationID,rosterCommitment}. Each Member, including the creator, independently confirms the exact commitment using its own initial authorization key. The Provider counts distinct MemberIDs only and MUST atomically record the final confirmation, activate all initial keys and transition the Circle to active. Return 202 pending until unanimous confirmation, then 200 active. A mismatched commitment is 409. A matching retry with a fresh nonce and still-authorized key is idempotent. Local readiness and matching active status are both required before application or MLS log use.
+POST /v1/circles/{circleID}/activation carries the canonical object {formationID,rosterCommitment}. Each Member, including the creator, independently confirms the exact commitment using its own initial authorization key. The Provider counts distinct MemberIDs only and MUST atomically record the final confirmation, activate all initial keys and transition the Circle to active. Return 202 pending until unanimous confirmation, then 200 active. A mismatched commitment is 409. A matching retry with a fresh nonce and still-authorized key is idempotent. Each client MUST have independently validated G01–G03 before its confirmation; the creator requires complete readiness before provisioning. Local readiness and matching authenticated active status are both required before application or MLS log use. Local abandonment is not authoritative provider abort; CDA-FP-001 §§5.5,6.2.1 and 6.3 govern separate sticky local intent, exposure custody, bounded activation rendezvous and exact late retry. A noncreator with G03 may attempt its own activation before observing provision success; generic unknown-proof responses remain nondisclosing and do not establish nonexistence. No new status operation or server-side coordination.
 
 POST /v1/circles/{circleID}/formation-abort carries the same body shape and allows any initial Member to abort a pending Circle. Abort and expiry are terminal, close the pending Circle and revoke all its keys; activation/abort/expiry must serialize against one another. The exact deadline, idempotent terminal-receipt exception and restart semantics are specified in CDA-FP-001. Ordinary leave is not a pending-formation operation. Pending keys cannot access ordinary messages, rotate keys or register Push.
 
 ### 4.4 Fixed-roster profile
 
-After activation, the initial roster is fixed for CDA V1. The Provider MUST NOT offer arbitrary member-add or member-remove operations under this profile.
+After activation, the initial roster is fixed for CDA V1. The Provider MUST NOT offer arbitrary member-add or member-remove operations under this profile. Fixed human membership cannot be weakened by an update. Recovery of a stable membership onto a new device requires a separately admitted CR-02 contract; no lost-key reattachment is enabled.
 
 A changed participant composition requires a new Circle with a new CircleID and a fresh MLS group state. Existing locally held information is not automatically copied into the new Circle.
 
@@ -500,7 +504,7 @@ The Provider MUST NOT return cryptographic secrets or detailed authorization dia
 
 ## 9. Resource limits and abuse protection
 
-[CDA-RL-001](profiles/CDA-RL-001-resource-limits.md) and [CDA-D06](decisions/CDA-D06-resource-limits.md) define the V1 resource profile candidate (OI-06). Capability discovery MUST advertise its fixed limits and configured namespace capacity ceilings, never occupancy. Four Members, 65536 opaque message bytes, 100 rows and 524288 raw payload bytes per Fetch, 16777216 retained payload bytes and 10000 retained rows per Circle. Each Member has separate fixed UTC-minute data/control proof-admission budgets and a daily new-append budget. Metadata/key/subscription bounds, strict signed formation TTL, pre-authentication input bounds and namespace capacity reservations apply.
+[CDA-RL-001](profiles/CDA-RL-001-resource-limits.md) and [CDA-D06](decisions/CDA-D06-resource-limits.md) define the V1 resource profile candidate (OI-06). Capability discovery MUST advertise its fixed limits and configured namespace capacity ceilings, never occupancy. Eight Members, 65536 opaque message bytes, 100 rows and 524288 raw payload bytes per Fetch, 16777216 retained payload bytes and 10000 retained rows per Circle. Each Member has separate fixed UTC-minute data/control proof-admission budgets and a daily new-append budget. Metadata/key/subscription bounds, strict signed formation TTL, pre-authentication input bounds and namespace capacity reservations apply.
 
 No account, global identity, cross-Circle Member quota, monetary charge or quota-based early eviction is introduced. Refuse before accepting capacity that cannot be reserved for the full promised retention; idempotent retries consume request admission but not new-message storage or daily new-append allowance. A temporary Member or Circle quota failure is 429 with Retry-After; permanent key/subscription conflicts and provider-wide capacity exhaustion have distinct documented behavior. Lifecycle operations are isolated from the data lane but not guaranteed against infrastructure outages. Provider-specific pre-authentication abuse protection and physical capacity/operational cost qualification remain release gates. The signed formation deadline MUST NOT be silently shortened or extended after acceptance.
 
@@ -628,7 +632,7 @@ Maintain existing 4096-octet original request-target and 16384-octet request-hea
 
 ### G.3 Discovery compatibility
 
-Canonical edition grammar is major.minor.patch with canonical nonnegative decimal components <=9999; prerelease review identifiers only 0.1.0-draft.N (N in 1..9999). Current candidate exact 0.1.0-draft.18 and /v1; no production 1.0.0 advertisement by a scaffold. Feature/profile lists are unique, <=32 items, canonical lowercase ASCII identifiers 1..64 bytes; order immaterial. Required Core feature set is exactly circle-provisioning, circle-activation, member-authorization, ordered-log, append-idempotency, non-destructive-fetch, retention-gap-detection, circle-leave, formation-abort, conditional-append. Unknown/missing/duplicate required feature fails compatibility. FormationProfiles must include cda-formation-v1; client uses only that explicitly qualified profile, no downgrade. Compare fixed limits/retention by exact named values, not JSON object ordering; namespaceCapacity is positive safe integers with live<=lifetime. No overlapping Core/optional names. Required negative Welcome marker exact, prohibited receipt/bootstrap feature aliases and marker stay forbidden. Positive Push requires optional push name, exact tokenProtectionProfile and targetProfile, nonempty unique qualified platform/mode sets; negative/absent Push forbids push name. Unknown optional names may be ignored only when not prohibited and without unknown fields in the closed discovery object; adding a new field requires explicit compatibility review. No unknown capability can enlarge authorization or permit alternative targets. Fetch current discovery with no-store before formation, resumption/first private request per app session and after compatibility/credential/deployment changes; incompatibility stops network preparation/transmission, preserves local data and unresolved attempt. Discovery is a declaration, not proof of actual conformance.
+Canonical edition grammar is major.minor.patch with canonical nonnegative decimal components <=9999; prerelease review identifiers only 0.1.0-draft.N (N in 1..9999). Current candidate exact 0.1.0-draft.19 and /v1; no production 1.0.0 advertisement by a scaffold. Feature/profile lists are unique, <=32 items, canonical lowercase ASCII identifiers 1..64 bytes; order immaterial. Required Core feature set is exactly circle-provisioning, circle-activation, member-authorization, ordered-log, append-idempotency, non-destructive-fetch, retention-gap-detection, circle-leave, formation-abort, conditional-append. Unknown/missing/duplicate required feature fails compatibility. formationProfiles MUST be exactly ["cda-formation-async-v1"] in this candidate edition; no implicit downgrade or legacy fallback. Compare fixed limits/retention by exact named values, not JSON object ordering; namespaceCapacity is positive safe integers with live<=lifetime. No overlapping Core/optional names. Required negative Welcome marker exact, prohibited receipt/bootstrap feature aliases and marker stay forbidden. Positive Push requires optional push name, exact tokenProtectionProfile and targetProfile, nonempty unique qualified platform/mode sets; negative/absent Push forbids push name. Unknown optional names may be ignored only when not prohibited and without unknown fields in the closed discovery object; adding a new field requires explicit compatibility review. No unknown capability can enlarge authorization or permit alternative targets. Fetch current discovery with no-store before formation, resumption/first private request per app session and after compatibility/credential/deployment changes; incompatibility stops network preparation/transmission, preserves local data and unresolved attempt. Discovery is a declaration, not proof of actual conformance.
 
 ### G.4 Status and body contract
 

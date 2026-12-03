@@ -6,11 +6,11 @@
 
 ## Decision candidate
 
-Exclude provider-assisted initial MLS KeyPackage/Welcome exchange from CDA V1. Formation is exclusively physical/out-of-band under CDA-FP-001. The provider first receives a provisioning request after the local trust ceremony, actual MLS epoch-1 verification and mutual ready commitments. Provider activation still requires the separate signed confirmation of every roster member. No change to existing commitments, formation wire bodies, signatures, key lifecycle or Circle Log semantics.
+Exclude provider-assisted initial MLS KeyPackage/Welcome exchange from CDA V1. Direct trust is established through personal initiator-to-peer pairing; protected asynchronous artifacts remain out of band under CDA-FP-001. The provider first receives provisioning after complete local trust, actual MLS epoch-1 verification and full authenticated readiness. Provider activation still requires the separate signed confirmation of every roster member. The successor profile refines private local commitments, but preserves technical provider body shape, outer commitment, HTTP signatures, key lifecycle and Circle Log semantics.
 
 ## Why
 
-The earlier optional Welcome API would require a recipient-specific mailbox, invitation/credential admission before local readiness, idempotency, expiry, cursor/retention, resource limits, abuse protection and cleanup. It solves no dependency in the accepted physical ceremony: the Welcome is already consumed and verified before provisioning. Adding it after activation would be redundant; adding it before verification would require a different trust and activation protocol. The smaller service better preserves separation of local trust, MLS and delivery. A provider-assisted remote flow could improve reach in a future profile but is not part of this release.
+The earlier optional Welcome API would require a recipient-specific mailbox, invitation/credential admission before local readiness, idempotency, expiry, cursor/retention, resource limits, abuse protection and cleanup. The proposed protected OOB carrier keeps actual Welcome consumption and verification before provisioning. Its asynchronous usability and security require real qualification; if insufficient, review a separately bounded transport proposal, not an implicit provider fallback. Adding it after activation would be redundant; adding it before verification would require a different trust and activation protocol. The smaller service better preserves separation of local trust, MLS and delivery. A provider-assisted remote flow could improve reach in a future profile but is not part of this release.
 
 ## Exact boundary
 
