@@ -1,0 +1,40 @@
+{
+  "decision": "CIR-F03B-3-OWNER-RATIFICATION",
+  "date": "2026-12-03",
+  "status": "OWNER_RATIFIED_DESIGN_INDEPENDENT_QUALIFICATION_OPEN",
+  "ratifiedCommit": "f5ca40e8a6d0847acdd8f37d71f9fa0b4847d902",
+  "ratifiedTree": "1801f153d897f3a8218090c289aec4ab47e8e0b4",
+  "sourceDispositionBlob": "1c63a68ab7231df00f16c64ef16d996db2b7cfa8",
+  "ownerStatement": "Lassen Sie die drei Review-Kandidaten hier direkt ratifizieren und dann in den verbleibenden Integrations- reingehen direkt.",
+  "ratifiedFindings": [
+    "CIR-F03A-08",
+    "CIR-F03A-10",
+    "CIR-F03A-12"
+  ],
+  "decisions": [
+    {
+      "id": "F03B3-SEC-01",
+      "proposal": "Ratify conditional epoch-context agreement target and MLS-Exporter plus separate Ed25519 readiness, with non-exclusive-group-secret and collusion limits",
+      "status": "OWNER_RATIFIED_DIRECTION"
+    },
+    {
+      "id": "F03B3-UX-01",
+      "proposal": "Keep no new REST/wire carrier in this candidate; qualify actual native two-QR pair/automated encrypted artifact experience and return bounded batching CR if needed",
+      "status": "OWNER_RATIFIED_DIRECTION"
+    },
+    {
+      "id": "F03B3-REC-01",
+      "proposal": "Allow scoped formation/delivery specification freeze without lost-device replacement only after independent review; full product recovery promises require CR-02",
+      "status": "OWNER_RATIFIED_DIRECTION"
+    }
+  ],
+  "scope": "Narrow formation/delivery protocol specification; actual lost-device same-membership reattachment remains blocked by CR-02. No promise of full product recovery. UX carrier and independent cryptographic qualification remain mandatory; no batching wire format or extra service authorized.",
+  "excluded": [
+    "Independent security approval or actual product PASS",
+    "Actual native journey completion",
+    "Unconditional exclusive MLS possession claim",
+    "CR-02 device replacement or full recovery release promise",
+    "Freeze, merge, deployed runtime, SDK admission or release"
+  ],
+  "authorizedNext": "CIR-F03B-4 — effective successor source integration and executable specification qualification, F03A-11"
+}
