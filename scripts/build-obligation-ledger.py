@@ -760,7 +760,13 @@ def current_obligation_bindings(obligations, units, files, ratification):
         require(files[u["path"]][start:end].decode("utf-8")==quote,"current byte slice mismatch")
         if m:
             require(old["sourceSHA256"]==m["oldSHA256"] and u["sourceSHA256"]==m["newSHA256"],"migration digest mismatch")
-            if correction: require(old["quote"] in correction["oldText"],"replacement not tied to original quote")
+            if correction:
+                # The KL historical quote includes its Markdown bullet prefix,
+                # outside the exact ratified replacement. Admit only that known
+                # exact prefix for that one immutable source-candidate ID.
+                require(old["quote"] in correction["oldText"] or
+                        (oid=="CDA-OBL-KL-022" and old["quote"]=="- "+correction["oldText"]),
+                        "replacement not tied to original quote")
             disposition="RATIFIED_REPLACEMENT_QUOTE" if correction else "REBOUND_UNCHANGED_QUOTE"
         else:
             require(old["sourceSHA256"]==u["sourceSHA256"] and old["sourceUnitID"]==u["id"] and
