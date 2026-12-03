@@ -1,0 +1,3475 @@
+{
+  "schemaVersion": 1,
+  "status": "CURATED_MAPPING_CANDIDATES_NOT_INDEPENDENTLY_REVIEWED",
+  "baseline": {
+    "commit": "32f6fd0c0b0767c799ddd2ef3159884d6d421945",
+    "tree": "1c32e41d300e20d0d46d57d99aae5c04efa3922a",
+    "sourceSHA256": {
+      "cda-rl-001": "f02a1a343839255dd8b56fb50f9547116ce83b0582efbf11f199d98126df2ed5",
+      "cda-0001": "6e5de40424b4d6538a79924de3abe1d0c05136d4c3c46212bf2071180a2a7479"
+    }
+  },
+  "wave": "Q2-T4-RESOURCES-WIRE",
+  "obligations": [
+    {
+      "id": "CDA-OBL-RL-001",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| maxMembers | 8 | immutable technical roster; min 2 |"
+      },
+      "actor": "provider",
+      "condition": "Advertise and admit roster",
+      "requirement": "Require fixed 2–8 unique members.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q001",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Roster 1/2/8/9 and proof precedence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-002",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| maxMessageBytes | 65536 |"
+      },
+      "actor": "provider",
+      "condition": "Append ingress",
+      "requirement": "Enforce 65536 raw octet ceiling.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q002",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V004",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "65536/65537 and streamed bodies.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-003",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| maxControlBodyBytes | 16384 |"
+      },
+      "actor": "provider",
+      "condition": "Control body ingress",
+      "requirement": "Enforce 16384 raw octet ceiling.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q001",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V004",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Each body-bearing non-Append route.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-004",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| maxRequestTargetBytes | 4096 |"
+      },
+      "actor": "provider",
+      "condition": "Raw request ingress",
+      "requirement": "Bound original ASCII target to 4096 octets.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q001",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V004",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Before decoding or normalization.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-005",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| maxRequestHeaderBytes | 16384 |"
+      },
+      "actor": "provider",
+      "condition": "Raw header ingress",
+      "requirement": "Bound all uncompressed name/value octets to 16384.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q001",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V004",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Duplicate occurrences and aggregation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-006",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| maxPageSize | 100 |"
+      },
+      "actor": "provider",
+      "condition": "Fetch page selection",
+      "requirement": "Default and maximum 100 rows.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q002",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V005",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Absent/1/100/101 and very long limits.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-007",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| maxPagePayloadBytes | 524288 |"
+      },
+      "actor": "provider",
+      "condition": "Fetch page selection",
+      "requirement": "Bound sum of raw decoded payload bytes to 524288.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q002",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V005",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact cumulative boundary.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-008",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| maxRetainedMessages | 10000 |"
+      },
+      "actor": "provider",
+      "condition": "New append storage admission",
+      "requirement": "At most 10000 retained rows per Circle.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q006",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Tiny messages and simultaneous last row.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-009",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| maxRetainedPayloadBytes | 16777216 |"
+      },
+      "actor": "provider",
+      "condition": "New append storage admission",
+      "requirement": "At most 16777216 retained raw octets.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q006",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact bytes and last capacity race.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-010",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| dataRequestsPerMemberPerMinute | 60 |"
+      },
+      "actor": "provider",
+      "condition": "Data proof admission",
+      "requirement": "At most 60 admissions per Member per UTC minute.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q003",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "59/60/61 and minute rollover.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-011",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| controlRequestsPerMemberPerMinute | 12 |"
+      },
+      "actor": "provider",
+      "condition": "Control proof admission",
+      "requirement": "At most 12 admissions per Member per UTC minute.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q003",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "11/12/13 and lane isolation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-012",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| newAppendsPerMemberPerDay | 120 |"
+      },
+      "actor": "provider",
+      "condition": "Distinct new Append",
+      "requirement": "At most 120 new commits per Member per UTC day.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q005",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "119/120/121 plus day rollover.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-013",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| maxLifetimeKeysPerMember | 64 |"
+      },
+      "actor": "provider",
+      "condition": "Replacement key admission",
+      "requirement": "64 initial plus lifetime replacement records.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q009",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-C006",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All key states, exact retry at cap.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-014",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| maxPushSubscriptionsPerMember | 1 |"
+      },
+      "actor": "provider",
+      "condition": "Supported Push registration",
+      "requirement": "At most one current subscription per Member.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-PUSH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q009",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-P004",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Concurrent different IDs.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-015",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| maxPushTokenBytes | 4096 |"
+      },
+      "actor": "provider",
+      "condition": "Token admission",
+      "requirement": "At most 4096 UTF-8 token octets.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-PUSH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-T001",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q009",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Multibyte and 4097 octets.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-016",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| pendingFormationSeconds | 86400 |"
+      },
+      "actor": "provider",
+      "condition": "First valid provision",
+      "requirement": "Fixed signed 86400-second formation deadline.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F011",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q001",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Delayed arrival, no sliding.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-017",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "| minimumRetentionSeconds | 7776000 |"
+      },
+      "actor": "provider",
+      "condition": "New message retention",
+      "requirement": "Exact normal retention 7776000 seconds.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-R001",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-R002",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No shortening on quota.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-018",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "The Provider MUST NOT silently lower these advertised normal ceilings or change an accepted retention or formation deadline."
+      },
+      "actor": "provider",
+      "condition": "Advertise/enforce resource profile",
+      "requirement": "Preserve normal limits and committed deadlines; overload refusal is distinct.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-Q011",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-R010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Discovery/enforcement comparison and transient refusal.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-019",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "These are logical design bounds, not measured capacity."
+      },
+      "actor": "operator",
+      "condition": "Capacity qualification",
+      "requirement": "Do not equate 512 keys/8 subscriptions/960 daily appends/3456 nonces with measured deployment capacity.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q012",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Real platform overhead, CPU, bandwidth, retention.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-020",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Apply target/header and content size bounds before unbounded buffering, decoding, expensive signature/MLS-independent parsing or allocating durable state;"
+      },
+      "actor": "provider",
+      "condition": "Untrusted ingress",
+      "requirement": "Bound work before expensive parsing/allocation.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V001",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Instrument raw parsing, CPU and allocation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-021",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "enforce byte limits during streaming even without a reliable Content-Length."
+      },
+      "actor": "provider",
+      "condition": "Stream request without trustworthy length",
+      "requirement": "Count actual streamed bytes.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-Q002",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Chunked/false length cases.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-022",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "do not reveal Circle existence."
+      },
+      "actor": "provider",
+      "condition": "Oversized pre-auth ingress",
+      "requirement": "Return nondisclosing rejection.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q011",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Known vs unknown Circle responses.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-023",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "A content body larger than the applicable bound returns 413 cda.payload_too_large; empty Append is 400 cda.invalid_request."
+      },
+      "actor": "provider",
+      "condition": "Body size admission",
+      "requirement": "Use exact oversized/empty errors before effects.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q002",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V004",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each body class and proof precedence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-024",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Valid bodies are never silently truncated, decompressed or re-encoded."
+      },
+      "actor": "provider",
+      "condition": "Receive valid body",
+      "requirement": "Conserve exact raw bytes; no silent transforms.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G020",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-V004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Raw signed byte comparison.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-025",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Reject invalid or oversized formation without durable Circle allocation; first verified admission also needs Section 6 reservation."
+      },
+      "actor": "provider",
+      "condition": "Invalid/new provisioning",
+      "requirement": "No durable allocation for invalid request; reserve before valid new Circle.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-Q010",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Allocation/failure cuts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-026",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Fetch validates a positive canonical decimal limit, defaults to 100 and clamps larger values to 100 using exact arithmetic."
+      },
+      "actor": "provider",
+      "condition": "Fetch limit processing",
+      "requirement": "Validate positive canonical limit and clamp using exact arithmetic.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q002",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V005",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Missing/zero/alias/very long digits.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-027",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Do not skip a row to fit smaller later rows."
+      },
+      "actor": "provider",
+      "condition": "Select bounded retained page",
+      "requirement": "Keep longest contiguous prefix; never skip.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Byte boundary with later smaller row.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-028",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Use actual payload byte lengths, not base64url text length."
+      },
+      "actor": "provider",
+      "condition": "Measure page capacity",
+      "requirement": "Count decoded raw bytes.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V005",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q002",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Base64 overhead not part of logical raw budget.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-029",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "expired/ahead cursor errors take precedence over page selection."
+      },
+      "actor": "provider",
+      "condition": "Invalid cursor",
+      "requirement": "Apply cursor errors before selecting page.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-R004",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Gap/ahead plus requested row/byte bounds.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-030",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "use Circle-local MemberID, not keyID or network address, for quota state."
+      },
+      "actor": "provider",
+      "condition": "Eligible proof",
+      "requirement": "Scope quotas to Circle-local Member rather than key/address.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-Q008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Rotation and multiple members.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-031",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Data lane: Head, Fetch, Append, Push register/unregister."
+      },
+      "actor": "provider",
+      "condition": "Admit specified data operation",
+      "requirement": "Charge only data lane.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q003",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-Q008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All assigned data operations.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-032",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Control lane: provision/retry, activate, formation-abort, Leave and receipt retry, key rotation register/confirm including eligible retries."
+      },
+      "actor": "provider",
+      "condition": "Admit specified control operation",
+      "requirement": "Charge only control lane.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q003",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-Q008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Every control operation including historical receipt.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-033",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Public discovery has no Member quota; protect at infrastructure level."
+      },
+      "actor": "provider",
+      "condition": "Public discovery",
+      "requirement": "No Member allocation/charge; separate infrastructure protection.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-Q011",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Anonymous request with fake member metadata.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-034",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Both lanes use fixed UTC minute floor(now/60), no rolling window or stored request log."
+      },
+      "actor": "provider",
+      "condition": "Proof accounting",
+      "requirement": "Use fixed UTC-minute counters; no rolling log.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q003",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Minute boundaries and storage inspection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-035",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "do not roll buckets backwards or reset on key rotation, restart or retry."
+      },
+      "actor": "provider",
+      "condition": "Clock or key lifecycle/restart",
+      "requirement": "Prevent bucket regression/reset.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q003",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Clock and persistence cuts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-036",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "At first valid provision initialize only creator admission within the reservation transaction."
+      },
+      "actor": "provider",
+      "condition": "First provision",
+      "requirement": "Initialize creator admission only within reservation transaction.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-Q003",
+          "role": "race"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "No per-member allocation before verification.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-037",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "reject already consumed nonce with 401 cda.nonce_replayed;"
+      },
+      "actor": "provider",
+      "condition": "Eligible replayed proof",
+      "requirement": "Reject replay before quota charge.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Replay when relevant lane is full.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-038",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "if the relevant lane is full, return 429 cda.rate_limited and Retry-After (positive canonical decimal delta seconds to next UTC minute, 1..60), without consuming nonce or charging either lane;"
+      },
+      "actor": "provider",
+      "condition": "Eligible fresh proof with full lane",
+      "requirement": "Return rate denial, exact delay, no nonce/lane charge.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q003",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-H008",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact minute edge and no side effects.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-039",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "otherwise atomically consume nonce and increment that lane."
+      },
+      "actor": "provider",
+      "condition": "Admit fresh proof",
+      "requirement": "Commit nonce and lane together.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q003",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-H008",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Crash and duplicate concurrent proof.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-040",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "No durable allocation for unauthenticated claimed IDs, no quota metadata disclosure to unauthorized callers."
+      },
+      "actor": "provider",
+      "condition": "Unverified claim",
+      "requirement": "Deny without allocation or occupancy disclosure.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q011",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Known/unknown/unauthenticated cases.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-041",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "a later failure/closure/rollback retains admitted nonce and lane charge."
+      },
+      "actor": "provider",
+      "condition": "Failure after proof admission",
+      "requirement": "Keep proof and lane consumed.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q004",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-C004",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Fault at operation after admission.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-042",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "A quota-rejected client uses a fresh signature and nonce after waiting."
+      },
+      "actor": "client",
+      "condition": "Rate rejection retry",
+      "requirement": "Respect delay and create fresh proof.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q004",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-A014",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Retry scheduling and fresh nonce.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-043",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "prune expired nonces before admission, never evict still-required entries."
+      },
+      "actor": "provider",
+      "condition": "Proof admission cleanup",
+      "requirement": "Prune only eligible expired nonces, retain required records.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q009",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-H008",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Boundary and terminal grace.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-044",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Rate accounting includes eligible historic receipt proofs and all admitted idempotent retries."
+      },
+      "actor": "provider",
+      "condition": "Eligible historical or idempotent request",
+      "requirement": "Charge one appropriate proof admission.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q004",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-Q008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Receipt/retry variants.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-045",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Keep bounded per-Member window counters until lifecycle retirement; no counter reset by credential replacement."
+      },
+      "actor": "provider",
+      "condition": "Quota state custody",
+      "requirement": "Preserve counters through lifetime and rotation.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q003",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-Q009",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Rotation/restore/retirement.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-046",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Data saturation MUST NOT charge any control lane or another Member's lane."
+      },
+      "actor": "provider",
+      "condition": "Data quota saturation",
+      "requirement": "Preserve independent other lanes.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Own control and other Member under data flood.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-047",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Pre-authentication global/network protections MUST bound parsing, CPU, concurrent requests, public discovery and anonymous formation attempts without creating a global user identity, relying on claimed IDs or introducing permanent per-source records."
+      },
+      "actor": "operator",
+      "condition": "Infrastructure admission",
+      "requirement": "Bound anonymous work without claimed/global identity or permanent source ledger.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q011",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-Q012",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual attack-load and privacy review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-048",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "document deployment policy and qualify it separately."
+      },
+      "actor": "operator",
+      "condition": "Deploy transient overload controls",
+      "requirement": "Record and independently qualify actual policy.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q012",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Provider-specific measured work and protection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-049",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "fewer than 120 newly committed messages by this Member in UTC day floor(now/86400);"
+      },
+      "actor": "provider",
+      "condition": "New Append daily budget",
+      "requirement": "Require count below 120 in exact UTC day.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q005",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Day boundary and concurrent last allowance.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-050",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "retained row count + 1 <= 10000;"
+      },
+      "actor": "provider",
+      "condition": "New Append row budget",
+      "requirement": "Require one additional row within limit.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q006",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Last row and post-purge.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-051",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "retained raw payload bytes + exact content byte length <= 16777216;"
+      },
+      "actor": "provider",
+      "condition": "New Append bytes budget",
+      "requirement": "Require new exact raw byte total within cap.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q006",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Last byte and concurrent admission.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-052",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "the existing namespace reservation remains valid and durable storage can honor the retention promise."
+      },
+      "actor": "provider",
+      "condition": "New Append capacity gate",
+      "requirement": "Require current reservation and durable capacity.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-Q012",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual independent reservation and physical capacity.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-053",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Charge the daily counter and reserve/update row/byte usage in the same serializable transaction as the new message and sequence."
+      },
+      "actor": "provider",
+      "condition": "New Append commit",
+      "requirement": "Atomically update counters, bytes, row and sequence.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q006",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-Q007",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-C004",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Every mutation fault and competing commit.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-054",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "A rolled-back new append consumes no daily allowance, sequence or storage; separately admitted proof still counts."
+      },
+      "actor": "provider",
+      "condition": "Rolled-back Append",
+      "requirement": "Conserve proof spend but no new-message effects.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q004",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-C004",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Before/after proof and operation fault cuts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-055",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Purge decrements retained counters exactly with prefix/floor commit."
+      },
+      "actor": "provider",
+      "condition": "Retention purge",
+      "requirement": "Atomically decrement exact retained counters.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q006",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-R003",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All row bytes and floor transitions.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-056",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "inconsistent, negative, overflowed or regressed state fails closed (503), never silent reset or quota bypass."
+      },
+      "actor": "provider",
+      "condition": "Invalid resource counters",
+      "requirement": "Fail closed on invalid accounting.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q007",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Corrupt/negative/overflow and restore.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-057",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Count rows even for tiny messages."
+      },
+      "actor": "provider",
+      "condition": "Append storage accounting",
+      "requirement": "Count every live row regardless of size.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q006",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Tiny messages exhaust row cap.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-058",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "For exhausted daily allowance return 429 cda.rate_limited with Retry-After to next UTC day."
+      },
+      "actor": "provider",
+      "condition": "Daily quota exhausted",
+      "requirement": "Return rate denial with exact next-day delay.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q005",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Last second and day rollover.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-059",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "For insufficient retained row/byte capacity return 429 cda.circle_capacity with Retry-After derived from earliest expiry of a sufficient retained prefix."
+      },
+      "actor": "provider",
+      "condition": "Retained capacity exhausted",
+      "requirement": "Compute delay to sufficient contiguous expiry, return circle_capacity.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q006",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Enough rows but insufficient bytes and converse.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-060",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "If both are exhausted use cda.circle_capacity with the maximum of the two delays."
+      },
+      "actor": "provider",
+      "condition": "Daily and retained quota both exhausted",
+      "requirement": "Return capacity code and maximum of delays.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q005",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q006",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit mixed-denial precedence and max calculation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-061",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "The delay is a snapshot-based earliest opportunity (1..7776000 seconds), not a reservation or guarantee that capacity will still be available."
+      },
+      "actor": "provider",
+      "condition": "Construct capacity delay",
+      "requirement": "Bound delay and avoid treating as reservation.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q006",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Snapshot races and exact delay bounds.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-062",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Do not expose per-Member counts, retained bytes, identities or occupancy in errors."
+      },
+      "actor": "provider",
+      "condition": "Quota error",
+      "requirement": "Do not disclose quota/identity/occupancy metadata.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q011",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact error serialization and unauthorized cases.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-063",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Clients respect Retry-After, back off with jitter, reuse the exact original ID/body only while permitted; do not automatically replace an expired or uncertain ID."
+      },
+      "actor": "client",
+      "condition": "Quota/capacity refusal",
+      "requirement": "Use bounded backoff and eligible exact retry; no automatic replacement.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q004",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-M016",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M017",
+          "role": "race"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Native jitter, expiry and unresolved intent.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-064",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "A namespace/physical capacity failure is 503, not permission to shorten retention."
+      },
+      "actor": "provider",
+      "condition": "Physical or namespace failure",
+      "requirement": "Return unavailable; no shortening.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q011",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-R010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Provider-wide admission failure.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-065",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "rotation history and unique IDs cannot be discarded to make room."
+      },
+      "actor": "provider",
+      "condition": "Lifetime key budget exhausted",
+      "requirement": "Do not delete history to create new slots.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-C006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All inactive key states.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-066",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "A genuinely new registration beyond the cap returns 409 cda.key_budget_exhausted"
+      },
+      "actor": "provider",
+      "condition": "Over-cap registration",
+      "requirement": "Deny new key record without affecting current key.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q009",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-C006",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact retry vs new and ordinary access.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-067",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "new different ID while one exists returns 409 cda.push_subscription_limit;"
+      },
+      "actor": "provider",
+      "condition": "Second different own subscription",
+      "requirement": "Deny with limit conflict.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-PUSH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q009",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-P004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Concurrent different ID updates.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-068",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Retire counters and routing metadata under CDA-RT-001 only after all applicable proof and nonce windows; never delete the permanent non-reuse slot."
+      },
+      "actor": "provider",
+      "condition": "Terminal retirement",
+      "requirement": "Retire live metadata after all windows; retain permanent ID.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q009",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-Q010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-R008",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Last eligible proof and nonce expiry.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-069",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Each provider advertises static configured namespaceCapacity.maxLiveCircles and maxLifetimeCircleIDs, positive safe integers, maxLiveCircles <= maxLifetimeCircleIDs;"
+      },
+      "actor": "provider",
+      "condition": "Advertise namespace ceilings",
+      "requirement": "Advertise positive safe static live/lifetime limits with inequality.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Zero/overflow/inequality and no occupancy.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-070",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Live counts include reserved/in-flight first provisioning, pending, active, closed, and terminal formations until logical metadata retirement and outstanding receipt/nonce windows end."
+      },
+      "actor": "provider",
+      "condition": "Account namespace live slots",
+      "requirement": "Count every reserved and nonretired Circle.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each lifecycle and uncertain reservation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-071",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Lifetime slots include permanently reserved CircleIDs, including recoverably in-flight reservations."
+      },
+      "actor": "provider",
+      "condition": "Account namespace lifetime slots",
+      "requirement": "Count all permanent and recoverably in-flight IDs.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No rollback reuse.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-072",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Before first durable provisioning and only after verified creator proof and canonical descriptor, atomically reserve one live slot, a complete per-Circle logical envelope"
+      },
+      "actor": "provider",
+      "condition": "First verified provision",
+      "requirement": "Reserve full envelope/live/permanent ID before allocation.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Failure at each reservation/allocation cut.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-073",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Never admit a new Circle if the envelope or tombstone budget cannot be honored."
+      },
+      "actor": "provider",
+      "condition": "Insufficient namespace envelope",
+      "requirement": "Deny new provision.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-Q011",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Live and lifetime cap separately.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-074",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "if the authoritative namespace ledger is uncertain, disable new provisioning, and never reconstruct it from an older image or infer free slots from missing objects."
+      },
+      "actor": "provider",
+      "condition": "Namespace ledger uncertain",
+      "requirement": "Disable new provision; no guessed reconstruction or free slots.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Restore and missing object.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-075",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "An authorized identical existing provisioning retry uses its existing reservation, never another."
+      },
+      "actor": "provider",
+      "condition": "Exact eligible provision retry",
+      "requirement": "Reuse existing reservation only.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-F004",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Retry when namespace full.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-076",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "A conflicting/tombstoned ID cannot become a new Circle."
+      },
+      "actor": "provider",
+      "condition": "Conflicting or retired ID",
+      "requirement": "Deny new Circle on conflicting/tombstoned ID.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Tombstone and collision cases.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-077",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "crash recovery must neither oversubscribe nor orphan accepted Circles or permit ID reuse."
+      },
+      "actor": "provider",
+      "condition": "Recover reservation operation",
+      "requirement": "Conserve reservations and accepted objects.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Cross-store reservation failure.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-078",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Do not release an in-flight reservation until it is conclusively safe;"
+      },
+      "actor": "provider",
+      "condition": "Uncertain in-flight reservation",
+      "requirement": "Keep occupied until conclusively resolved.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-B015",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Timeout/failed allocation response.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-079",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "retire live slot/envelope only after CDA-RT-001 logical retirement and safe cleanup accounting."
+      },
+      "actor": "provider",
+      "condition": "Eligible terminal cleanup",
+      "requirement": "Release only live envelope after safe retirement.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-R008",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Receipt/nonce boundaries and cleanup.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-080",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Permanent non-reuse slot survives until namespace decommissioning; never recycle after restore."
+      },
+      "actor": "provider",
+      "condition": "Retirement/restore",
+      "requirement": "Preserve permanent ID slots until namespace decommissioning.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No ID recycling.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-081",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "A namespace full or storage/operational reservation failure is 503 cda.provider_unavailable;"
+      },
+      "actor": "provider",
+      "condition": "Namespace or reservation unavailable",
+      "requirement": "Return generic provider_unavailable.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q011",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All reservation failures.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-082",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Retry-After may be supplied if a reliable next opportunity exists."
+      },
+      "actor": "provider",
+      "condition": "Provider-wide overload response",
+      "requirement": "Include retry delay only if reliable opportunity is known.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q011",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Permanent exhaustion vs transient recovery.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-083",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "No public occupancy or cross-Circle Member linkage in this coordinator; store only CircleID, reservation facts and resource totals."
+      },
+      "actor": "provider",
+      "condition": "Namespace coordinator storage/response",
+      "requirement": "Exclude cross-Circle identity and public occupancy; minimal metadata.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q011",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-Q012",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual coordinator schema/telemetry.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RL-084",
+      "source": {
+        "document": "cda-rl-001",
+        "quote": "Actual deployment configuration and safety margins require evidence before any production claim."
+      },
+      "actor": "operator",
+      "condition": "Production resource admission",
+      "requirement": "Require actual measured safety margin/configuration.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q012",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Real platform qualification; no model promotion.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-043",
+      "source": {
+        "document": "cda-0001",
+        "quote": "All network operations MUST use HTTPS."
+      },
+      "actor": "operator",
+      "condition": "Configure CDA network",
+      "requirement": "Require HTTPS; no plaintext transport.",
+      "familyIDs": [
+        "REQ-DISCOVERY",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-H005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual TLS policy, redirect rejection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-044",
+      "source": {
+        "document": "cda-0001",
+        "quote": "TLS 1.2 is the minimum deployment baseline; TLS 1.3 is RECOMMENDED."
+      },
+      "actor": "operator",
+      "condition": "Qualify deployed transport",
+      "requirement": "Require TLS >=1.2 and prefer 1.3.",
+      "familyIDs": [
+        "REQ-DISCOVERY",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [],
+      "coverage": "NO_CASE_IDENTIFIED",
+      "remaining": "No explicit TLS-version negotiation case identified; qualified deployment witness needed.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-045",
+      "source": {
+        "document": "cda-0001",
+        "quote": "is public and MUST NOT require Member authentication."
+      },
+      "actor": "provider",
+      "condition": "GET capabilities",
+      "requirement": "Expose discovery without member proof.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G001",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Anonymous discovery and no member state.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-046",
+      "source": {
+        "document": "cda-0001",
+        "quote": "For V1, `welcomeDelivery` MUST be present and contain exactly `{\"supported\":false}`."
+      },
+      "actor": "provider",
+      "condition": "Capability discovery",
+      "requirement": "Require exact negative Welcome marker.",
+      "familyIDs": [
+        "REQ-DISCOVERY",
+        "REQ-BOOTSTRAP"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Missing/extra/positive marker.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-047",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Neither feature list may contain `welcome-delivery`."
+      },
+      "actor": "provider",
+      "condition": "Capability discovery",
+      "requirement": "Prohibit positive Welcome feature alias.",
+      "familyIDs": [
+        "REQ-DISCOVERY",
+        "REQ-BOOTSTRAP"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-W006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Both lists and forbidden aliases.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-048",
+      "source": {
+        "document": "cda-0001",
+        "quote": "A Provider MUST NOT advertise a feature that it has not implemented and qualified."
+      },
+      "actor": "provider",
+      "condition": "Advertise features",
+      "requirement": "Declare only qualified implemented features.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G002",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual independent evidence, not declaration.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-049",
+      "source": {
+        "document": "cda-0001",
+        "quote": "A client MUST NOT assume an optional feature that the Provider has not advertised."
+      },
+      "actor": "client",
+      "condition": "Select optional operation",
+      "requirement": "Do not infer optional feature support.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Absent/negative optional capability.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-050",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Before preparing or retrying any outbound MLS record, a client MUST establish compatibility with that contract;"
+      },
+      "actor": "client",
+      "condition": "Prepare/retry outbound record",
+      "requirement": "Establish conditional-append compatible discovery first.",
+      "familyIDs": [
+        "REQ-DISCOVERY",
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-C001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Incompatible discovery preserves local state.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-051",
+      "source": {
+        "document": "cda-0001",
+        "quote": "A client MUST require an explicitly implemented and qualified edition from its local allowlist, not infer compatibility from /v1 or a version prefix."
+      },
+      "actor": "client",
+      "condition": "Discovery edition validation",
+      "requirement": "Match explicit local qualified edition, not prefix or path.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Wrong minor/patch/draft despite same /v1.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-052",
+      "source": {
+        "document": "cda-0001",
+        "quote": "No implicit upgrade, downgrade, fallback or automatic retry to another version."
+      },
+      "actor": "client",
+      "condition": "Incompatible edition",
+      "requirement": "Do not fall back or automatically retry another version.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Older/unknown version responses.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-053",
+      "source": {
+        "document": "cda-0001",
+        "quote": "A change in required behavior, field meaning, authentication or cursor semantics after release requires a new major."
+      },
+      "actor": "operator",
+      "condition": "Postrelease incompatible change",
+      "requirement": "Require major version change for specified breaking semantics.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V006",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Future release governance review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-054",
+      "source": {
+        "document": "cda-0001",
+        "quote": "UTF-8 only, no BOM, no invalid UTF-8 or unpaired UTF-16 surrogate escapes, no duplicate object member names after JSON unescaping, no normalization of strings."
+      },
+      "actor": "provider",
+      "condition": "Parse CDA control JSON",
+      "requirement": "Strict UTF-8, no BOM/surrogate/decoded duplicate/normalization.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V001",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each malformed representation and Unicode aliases.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-055",
+      "source": {
+        "document": "cda-0001",
+        "quote": "JSON object order is immaterial except for explicitly JCS-canonical formation requests/commitments (RFC 8785)."
+      },
+      "actor": "provider",
+      "condition": "Validate JSON semantics",
+      "requirement": "Ignore ordinary object order; enforce JCS where required.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F001",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Ordinary reorder vs formation exact bytes.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-056",
+      "source": {
+        "document": "cda-0001",
+        "quote": "All wire JSON numeric tokens MUST be canonical nonnegative integer decimal tokens (0 or nonzero digit followed by digits), at most 9007199254740991, not fractions, exponent notation, negative zero, NaN or Infinity."
+      },
+      "actor": "provider",
+      "condition": "Parse wire numeric token",
+      "requirement": "Require canonical nonnegative safe integer lexical form.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V001",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Every lexical form and upper bound.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-057",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Validate before conversion to a host numeric type."
+      },
+      "actor": "provider",
+      "condition": "Parse numeric input",
+      "requirement": "Validate lexical/range before conversion.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Overflow and lossy coercion.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-058",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Reject duplicate names, malformed syntax, excess nesting (>16 value levels), more than 128 members per object or more than 128 items per array before protected semantic processing;"
+      },
+      "actor": "provider",
+      "condition": "Parse bounded JSON",
+      "requirement": "Enforce decoded uniqueness, grammar and depth/container ceilings.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V001",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "16/17,128/129 and allocation timing.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-059",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Reject invalid control JSON with generic 400, invalid schema/semantic content with applicable 400/422 (see operation/error matrix)."
+      },
+      "actor": "provider",
+      "condition": "Invalid JSON or semantic body",
+      "requirement": "Apply exact matrix status and prior proof/framing precedence.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Full cross-field/error-precedence matrix.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-060",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Exhausted head returns generic 503 for new Append only; a still-retained exact retry remains eligible under prior rules."
+      },
+      "actor": "provider",
+      "condition": "Head exhaustion",
+      "requirement": "Deny new Append, preserve eligible retained retry.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-APPEND"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V002",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-C003",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Reserved floor vs retry.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-061",
+      "source": {
+        "document": "cda-0001",
+        "quote": "clamp to 100 by digit length/lexicographic comparison BEFORE numeric conversion, not unbounded BigInt construction."
+      },
+      "actor": "provider",
+      "condition": "Parse large positive Fetch limit",
+      "requirement": "Clamp by string comparison before bounded conversion.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V005",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Maximum request-target-length decimal.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-062",
+      "source": {
+        "document": "cda-0001",
+        "quote": "All CDA UTC Unix-second timestamps (including MessageID issuedAt, HTTP signature timestamps, formation, rotation, receipt and watermark) are in 0..253402300799"
+      },
+      "actor": "provider",
+      "condition": "Admit timestamp",
+      "requirement": "Enforce 1970–9999 UTC second domain.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V003",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Every timestamp kind.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-063",
+      "source": {
+        "document": "cda-0001",
+        "quote": "no leap-second :60, offsets, lowercase t/z, fractional seconds, 24:00 or impossible calendar dates in RFC 3339 strings."
+      },
+      "actor": "provider",
+      "condition": "Parse timestamp string",
+      "requirement": "Reject listed noncanonical/impossible forms.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each invalid form and calendar leap dates.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-064",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Serialize dates exactly 20 ASCII characters and parse with calendar round-trip checks."
+      },
+      "actor": "provider",
+      "condition": "Serialize/parse RFC3339 timestamp",
+      "requirement": "Require exact 20-char UTC and round trip.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V003",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Year range and exact byte shape.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-065",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Validate every computed deadline before new admission or mutation, including retention, formation, rotation, closure ordinary access, receipt and replay grace."
+      },
+      "actor": "provider",
+      "condition": "Compute promised deadline",
+      "requirement": "Require checked representable deadline for every relevant class.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V003",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "All composed grace horizons and transaction effects.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-066",
+      "source": {
+        "document": "cda-0001",
+        "quote": "If current time or a promised future deadline is unrepresentable or uncertain, fail closed with generic 503"
+      },
+      "actor": "provider",
+      "condition": "Unrepresentable/uncertain time",
+      "requirement": "Deny new admission/mutation; do not shorten accepted window.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-R007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Deadline overflow and clock uncertainty.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-067",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Plan operator service retirement before the calendar limit"
+      },
+      "actor": "operator",
+      "condition": "Plan approaching maximum UTC horizon",
+      "requirement": "Preserve accepted deadlines and arrange safe service retirement.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V003",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Operational plan and explicit admissible cleanup.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-068",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Origin-generated response headers <=16384 aggregate name/value octets, MessagePage JSON <=1048576 content octets, all other CDA JSON/Problem responses <=16384 content octets, bodyless success exactly zero."
+      },
+      "actor": "provider",
+      "condition": "Serialize CDA response",
+      "requirement": "Enforce header/body ceilings and zero-byte bodyless success.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V004",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each response class, exact octets.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-069",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Use no Content-Encoding, including on CDA responses; count streamed bytes and reject oversize before parsing."
+      },
+      "actor": "client",
+      "condition": "Receive CDA response",
+      "requirement": "Reject encoding and streamed excess before parsing.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Compressed/oversized response.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-070",
+      "source": {
+        "document": "cda-0001",
+        "quote": "No response truncation or silent reduction of the required longest contiguous page."
+      },
+      "actor": "provider",
+      "condition": "Serialize Fetch page",
+      "requirement": "Preserve full selected maximal page; no truncation.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-Q002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Maximum compact response, serialization failure.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-071",
+      "source": {
+        "document": "cda-0001",
+        "quote": "A payload must decode and re-encode exactly, be nonempty and <=65536 octets;"
+      },
+      "actor": "client",
+      "condition": "Admit received payload",
+      "requirement": "Require canonical base64url and exact decoded byte bounds.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Aliases, empty, >65536.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-072",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Verify decoded page total, contiguous sequence from after+1, floor/head, nextCursor, hasMore, nondecreasing storedAt and exact closed-state timestamp presence."
+      },
+      "actor": "client",
+      "condition": "Validate received page",
+      "requirement": "Verify all page cross-field/snapshot constraints.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Separate negative witness for each conjunct.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-073",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Empty page permitted only at head."
+      },
+      "actor": "client",
+      "condition": "Validate empty page",
+      "requirement": "Reject empty result before head.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Retained nonempty suffix and gap.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-074",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Feature/profile lists are unique, <=32 items, canonical lowercase ASCII identifiers 1..64 bytes; order immaterial."
+      },
+      "actor": "client",
+      "condition": "Validate discovery lists",
+      "requirement": "Enforce unique canonical bounded feature lists.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V007",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "32/33, duplicates, length and order.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-075",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Unknown/missing/duplicate required feature fails compatibility."
+      },
+      "actor": "client",
+      "condition": "Validate required features",
+      "requirement": "Fail compatibility on required set mismatch.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Every missing/unknown/duplicate required feature.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-076",
+      "source": {
+        "document": "cda-0001",
+        "quote": "formationProfiles MUST be exactly [\"cda-formation-async-v1\"] in this candidate edition;"
+      },
+      "actor": "client",
+      "condition": "Validate formation profile",
+      "requirement": "Require exact singleton, no fallback.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Old/additional/missing profile.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-077",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Compare fixed limits/retention by exact named values, not JSON object ordering;"
+      },
+      "actor": "client",
+      "condition": "Validate capabilities",
+      "requirement": "Compare exact named fixed profile values.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each changed numeric field and reorder.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-078",
+      "source": {
+        "document": "cda-0001",
+        "quote": "No overlapping Core/optional names."
+      },
+      "actor": "client",
+      "condition": "Validate discovery features",
+      "requirement": "Reject overlapping feature lists.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Core feature in optional set.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-079",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Positive Push requires optional push name, exact tokenProtectionProfile and targetProfile, nonempty unique qualified platform/mode sets; negative/absent Push forbids push name."
+      },
+      "actor": "client",
+      "condition": "Validate optional Push declaration",
+      "requirement": "Require positive profile coherence and negative exclusion.",
+      "familyIDs": [
+        "REQ-DISCOVERY",
+        "REQ-PUSH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-T001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-P025",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All marker/profile/name combinations.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-080",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Unknown optional names may be ignored only when not prohibited and without unknown fields in the closed discovery object;"
+      },
+      "actor": "client",
+      "condition": "Unknown optional feature",
+      "requirement": "Ignore only permitted names; reject unknown closed fields.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Unknown field vs allowed optional identifier.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-081",
+      "source": {
+        "document": "cda-0001",
+        "quote": "No unknown capability can enlarge authorization or permit alternative targets."
+      },
+      "actor": "client",
+      "condition": "Process optional capability",
+      "requirement": "Never derive extra authorization or alternative target from unknown capability.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V007",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Attempt unauthorized route or native target.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-082",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Fetch current discovery with no-store before formation, resumption/first private request per app session and after compatibility/credential/deployment changes;"
+      },
+      "actor": "client",
+      "condition": "Formation/resume/first private session request or changed configuration",
+      "requirement": "Obtain fresh no-store discovery before operation.",
+      "familyIDs": [
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Each trigger and stale cache.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-083",
+      "source": {
+        "document": "cda-0001",
+        "quote": "incompatibility stops network preparation/transmission, preserves local data and unresolved attempt."
+      },
+      "actor": "client",
+      "condition": "Incompatible discovery",
+      "requirement": "Stop private preparation/transmission; conserve local info/attempt.",
+      "familyIDs": [
+        "REQ-DISCOVERY",
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Existing outbox and changed edition.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-084",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Every Problem has exact HTTP status, known allowed code, bounded type/title and optional safe fields;"
+      },
+      "actor": "provider",
+      "condition": "Generate Problem",
+      "requirement": "Match exact allowed status/code and bounded shape.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Every operation's status/code matrix.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-085",
+      "source": {
+        "document": "cda-0001",
+        "quote": "only cursor_expired may carry the three cursor fields, which are required together."
+      },
+      "actor": "provider",
+      "condition": "Generate cursor gap Problem",
+      "requirement": "Permit cursor fields only on cursor_expired and require all three.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-R004",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Partial/extra cursor metadata.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-086",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Unknown fields in wire objects (including discovery/Problem) are rejected in this edition."
+      },
+      "actor": "client",
+      "condition": "Validate received wire object",
+      "requirement": "Reject unknown fields in closed object.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each response schema.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-087",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Never use an unknown error or incompatible response as proof of acceptance or nonacceptance; stop/reconcile."
+      },
+      "actor": "client",
+      "condition": "Unknown error or incompatible response",
+      "requirement": "Stop/reconcile; do not conclude acceptance/nonacceptance.",
+      "familyIDs": [
+        "REQ-LIMITS",
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M016",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Unknown code/status with unresolved attempt.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-088",
+      "source": {
+        "document": "cda-0001",
+        "quote": "non-CDA intermediary errors remain untrusted failures, never success or lifecycle evidence."
+      },
+      "actor": "client",
+      "condition": "Intermediary failure",
+      "requirement": "Do not treat as success or lifecycle evidence.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Proxy HTML/redirect/status masquerade.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CORE-089",
+      "source": {
+        "document": "cda-0001",
+        "quote": "Origin 429 has positive canonical Retry-After seconds; 503 may include it."
+      },
+      "actor": "provider",
+      "condition": "Origin rate/availability response",
+      "requirement": "Require canonical positive delay on 429; optional on 503.",
+      "familyIDs": [
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-Q003",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Absent/noncanonical delay and 503.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    }
+  ],
+  "excludedUnboundCandidates": []
+}

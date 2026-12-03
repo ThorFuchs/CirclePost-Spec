@@ -1371,5 +1371,24 @@
     "ACF014": "OPEN",
     "normativeFreeze": false,
     "certification": "NONE"
+  },
+  "q2t4": {
+    "status": "CURATED_RESOURCES_PUSH_CONFORMANCE_MAPPING_CANDIDATE",
+    "inputCommit": "32f6fd0c0b0767c799ddd2ef3159884d6d421945",
+    "inputTree": "1c32e41d300e20d0d46d57d99aae5c04efa3922a",
+    "review": "protocol/conformance/traceability/T4-REVIEW.md",
+    "shards": [
+      "protocol/conformance/traceability/obligations-t4-resources-wire.json",
+      "protocol/conformance/traceability/obligations-t4-push.json",
+      "protocol/conformance/traceability/obligations-t4-evidence.json"
+    ],
+    "addedCandidates": 372,
+    "priorShardsConserved": true,
+    "semanticCoverageComplete": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
   }
 }

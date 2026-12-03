@@ -76,3 +76,7 @@ The owner authorized T2. [T2 review](../protocol/conformance/traceability/T2-REV
 ## Q2-T3 delivery, persistence and lifecycle mapping candidate
 
 The owner authorized T3. [T3 review](../protocol/conformance/traceability/T3-REVIEW.md) records the CORE/RT/CL/MLS/BR mapping extension and prior-shard conservation. This is not exhaustive semantic coverage or a full Q2 ratification. Prior T1/T2 evidence remains pinned; actual cases NOT_RUN, AC-F014 OPEN, no freeze. T4 is the next planned mapping area; complete T2/T3 semantic dispositions and independent review remain required before global closure.
+
+## Q2-T4 resources, Push and conformance mapping candidate
+
+The owner authorized T4. [T4 review](../protocol/conformance/traceability/T4-REVIEW.md) records RL/CORE, PT/PM and CF mappings and conservation of all T1–T3 shards. All twelve companion profiles have targeted mappings; no complete semantic obligation inventory, independent acceptance or full Q2 ratification inferred. Actual cases remain NOT_RUN, AC-F014 OPEN, no freeze. T5 global traceability closure is next; unresolved T1–T4 conditions and independent reviews remain gated.

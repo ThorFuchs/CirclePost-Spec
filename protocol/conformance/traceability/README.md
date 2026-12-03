@@ -44,3 +44,7 @@ The original T1 seed remains immutable. [T2 review](T2-REVIEW.md) documents the 
 ## 6. Q2-T3 extension
 
 [T3 review](T3-REVIEW.md) documents the two source-pinned delivery/lifecycle and MLS/recovery shards. All three T1/T2 input shards are now byte-pinned by SHA-256, with explicit changed/missing negative checks. Preserve IDs and original source bindings. The combined ledger is not a deduplicated atomic obligation inventory; all source-specific candidate mappings and remaining semantic gaps require review before Q2 closure. No actual product evidence is promoted.
+
+## 7. Q2-T4 extension
+
+[T4 review](T4-REVIEW.md) documents three source-pinned successor shards (RL/CORE, PT/PM and CF), 372 new candidates, explicit residuals and no-case-identified entries. All five qualified T1–T3 shards are now byte-pinned by SHA-256; changed and missing predecessor shard mutations are rejected. All twelve companion profiles now have targeted mappings, not complete semantic decomposition. T5 global closure remains gated by source/structured disposition, canonical alias/split/merge review, actual coverage analysis and independent review; AC-F014 remains OPEN. No product evidence promotion or freeze.
