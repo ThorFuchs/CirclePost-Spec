@@ -294,7 +294,13 @@ def build(bundle):
         d["seedObligations"] = sum(o["source"]["document"] == d["id"] for o in obligations)
         d["seedTouchedUnits"] = sum(u["document"] == d["id"] and bool(u["obligationIDs"]) for u in units)
         d["fullyReviewedUnits"] = 0
-    case_index = [{**c, "actualEvidence": "NOT_RUN", "seedLinks": sorted(reverse[c["id"]], key=lambda x:(x["obligationID"],x["role"]))} for c in cases]
+    case_index = [{**c, "actualEvidence": "NOT_RUN", "seedLinks": sorted(reverse.get(c["id"], []), key=lambda x:(x["obligationID"],x["role"]))} for c in cases]
+    linked_cases = sum(bool(c["seedLinks"]) for c in case_index)
+    expected_links = Counter((l["caseID"], o["id"], l["role"]) for o in obligations for l in o["caseLinks"])
+    actual_links = Counter((c["id"], l["obligationID"], l["role"]) for c in case_index for l in c["seedLinks"])
+    require(actual_links == expected_links, "reverse case-link index mismatch")
+    require(linked_cases == len(reverse) == len({cid for cid, _, _ in expected_links}), "linked-case count mismatch")
+    require(all(reverse.values()), "empty reverse buckets must not count as linked")
     summary = {"schemaVersion": 1, "status": "SOURCE_INVENTORY_AND_CURATED_TRACEABILITY_SEED_ONLY",
                "edition": e["edition"], "gitCommit": e["gitCommit"], "gitTree": e["gitTree"],
                "publicationEvidenceSHA256": evidence_hash, "seedSHA256": sha(files[SEED]),
@@ -309,7 +315,7 @@ def build(bundle):
                "seedByDocument": dict(Counter(o["source"]["document"] for o in obligations)),
                "seedCoverageStates": dict(Counter(o["coverage"] for o in obligations)),
                "seedCaseLinks": sum(len(o["caseLinks"]) for o in obligations),
-               "casesWithSeedLinks": len(reverse), "casesWithoutSeedLinks": len(cases)-len(reverse),
+               "casesWithSeedLinks": linked_cases, "casesWithoutSeedLinks": len(cases)-linked_cases,
                "requirementFamilies": len(families), "actualCaseInventory": len(cases), "actualCaseNOT_RUN": len(cases),
                "retiredCaseIDs": manifest["retiredIDs"], "designSuiteCount": len(manifest["designSuites"]),
                "negativeChecks": {"passed": len(tests), "names": tests},
