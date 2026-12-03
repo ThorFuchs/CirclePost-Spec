@@ -1497,6 +1497,40 @@
     "actualCaseStatus": "NOT_RUN",
     "ACF014": "OPEN",
     "normativeFreeze": false,
+    "certification": "NONE",
+    "ratification": {
+      "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
+      "record": "specification/review/cir-f03b4-q2-scr03/OWNER-RATIFICATION.json",
+      "commit": "87ec64c81f591cb67d93826932f7acbef2d67e27",
+      "tree": "72d96dbe318243ef9dc3a25ed81e29b308a8ec36",
+      "findings": [
+        "SCR-F008",
+        "SCR-F009",
+        "SCR-F010"
+      ],
+      "scope": "Exact approved texts; independent qualification and other semantic decisions separate."
+    }
+  },
+  "q2scr04": {
+    "status": "BOUNDED_AUTHOR_SEMANTIC_DISPOSITION_AND_RATIFIED_SOURCE_MIGRATION_CANDIDATE",
+    "inputCommit": "87ec64c81f591cb67d93826932f7acbef2d67e27",
+    "inputTree": "72d96dbe318243ef9dc3a25ed81e29b308a8ec36",
+    "review": "protocol/conformance/traceability/SCR04-REVIEW.md",
+    "policy": "protocol/conformance/traceability/scr04-dispositions.json",
+    "ratifiedClarificationsThisWave": 3,
+    "ratifiedClarificationsCumulative": 8,
+    "profile": "cda-dr-001",
+    "profileTextUnitsAuthorDisposed": 13,
+    "fixtureLeafUnitsAuthorDisposed": 86,
+    "originalCandidateReviews": 16,
+    "additionalAtomicReviewCandidates": 18,
+    "caseAdequacyReviews": 6,
+    "relationReviews": 12,
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
     "certification": "NONE"
   }
 }

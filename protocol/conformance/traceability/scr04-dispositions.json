@@ -1,0 +1,1108 @@
+{
+  "schemaVersion": 1,
+  "review": "Q2-SCR-04",
+  "status": "BOUNDED_AUTHOR_SEMANTIC_DISPOSITION_CANDIDATE",
+  "baseline": {
+    "commit": "87ec64c81f591cb67d93826932f7acbef2d67e27",
+    "tree": "72d96dbe318243ef9dc3a25ed81e29b308a8ec36",
+    "scr03PolicySHA256": "c76e1989603f79c58ae18c98196b0051f9acdfa4f12b41032b5d26c5522907b1"
+  },
+  "profile": {
+    "id": "cda-dr-001",
+    "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+    "sha256": "efa9b28c61738460c03494827c1c32abc9452e14b7404c145fb3dfde5eb7187b"
+  },
+  "sourceDispositions": [
+    {
+      "line": 1,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "# CDA-DR-001 — V1 delivery receipts boundary"
+      },
+      "disposition": "STRUCTURAL_CONTEXT",
+      "rationale": "Title identifies receipt boundary; no separately testable behavior.",
+      "originalIDs": [],
+      "residualIDs": [],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    },
+    {
+      "line": 3,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "**Status:** Normative candidate, OI-13 review pending  "
+      },
+      "disposition": "STATUS_METADATA",
+      "rationale": "Review candidate, OI-13 still pending; not independent qualification.",
+      "originalIDs": [],
+      "residualIDs": [],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    },
+    {
+      "line": 4,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "**Version:** 1.0-draft.2  "
+      },
+      "disposition": "VERSION_METADATA",
+      "rationale": "Profile version is editorial identity, not a wire feature or independent release claim.",
+      "originalIDs": [],
+      "residualIDs": [],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    },
+    {
+      "line": 5,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "**Date:** 2026-12-02"
+      },
+      "disposition": "DATE_METADATA",
+      "rationale": "Document date not a protocol deadline.",
+      "originalIDs": [],
+      "residualIDs": [],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    },
+    {
+      "line": 7,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "## 1. Scope"
+      },
+      "disposition": "STRUCTURAL_CONTEXT",
+      "rationale": "Scope heading; substantive rules at lines 9 and 11.",
+      "originalIDs": [],
+      "residualIDs": [],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    },
+    {
+      "line": 9,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "V1 has no endpoint delivery, processing, read, acceptance, acknowledgement or shared cursor extension. No new resource, API operation, capability marker, positive feature name, receipt schema, token, per-recipient state or subscription. Names delivery-receipts, delivery-receipt, read-receipts, read-receipt, endpoint-receipts, acknowledgements and cursors MUST NOT be advertised as Core/optional features. A client MUST NOT interpret such an advertisement as permission to use a V1 extension. A later extension requires a separately reviewed protocol/version decision."
+      },
+      "disposition": "AUTHOR_DECOMPOSED_CANDIDATE",
+      "rationale": "Explicit extension exclusion and seven prohibited names, client refusal, separate future review; resource/operation plus marker/schema/token/subscription and state are separate candidate obligations.",
+      "originalIDs": [
+        "CDA-OBL-DR-001",
+        "CDA-OBL-DR-002",
+        "CDA-OBL-DR-003"
+      ],
+      "residualIDs": [
+        "CDA-OBL-DR-017",
+        "CDA-OBL-DR-018",
+        "CDA-OBL-DR-019",
+        "CDA-OBL-DR-020",
+        "CDA-OBL-DR-021"
+      ],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    },
+    {
+      "line": 11,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "Existing AppendReceipt and LeaveReceipt are unchanged: the former attests Provider persistence at original commit; the latter attests committed departure/closure with narrow retry window. Provision/activation/rotation responses are scoped technical facts, not delivery receipts. HTTP Fetch means a response was selected and sent, not that any endpoint durably received, verified, decrypted, integrated or displayed it. APNs/FCM acceptance is not endpoint or human receipt. A local cursor tracks only that endpoint's durably verified MLS application/Commit integration or exact own echo (an unverified stale record blocks cursor progress under AC-03); never expose it as a peer acknowledgement. No inferred delivery/read/acceptance from any transport event."
+      },
+      "disposition": "AUTHOR_DECOMPOSED_CANDIDATE",
+      "rationale": "Four classes of technical receipt/status/transport evidence, verified local cursor advance and no peer meaning; separate each observation and human-action claim.",
+      "originalIDs": [
+        "CDA-OBL-DR-009",
+        "CDA-OBL-DR-010",
+        "CDA-OBL-DR-011",
+        "CDA-OBL-DR-012",
+        "CDA-OBL-DR-013"
+      ],
+      "residualIDs": [
+        "CDA-OBL-DR-022",
+        "CDA-OBL-DR-023",
+        "CDA-OBL-DR-024"
+      ],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    },
+    {
+      "line": 13,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "## 2. Exclusion and state"
+      },
+      "disposition": "STRUCTURAL_CONTEXT",
+      "rationale": "Exclusion and state heading; rules at line 15.",
+      "originalIDs": [],
+      "residualIDs": [],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    },
+    {
+      "line": 15,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "The following unassigned path families are explicit negative witnesses within /v1/circles/{circleID}: path segments receipts, delivery-receipts, read-receipts, endpoint-receipts, acknowledgements, acks, cursors and read-markers, at any descendant level after the CircleID, with optional subpaths/trailing slash. Match literal complete segments; the ordinary messages, head, leave and rotation routes stay unchanged. These families return generic 404 cda.resource_not_found irrespective of method, authentication or Circle state, before body processing, storage/key lookup, nonce or budget admission, allocation, mutation, retention change or Push dispatch. Other unassigned aliases must likewise never provide receipt behavior. No per-recipient cursor/acknowledgement/receipt table, index, state or retention gate. Fetch remains non-destructive and independent; no per-reader delivery state on Provider. No automatic purge or different TTL based on received/read flags."
+      },
+      "disposition": "AUTHOR_DECOMPOSED_CANDIDATE",
+      "rationale": "Eight literal reserved descendants, optional subpaths/slash, method/auth/state independent 404 after bounded ingress, no side effects, aliases, no state, nondestructive Fetch and no read-dependent retention.",
+      "originalIDs": [
+        "CDA-OBL-DR-004",
+        "CDA-OBL-DR-005",
+        "CDA-OBL-DR-006",
+        "CDA-OBL-DR-007",
+        "CDA-OBL-DR-008"
+      ],
+      "residualIDs": [
+        "CDA-OBL-DR-025",
+        "CDA-OBL-DR-026"
+      ],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    },
+    {
+      "line": 17,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "## 3. Application-level semantics"
+      },
+      "disposition": "STRUCTURAL_CONTEXT",
+      "rationale": "Application semantics heading; rules at line 19.",
+      "originalIDs": [],
+      "residualIDs": [],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    },
+    {
+      "line": 19,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "An application may voluntarily send an acknowledgement as ordinary encrypted MLS application data through the existing Append/Pull contract. CDA specifies no acknowledgement payload, delivery assertion vocabulary, automatic acknowledgement, semantics, sender obligation, or acknowledgement-of-acknowledgement loop. Such data must obey all ordinary limits, retention and closure. The Provider MUST remain opaque and cannot distinguish an acknowledgement from any other application message. A receiver must validate authenticated MLS data and decide what the assertion means locally; a peer's assertion is not independent proof of human action. Clients may show locally verified transport acceptance, own integration or authenticated app assertions with precise labels and provenance, never silently translate them into stronger claims. No new trust or server-side receipt semantics."
+      },
+      "disposition": "AUTHOR_DECOMPOSED_CANDIDATE",
+      "rationale": "Voluntary ordinary MLS assertion, no standard vocabulary/payload/automatic duty or loop, all ordinary constraints, provider opacity, verified local interpretation, human-action limitation, precise provenance and no new trust.",
+      "originalIDs": [
+        "CDA-OBL-DR-014",
+        "CDA-OBL-DR-015",
+        "CDA-OBL-DR-016"
+      ],
+      "residualIDs": [
+        "CDA-OBL-DR-027",
+        "CDA-OBL-DR-028",
+        "CDA-OBL-DR-029",
+        "CDA-OBL-DR-030",
+        "CDA-OBL-DR-031",
+        "CDA-OBL-DR-032"
+      ],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    },
+    {
+      "line": 21,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "## 4. Qualification"
+      },
+      "disposition": "STRUCTURAL_CONTEXT",
+      "rationale": "Qualification heading; rules at line 23.",
+      "originalIDs": [],
+      "residualIDs": [],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    },
+    {
+      "line": 23,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "CDA-E001–E006 cover API, discovery, schema/negative routes, privacy and client semantics. Model/scaffold tests do not establish live Provider or native client conformance. All 12 existing operations and 15 schemas stay intact; no real service or new data model is enabled."
+      },
+      "disposition": "AUTHOR_DECOMPOSED_CANDIDATE",
+      "rationale": "Existing case references and operation/schema inventory conserved, no model promotion or enablement; distinguish static evidence and actual qualification.",
+      "originalIDs": [],
+      "residualIDs": [
+        "CDA-OBL-DR-033",
+        "CDA-OBL-DR-034"
+      ],
+      "authorReview": "COMPLETE_FOR_LINE_IN_PROFILE_SCOPE",
+      "independentReview": "PENDING"
+    }
+  ],
+  "candidateReviews": [
+    {
+      "id": "CDA-OBL-DR-001",
+      "disposition": "RETAIN",
+      "rationale": "Explicit forbidden feature names in either discovery list; also no positive receipt feature through other names. Keep separate from client interpretation.",
+      "sourceQuote": "Names delivery-receipts, delivery-receipt, read-receipts, read-receipt, endpoint-receipts, acknowledgements and cursors MUST NOT be advertised as Core/optional features.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-002",
+      "disposition": "REFINE",
+      "rationale": "Client refuses the prohibited advertisement; E001 alone is provider-facing. Require discovery failure before private traffic and preserved local state; M021 remains separate native evidence.",
+      "sourceQuote": "A client MUST NOT interpret such an advertisement as permission to use a V1 extension.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-003",
+      "disposition": "REFINE",
+      "rationale": "Existing resource/operation candidate is narrower than entire negative extension inventory; separate marker/schema/token/subscription/positive-feature residuals below.",
+      "sourceQuote": "No new resource, API operation, capability marker, positive feature name, receipt schema, token, per-recipient state or subscription.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-004",
+      "disposition": "REFINE",
+      "rationale": "Literal complete descendant segment, all eight names, nesting and optional trailing slash; bounded raw ingress and malformed target checks precede unassigned classification under AP §13.",
+      "sourceQuote": "Match literal complete segments; the ordinary messages, head, leave and rotation routes stay unchanged.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-005",
+      "disposition": "REFINE",
+      "rationale": "Generic 404 for syntactically bounded reserved path independent of method/proof/state; no assertion that malformed or oversized raw requests must also receive 404.",
+      "sourceQuote": "These families return generic 404 cda.resource_not_found irrespective of method, authentication or Circle state",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-006",
+      "disposition": "REFINE",
+      "rationale": "Reject before body parsing, storage/key lookup, nonce/lane admission, allocation, mutation, retention change and dispatch; bounded ingress/framing still applies.",
+      "sourceQuote": "before body processing, storage/key lookup, nonce or budget admission, allocation, mutation, retention change or Push dispatch.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-007",
+      "disposition": "RETAIN",
+      "rationale": "No provider per-recipient cursor, acknowledgement or receipt table/index/state/gate; distinguish local endpoint cursor and ordinary opaque message log.",
+      "sourceQuote": "No per-recipient cursor/acknowledgement/receipt table, index, state or retention gate.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-008",
+      "disposition": "RETAIN",
+      "rationale": "No read/receipt-dependent purge or TTL. This is a narrower specific case of original fixed per-message expiry, not a second retention algorithm.",
+      "sourceQuote": "No automatic purge or different TTL based on received/read flags.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-009",
+      "disposition": "RETAIN",
+      "rationale": "Provider persistence only at original commit; no peer integration or human claim, exact scoped receipt retry separately governed by AP/RT/BR.",
+      "sourceQuote": "the former attests Provider persistence at original commit; the latter attests committed departure/closure with narrow retry window.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-010",
+      "disposition": "RETAIN",
+      "rationale": "Technical committed departure and closure only; narrow receipt retry; no human consent, peer notification or deletion of local copies.",
+      "sourceQuote": "the former attests Provider persistence at original commit; the latter attests committed departure/closure with narrow retry window.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-011",
+      "disposition": "RETAIN",
+      "rationale": "Fetch selected/sent response does not imply durable receive/verify/decrypt/integrate/display; authorized snapshot and local integration remain different events.",
+      "sourceQuote": "HTTP Fetch means a response was selected and sent, not that any endpoint durably received, verified, decrypted, integrated or displayed it.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-012",
+      "disposition": "RETAIN",
+      "rationale": "Native platform acceptance cannot prove endpoint/human receipt; retain distinct provider reporting and client presentation obligations.",
+      "sourceQuote": "APNs/FCM acceptance is not endpoint or human receipt.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-013",
+      "disposition": "REFINE",
+      "rationale": "No peer-acknowledgement meaning for local cursor. The positive verified-integration/own-echo advance gate is a distinct obligation, including stale/gap blocking.",
+      "sourceQuote": "never expose it as a peer acknowledgement.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-014",
+      "disposition": "RETAIN",
+      "rationale": "Provider opacity applies even if payload is an application acknowledgement; no special classification or routing. Narrower than CORE-002 general opacity.",
+      "sourceQuote": "The Provider MUST remain opaque and cannot distinguish an acknowledgement from any other application message.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-015",
+      "disposition": "REFINE",
+      "rationale": "Receiver verifies authenticated MLS and interprets semantics locally; no proof of human action follows merely from the authenticated peer assertion.",
+      "sourceQuote": "A receiver must validate authenticated MLS data and decide what the assertion means locally; a peer's assertion is not independent proof of human action.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-016",
+      "disposition": "RETAIN",
+      "rationale": "Precise provenance and no stronger inferred claim across own processing, transport acceptance, and authenticated application assertion. Not an obligation to expose all of them.",
+      "sourceQuote": "never silently translate them into stronger claims.",
+      "authorReview": "COMPLETE_FOR_CANDIDATE_SCOPE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    }
+  ],
+  "residualCandidates": [
+    {
+      "id": "CDA-OBL-DR-017",
+      "line": 9,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "No new resource, API operation, capability marker, positive feature name, receipt schema, token, per-recipient state or subscription."
+      },
+      "actor": "provider",
+      "condition": "V1 discovery",
+      "requirement": "No new receipt capability marker or other positive receipt feature, beyond the enumerated banned aliases.",
+      "caseIDs": [
+        "CDA-E001",
+        "CDA-V007"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Check closed discovery schema and both feature lists; arbitrary alias must not advertise receipt semantics.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-018",
+      "line": 9,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "No new resource, API operation, capability marker, positive feature name, receipt schema, token, per-recipient state or subscription."
+      },
+      "actor": "provider",
+      "condition": "V1 schema inventory",
+      "requirement": "Do not add a separate endpoint delivery/read/acknowledgement receipt schema.",
+      "caseIDs": [
+        "CDA-E001"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Check complete 15 schema inventory and existing receipt shapes.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-019",
+      "line": 9,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "No new resource, API operation, capability marker, positive feature name, receipt schema, token, per-recipient state or subscription."
+      },
+      "actor": "provider",
+      "condition": "V1 token issuance",
+      "requirement": "Do not issue receipt or shared-cursor token.",
+      "caseIDs": [
+        "CDA-E001",
+        "CDA-E003"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Check wire/storage token inventory; existing signing proofs and Push token distinct.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-020",
+      "line": 9,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "No new resource, API operation, capability marker, positive feature name, receipt schema, token, per-recipient state or subscription."
+      },
+      "actor": "provider",
+      "condition": "V1 subscription handling",
+      "requirement": "No endpoint receipt subscription; existing optional native hint subscription is not one.",
+      "caseIDs": [
+        "CDA-E001",
+        "CDA-E002"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Route, schema, subscription state and dispatch review.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-021",
+      "line": 9,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "A later extension requires a separately reviewed protocol/version decision."
+      },
+      "actor": "operator",
+      "condition": "Future receipt extension proposed",
+      "requirement": "Require separately reviewed protocol/version decision; no implicit extension in V1.",
+      "caseIDs": [],
+      "coverage": "NO_EXPLICIT_CASE_IDENTIFIED",
+      "remaining": "Governance review only; no explicit actual case identified.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-022",
+      "line": 11,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "Provision/activation/rotation responses are scoped technical facts, not delivery receipts."
+      },
+      "actor": "client",
+      "condition": "Interpret formation or rotation response",
+      "requirement": "Keep scoped technical response meaning separate from delivery/processing/human receipt.",
+      "caseIDs": [
+        "CDA-E004",
+        "CDA-E006",
+        "CDA-F012"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Actual native labels and correlated responses; no inference from lifecycle facts.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-023",
+      "line": 11,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "A local cursor tracks only that endpoint's durably verified MLS application/Commit integration or exact own echo (an unverified stale record blocks cursor progress under AC-03);"
+      },
+      "actor": "client",
+      "condition": "Move local cursor",
+      "requirement": "Advance only with durable verified integration or exact own echo; stale unverified record blocks.",
+      "caseIDs": [
+        "CDA-M008",
+        "CDA-M010",
+        "CDA-E003"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Crash/restart, unverified stale record, exact own echo and no cursor jump.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-024",
+      "line": 11,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "No inferred delivery/read/acceptance from any transport event."
+      },
+      "actor": "client",
+      "condition": "Interpret any transport observation",
+      "requirement": "Never infer peer delivery/read/acceptance from transport alone, including lifecycle responses and local echo.",
+      "caseIDs": [
+        "CDA-E004",
+        "CDA-E006"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Test misleading stronger presentation after each transport event.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-025",
+      "line": 15,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "Other unassigned aliases must likewise never provide receipt behavior."
+      },
+      "actor": "provider",
+      "condition": "Unassigned alias",
+      "requirement": "No receipt behavior even on aliases not enumerated in the negative path family.",
+      "caseIDs": [
+        "CDA-E002"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Complete actual route inventory and reserved/unassigned aliases; bounded ingress first.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-026",
+      "line": 15,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "Fetch remains non-destructive and independent; no per-reader delivery state on Provider."
+      },
+      "actor": "provider",
+      "condition": "Fetch selected/read",
+      "requirement": "Read does not consume, mark delivered or gate another reader; preserve original logical retention.",
+      "caseIDs": [
+        "CDA-E003",
+        "CDA-G026",
+        "CDA-R002"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Multiple readers and repeated Fetch before expiry, no delivery-state side effect.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-027",
+      "line": 19,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "An application may voluntarily send an acknowledgement as ordinary encrypted MLS application data through the existing Append/Pull contract."
+      },
+      "actor": "application",
+      "condition": "User/application chooses acknowledgement",
+      "requirement": "Permit voluntarily defined assertion as ordinary encrypted application data only, no CDA special transport.",
+      "caseIDs": [
+        "CDA-E005"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Voluntary ordinary data path and no required acknowledgement.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-028",
+      "line": 19,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "CDA specifies no acknowledgement payload, delivery assertion vocabulary, automatic acknowledgement, semantics, sender obligation, or acknowledgement-of-acknowledgement loop."
+      },
+      "actor": "application",
+      "condition": "Define application acknowledgement semantics",
+      "requirement": "No protocol-defined payload, vocabulary or semantics; interpretation is application-owned.",
+      "caseIDs": [
+        "CDA-E005",
+        "CDA-E006"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Review SDK/application API does not claim CDA-standard receipt vocabulary.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-029",
+      "line": 19,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "CDA specifies no acknowledgement payload, delivery assertion vocabulary, automatic acknowledgement, semantics, sender obligation, or acknowledgement-of-acknowledgement loop."
+      },
+      "actor": "client",
+      "condition": "Receive or send application acknowledgement",
+      "requirement": "No CDA-mandated automatic acknowledgement, sender duty or acknowledgement loop.",
+      "caseIDs": [
+        "CDA-E005",
+        "CDA-E006"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Explicit no automatic loop or required reply; ordinary app behavior remains outside CDA.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-030",
+      "line": 19,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "Such data must obey all ordinary limits, retention and closure."
+      },
+      "actor": "client",
+      "condition": "Prepare/send voluntary acknowledgement",
+      "requirement": "Apply ordinary message limits, expiry and closure, no exemption or special queue.",
+      "caseIDs": [
+        "CDA-E005",
+        "CDA-G023",
+        "CDA-R002",
+        "CDA-Q002"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Closed denial, size/retention limits and no separate route.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-031",
+      "line": 19,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "a peer's assertion is not independent proof of human action."
+      },
+      "actor": "client",
+      "condition": "Display authenticated application assertion",
+      "requirement": "An authenticated endpoint assertion remains that peer's assertion, not independent human-action evidence.",
+      "caseIDs": [
+        "CDA-E006"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Actual UI provenance, misleading human claims and invalid authentication negative.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-032",
+      "line": 19,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "No new trust or server-side receipt semantics."
+      },
+      "actor": "provider",
+      "condition": "Interpret opaque acknowledgement",
+      "requirement": "No new trust or provider-side receipt semantics beyond existing transport contracts.",
+      "caseIDs": [
+        "CDA-E005",
+        "CDA-E004"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "No inference from payload, metadata or transport; verify scope.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-033",
+      "line": 23,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "Model/scaffold tests do not establish live Provider or native client conformance."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Assess receipt-exclusion evidence",
+      "requirement": "Do not promote model or scaffold result to actual provider/native conformance.",
+      "caseIDs": [
+        "CDA-V009",
+        "CDA-V010",
+        "CDA-E006"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Independent actual implementation evidence with correct scope.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-034",
+      "line": 23,
+      "source": {
+        "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+        "excerpt": "All 12 existing operations and 15 schemas stay intact; no real service or new data model is enabled."
+      },
+      "actor": "operator",
+      "condition": "Integrate receipt boundary into this draft",
+      "requirement": "Conserve exact existing operation/schema inventory; no service enablement or new data model in this scope.",
+      "caseIDs": [
+        "CDA-E001",
+        "CDA-V010"
+      ],
+      "coverage": "CANDIDATE_PARTIAL",
+      "remaining": "Static source inventory supports counts only; actual implementation/enablement separate.",
+      "authorReview": "PROPOSED_ATOMIC_CANDIDATE",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    }
+  ],
+  "caseReviews": [
+    {
+      "caseID": "CDA-E001",
+      "disposition": "PARTIAL_SCOPE",
+      "rationale": "Seven reserved names in both feature lists, no marker/schema/token/subscription/resource; exact 12 operations/15 schemas and unchanged AppendReceipt/LeaveReceipt fields. Client rejection is a distinct negative, not proved by provider-only result.",
+      "remaining": "Provider discovery and schema/route inspection plus actual native compatibility rejection for each alias and marker; don't infer deployed capability from fixture.",
+      "authorReview": "CANDIDATE_CASE_ADEQUACY_REVIEWED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-E002",
+      "disposition": "PARTIAL_SCOPE",
+      "rationale": "Reserved literal descendant segments after syntactically bounded ingress, all method/proof/lifecycle combinations; no body processing, storage/key lookup, nonce/lane, allocation, mutation, TTL or Push. Preserve assigned paths; no receipt aliases.",
+      "remaining": "Real raw ingress, method/state/auth matrix, all eight segments, nested/suffix/slash, bounded query, malformed/oversize controls and instrumented no-effect counters.",
+      "authorReview": "CANDIDATE_CASE_ADEQUACY_REVIEWED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-E003",
+      "disposition": "PARTIAL_SCOPE",
+      "rationale": "Nondestructive Fetch, no per-reader provider state/index or read-dependent TTL. Local cursor belongs to verified own integration, not peer acknowledgement.",
+      "remaining": "Actual schema/transaction inspection, two readers, repeated Fetch across expiry; separate native atomic cursor and stale/gap negatives.",
+      "authorReview": "CANDIDATE_CASE_ADEQUACY_REVIEWED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-E004",
+      "disposition": "PARTIAL_SCOPE",
+      "rationale": "Original durable Append and Leave evidence; provision/activation/rotation technical status; Fetch/native acceptance not endpoint integration or human receipt.",
+      "remaining": "Actual scope-matched responses, original receipt retry with admitted control proof, own echo vs peer delivery, misleading stronger claims rejected.",
+      "authorReview": "CANDIDATE_CASE_ADEQUACY_REVIEWED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-E005",
+      "disposition": "PARTIAL_SCOPE",
+      "rationale": "Voluntary ordinary encrypted application assertion obeys standard limits/closure/retention; no protocol vocabulary, automatic duty or ack-loop; provider opaque.",
+      "remaining": "Actual provider opacity/storage and native application assertion witness, invalid MLS/AAD negative, no special routing/purge or required reply.",
+      "authorReview": "CANDIDATE_CASE_ADEQUACY_REVIEWED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "caseID": "CDA-E006",
+      "disposition": "PARTIAL_SCOPE",
+      "rationale": "Provenance for own verified processing or authenticated peer assertion; no inferred human action or peer receipt from any transport event; no local cursor as peer ack.",
+      "remaining": "Actual native UI/export labels across timeout, valid receipt, own echo, Push acceptance, stale/unverified record and authenticated app assertion.",
+      "authorReview": "CANDIDATE_CASE_ADEQUACY_REVIEWED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    }
+  ],
+  "relations": [
+    {
+      "id": "SCR04-REL-01",
+      "from": "CDA-OBL-DR-014",
+      "to": "CDA-OBL-CORE-002",
+      "kind": "SPECIALIZATION",
+      "rationale": "Provider acknowledgement opacity narrower than general MLS opacity; no equivalence or new payload classifier.",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR04-REL-02",
+      "from": "CDA-OBL-DR-014",
+      "to": "CDA-OBL-GLOB-012",
+      "kind": "COMPLEMENT",
+      "rationale": "Bootstrap prohibition belongs to clients; both retain provider opacity, different forbidden detection claims.",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR04-REL-03",
+      "from": "CDA-OBL-DR-009",
+      "to": "CDA-OBL-CORE-025",
+      "kind": "COMPLEMENT",
+      "rationale": "Original durable persistence fact and negative stronger-claim rule are different requirements.",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR04-REL-04",
+      "from": "CDA-OBL-DR-007",
+      "to": "CDA-OBL-RT-039",
+      "kind": "COMPLEMENT",
+      "rationale": "DR prohibits all per-recipient delivery-state structures; RT cursor and expiry gate are subset effects, not full aliases.",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR04-REL-05",
+      "from": "CDA-OBL-DR-008",
+      "to": "CDA-OBL-RT-004",
+      "kind": "SPECIALIZATION",
+      "rationale": "Receipt/read flags cannot change expiry; narrower event-independent retention rule.",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR04-REL-06",
+      "from": "CDA-OBL-DR-013",
+      "to": "CDA-OBL-DR-023",
+      "kind": "COMPLEMENT",
+      "rationale": "No peer acknowledgement presentation is distinct from positive durable local cursor advance.",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR04-REL-07",
+      "from": "CDA-OBL-DR-023",
+      "to": "CDA-OBL-MLS-043",
+      "kind": "COMPLEMENT",
+      "rationale": "Verified local cursor gate and atomic engine/app/outbox/cursor persistence; preserve crash predicates.",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR04-REL-08",
+      "from": "CDA-OBL-DR-012",
+      "to": "CDA-OBL-PT-081",
+      "kind": "CROSS_ACTOR",
+      "rationale": "Provider native acceptance claim and client presentation separate enforcement points.",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR04-REL-09",
+      "from": "CDA-OBL-DR-011",
+      "to": "CDA-OBL-DR-012",
+      "kind": "DISTINCT_EVENTS",
+      "rationale": "Fetch and native acceptance cannot be merged merely because both lack proof of processing.",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR04-REL-10",
+      "from": "CDA-OBL-DR-005",
+      "to": "CDA-OBL-DR-006",
+      "kind": "COMPLEMENT",
+      "rationale": "Exact response and pre-effect exclusion separately testable.",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR04-REL-11",
+      "from": "CDA-OBL-DR-015",
+      "to": "CDA-OBL-DR-031",
+      "kind": "COMPLEMENT",
+      "rationale": "Authenticated assertion admission vs independent human-action evidence claim.",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR04-REL-12",
+      "from": "CDA-OBL-DR-016",
+      "to": "CDA-OBL-MLS-057",
+      "kind": "SPECIALIZATION",
+      "rationale": "Own echo not peer delivery is narrower than general precise provenance rule.",
+      "independentReview": "PENDING"
+    }
+  ],
+  "fixtures": [
+    {
+      "input": "capabilities-core",
+      "path": "protocol/fixtures/capabilities-core.json",
+      "sha256": "f2db10f8f47f2f0a6925a51c0b1af0246de2dd108fb71cd636ea94e8cafe784d",
+      "expected": {
+        "protocol": "CDA",
+        "version": "0.1.0-draft.19",
+        "limits": {
+          "maxMembers": 8,
+          "maxMessageBytes": 65536,
+          "maxControlBodyBytes": 16384,
+          "maxRequestTargetBytes": 4096,
+          "maxRequestHeaderBytes": 16384,
+          "maxPageSize": 100,
+          "maxPagePayloadBytes": 524288,
+          "maxRetainedMessages": 10000,
+          "maxRetainedPayloadBytes": 16777216,
+          "dataRequestsPerMemberPerMinute": 60,
+          "controlRequestsPerMemberPerMinute": 12,
+          "newAppendsPerMemberPerDay": 120,
+          "maxLifetimeKeysPerMember": 64,
+          "maxPushSubscriptionsPerMember": 1,
+          "maxPushTokenBytes": 4096,
+          "pendingFormationSeconds": 86400,
+          "minimumRetentionSeconds": 7776000
+        },
+        "retention": {
+          "policy": "time-based",
+          "minimumSeconds": 7776000,
+          "maximumSeconds": 7776000,
+          "firstAdmissionSeconds": 86400,
+          "maximumFutureIssuedSeconds": 60
+        },
+        "welcomeDelivery": {
+          "supported": false
+        },
+        "supportedCoreFeatures": [
+          "circle-provisioning",
+          "circle-activation",
+          "member-authorization",
+          "ordered-log",
+          "append-idempotency",
+          "non-destructive-fetch",
+          "retention-gap-detection",
+          "circle-leave",
+          "formation-abort",
+          "conditional-append"
+        ],
+        "formationProfiles": [
+          "cda-formation-async-v1"
+        ],
+        "namespaceCapacity": {
+          "maxLiveCircles": 100,
+          "maxLifetimeCircleIDs": 10000
+        },
+        "push": {
+          "supported": false
+        },
+        "supportedOptionalFeatures": []
+      },
+      "leafCount": 40
+    },
+    {
+      "input": "capabilities-push",
+      "path": "protocol/fixtures/capabilities-push.json",
+      "sha256": "08b73d5e068196c98642ed8ab0c6ccc46f98150a3bf250d3b677f2aefa9a210e",
+      "expected": {
+        "protocol": "CDA",
+        "version": "0.1.0-draft.19",
+        "limits": {
+          "maxMembers": 8,
+          "maxMessageBytes": 65536,
+          "maxControlBodyBytes": 16384,
+          "maxRequestTargetBytes": 4096,
+          "maxRequestHeaderBytes": 16384,
+          "maxPageSize": 100,
+          "maxPagePayloadBytes": 524288,
+          "maxRetainedMessages": 10000,
+          "maxRetainedPayloadBytes": 16777216,
+          "dataRequestsPerMemberPerMinute": 60,
+          "controlRequestsPerMemberPerMinute": 12,
+          "newAppendsPerMemberPerDay": 120,
+          "maxLifetimeKeysPerMember": 64,
+          "maxPushSubscriptionsPerMember": 1,
+          "maxPushTokenBytes": 4096,
+          "pendingFormationSeconds": 86400,
+          "minimumRetentionSeconds": 7776000
+        },
+        "retention": {
+          "policy": "time-based",
+          "minimumSeconds": 7776000,
+          "maximumSeconds": 7776000,
+          "firstAdmissionSeconds": 86400,
+          "maximumFutureIssuedSeconds": 60
+        },
+        "welcomeDelivery": {
+          "supported": false
+        },
+        "supportedCoreFeatures": [
+          "circle-provisioning",
+          "circle-activation",
+          "member-authorization",
+          "ordered-log",
+          "append-idempotency",
+          "non-destructive-fetch",
+          "retention-gap-detection",
+          "circle-leave",
+          "formation-abort",
+          "conditional-append"
+        ],
+        "formationProfiles": [
+          "cda-formation-async-v1"
+        ],
+        "namespaceCapacity": {
+          "maxLiveCircles": 100,
+          "maxLifetimeCircleIDs": 10000
+        },
+        "push": {
+          "supported": true,
+          "platforms": [
+            "apns",
+            "fcm"
+          ],
+          "modes": [
+            "generic-alert",
+            "background-wakeup"
+          ],
+          "tokenProtectionProfile": "cda-push-token-v1",
+          "targetProfile": "cda-native-target-v1"
+        },
+        "supportedOptionalFeatures": [
+          "push"
+        ]
+      },
+      "leafCount": 46
+    }
+  ],
+  "fixtureRules": [
+    {
+      "field": "protocol",
+      "rationale": "Pinned CDA protocol literal; not deployment evidence.",
+      "disposition": "AUTHOR_REVIEWED_SYNTHETIC_PROJECTION",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "field": "version",
+      "rationale": "Exact draft.19 identity; no automatic compatible release or downgrade.",
+      "disposition": "AUTHOR_REVIEWED_SYNTHETIC_PROJECTION",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "field": "limits",
+      "rationale": "All seventeen fixed resource constants cross-checked against OpenAPI and RL; logical limits, not measured physical capacity.",
+      "disposition": "AUTHOR_REVIEWED_SYNTHETIC_PROJECTION",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "field": "retention",
+      "rationale": "Fixed time-based per-message logical retention and MessageID admission window; no physical erasure claim.",
+      "disposition": "AUTHOR_REVIEWED_SYNTHETIC_PROJECTION",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "field": "welcomeDelivery",
+      "rationale": "Mandatory exact negative Welcome marker; no mailbox permission.",
+      "disposition": "AUTHOR_REVIEWED_SYNTHETIC_PROJECTION",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "field": "push",
+      "rationale": "Negative example has no positive fields; positive example has exact qualified-profile names and full platform×mode declaration; not actual qualification.",
+      "disposition": "AUTHOR_REVIEWED_SYNTHETIC_PROJECTION",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "field": "supportedCoreFeatures",
+      "rationale": "Exact ten required unique names; no forbidden receipt/bootstrap alias.",
+      "disposition": "AUTHOR_REVIEWED_SYNTHETIC_PROJECTION",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "field": "supportedOptionalFeatures",
+      "rationale": "Empty Core-only or push-only positive example; no prohibited names, no overlap.",
+      "disposition": "AUTHOR_REVIEWED_SYNTHETIC_PROJECTION",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "field": "formationProfiles",
+      "rationale": "Exact singleton successor profile; no implicit fallback.",
+      "disposition": "AUTHOR_REVIEWED_SYNTHETIC_PROJECTION",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "field": "namespaceCapacity",
+      "rationale": "Synthetic static example ceilings only, positive safe integers live<=lifetime; not real occupancy/capacity.",
+      "disposition": "AUTHOR_REVIEWED_SYNTHETIC_PROJECTION",
+      "independentReview": "PENDING",
+      "actualEvidence": "NOT_RUN"
+    }
+  ],
+  "gate": {
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
+  }
+}
