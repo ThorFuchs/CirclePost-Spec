@@ -2718,13 +2718,13 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 253402300799,
-            "description": "UTC Unix seconds; committed finalization start F after full qualified human roster, not human formation start or server receipt. expiresAt=issuedAt+86400; exact representable range, Appendix G."
+            "description": "Exact UTC Unix second F, committed finalization start after full qualified human roster. First verified admission requires F<=provider now<E and E-F=86400; no descriptor future-issued tolerance. HTTP signature time is separate. See CDA-FP-001 §3.2.1 and §6.1 for semantic admission and status precedence."
           },
           "expiresAt": {
             "type": "integer",
             "minimum": 0,
             "maximum": 253402300799,
-            "description": "Fixed finalization/CDA activation cutoff F+86400; strict expiry for new pending admission/activation, not a sliding server deadline. Exact UTC Unix-second range, Appendix G."
+            "description": "Exact fixed finalization deadline E=F+86400. Strict new/pending admission cutoff; no sliding deadline. At first admission E+601 MUST be representable for terminal proof/nonce cleanup horizon. This is not an active-membership expiry or extended receipt window; see CDA-FP-001 §3.2.1 and §6.3."
           },
           "roster": {
             "type": "array",
@@ -2850,7 +2850,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 253402300799,
-            "description": "UTC Unix seconds, safe integer; expiresAt=issuedAt+86400. Exact UTC Unix-second representable range, Appendix G."
+            "description": "Immutable original finalization deadline E, equal to the pinned provision descriptor; no renewal. Already activated outcome is not expired by E. Exact UTC Unix-second domain, CDA-FP-001 §6.4 and CDA-0001 Appendix G."
           },
           "formationOutcome": {
             "enum": [

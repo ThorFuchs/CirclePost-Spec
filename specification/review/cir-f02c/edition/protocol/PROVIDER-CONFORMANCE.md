@@ -127,7 +127,7 @@ Schema/fixture checks and scaffold route-negative witnesses are not a substitute
 | CDA-Q006 | Storage admission | 16 MiB raw payload and 10000 live rows; atomic exact admission after logical prefix expiry; 429 with Retry-After; no early deletion, no receipt for rejected append |
 | CDA-Q007 | Concurrent quota race | Last capacity/allowance slot cannot be oversubscribed; both serial orders coherent; read/expiry snapshots agree |
 | CDA-Q008 | Lifecycle isolation | Data flood does not consume another Member's or own control lane; leave/retry remains subject to independent proof rate and valid receipt window |
-| CDA-Q009 | Metadata bounds | 64 lifetime key records per Member (512 maximum for eight); optional one active Push subscription per Member (eight maximum), 3456 live nonces under the specified time/rate assumptions; no reuse/eviction; preserve idempotent update/delete |
+| CDA-Q009 | Metadata bounds | 64 lifetime key records per Member (512 maximum for eight); optional one active Push subscription per Member (eight maximum), 3456 live nonces under specified time/rate assumptions; terminal proof admission through E+300 inclusive and retention of admitted nonce through expires<=E+600 for terminal proof; no reuse/eviction; preserve idempotent update/delete |
 | CDA-Q010 | Namespace reservations | Reserve full eight-Member logical envelope plus permanent ID slot once after verified provisioning; no unknown allocations; failure/rollback recoverable; closed/terminal proof grace keeps reservation; retire releases live slot only |
 | CDA-Q011 | Overload and non-disclosure | Provider-wide capacity failure 503, no occupancy disclosure, no account/global identity or cross-Circle correlation quota, no claim of abuse immunity |
 | CDA-Q012 | Physical qualification | Measure actual eight-Member storage envelope, CPU, bandwidth, quota ledger, alarms, backup/restore and infrastructure protection before production; model not provider proof |
@@ -229,7 +229,7 @@ Provider gates (not run against a live provider):
 
 | ID | Test | Expected result |
 |---|---|---|
-| CDA-F001 | Canonical descriptor and hash | Recompute outer commitment over exact sorted 2..8-member technical projection, origin and successor profile/formation scope; reject malformed/noncanonical JSON; no private formation transcript required |
+| CDA-F001 | Canonical descriptor and hash | Recompute outer commitment over exact sorted 2..8-member technical projection, origin and successor profile/formation scope; reject malformed/noncanonical JSON; no private formation transcript required; check descriptor exact F/E and horizon under FP §6.1 independently of HTTP signature time |
 | CDA-F002 | Duplicate or reordered entries | Reject roster duplicates, duplicate public keys, missing creator, wrong ordering or cardinality outside 2..8 |
 | CDA-F003 | Bootstrap scope | Creator signature, path, body and origin match; noncreator/self-substituted existing key rejected |
 | CDA-F004 | Immutable provisioning retry | Identical canonical body returns current status; no time/count reset |
@@ -239,18 +239,18 @@ Provider gates (not run against a live provider):
 | CDA-F008 | Pending gate | No ordinary log, Push, rotation or leave; no Welcome access in any lifecycle state |
 | CDA-F009 | Abort/expiry | First terminal transition wins; no activation after terminal state; no reuse |
 | CDA-F010 | Terminal retry | Only matching historical proof receives scoped receipt/error; never restores access |
-| CDA-F011 | Deadline | Strict expiry in mutation transaction at committed E=F+86400; no sliding deadline, no reservation during client human formation; preserve active outcome retry |
+| CDA-F011 | Deadline | Strict serialized first/pending admission and expiry: E−F=86400, F<=provider now<E, representable E+601; reject future F or unequal window before allocation, valid elapsed interval terminal expiry; HTTP signature skew independent; exact active retry after E, inclusive E+300 historical terminal proof and nonce retention through its own expiry; no sliding deadline or reservation during human formation |
 | CDA-F012 | Malicious metadata | No provider response may override local pinned intended agreement, qualified bindings, actual MLS and readiness; provider must not receive private MLS or human formation transcript |
 
 Client/MLS gates (NOT_RUN until real native and MLS qualification):
 
 | ID | Test | Expected result |
 |---|---|---|
-| CDA-F101 | Direct QR verification | Direct initiator-to-each-invitee mutual physical QR and authenticated challenge-response, pinned keys, explicit intended-roster acceptance and initiator-attested remote identity binding; no forwarded trust, short-code-only acceptance or mandatory all-peer scans |
-| CDA-F102 | Invitation scope | Reject stale or superseded slot invitation, substituted origin/ID/profile/version/suite, altered intended agreement or conflicting binding; exact per-pair/human/finalization deadlines and fresh restart credentials |
-| CDA-F103 | Actual KeyPackage validation | Validate signature/lifetime/credential/leaf, exact digest and single use; reject substitution and reuse |
-| CDA-F104 | Actual MLS Welcome and tree | All peers join exactly epoch 1, same group, suite and roster; reject substituted bytes/tree/credential |
-| CDA-F105 | Epoch authenticator | Compute actual verified initial MLS context and epoch authenticator locally; compare common commitments; independently verify full per-member signed purpose-bound readiness with reviewed actual MLS exporter or admitted successor; missing/conflicting evidence blocks; no exclusive possession claim |
+| CDA-F101 | Direct QR verification | Direct initiator-to-each-invitee mutual physical QR and authenticated challenge-response, pinned canonical raw keys, strict formation Ed25519 verification, cross-role and roster key uniqueness, explicit intended-roster acceptance and initiator-attested remote identity binding; reject X25519 high-bit/nonminimal/low-order inputs and all-zero DH, forwarded trust, role substitution and short-code-only acceptance; no mandatory all-peer scans |
+| CDA-F102 | Invitation scope | Reject stale or superseded slot invitation, substituted origin/ID/profile/version/suite, altered intended agreement or conflicting binding; exact H/HE/F/E, monotonic pair and nested signed time predicates, strict fresh expiry, no future tolerance for formation/OOB, historical admitted binding distinct from fresh admission; fresh restart credentials |
+| CDA-F103 | Actual KeyPackage validation | Validate exact complete TLS MLSMessage mls_key_package (MLS 1.0), signature/lifetime/credential/leaf, exact full-message digest and single use; reject bare/wrapped substitution, wrong type/version, truncation/trailing bytes, expired or reused package |
+| CDA-F104 | Actual MLS Welcome and tree | All peers join actual epoch 1, same raw group_id, suite, roster and common exact complete TLS MLSMessage mls_welcome; reject wrong framing/type/version, trailing bytes, substituted Welcome/ratchet tree/GroupInfo/credential |
+| CDA-F105 | Epoch authenticator | Compute exact TLS serialization of actual verified GroupContext at epoch 1, hash exact complete common Welcome bytes, encode raw 16-byte group_id once and actual 32-byte epoch authenticator without rehash; compare common commitments; independently verify full per-member signed purpose-bound readiness with reviewed actual MLS exporter or admitted successor; missing/conflicting evidence blocks; no exclusive possession claim |
 | CDA-F106 | Crash and local abort | No resurrected attempt, reused KeyPackage or emitted application message before verified active |
 | CDA-F107 | Native interop | Actual Swift/Kotlin direct pairing and asynchronous multi-day formation, genuine MLS state equality in circles of 2, 3, 4, 5 and 8 members; protected carrier and native persistence/adversarial negatives |
 
@@ -263,8 +263,8 @@ These are client/MLS integration requirements, not additional Provider HTTP beha
 | ID | Test | Expected result |
 |---|---|---|
 | CDA-M001 | Version, suite and encoding | MLS 1.0 / suite 0x0001 only; exact one TLS-serialized MLSMessage; reject unsupported version/suite and trailing bytes |
-| CDA-M002 | Credential and signing-key continuity | Verified direct/initiator-attested BasicCredential raw stable MemberID and pinned MLS key, distinct CDA/MLS/formation signing credentials, unchanged member identity and signature key across accepted epochs |
-| CDA-M003 | KeyPackage lifecycle | Fresh authenticated attempt-local KeyPackage selection after F, actual RFC validation and strict lifetime/E, prelock supersession rules, no reuse after abort/crash; common Welcome with embedded tree |
+| CDA-M002 | Credential and signing-key continuity | Verified direct/initiator-attested BasicCredential raw stable MemberID and pinned canonical MLS signing key, canonical distinct CDA/MLS/formation signing public keys across all initial roles and Members, separate X25519 recipient admission/uniqueness; unchanged member identity and signature key across accepted epochs |
+| CDA-M003 | KeyPackage lifecycle | Fresh authenticated attempt-local KeyPackage selection after F, exact complete MLSMessage, actual RFC validation, strict not_before<=now<not_after<=E and lifetime<=86400; prelock supersession rules, no reuse after abort/crash; common exact complete Welcome with embedded tree |
 | CDA-M004 | Authenticated transport binding | Verify MLS sender and exact authenticated_data binding to pinned origin, CircleID, MemberID, MessageID and predecessor=sequence-1; reject relabel, substitution or unverified sender metadata |
 | CDA-M005 | Private log message framing | One PrivateMessage, application or allowed Commit only, exact bytes and 65536-byte ceiling; full engine validation, no public handshake or bootstrap artifacts |
 | CDA-M006 | Self-update only | Post-formation empty-proposal Commit with populated UpdatePath and unchanged roster/signature keys/context extensions; no Add/Remove/PSK/reinit/external join or standalone proposals |
@@ -382,3 +382,7 @@ These candidate requirements need actual parser/serialization, provider and inde
 ## CIR-F02C review status
 
 The 236 CDA case IDs and five retired IDs are conserved. Nineteen case expectations are explicitly revised for async formation, membership/resource limits and exact edition compatibility. Historical draft.18 design suites are retained in the manifest inventory for traceability, not a qualified successor harness. See [formation crosswalk](conformance/formation-crosswalk.md) and [qualification status](conformance/qualification-status.json). No actual case executed for this edition.
+
+## CIR-F03B-1 correction candidate
+
+Ten existing case expectations are refined for the exact key, binary and temporal contracts; the initial F02C nineteen-case revision record remains historical. The union of revised existing IDs is 21; all 236 active IDs and five retired IDs are conserved. No actual product case is promoted; F03B-1's separate local witness exercises a subset of primitive and model predicates only.

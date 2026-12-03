@@ -20,7 +20,7 @@
     "baselineCaseCount": 236,
     "successorCaseCount": 236,
     "caseIDsConservedExactly": true,
-    "revisedCases": 19,
+    "revisedCases": 21,
     "retiredIDsConserved": [
       "CDA-W001",
       "CDA-W002",
@@ -42,6 +42,35 @@
       "originRuleReinstated": true,
       "initialCredentialAndKeyPackageUniquenessClarified": true,
       "scope": "Targeted file links and active literals; no full anchor, runtime, native or crypto qualification."
+    },
+    "priorF02CRevisedCases": 19,
+    "f03b1": {
+      "inputCommit": "b2b68992efc952092d8d4fcc70760a979e2ad34f",
+      "inputTree": "7c2162513e2429ace2e7af34b72a4f139da2f9fe",
+      "previousIntegrationReceipt": "a3818e656ae67be9d1f04e299dfeedd80c70731e",
+      "previousArtifactMatches": 94,
+      "currentArtifactInventory": 95,
+      "scope": "17 corrected/new candidate artifacts; 3 findings correction candidate; no freeze",
+      "reviewWitnesses": {
+        "keys": 26,
+        "binaryAdapter": 11,
+        "timeModel": 40,
+        "total": 77,
+        "scriptBlob": "e17a8c2f0ea86f8dfd98a22364e095d6a247f10d",
+        "resultBlob": "fa989f2e4f21fe5f9b4548375baf99850f6eae7b"
+      },
+      "openapiDescriptionOnly": true,
+      "restOperations": 12,
+      "restSchemas": 15,
+      "wireStatusSetMismatches": 0,
+      "localSchemaShapesAndHistoricalRecipesUnchanged": true,
+      "allMappedFieldsExist": true,
+      "caseIDs": 236,
+      "retiredIDs": 5,
+      "refinedCaseExpectations": 10,
+      "unionRevisedCases": 21,
+      "allActualCasesNotRun": true,
+      "sqlProjectionOnly": true
     }
   },
   "artifactInventory": [
@@ -53,9 +82,11 @@
     },
     {
       "path": "design-projections/README.md",
-      "sha": "68fc418721c015cb854bc0522f11a38bb6ac1c61",
+      "sha": "f25af98a6173498c5d391866eadf473b9bdf8c09",
       "source": null,
-      "kind": "new-review-document"
+      "kind": "new-review-document",
+      "previousBlob": "68fc418721c015cb854bc0522f11a38bb6ac1c61",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "design-projections/resource-policy.ts",
@@ -65,9 +96,11 @@
     },
     {
       "path": "design-projections/schema.sql",
-      "sha": "abaf958bc3cee63e3a414c8d751fb433c131af2f",
+      "sha": "32f1dbde4444b73e9df50788aa8a6c3dcacebe29",
       "source": "providers/cloudflare/schema.sql",
-      "kind": "transformed"
+      "kind": "transformed",
+      "previousBlob": "abaf958bc3cee63e3a414c8d751fb433c131af2f",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "design-projections/wire-policy.mjs",
@@ -89,15 +122,19 @@
     },
     {
       "path": "protocol/conformance/manifest.json",
-      "sha": "aa21283322a27a14d5c24bf4d9ba5e4a867c4397",
+      "sha": "3a280e2f71ee3fe23fcb8f51604a5192ead95e5d",
       "source": "protocol/conformance/manifest.json",
-      "kind": "transformed"
+      "kind": "transformed",
+      "previousBlob": "aa21283322a27a14d5c24bf4d9ba5e4a867c4397",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "protocol/conformance/qualification-status.json",
-      "sha": "1d5ca2cdf79d05c8a2f6acd0a87667d0a3ec70e6",
+      "sha": "a72c971c499850a21bbc47fc728a59cfda4d552e",
       "source": "baseline manifest and F02A crosswalk",
-      "kind": "transformed"
+      "kind": "transformed",
+      "previousBlob": "1d5ca2cdf79d05c8a2f6acd0a87667d0a3ec70e6",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "protocol/conformance/README.md",
@@ -347,21 +384,34 @@
     },
     {
       "path": "protocol/formation/README.md",
-      "sha": "8954383ab065383401c0f00f77af02759eadbff2",
+      "sha": "8d48b7ac44cd770c20d1325722fb291976a3a055",
       "source": null,
-      "kind": "new-review-document"
+      "kind": "new-review-document",
+      "previousBlob": "8954383ab065383401c0f00f77af02759eadbff2",
+      "correctionWave": "CIR-F03B-1"
+    },
+    {
+      "path": "protocol/formation/wire-admission-contract.json",
+      "sha": "32698e2d754fff27fb21ff72ccca819096efe9fe",
+      "source": "CIR-F03A-01–03 and corrected CDA-FP-001 predicates",
+      "kind": "new-review-semantic-index",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "protocol/MLS-ENGINE-QUALIFICATION.md",
-      "sha": "686e363a3100a0ca63a8673b040ea23794d8ac52",
+      "sha": "2965768fbad240ac25fa9593ed54f70be76ee148",
       "source": "protocol/MLS-ENGINE-QUALIFICATION.md",
-      "kind": "transformed"
+      "kind": "transformed",
+      "previousBlob": "686e363a3100a0ca63a8673b040ea23794d8ac52",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "protocol/PROVIDER-CONFORMANCE.md",
-      "sha": "13b33e554fe46b34d21cd3dbec219b56aa0458e1",
+      "sha": "a552e33456131ce653d1da99a25bd9519cd1c569",
       "source": "protocol/PROVIDER-CONFORMANCE.md",
-      "kind": "transformed"
+      "kind": "transformed",
+      "previousBlob": "13b33e554fe46b34d21cd3dbec219b56aa0458e1",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "README.md",
@@ -371,15 +421,19 @@
     },
     {
       "path": "security/THREAT-MODEL.md",
-      "sha": "fc2a4a68536d9b7dcf243801f73e69f7cf38b904",
+      "sha": "2c447d8fcd541b11c948fd3d51979b7e3ebb0fa9",
       "source": "security/THREAT-MODEL.md",
-      "kind": "transformed"
+      "kind": "transformed",
+      "previousBlob": "fc2a4a68536d9b7dcf243801f73e69f7cf38b904",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "specification/CDA-0001-circle-delivery-api.md",
-      "sha": "e355a4155140925d45d4b42a928b75d7c1af043e",
+      "sha": "1312f3896ab668be2be2f723a5f98fa1382e1f75",
       "source": "specification/CDA-0001-circle-delivery-api.md",
-      "kind": "transformed"
+      "kind": "transformed",
+      "previousBlob": "e355a4155140925d45d4b42a928b75d7c1af043e",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "specification/decisions/CDA-AC02-http-authorization.md",
@@ -491,21 +545,27 @@
     },
     {
       "path": "specification/openapi/cda-v1.json",
-      "sha": "1bf8f95566913f07806e14efe76a2e7d3d9b5da7",
+      "sha": "f5b78edd1cd8614ed28c0907630545153e7e2f15",
       "source": "specification/openapi/cda-v1.json",
-      "kind": "transformed"
+      "kind": "transformed",
+      "previousBlob": "1bf8f95566913f07806e14efe76a2e7d3d9b5da7",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "specification/openapi/README.md",
-      "sha": "efca34aa28305293d759235ac8d79d3067841d4a",
+      "sha": "ea6dfbce4f2d0d6ffe86a81a40fdc7fc7dc1c3b9",
       "source": "specification/openapi/README.md",
-      "kind": "transformed"
+      "kind": "transformed",
+      "previousBlob": "efca34aa28305293d759235ac8d79d3067841d4a",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "specification/profiles/CDA-AP-001-http-authentication.md",
-      "sha": "d7dfadf9a361624f0a3ea3f20b4a556c837073d5",
+      "sha": "0cbc7da9f804c9924a3b2020e536cb536630dfcb",
       "source": "specification/profiles/CDA-AP-001-http-authentication.md",
-      "kind": "byte-identical"
+      "kind": "byte-identical",
+      "previousBlob": "d7dfadf9a361624f0a3ea3f20b4a556c837073d5",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
@@ -533,9 +593,11 @@
     },
     {
       "path": "specification/profiles/CDA-FP-001-circle-formation.md",
-      "sha": "e8efe6fcab0da03b097dd0ddeeb0cfeeab55b511",
+      "sha": "b366c31ef77aaffdc81e4f8ca55904bd2d5beb79",
       "source": "specification/profiles/CDA-FP-001-circle-formation.md",
-      "kind": "transformed"
+      "kind": "transformed",
+      "previousBlob": "e8efe6fcab0da03b097dd0ddeeb0cfeeab55b511",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
@@ -545,9 +607,11 @@
     },
     {
       "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
-      "sha": "91cd9d7912faa0a76904d0cba58fc7a1e6c58acb",
+      "sha": "96903e7bb6ea677595faf03782759bea7faf3249",
       "source": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
-      "kind": "transformed"
+      "kind": "transformed",
+      "previousBlob": "91cd9d7912faa0a76904d0cba58fc7a1e6c58acb",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "specification/profiles/CDA-PM-001-push-modes.md",
@@ -569,9 +633,11 @@
     },
     {
       "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
-      "sha": "5db40535847381fa186e1ff8724745db8a454fe1",
+      "sha": "6faf146d1c2e149ee7d69e6f21a66665c420d95b",
       "source": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
-      "kind": "byte-identical"
+      "kind": "byte-identical",
+      "previousBlob": "5db40535847381fa186e1ff8724745db8a454fe1",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "specification/publication/edition.json",
@@ -599,9 +665,11 @@
     },
     {
       "path": "specification/REVIEW-GATES.md",
-      "sha": "d31886be67a447f75efb94eab7f8754c3ba68da3",
+      "sha": "6707c8eec58756f23b0c8f0a151560788af6a2bc",
       "source": null,
-      "kind": "new-review-document"
+      "kind": "new-review-document",
+      "previousBlob": "d31886be67a447f75efb94eab7f8754c3ba68da3",
+      "correctionWave": "CIR-F03B-1"
     },
     {
       "path": "specification/review/AC-01-architecture-review.md",
@@ -614,6 +682,7 @@
     "Candidate directory only; effective root edition, provider, CI and SDK unchanged.",
     "No full JSON Schema validator, publication builder, full link/anchor sweep (targeted readback completed), or SQL/harness tests executed. File inventory, exact guarded replacements and structural/shape checks only.",
     "No crypto/native/provider or repository CI rerun; historical witness bytes conserved, not promoted.",
-    "Legacy harness and actual source admission remain gated; all actual successor cases NOT_RUN."
+    "Legacy harness and actual source admission remain gated; all actual successor cases NOT_RUN.",
+    "F03B-1 adds a local primitive and model witness; no real MLS parser/engine, native HPKE or provider execution. Full schema, SQL/harness, publication, CI and independent security review remain open."
   ]
 }

@@ -1,0 +1,158 @@
+{
+  "document": "CIR wire admission semantic index",
+  "status": "REVIEW_CANDIDATE_NOT_EXECUTABLE_SCHEMA_OR_PRODUCT_CONFORMANCE",
+  "profile": "cda-formation-async-v1",
+  "edition": "0.1.0-draft.19",
+  "normativeAuthority": "specification/profiles/CDA-FP-001-circle-formation.md §§2.3,3.2.1,4.1.1,5.1,6; CDA-AP-001 §§8,15–16; CDA-MLS-001 §2; CDA-RT-001 §5. This index does not supersede them; reconcile any inconsistency before admission.",
+  "shapeLibraries": {
+    "F02A": {
+      "path": "cir-f02a/CIR-F02A-wire-schema.json",
+      "blob": "f1f767d486b76ff68f097276adeb5dc93310b4c1"
+    },
+    "F02B": {
+      "path": "cir-f02b/CIR-F02B-wire-schema.json",
+      "blob": "8b74d71b6c73760ac195352a733419ddbeedfddf"
+    }
+  },
+  "keyAdmission": {
+    "X25519": {
+      "decodedBytes": 32,
+      "canonicalUnsignedLittleEndianLessThan": "57896044618658097711785492504343953926634992332820282019728792003956564819949",
+      "highBitZero": true,
+      "fields": [
+        "manifest.initiatorRecipientKey",
+        "acceptBody.recipientKey",
+        "qrInit.recipientKey",
+        "qrResponse.recipientKey",
+        "credentialBundle.recipientKey",
+        "envelope.enc"
+      ],
+      "rejectNonminimalBeforePinOrHash": true,
+      "qualifiedLowOrderAndAllZeroDHRejection": true,
+      "recipientHint": "base64url(SHA-256(admitted raw 32-byte recipient public key))",
+      "recipientUniqueness": "complete bound roster; exact canonical raw bytes; no claim of independent secret custody",
+      "note": "Circle outer admission does not modify RFC 7748 primitive or internal MLS engine."
+    },
+    "Ed25519": {
+      "publicBytes": 32,
+      "signatureBytes": 64,
+      "publicPoint": "canonical valid nonidentity prime-order point",
+      "fields": [
+        "authorizationKey.publicKey",
+        "manifest.initiatorFormationSigningKey",
+        "acceptBody.mlsSignatureKey",
+        "acceptBody.formationSigningKey",
+        "readyBody.formationSigningKey",
+        "qrInit.formationSigningKey",
+        "qrResponse.formationSigningKey",
+        "credentialBundle.mlsSignatureKey",
+        "credentialBundle.formationSigningKey"
+      ],
+      "initialSigningRoles": [
+        "CDA",
+        "MLS",
+        "formation"
+      ],
+      "uniqueAcrossAllMembersAndRoles": true,
+      "formationSignature": {
+        "mode": "PureEd25519",
+        "R": "canonical nonidentity prime-order point",
+        "S": "unsigned little endian scalar strictly below L",
+        "L": "7237005577332262213973186563042994240857116359379907606001950938285454250989",
+        "verifyAgainst": "pinned authorized formation signer",
+        "unchangedPreimage": "CIR/async/1/sign/<type> ASCII || NUL || JCS_UTF8(body)",
+        "fields": [
+          "invite.signature",
+          "accept.signature",
+          "attest.signature",
+          "start.signature",
+          "offer.signature",
+          "ready.signature",
+          "transfer.signature"
+        ]
+      },
+      "note": "Application-layer constraints; do not change HTTP signature preimages or internal MLS signature modes."
+    }
+  },
+  "binary": {
+    "hash": "base64url(SHA-256(exact decoded bytes))",
+    "keyPackage": {
+      "shapePath": "F02B keyPackageOffer.keyPackage",
+      "version": 1,
+      "wireFormat": 5,
+      "minBytes": 1,
+      "maxBytes": 8192,
+      "wholeMLSMessage": true,
+      "digestField": "offerBody.keyPackageDigest"
+    },
+    "welcome": {
+      "shapePath": "F02B initialGroup.welcome",
+      "version": 1,
+      "wireFormat": 3,
+      "minBytes": 1,
+      "maxBytes": 65536,
+      "wholeMLSMessage": true,
+      "digestField": "transcript.welcomeDigest",
+      "commonExactBytes": true
+    },
+    "groupContextDigest": {
+      "shapePath": "F02A transcript.groupContextDigest",
+      "preimage": "exact TLS serialization of verified GroupContext at epoch 1"
+    },
+    "mlsGroupID": {
+      "shapePath": "F02A transcript.mlsGroupID",
+      "encoding": "base64url(raw 16-byte verified group_id) exactly once",
+      "equal": "CircleID"
+    },
+    "mlsEpoch": {
+      "shapePath": "F02A transcript.mlsEpoch",
+      "const": "1"
+    },
+    "epochAuthenticator": {
+      "shapePath": "F02A transcript.epochAuthenticator",
+      "decodedBytes": 32,
+      "source": "actual verified MLS epoch_authenticator raw octets",
+      "hashAgain": false,
+      "privateLocalOnly": true
+    },
+    "engine": "One expected complete object; full byte consumption and actual verification by admitted RFC 9420 engine, not a second partial parser."
+  },
+  "time": {
+    "maxUTCSecond": 253402300799,
+    "humanSeconds": 604800,
+    "pairMonotonicSeconds": 1800,
+    "finalizationSeconds": 86400,
+    "futureToleranceFormationSeconds": 0,
+    "httpSignatureFutureCreatedSeconds": 60,
+    "httpSignatureMaxExpiresMinusNow": 300,
+    "terminalProofGraceSeconds": 300,
+    "terminalMaxNonceExpiryOffsetFromE": 600,
+    "requiredCleanupRepresentabilityOffsetFromE": 601,
+    "freeze": "HE=H+604800; H<=F<HE; all binding times<=F; E=F+86400",
+    "direct": "Q1 cutoff <= min(qStart+1800,invite.expiresAt,HE); elapsed<1800; expiresAt=Q1.expiresAt for direct pair transfers",
+    "freshFinalization": "F<=outer.issuedAt<=now<E; outer.expiresAt=E; nested signed issuance/event times<=outer.issuedAt; historical evidence validated in original interval",
+    "keyPackageLifetime": "not_before<=trusted now<not_after; total<=86400; not_after<=E",
+    "firstProvision": {
+      "predicates": [
+        "E-F=86400",
+        "F<=trusted now<E",
+        "E+601<=maxUTCSecond"
+      ],
+      "semanticError": 422,
+      "validElapsedInterval": 410,
+      "unavailableHorizonOrAuthority": 503,
+      "afterApplicableProofBeforeReservation": true
+    },
+    "activeRetry": "existing exact scope/current initial key rule independent of E; HTTP time still applies",
+    "terminalReceipt": "now<=E+300 inclusive; no receipt admission E+301; retain admitted nonces through their signature expiry",
+    "abort": "Time bounds only; F03A-06 phase/authority remains open"
+  },
+  "qualification": {
+    "shapeSchemaChanges": 0,
+    "restSchemaShapeChanges": 0,
+    "originalRecipes": "unchanged synthetic F02A/B shapes, historical results not promoted; F03B-1 separate witness",
+    "actualMLS": "NOT_RUN",
+    "actualNativeAndProvider": "NOT_RUN",
+    "independentCrypto": "OPEN"
+  }
+}

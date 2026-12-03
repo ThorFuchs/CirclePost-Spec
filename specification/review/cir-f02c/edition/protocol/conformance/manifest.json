@@ -1013,7 +1013,7 @@
     {
       "id": "CDA-Q009",
       "title": "Metadata bounds",
-      "expected": "64 lifetime key records per Member (512 maximum for eight); optional one active Push subscription per Member (eight maximum), 3456 live nonces under the specified time/rate assumptions; no reuse/eviction; preserve idempotent update/delete",
+      "expected": "64 lifetime key records per Member (512 maximum for eight); optional one active Push subscription per Member (eight maximum), 3456 live nonces under specified time/rate assumptions; terminal proof admission through E+300 inclusive and retention of admitted nonce through expires<=E+600 for terminal proof; no reuse/eviction; preserve idempotent update/delete",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -1629,7 +1629,7 @@
     {
       "id": "CDA-F001",
       "title": "Canonical descriptor and hash",
-      "expected": "Recompute outer commitment over exact sorted 2..8-member technical projection, origin and successor profile/formation scope; reject malformed/noncanonical JSON; no private formation transcript required",
+      "expected": "Recompute outer commitment over exact sorted 2..8-member technical projection, origin and successor profile/formation scope; reject malformed/noncanonical JSON; no private formation transcript required; check descriptor exact F/E and horizon under FP §6.1 independently of HTTP signature time",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -1739,7 +1739,7 @@
     {
       "id": "CDA-F011",
       "title": "Deadline",
-      "expected": "Strict expiry in mutation transaction at committed E=F+86400; no sliding deadline, no reservation during client human formation; preserve active outcome retry",
+      "expected": "Strict serialized first/pending admission and expiry: E−F=86400, F<=provider now<E, representable E+601; reject future F or unequal window before allocation, valid elapsed interval terminal expiry; HTTP signature skew independent; exact active retry after E, inclusive E+300 historical terminal proof and nonce retention through its own expiry; no sliding deadline or reservation during human formation",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -1761,7 +1761,7 @@
     {
       "id": "CDA-F101",
       "title": "Direct QR verification",
-      "expected": "Direct initiator-to-each-invitee mutual physical QR and authenticated challenge-response, pinned keys, explicit intended-roster acceptance and initiator-attested remote identity binding; no forwarded trust, short-code-only acceptance or mandatory all-peer scans",
+      "expected": "Direct initiator-to-each-invitee mutual physical QR and authenticated challenge-response, pinned canonical raw keys, strict formation Ed25519 verification, cross-role and roster key uniqueness, explicit intended-roster acceptance and initiator-attested remote identity binding; reject X25519 high-bit/nonminimal/low-order inputs and all-zero DH, forwarded trust, role substitution and short-code-only acceptance; no mandatory all-peer scans",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1769,7 +1769,7 @@
     {
       "id": "CDA-F102",
       "title": "Invitation scope",
-      "expected": "Reject stale or superseded slot invitation, substituted origin/ID/profile/version/suite, altered intended agreement or conflicting binding; exact per-pair/human/finalization deadlines and fresh restart credentials",
+      "expected": "Reject stale or superseded slot invitation, substituted origin/ID/profile/version/suite, altered intended agreement or conflicting binding; exact H/HE/F/E, monotonic pair and nested signed time predicates, strict fresh expiry, no future tolerance for formation/OOB, historical admitted binding distinct from fresh admission; fresh restart credentials",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1777,7 +1777,7 @@
     {
       "id": "CDA-F103",
       "title": "Actual KeyPackage validation",
-      "expected": "Validate signature/lifetime/credential/leaf, exact digest and single use; reject substitution and reuse",
+      "expected": "Validate exact complete TLS MLSMessage mls_key_package (MLS 1.0), signature/lifetime/credential/leaf, exact full-message digest and single use; reject bare/wrapped substitution, wrong type/version, truncation/trailing bytes, expired or reused package",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1785,7 +1785,7 @@
     {
       "id": "CDA-F104",
       "title": "Actual MLS Welcome and tree",
-      "expected": "All peers join exactly epoch 1, same group, suite and roster; reject substituted bytes/tree/credential",
+      "expected": "All peers join actual epoch 1, same raw group_id, suite, roster and common exact complete TLS MLSMessage mls_welcome; reject wrong framing/type/version, trailing bytes, substituted Welcome/ratchet tree/GroupInfo/credential",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1793,7 +1793,7 @@
     {
       "id": "CDA-F105",
       "title": "Epoch authenticator",
-      "expected": "Compute actual verified initial MLS context and epoch authenticator locally; compare common commitments; independently verify full per-member signed purpose-bound readiness with reviewed actual MLS exporter or admitted successor; missing/conflicting evidence blocks; no exclusive possession claim",
+      "expected": "Compute exact TLS serialization of actual verified GroupContext at epoch 1, hash exact complete common Welcome bytes, encode raw 16-byte group_id once and actual 32-byte epoch authenticator without rehash; compare common commitments; independently verify full per-member signed purpose-bound readiness with reviewed actual MLS exporter or admitted successor; missing/conflicting evidence blocks; no exclusive possession claim",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1827,7 +1827,7 @@
     {
       "id": "CDA-M002",
       "title": "Credential and signing-key continuity",
-      "expected": "Verified direct/initiator-attested BasicCredential raw stable MemberID and pinned MLS key, distinct CDA/MLS/formation signing credentials, unchanged member identity and signature key across accepted epochs",
+      "expected": "Verified direct/initiator-attested BasicCredential raw stable MemberID and pinned canonical MLS signing key, canonical distinct CDA/MLS/formation signing public keys across all initial roles and Members, separate X25519 recipient admission/uniqueness; unchanged member identity and signature key across accepted epochs",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -1837,7 +1837,7 @@
     {
       "id": "CDA-M003",
       "title": "KeyPackage lifecycle",
-      "expected": "Fresh authenticated attempt-local KeyPackage selection after F, actual RFC validation and strict lifetime/E, prelock supersession rules, no reuse after abort/crash; common Welcome with embedded tree",
+      "expected": "Fresh authenticated attempt-local KeyPackage selection after F, exact complete MLSMessage, actual RFC validation, strict not_before<=now<not_after<=E and lifetime<=86400; prelock supersession rules, no reuse after abort/crash; common exact complete Welcome with embedded tree",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [

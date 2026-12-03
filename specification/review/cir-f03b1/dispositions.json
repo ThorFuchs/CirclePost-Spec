@@ -1,0 +1,158 @@
+{
+  "review": "CIR-F03B-1",
+  "date": "2026-12-03",
+  "inputCommit": "b2b68992efc952092d8d4fcc70760a979e2ad34f",
+  "inputTree": "7c2162513e2429ace2e7af34b72a4f139da2f9fe",
+  "reviewedFindingsLedger": "32d4fe0ccc0a8a32cf257ae08705eb2078be883c",
+  "status": "CORRECTIONS_CANDIDATE_REVIEW_READY_NO_FREEZE",
+  "counts": {
+    "correctionCandidates": 3,
+    "untouchedOpen": 9,
+    "independentlyClosed": 0
+  },
+  "findings": [
+    {
+      "id": "CIR-F03A-01",
+      "severity": "H",
+      "area": "Exact MLS binary commitments",
+      "priorStatus": "OPEN",
+      "status": "CORRECTED_CANDIDATE_REVIEW_READY",
+      "actualProductStatus": "NOT_RUN",
+      "correction": "Exact complete RFC9420 MLSMessage framing/type/version, whole-byte digests, verified GroupContext TLS, raw group ID and epoch authenticator; no synthetic promotion.",
+      "remaining": "Independent review; genuine engine/codec and actual malformed/wrong-type/tree/credential cases."
+    },
+    {
+      "id": "CIR-F03A-02",
+      "severity": "H",
+      "area": "Canonical X25519 public-key identity",
+      "priorStatus": "OPEN",
+      "status": "CORRECTED_CANDIDATE_REVIEW_READY",
+      "actualProductStatus": "NOT_RUN",
+      "correction": "Canonical X25519 field representation before pin/hash, low-order/all-zero checks, initial Ed25519 role separation and strict R/S verification.",
+      "remaining": "Independent strict key and signature policy review, actual HPKE and independent native library qualification; no claim of equivalent-key elimination or independent custody."
+    },
+    {
+      "id": "CIR-F03A-03",
+      "severity": "H",
+      "area": "Formation time and exact first admission",
+      "priorStatus": "OPEN",
+      "status": "CORRECTED_CANDIDATE_REVIEW_READY",
+      "actualProductStatus": "NOT_RUN",
+      "correction": "Explicit H/HE/F/E, monotonic pair, outer/inner and historical evidence, strict new F/E independent of HTTP proof, terminal E+300/E+600/E+601 semantics.",
+      "remaining": "Owner/security review of zero future tolerance and conservative representability; actual native clocks and transaction/time/retirement witnesses."
+    },
+    {
+      "id": "CIR-F03A-04",
+      "severity": "H",
+      "area": "Abandonment, uncertain activation and credential custody",
+      "priorStatus": "OPEN",
+      "status": "OPEN",
+      "actualProductStatus": "NOT_RUN",
+      "correction": null,
+      "remaining": "Use mutually exclusive durable predicates: safe discard only if neither readiness nor provisioning/confirmation could have escaped; otherwise persist sticky local stop, exact scope and protected reconciliation material. Define unknown/pending/active/closed outcomes and confirmation exposure separately, including late active observation after E and user-directed Leave only. No destruction merely because E+300 passed if active is still possible; define bounded user-visible abandonment/custody policy without implying global closure. Witness all race orders, crash cuts, lost replies and late observations; no new endpoint."
+    },
+    {
+      "id": "CIR-F03A-05",
+      "severity": "H",
+      "area": "Activation rendezvous without a new REST operation",
+      "priorStatus": "OPEN",
+      "status": "OPEN",
+      "actualProductStatus": "NOT_RUN",
+      "correction": null,
+      "remaining": "Select a bounded, privacy-preserving rendezvous contract using existing operations: prefer explicit permission to attempt own exact activation after durable G03, bounded retries with fresh HTTP proofs and backoff only for defined uncertain outcomes before E; or an authenticated advisory OOB hint, not a new CDA operation. Specify terminal, incompatible, invalid-proof and provider-unavailable distinctions without revealing unknown Circle status or fallback credentials. A hint never proves authorization/active. Test creator delay, lost provision response, retry/duplicate confirmations, E and creator loss."
+    },
+    {
+      "id": "CIR-F03A-06",
+      "severity": "H",
+      "area": "Advisory abort authority and phase scope",
+      "priorStatus": "OPEN",
+      "status": "OPEN",
+      "actualProductStatus": "NOT_RUN",
+      "correction": null,
+      "remaining": "Specify phase × signer authority × currently pinned session/binding × local context × cutoff × effect matrix. Distinguish an invitee declining its own current intended slot (forces no reduced roster), initiator stopping the attempt, and bound member advisory stop; stale/superseded/unbound proof must not gain wider authority. Decide whether current fields plus durable scope suffice or add a minimal session/slot context to the OOB abort schema. Define unknown vs conflicting commitment, no effect on verified active/closed, reconciliation of possibly active status; test re-signed stale/current/adversarial aborts."
+    },
+    {
+      "id": "CIR-F03A-07",
+      "severity": "H",
+      "area": "KeyPackage supersession and durable final selection",
+      "priorStatus": "OPEN",
+      "status": "OPEN",
+      "actualProductStatus": "NOT_RUN",
+      "correction": null,
+      "remaining": "Define monotonic offer revision and exact idempotent retry per member, creator's highest authenticated admitted offer, participant's durable own high-water/one-use state, selection lock before group export, and rejection if own newer revision conflicts. Pick a safe preselection renewal rule or prohibit renewal in the final window and require fresh attempt. No second selected context or reused init state. Test delayed reordered offers, concurrent renewal/selection, lost ack, restart before/after package consumption and expiry; actual engine checks required."
+    },
+    {
+      "id": "CIR-F03A-08",
+      "severity": "H",
+      "area": "Readiness cryptographic assurance and independent review",
+      "priorStatus": "OPEN",
+      "status": "OPEN",
+      "actualProductStatus": "NOT_RUN",
+      "correction": null,
+      "remaining": "Owner/security reviewer explicitly ratify the noncollusion, honest common signer, verified actual epoch and durable nonrollback assurance target; if stronger assurance required, revise construction before freeze. Review exact MLS-Exporter input/label, separate signing key authority, common context, adversarial alternate contexts, no premature payload and collusion limitations; evaluate MLS-authenticated control alternative without silently consuming normal log generations. Independent cryptographic review must accept the chosen contract; real MLS/native proof remains a separate implementation gate."
+    },
+    {
+      "id": "CIR-F03A-09",
+      "severity": "M",
+      "area": "Ordered pairing retries and bounded replay",
+      "priorStatus": "OPEN",
+      "status": "OPEN",
+      "actualProductStatus": "NOT_RUN",
+      "correction": null,
+      "remaining": "Define duplicate-after-phase-advance behavior (no duplicate mutation; safely return/retransmit the exact previously persisted response when authorized), state and retry expiry, semantic replay key versus envelope ID, bounded response custody, same-ID conflicts and exhaustion. Preserve safe restart; no unauthenticated allocation or extension of deadlines. Add isolated re-signed/re-encrypted negatives and real persisted cut witnesses."
+    },
+    {
+      "id": "CIR-F03A-10",
+      "severity": "M",
+      "area": "Minimality and user experience",
+      "priorStatus": "OPEN",
+      "status": "OPEN",
+      "actualProductStatus": "NOT_RUN",
+      "correction": null,
+      "remaining": "Demonstrate the two-device pairing and three-/five-/eight-member asynchronous journey with actual interaction counts, not a manual key-sync workflow. Review whether compact bounded batching of original independently signed readiness statements or qualified native local transport is warranted; any changed envelope must be reviewed and vectorized. Preserve no CDA bootstrap unless a separately approved bounded change request is required. Measure QR readability, carrier bytes and interruption/retry usability."
+    },
+    {
+      "id": "CIR-F03A-11",
+      "severity": "M",
+      "area": "Executable edition and independent source qualification",
+      "priorStatus": "OPEN",
+      "status": "OPEN",
+      "actualProductStatus": "NOT_RUN",
+      "correction": null,
+      "remaining": "After contract corrections, materialize one coherent authoritative successor source/harness state on a guarded review branch. Bind exact publication inputs and anchors, JSON Schema and strict semantic parser tests, new HTTP proof and 2/8 member resource/transaction witnesses, all ten OOB transfer variants and per-case evidence scope. Reconcile all 30 suites, all 236 cases and five retired IDs without evidence promotion. Full CI, publication reproduction and independent readback before admission; no deployment."
+    },
+    {
+      "id": "CIR-F03A-12",
+      "severity": "M",
+      "area": "Recovery scope and product release boundary",
+      "priorStatus": "OPEN",
+      "status": "OPEN",
+      "actualProductStatus": "NOT_RUN",
+      "correction": null,
+      "remaining": "Explicitly decide scope of first SDK specification/admission: preserve no lost-key reattachment until CR-02, record CFW13 blocked and release limits, or complete the separate reviewed recovery contract before product V1 completeness. No live-state clone, global account, automatic history copy or weakening of fixed human membership."
+    }
+  ],
+  "conservation": {
+    "profileCount": 12,
+    "operations": 12,
+    "restSchemas": 15,
+    "cdaCaseIDs": 236,
+    "retiredIDs": 5,
+    "FORM": 28,
+    "CFW": 32,
+    "designSuites": 30
+  },
+  "witnesses": {
+    "status": "77/77 local review observations; not product cases",
+    "counts": {
+      "binary": 11,
+      "keys": 26,
+      "time": 40
+    },
+    "scriptSHA256": "e81c82908083d1bf6c498c4d1a8b3a4584ea7ce7fd374bb6b30e15ff3c9f3977",
+    "resultSHA256": "f9941cb5ae860dd74c3599886f8aebff9d5514ea3340fe330b9731b7f8933c64",
+    "scriptBlob": "e17a8c2f0ea86f8dfd98a22364e095d6a247f10d",
+    "resultBlob": "fa989f2e4f21fe5f9b4548375baf99850f6eae7b"
+  },
+  "next": "CIR-F03B-2 — Formation State & Progress, findings 04–07 and 09. F03B-3/4 and independent freeze gate remain open."
+}

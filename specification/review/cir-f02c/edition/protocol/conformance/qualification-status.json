@@ -1207,7 +1207,9 @@
     "CDA-M013",
     "CDA-M019",
     "CDA-V006",
-    "CDA-V007"
+    "CDA-V007",
+    "CDA-F103",
+    "CDA-F104"
   ],
   "retiredIDs": [
     "CDA-W001",
@@ -1220,5 +1222,21 @@
     "count": 30,
     "status": "HISTORICAL_BASELINE_NOT_RUN_ON_SUCCESSOR",
     "note": "Runner and validators are not switched; reconcile actual successor adapters, scripts, fixtures and evidence acceptance before admission."
+  },
+  "f03b1": {
+    "revisedCaseIDs": [
+      "CDA-F001",
+      "CDA-F011",
+      "CDA-F101",
+      "CDA-F102",
+      "CDA-F103",
+      "CDA-F104",
+      "CDA-F105",
+      "CDA-M002",
+      "CDA-M003",
+      "CDA-Q009"
+    ],
+    "status": "CORRECTION_CANDIDATE_REVIEW_READY_NO_PRODUCT_PASS",
+    "note": "77 local review/primitive/model witness observations are not actual CDA or CFW case evidence. Real native/MLS/HPKE/provider, independent review and successor harness remain open."
   }
 }
