@@ -1561,7 +1561,13 @@ def scr05_manifest_projection(m, catalogue):
         "SCR05 scope/method/observation inventory")
     return cases
 
-def scr05_family_projection(f, cases, ac_text):
+def scr05_family_projection(f, cases, ac_text, doc_ids):
+    def valid_anchor(a):
+        if not isinstance(a,str):return False
+        doc,sep,section=a.partition("--")
+        # Whole-document anchors and section anchors are both assigned by the
+        # publication inventory. Exact section resolution remains its own gate.
+        return doc in doc_ids and (not sep or re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",section) is not None)
     require(set(f)=={"schemaVersion","scope","groups"} and f["schemaVersion"]==1 and
         "not individual normative obligation coverage or passed evidence" in f["scope"],"SCR05 family scope")
     groups=f["groups"]
@@ -1571,7 +1577,7 @@ def scr05_family_projection(f, cases, ac_text):
     for g in groups:
         require(set(g)=={"id","title","anchors","caseIDs","findings"} and re.fullmatch(r"REQ-[A-Z-]+",g["id"]) and
             g["title"].strip() and g["anchors"] and len(g["anchors"])==len(set(g["anchors"])) and
-            all(re.fullmatch(r"[a-z0-9-]+--[a-z0-9-]+",a) for a in g["anchors"]),"SCR05 family fields/anchors")
+            all(valid_anchor(a) for a in g["anchors"]),"SCR05 family fields/anchors")
         require(len(g["findings"])==len(set(g["findings"])) and
             all(re.fullmatch(r"AC-F0[0-9]{2}",v) and ("| "+v+" |") in ac_text for v in g["findings"]),"SCR05 unbound finding")
     return groups
@@ -1673,7 +1679,7 @@ def scr05_validate(policy,files,ledger):
     catalogue=files[m["catalogue"]].decode("utf-8")
     ac_text=files["specification/review/AC-01-architecture-review.md"].decode("utf-8")
     cases=scr05_manifest_projection(m,catalogue)
-    groups=scr05_family_projection(f,cases,ac_text); status_rows=scr05_status_projection(q,cases,m)
+    groups=scr05_family_projection(f,cases,ac_text,{d["id"] for d in load(files[EDITION])["documents"]}); status_rows=scr05_status_projection(q,cases,m)
     op=load(files[MACHINE["openapi"][0]]);wire=load(files[MACHINE["wire"][0]])
     discovery=scr05_discovery_projection(op,wire,load(files[MACHINE["capabilities-core"][0]]),load(files[MACHINE["capabilities-push"][0]]))
     supplement,_=inventory([{"id":SCR05_TEXT["EVID"][0],"path":SCR05_TEXT["EVID"][1],"scope":"conformance"}],files)
@@ -1839,7 +1845,10 @@ def scr05_negative_checks(policy,files,ledger):
     mutate_m("scr05-wrong-scope",lambda v:v["cases"][0].update(suite="push"))
     mutate_m("scr05-invalid-primary-method",lambda v:v["cases"][0].update(evidenceRequired="design-model"))
     mutate_m("scr05-unbound-probe",lambda v:v["cases"][0].update(automatedProbe="unknown"))
-    vf=copy.deepcopy(f);vf["groups"][0]["caseIDs"].pop();reject("scr05-family-missing-case",lambda:scr05_family_projection(vf,m["cases"],ac))
+    doc_ids={d["id"] for d in load(files[EDITION])["documents"]}
+    vf=copy.deepcopy(f);vf["groups"][0]["caseIDs"].pop();reject("scr05-family-missing-case",lambda:scr05_family_projection(vf,m["cases"],ac,doc_ids))
+    vf=copy.deepcopy(f);vf["groups"][0]["anchors"][0]="unknown-document";reject("scr05-family-unknown-root-anchor",lambda:scr05_family_projection(vf,m["cases"],ac,doc_ids))
+    vf=copy.deepcopy(f);vf["groups"][0]["anchors"][0]="cda-0001--";reject("scr05-family-invalid-section-anchor",lambda:scr05_family_projection(vf,m["cases"],ac,doc_ids))
     vq=copy.deepcopy(q);vq["actualCaseResults"][0]["status"]="PASS";reject("scr05-status-product-promotion",lambda:scr05_status_projection(vq,m["cases"],m))
     vq=copy.deepcopy(q);vq["actualCaseResults"][0]["reason"]="";reject("scr05-status-missing-reason",lambda:scr05_status_projection(vq,m["cases"],m))
     op=load(files[MACHINE["openapi"][0]]);wire=load(files[MACHINE["wire"][0]])
