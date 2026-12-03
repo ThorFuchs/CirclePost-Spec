@@ -61,5 +61,7 @@ jobs:
         with:
           name: cda-independent-specification
           path: ${{ runner.temp }}/cda-specification/
+          # The validated publication inventory explicitly includes the tracked workflow.
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
