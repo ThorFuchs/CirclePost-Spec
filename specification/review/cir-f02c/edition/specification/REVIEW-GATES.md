@@ -22,3 +22,7 @@
 ## CIR-F03B-1 corrections
 
 Findings CIR-F03A-01–03 have integrated correction candidate text for exact binary preimages, key admission, and temporal contracts; their local primitive/model witness is 77/77. Status is CORRECTED_CANDIDATE_REVIEW_READY, not independent closure or product conformance. Strict formation/provider F with zero future-issued tolerance, stricter public/signature point admission, and E+601 representability are proposed engineering choices subject to F03 review. The previous finding ledger remains pinned and OPEN. Findings 04–12, including activation/abandonment, abort authority, offer supersession, retries, assurance, UX, recovery and executable edition/harness, remain open. No freeze. No actual native/engine/provider case or full schema/CI/publication run.
+
+## Owner ratification of CIR-F03B-1 (2026-12-03)
+
+The owner explicitly ratified the technical design at commit e8d0e4622286c64d08ad80288e66385949634d64 / tree 5b59d966986de5a59ef2081a57db77da4f04622a and authorized F03B-2. Findings 01–03 are now OWNER_RATIFIED_DESIGN; independent security, real native/MLS/HPKE/provider evidence and effective edition admission remain OPEN. The exact ratification record is [OWNER-RATIFICATION.json](../../../cir-f03b1/OWNER-RATIFICATION.json). The prior disposition and review evidence are immutable. No freeze, merge or implementation claim.
