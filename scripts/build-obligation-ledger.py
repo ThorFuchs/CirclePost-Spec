@@ -3193,8 +3193,8 @@ def scr10_index(policy,files):
     require(v["qualification"]["actualMLS"]==v["qualification"]["actualNativeAndProvider"]=="NOT_RUN" and v["qualification"]["independentCrypto"]=="OPEN","SCR10 no qualification promotion")
     return {"scope":"SELECTED_FORMATION_ADMISSION_INDEX_PREDICATES_ONLY","actualEvidence":"NOT_RUN","indexSHA256":sha(files[MACHINE["formation-admission"][0]]),"shapeLibraryBlobsVerified":2,"independentReview":"PENDING"}
 
-def build(bundle):
-    e,eh,files=bundle_read(bundle);policy=load(files[SCR10_POLICY]);record=load(files[SCR09_RATIFICATION]);prior=scr10_prior(files,record,policy)
+def build_scr10(e,eh,files):
+    policy=load(files[SCR10_POLICY]);record=load(files[SCR09_RATIFICATION]);prior=scr10_prior(files,record,policy)
     out,summary=build_scr09(e,eh,prior);ledger=load(out["ledger.json"]);old=load(out["scr09-review.json"]);docs=load(files[EDITION])["documents"]
     units,per_doc=inventory(docs,files);machine,machine_inputs=machine_inventory(files);byline={(u["document"],u["line"]):u for u in units}
     previous=ledger["currentBindings"];bindings=[];rebound=[];id_map={};source_migrations=[]
@@ -3263,6 +3263,177 @@ def build(bundle):
     return out,summary
 
 
+# SCR11 preserves the qualified SCR10 report and advances only explicitly ratified MLS source bytes.
+SCR11_POLICY="protocol/conformance/traceability/scr11-dispositions.json"
+SCR10_RATIFICATION="specification/review/cir-f03b4-q2-scr10/OWNER-RATIFICATION.json"
+SCR11_BASE="7f9aaeb31cc8e36e950095f4d18d276f1f9e687b"
+SCR11_TREE="ba03470dca495023570855c6c059fcb8993058d9"
+SCR11_STATUS="BOUNDED_CORE_CROSS_PROFILE_REVIEW_CANDIDATE"
+SCR11_MLS=SCR10_PROFILES["MLS"][1]
+SCR11_CORE="specification/CDA-0001-circle-delivery-api.md"
+SCR11_INDEX=MACHINE["formation-admission"][0]
+SCR11_MARKER=b"\n## Q2-SCR-10 owner ratification and SCR-11 Core/cross-profile review\n"
+SCR11_PINS={'scr10PolicySHA256': '19fc5c4972150b0232fb06c09cca81992e74473fe60b1db84b94afcc2b1f403a', 'priorQualificationSHA256': 'fb27e794006d3bd12c58fef98130cffea7c8dea21d531720af5b55f872c8eaa5', 'priorReviewGatesSHA256': '3d0287f2cef4a03368d6d9c4b303c628c7507f6f6e42e98772f8f8f167147f69'}
+SCR11_CURRENT_PINS={'protocol/conformance/qualification-status.json': 'a4987a1301b55e5510379de01a20b3d0add6240afe8487dc2919bb26b853c90d', 'specification/REVIEW-GATES.md': 'eee63e46a76de758d2dc2a3e240b21ec5df378ea5f6c6d3f486e8db0bff7bf35', 'specification/profiles/CDA-MLS-001-circle-mls-profile.md': '36f923169667ccef95e8951f7e9f8a9843c4601a1c253d79cb133a083e0b14d5', 'specification/review/cir-f03b4-q2-scr10/OWNER-RATIFICATION.json': '341fc354516d4b6194c54e8081b2550a34f3d7bdac452801d36ca25dc1505a13'}
+SCR11_CORE_PIN="5eccf92b5618c067ed1f6b57653a6027823e9e23b1c96ba1da07b4c6264cf9ee"
+SCR11_INDEX_PIN="d43e53bc18dffcc9c00350a0e62deb8662a68d5a6f3706c29d693a9de71671e5"
+
+
+def scr11_prior(files,record,policy):
+    require(policy["baseline"]=={"commit":SCR11_BASE,"tree":SCR11_TREE,**SCR11_PINS},"SCR11 predecessor identity")
+    require(sha(files[SCR10_POLICY])==SCR11_PINS["scr10PolicySHA256"],"SCR11 prior policy drift")
+    for p,h in SCR11_CURRENT_PINS.items():require(sha(files[p])==h,"SCR11 exact current source drift: "+p)
+    f=load(files[SCR10_POLICY])["findings"][0]
+    require(record==load(files[SCR10_RATIFICATION]) and f["id"]=="SCR-F017" and record["acceptedFindings"]==[{"id":f["id"],"acceptedText":f["proposedText"],"witnesses":f["witnesses"]}],"SCR11 exact owner wording")
+    require(record["ratifiedCommit"]==SCR11_BASE and record["ratifiedTree"]==SCR11_TREE and record["reviewPolicySHA256"]==SCR11_PINS["scr10PolicySHA256"] and record["status"]=="OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN","SCR11 owner scope")
+    m=record["migration"];cur=files[SCR11_MLS];old=cur
+    require(m["path"]==SCR11_MLS and m["oldSHA256"]==SCR10_PROFILES["MLS"][2] and m["newSHA256"]==sha(cur) and len(m["edits"])==3 and cur.count(f["proposedText"].encode())==1,"SCR11 migration scope")
+    for ed in reversed(m["edits"]):
+        a,b=ed["oldText"].encode(),ed["newText"].encode();require(ed["findingID"]=="SCR-F017" and a!=b and b"\n" not in a+b and old.count(b)==1,"SCR11 reverse span");old=old.replace(b,a)
+    require(sha(old)==m["oldSHA256"],"SCR11 original MLS bytes")
+    forward=old
+    for ed in m["edits"]:
+        a,b=ed["oldText"].encode(),ed["newText"].encode();require(forward.count(a)==1,"SCR11 forward span");forward=forward.replace(a,b)
+    require(forward==cur and len(old.splitlines())==len(cur.splitlines()) and [i for i,(a,b) in enumerate(zip(old.splitlines(),cur.splitlines()),1) if a!=b]==[36,52,70],"SCR11 exact changed lines")
+    prior={**files,SCR11_MLS:old};q=load(files[QUALIFICATION]);new=q.pop("q2scr11")
+    require(new=={"status":SCR11_STATUS,"inputCommit":SCR11_BASE,"inputTree":SCR11_TREE,"review":"protocol/conformance/traceability/SCR11-REVIEW.md","policy":SCR11_POLICY,"ownerRatification":SCR10_RATIFICATION,"ratifiedFindings":["SCR-F017"],"ratifiedClarificationsCumulative":15,"coreTextUnitsReviewed":374,"structuredIndexUnitsReviewed":224,"originalCandidateReviews":77,"caseAdequacyReviews":22,"newOwnerReviewFindings":["SCR-F018","SCR-F019"],**SCR07_GATE},"SCR11 qualification scope")
+    prior[QUALIFICATION]=canonical_owner_bytes(q);require(sha(prior[QUALIFICATION])==SCR11_PINS["priorQualificationSHA256"],"SCR11 prior qualification bytes")
+    require(files[SCR07_GATES].count(SCR11_MARKER)==1,"SCR11 gates boundary");prior[SCR07_GATES]=files[SCR07_GATES].split(SCR11_MARKER)[0]
+    require(sha(prior[SCR07_GATES])==SCR11_PINS["priorReviewGatesSHA256"],"SCR11 prior review gates bytes")
+    return prior
+
+
+def scr11_index_checks(v):
+    k=v["keyAdmission"];x=k["X25519"];ed=k["Ed25519"];sig=ed["formationSignature"]
+    require(x["decodedBytes"]==32 and int(x["canonicalUnsignedLittleEndianLessThan"])==2**255-19 and x["highBitZero"] is True and x["rejectNonminimalBeforePinOrHash"] is True and x["qualifiedLowOrderAndAllZeroDHRejection"] is True and len(set(x["fields"]))==6,"SCR11 X25519 outer admission")
+    require(ed["publicBytes"]==32 and ed["signatureBytes"]==64 and ed["uniqueAcrossAllMembersAndRoles"] is True and ed["initialSigningRoles"]==["CDA","MLS","formation"] and sig["mode"]=="PureEd25519" and int(sig["L"])==2**252+27742317777372353535851937790883648493 and sig["unchangedPreimage"]=="CIR/async/1/sign/<type> ASCII || NUL || JCS_UTF8(body)" and len(set(sig["fields"]))==7,"SCR11 Ed25519 outer admission")
+    t=v["time"];p=t["firstProvision"]
+    require(p=={"predicates":["E-F=86400","F<=trusted now<E","E+601<=maxUTCSecond"],"semanticError":422,"validElapsedInterval":410,"unavailableHorizonOrAuthority":503,"afterApplicableProofBeforeReservation":True} and t["terminalMaxNonceExpiryOffsetFromE"]==t["terminalProofGraceSeconds"]+t["httpSignatureMaxExpiresMinusNow"] and t["requiredCleanupRepresentabilityOffsetFromE"]==t["terminalMaxNonceExpiryOffsetFromE"]+1,"SCR11 formation horizon")
+    s=v["state"];r=s["replay"];q=s["activationRendezvous"]
+    require(s["safeDiscard"]=="!RExp && !PExp && !AExp && !U" and s["retainOnStop"]=="RExp || PExp || AExp || U" and s["automaticCredentialDiscardAtEPlusGrace"] is False and s["localStopSticky"] is True and s["terminalFactsSticky"] is True,"SCR11 exposure retention")
+    require(r["exactEligibleDuplicateNoCharge"] is True and r["exactCachedResponseAfterPhaseAdvance"] is True and r["nonReadyRewrap"] is False and r["readyRelayPreservesOriginalStatement"] is True and r["untrustedOrOutOfOrderNoAllocation"] is True and r["conflictingAuthenticatedBytes"]=="sticky halt" and r["postStopOnlyPreviouslyPreparedAuthorizedAdvisory"] is True,"SCR11 replay gate")
+    require(q["noncreatorAfterG03BeforeKnownProvision"] is True and q["creatorFirstValidatedProvisionRequired"] is True and q["freshHTTPProofEachRetry"] is True and q["genericUnknownProofIsNotNonexistence"] is True and q["lateOnlyPreviouslyExposedExactRequest"] is True and q["automaticAfterStop"] is False and q["automaticLeave"] is False and q["persistNextNotBeforeAcrossEpisodes"] is True,"SCR11 activation gate")
+    a=v["assurance"];require(a["signer"]==dict.fromkeys(["exactReadyBody","pinnedFormationEd25519Signature","oneUniqueSignerPerMemberID","completeInitialRoster","localNonrollbackLock"],True) and a["localActivation"]==["G01 full intended binding","G02 verified real epoch1 MLS","G03 complete distinct signed readiness","own CDA confirmation exposed","matching authenticated CDA Active","not stopped, conflicting or closed"] and a["exporter"]["groupWideDerivation"] is True and a["exporter"]["exclusivePerMemberProof"] is False and a["qualification"]=="INDEPENDENT_CRYPTO_AND_ACTUAL_ENGINE_NOT_RUN","SCR11 assurance gate")
+    p=v["product"];n=8;require(p["maxExampleAt8"]=={"humanPairs":n-1,"QR":2*(n-1),"protectedEnvelopes":(n+8)*(n-1)} and p["batchWireAuthorized"] is False and p["newRestOperations"]==0 and p["recovery"]["cloudDocumentRestoreNotMembership"] is True and p["recovery"]["lostPhoneSameCircle"]=="BLOCKED_CR02" and p["recovery"]["cfw13"]=="NOT_RUN_BLOCKED_BY_CR02","SCR11 product scope")
+    return {"scope":"SELECTED_ADMISSION_INDEX_CROSSCHECKS_ONLY","actualEvidence":"NOT_RUN","independentReview":"PENDING","checks":["X25519 outer encoding arithmetic","Ed25519 scalar/order/role separation","first provision and terminal horizon","exposure retention","replay restrictions","activation rendezvous","readiness nonexclusive proof","product counts and recovery exclusion"]}
+
+
+def scr11_review(policy,files,ledger,skip):
+    require(policy["schemaVersion"]==1 and policy["review"]=="Q2-SCR-11" and policy["status"]==SCR11_STATUS and policy["gate"]==SCR07_GATE,"SCR11 review gate")
+    require(policy["core"]=={"path":SCR11_CORE,"sha256":SCR11_CORE_PIN,"priorReviewedLines":26,"newLines":374} and sha(files[SCR11_CORE])==SCR11_CORE_PIN,"SCR11 Core source pin")
+    us=[u for u in ledger["sourceUnits"] if u["document"]=="cda-0001" and u["id"] not in skip];require(len(us)==374 and len(skip)==26,"SCR11 Core line scope")
+    byid={u["id"]:u for u in us};bindings=[b for b in ledger["currentBindings"] if b["currentSource"]["sourceUnitID"] in byid];require(len(bindings)==77,"SCR11 candidate scope")
+    original={o["id"]:o for o in ledger["obligations"]};rows=[];candidates=[];ranges=policy["coreLineRanges"]
+    require(all(type(a) is int and type(b) is int and 1<=a<=b and r.strip() for a,b,r in ranges),"SCR11 review range shape")
+    for u in us:
+        rs=[r for a,b,r in ranges if a<=u["line"]<=b];require(len(rs)==1,"SCR11 missing/overlapping line review: "+str(u["line"]))
+        reason=rs[0];bs=[b for b in bindings if b["currentSource"]["sourceUnitID"]==u["id"]];ids=sorted(b["obligationID"] for b in bs)
+        context=u["text"].startswith(("#","|---")) or u["line"]<=14 or 548<=u["line"]<=563 or 601<=u["line"]<=603
+        rows.append({"sourceUnitID":u["id"],"area":"CORE","line":u["line"],"source":u,"originalIDs":ids,"disposition":"CONTEXT_OR_METADATA" if context else "AUTHOR_REVIEWED_CONTRACT_CANDIDATE","rationale":reason,"independentReview":"PENDING"})
+        for b in bs:
+            o=original[b["obligationID"]];candidates.append({"id":o["id"],"currentSource":b["currentSource"],"reviewedRequirement":o["requirement"],"sourceQuote":o["source"]["quote"],"rationale":reason,"remaining":o["remaining"],"disposition":"RETAIN_CANDIDATE_WITH_LINE_RESIDUALS","independentReview":"PENDING","actualEvidence":"NOT_RUN"})
+    require(Counter(c["id"] for c in candidates)==Counter(b["obligationID"] for b in bindings),"SCR11 candidate conservation")
+    cfg=policy["formationIndex"];idx=load(files[SCR11_INDEX]);require(cfg["path"]==SCR11_INDEX and cfg["sha256"]==SCR11_INDEX_PIN==sha(files[SCR11_INDEX]) and cfg["leafCount"]==224 and set(cfg["groupRationale"])==set(idx),"SCR11 formation index scope")
+    structured=[];values=dict(leaves(idx))
+    for u in ledger["structuredUnits"]:
+        if u["input"]!="formation-admission":continue
+        ptr=u["jsonPointer"];group=ptr.split("/")[1];reason=cfg["groupRationale"][group]
+        require(reason.strip() and u["valueSHA256"]==sha(canonical(values[ptr])) and u["sourceSHA256"]==SCR11_INDEX_PIN,"SCR11 structured binding")
+        structured.append({"id":u["id"],"input":u["input"],"path":u["path"],"jsonPointer":ptr,"valueSHA256":u["valueSHA256"],"sourceSHA256":u["sourceSHA256"],"rationale":reason,"disposition":"AUTHOR_REVIEWED_INDEX_CANDIDATE","independentReview":"PENDING","actualEvidence":"NOT_RUN"})
+    require(len(structured)==len(values)==224 and {r["jsonPointer"] for r in structured}==set(values),"SCR11 index leaf conservation")
+    scoped={i for g in ledger["requirementFamilies"] if g["id"]=="REQ-APPEND" for i in g["caseIDs"]}|{"CDA-A010","CDA-H004","CDA-H008","CDA-H009","CDA-H012","CDA-L005","CDA-P001","CDA-P002","CDA-P013"};w=policy["caseWitnesses"]
+    require(len(scoped)==22 and set(w)==scoped and all(x.strip() for x in w.values()),"SCR11 case scope")
+    cases=[{"caseID":c["id"],"expected":c["expected"],"evidenceRequired":c["evidenceRequired"],"seedLinks":c["seedLinks"],"remaining":w[c["id"]],"disposition":"PARTIAL_SCOPE","independentReview":"PENDING","actualEvidence":"NOT_RUN"} for c in ledger["caseIndex"] if c["id"] in scoped]
+    findings=policy["findings"];require([f["id"] for f in findings]==["SCR-F018","SCR-F019"],"SCR11 finding scope")
+    for f in findings:require(f["decision"]=="PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED" and f["actualEvidence"]=="NOT_RUN" and f["independentReview"]=="PENDING" and set(f["caseIDs"])<=scoped and len(f["witnesses"])>=3,"SCR11 finding promotion")
+    return rows,candidates,structured,cases,[{**f,"sourceRefs":scr01_refs(f["sourceRefs"],files)} for f in findings]
+
+
+def build(bundle):
+    e,eh,files=bundle_read(bundle);policy=load(files[SCR11_POLICY]);record=load(files[SCR10_RATIFICATION]);prior=scr11_prior(files,record,policy)
+    out,summary=build_scr10(e,eh,prior);ledger=load(out["ledger.json"]);old=load(out["scr10-review.json"]);docs=load(files[EDITION])["documents"]
+    units,per_doc=inventory(docs,files);machine,machine_inputs=machine_inventory(files);byline={(u["document"],u["line"]):u for u in units};oldbyid={u["id"]:u for u in ledger["sourceUnits"]}
+    previous=ledger["currentBindings"];bindings=[];rebound=[];id_map={};source_migrations=[]
+    for u in ledger["sourceUnits"]:
+        v=byline[(u["document"],u["line"])];id_map[u["id"]]=v["id"]
+        if u["path"]==SCR11_MLS:source_migrations.append({"historicalSource":u,"currentSource":v,"disposition":"OWNER_RATIFIED_LINE_REPLACEMENT" if u["text"]!=v["text"] else "REBOUND_UNCHANGED_LINE","independentReview":"PENDING"})
+        elif u["path"]!=SCR07_GATES:require(u["text"]==v["text"] and u["sourceSHA256"]==v["sourceSHA256"],"SCR11 unrelated source drift")
+    require(len(source_migrations)==44 and [x["historicalSource"]["line"] for x in source_migrations if x["disposition"]=="OWNER_RATIFIED_LINE_REPLACEMENT"]==[36,52,70],"SCR11 source migration inventory")
+    for b in previous:
+        s=b["currentSource"];u=byline[(s["document"],s["line"])];quote=s["quote"];ou=oldbyid[s["sourceUnitID"]]
+        require(u["path"]==s["path"],"SCR11 path conservation")
+        if s["path"]==SCR11_MLS:
+            require(u["text"].count(quote)==1,"SCR11 conserved MLS quote: "+b["obligationID"]);start=u["byteStart"]+len(u["text"].split(quote,1)[0].encode())
+        else:start=u["byteStart"]+s["byteStart"]-ou["byteStart"]
+        end=start+len(quote.encode());require(files[u["path"]][start:end].decode()==quote,"SCR11 exact quote byte span")
+        cur={**s,"sourceUnitID":u["id"],"sourceSHA256":u["sourceSHA256"],"lineSHA256":u["lineSHA256"],"byteStart":start,"byteEndExclusive":end}
+        if s["path"]==SCR11_MLS:
+            rebound.append(b["obligationID"]);b={**b,"scr11PreviousSource":s,"scr11MigrationDisposition":"REBOUND_UNCHANGED_QUOTE","disposition":"RATIFIED_REPLACEMENT_QUOTE" if quote!=b["historicalSource"]["quote"] else "REBOUND_UNCHANGED_QUOTE","ratifiedFindingIDs":list(dict.fromkeys(b["ratifiedFindingIDs"]+["SCR-F017"])),"ratifiedFindingID":"SCR-F017","currentSource":cur}
+        else:require(cur==s,"SCR11 unrelated binding drift")
+        bindings.append(b);u["obligationIDs"].append(b["obligationID"]);u["semanticState"]="SEED_PARTIALLY_DECOMPOSED"
+    require(len(bindings)==949 and len(rebound)==101,"SCR11 obligation conservation")
+    for u in units:u["obligationIDs"].sort()
+    for d in per_doc:
+        d["seedObligations"]=sum(b["currentSource"]["document"]==d["id"] for b in bindings);d["seedTouchedUnits"]=sum(u["document"]==d["id"] and bool(u["obligationIDs"]) for u in units);d["fullyReviewedUnits"]=0
+    ledger.update(documents=per_doc,sourceUnits=units,structuredUnits=machine,structuredInputs=machine_inputs,currentBindings=bindings,scr11PreviousBindings=previous)
+    s4=load(out["scr04-review.json"]);s5=load(out["scr05-review.json"]);s6=load(out["scr06-review.json"]);s7=load(out["scr07-review.json"]);s8=load(out["scr08-review.json"]);s9=load(out["scr09-review.json"])
+    skip={r["sourceUnitID"] for r in s5["sourceDispositions"] if r["area"]=="CORE"}
+    rows,candidates,structured,cases,findings=scr11_review(policy,files,ledger,skip);index=scr11_index_checks(load(files[SCR11_INDEX]))
+    current={u["id"]:u for u in units+machine};previous_proj=old["priorProjectionBindings"]+old["projectionDispositions"];prior_proj=[]
+    for r in previous_proj:
+        u=current[r["id"]];require((u["input"],u["jsonPointer"],u["valueSHA256"])==(r["input"],r["pointer"],r["valueSHA256"]),"SCR11 prior projection drift")
+        prior_proj.append({"id":r["id"],"input":r["input"],"pointer":r["pointer"],"valueSHA256":r["valueSHA256"],"currentSourceSHA256":u["sourceSHA256"],"disposition":"REBOUND_PRIOR_PROJECTION","independentReview":"PENDING","actualEvidence":"NOT_RUN"})
+    rlmap={r["historicalSource"]["id"]:r["currentSource"]["id"] for r in s7["rlSourceBindings"]}
+    a0={r["sourceUnitID"] for r in s4["sourceDispositions"]}|{r["id"] for r in s4["structuredDispositions"]}|{r["sourceUnitID"] for r in s5["sourceDispositions"] if not r["supportingContractOutsideEditionInventory"]}|{rlmap.get(r["sourceUnitID"],r["sourceUnitID"]) for r in s6["sourceDispositions"]}|{r["sourceUnitID"] for r in s7["sourceDispositions"]}
+    for report in (s8,s9,old):
+        mp={r["historicalSource"]["id"]:r["currentSource"]["id"] for r in report["sourceMigrations"]};a0={mp.get(i,i) for i in a0}|{r["sourceUnitID"] for r in report["sourceDispositions"]}
+    a0={id_map.get(i,i) for i in a0};new={r["sourceUnitID"] for r in rows}|{r["id"] for r in structured};author=a0|new;projected={r["id"] for r in prior_proj}
+    require(len(a0)==894 and len(new)==598 and not a0&new and len(author)==1492 and len(prior_proj)==len(projected)==4544 and not author&projected and author|projected<=set(current),"SCR11 disjoint cumulative progress")
+    t5=t5_consolidation(load(files[T5_POLICY]),ledger,files);packages=[]
+    for q in t5["workPackages"]:
+        a=sum(i in author for i in q["unitIDs"]);p=sum(i in projected for i in q["unitIDs"]);rem=q["count"]-a-p
+        packages.append({"id":q["id"],"source":q["source"],"scope":q["scope"],"unitCount":q["count"],"authorDispositionCount":a,"ruleCheckedProjectionCount":p,"remainingWithoutEitherReview":rem,"status":"AUTHOR_DISPOSITION_COMPLETE_PENDING_INDEPENDENT" if a==q["count"] else "PROJECTION_COMPLETE_SEMANTIC_ADEQUACY_OPEN" if not rem and p else "PARTIAL_OR_PENDING","independentReview":"PENDING"})
+    require(sum(q["unitCount"] for q in packages)==len(current) and sum(q["authorDispositionCount"] for q in packages)==len(author) and sum(q["ruleCheckedProjectionCount"] for q in packages)==len(projected),"SCR11 package conservation")
+    tests=[]
+    def reject(name,fn):
+        try:fn()
+        except (ValueError,KeyError,IndexError,TypeError):tests.append(name)
+        else:raise ValueError("invalid SCR11 input accepted: "+name)
+    for p in (SCR11_MLS,SCR10_POLICY,SCR10_RATIFICATION,QUALIFICATION,SCR07_GATES):
+        fs=dict(files);fs[p]+=b" ";reject("scr11-drift:"+p,lambda:scr11_prior(fs,record,policy))
+    r=copy.deepcopy(record);r["acceptedFindings"][0]["acceptedText"]+=" ";reject("scr11-owner-wording-drift",lambda:scr11_prior(files,r,policy))
+    for name,change in [("closure-promotion",lambda p:p["gate"].update(semanticClosure=True)),("line-omission",lambda p:p["coreLineRanges"].pop(0)),("case-omission",lambda p:p["caseWitnesses"].pop("CDA-G022")),("finding-promotion",lambda p:p["findings"][0].update(decision="RATIFIED")),("index-group-omission",lambda p:p["formationIndex"]["groupRationale"].pop("state"))]:
+        p=copy.deepcopy(policy);change(p);reject("scr11-"+name,lambda:scr11_review(p,files,ledger,skip))
+    for name,mutation in [("x25519-domain",lambda v:v["keyAdmission"]["X25519"].update(highBitZero=False)),("ed25519-scalar",lambda v:v["keyAdmission"]["Ed25519"]["formationSignature"].update(L="1")),("horizon",lambda v:v["time"].update(requiredCleanupRepresentabilityOffsetFromE=600)),("exposure",lambda v:v["state"].update(automaticCredentialDiscardAtEPlusGrace=True)),("replay",lambda v:v["state"]["replay"].update(nonReadyRewrap=True)),("activation",lambda v:v["state"]["activationRendezvous"].update(automaticAfterStop=True)),("assurance",lambda v:v["assurance"]["exporter"].update(exclusivePerMemberProof=True)),("product",lambda v:v["product"].update(batchWireAuthorized=True))]:
+        v=load(files[SCR11_INDEX]);mutation(v);reject("scr11-index-"+name,lambda:scr11_index_checks(v))
+    # Design-only decision model for the ratified F017 predicate. No MLS engine execution.
+    models=[]
+    def resolve(slot,member,authenticated,admissible,durable,conflict,exact_own,cancelled):
+        if conflict or not slot or not authenticated or not admissible or not durable:return "BLOCK_PRESERVE",False
+        if member=="own" and exact_own:return "ACCEPTANCE",False
+        if member=="peer":return "NONACCEPTANCE",not cancelled  # eligible only after separate catch-up/current-state gates
+        return "BLOCK_PRESERVE",False
+    inputs=[((True,"peer",True,True,True,False,False,False),("NONACCEPTANCE",True)),((True,"peer",True,True,True,False,False,True),("NONACCEPTANCE",False)),((True,"own",True,True,True,False,True,True),("ACCEPTANCE",False)),((True,"own",True,True,True,False,False,False),("BLOCK_PRESERVE",False)),((True,"peer",True,True,True,True,False,False),("BLOCK_PRESERVE",False)),((False,"peer",True,True,True,False,False,False),("BLOCK_PRESERVE",False)),((True,"peer",False,True,True,False,False,False),("BLOCK_PRESERVE",False)),((True,"peer",True,False,True,False,False,False),("BLOCK_PRESERVE",False)),((True,"peer",True,True,False,False,False,False),("BLOCK_PRESERVE",False))]
+    for args,expected in inputs:
+        actual=resolve(*args);require(actual==expected,"SCR11 F017 predicate")
+        models.append({"inputs":list(args),"decision":actual[0],"replacementCandidateAfterSeparateCatchupGates":actual[1],"generationRollback":False,"evidence":"DESIGN_ONLY","actualEvidence":"NOT_RUN"})
+    # Once a loss was resolved, a contradictory receipt makes the safety conflict sticky.
+    # It never restores the old staged branch or rolls back integrated history.
+    def late_receipt(prior_loss,contradiction,already_blocked):
+        blocked=already_blocked or (prior_loss and contradiction)
+        return blocked,False,False,not blocked
+    for args,expected in [((True,True,False),(True,False,False,False)),((True,False,True),(True,False,False,False)),((True,False,False),(False,False,False,True))]:
+        actual=late_receipt(*args);require(actual==expected,"SCR11 F017 sticky late contradiction model")
+        models.append({"lateReceiptInputs":list(args),"stickySafetyConflict":actual[0],"oldBranchRestored":actual[1],"generationOrHistoryRollback":actual[2],"notBlockedByThisConflict":actual[3],"evidence":"DESIGN_ONLY","actualEvidence":"NOT_RUN"})
+    s={"status":"SCR11_BOUNDED_CORE_CROSS_PROFILE_REVIEW_OPEN","ownerRatifiedFindingsCumulative":15,"coreTextUnitsReviewed":len(rows),"structuredIndexUnitsReviewed":len(structured),"originalCandidateReviews":len(candidates),"caseAdequacyReviews":len(cases),"newOwnerReviewFindings":len(findings),"modelWitnessesThisWave":len(models),"projectionLeafUnitsThisWave":0,"authorDispositionUnitsCumulative":len(author),"ruleCheckedProjectionUnitsCumulative":len(projected),"inventoryUnitsWithEitherReview":len(author|projected),"inventoryUnitsWithoutEitherReview":len(current)-len(author|projected),"inventoryUnits":len(current),"authorDispositionCompleteWorkPackages":sum(q["status"]=="AUTHOR_DISPOSITION_COMPLETE_PENDING_INDEPENDENT" for q in packages),"projectionCompleteWorkPackages":sum(q["status"]=="PROJECTION_COMPLETE_SEMANTIC_ADEQUACY_OPEN" for q in packages),"workPackagesAwaitingIndependentReview":len(packages),"acceptedCanonicalSemanticCount":None,"independentReviewsAccepted":0,"actualCaseNOT_RUN":236,"negativeChecks":{"passed":len(tests),"names":tests},**SCR07_GATE}
+    review={"summary":s,"ownerRatification":record,"ratifiedCurrentSpans":scr01_refs([{"path":SCR11_MLS,"excerpt":record["acceptedFindings"][0]["acceptedText"]}],files),"sourceMigrations":source_migrations,"reboundObligationIDs":rebound,"priorProjectionBindings":prior_proj,"projectionDispositions":[],"structuredDispositions":structured,"admissionIndexChecks":index,"designModelWitnesses":models,"sourceDispositions":rows,"candidateReviews":candidates,"caseReviews":cases,"findings":findings,"workPackageProgress":packages,"gate":policy["gate"]}
+    summary.update(sourceUnits=len(units),sourceUnitsByDocumentRole=dict(Counter(u["documentRole"] for u in units)),sourceUnitsWithBCP14Tokens=sum("BCP14_TOKEN" in u["signals"] for u in units),sourceUnitsWithoutBCP14Tokens=sum("BCP14_TOKEN" not in u["signals"] for u in units),sourceUnitStates=dict(Counter(u["semanticState"] for u in units)),structuredInputs=len(machine_inputs),structuredLeafUnits=len(machine),t5=t5["summary"],scr11=s)
+    summary["negativeChecks"]["names"]+=tests;summary["negativeChecks"]["passed"]=len(summary["negativeChecks"]["names"]);ledger.update(summary=summary,t5Summary=t5["summary"],scr11Summary=s)
+    out.update({"ledger.json":canonical(ledger),"summary.json":canonical(summary),"scr11-review.json":canonical(review),"t5-consolidation.json":canonical(t5),"t5-review-queue.tsv":tsv(["kind","source","scope","id","count","status"],([q["kind"],q["source"],q["scope"],q["id"],q["count"],q["status"]] for q in t5["workPackages"])),"source-units.tsv":tsv(["id","document","role","line","state","signals","obligations","text"],([u["id"],u["document"],u["documentRole"],u["line"],u["semanticState"]," ".join(u["signals"])," ".join(u["obligationIDs"]),u["text"]] for u in units)),"scr11-source-dispositions.tsv":tsv(["sourceUnitID","area","line","disposition","originalIDs","rationale","independentReview"],([r["sourceUnitID"],r["area"],r["line"],r["disposition"]," ".join(r["originalIDs"]),r["rationale"],r["independentReview"]] for r in rows)),"scr11-structured-dispositions.tsv":tsv(["id","input","jsonPointer","valueSHA256","disposition","rationale","independentReview"],([r["id"],r["input"],r["jsonPointer"],r["valueSHA256"],r["disposition"],r["rationale"],r["independentReview"]] for r in structured)),"scr11-findings.tsv":tsv(["id","classification","finding","proposedText","decision"],([r["id"],r["classification"],r["finding"],r["proposedText"],r["decision"]] for r in findings)),"scr11-work-package-progress.tsv":tsv(["id","source","scope","units","authorDisposition","projection","remaining","status","independentReview"],([r["id"],r["source"],r["scope"],r["unitCount"],r["authorDispositionCount"],r["ruleCheckedProjectionCount"],r["remainingWithoutEitherReview"],r["status"],r["independentReview"]] for r in packages))})
+    out.pop("SHA256SUMS");out["SHA256SUMS"]="".join(sha(b)+"  "+name+"\n" for name,b in sorted(out.items())).encode("ascii")
+    return out,summary
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("publication", type=Path)
@@ -3279,12 +3450,12 @@ def main():
         require(not any(args.out.iterdir()), "traceability output must be empty")
         for path, b in outputs.items():
             (args.out/path).write_bytes(b)
-    print("PASS Q2-SCR-10 " + ("readback" if args.verify else "build") + ": " +
+    print("PASS Q2-SCR-11 " + ("readback" if args.verify else "build") + ": " +
           str(summary["documents"]) + " documents; " + str(summary["sourceUnits"]) + " nonblank source units; " +
           str(summary["structuredLeafUnits"]) + " JSON leaf units; " + str(summary["atomicSeedCandidates"]) +
           " curated obligation candidates; " + str(summary["casesWithSeedLinks"]) +
           "/236 case IDs linked by seed; " + str(summary["t5"]["casesWithCandidateAssociations"]) + "/236 associated after audit; " + str(summary["negativeChecks"]["passed"]) +
-          " negative checks; "+str(summary["scr10"]["authorDispositionUnitsCumulative"])+" bounded author-disposed inventory units; "+str(summary["scr10"]["ruleCheckedProjectionUnitsCumulative"])+" cumulative rule-checked leaves; "+str(summary["scr06"]["modelWitnesses"]+summary["scr07"]["modelWitnessesThisWave"]+summary["scr08"]["modelWitnessesThisWave"]+summary["scr09"]["modelWitnessesThisWave"]+summary["scr10"]["modelWitnessesThisWave"])+" design-only observations; "+str(summary["scr10"]["newOwnerReviewFindings"])+" proposed clarifications; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
+          " negative checks; "+str(summary["scr11"]["authorDispositionUnitsCumulative"])+" bounded author-disposed inventory units; "+str(summary["scr11"]["ruleCheckedProjectionUnitsCumulative"])+" cumulative rule-checked leaves; "+str(summary["scr06"]["modelWitnesses"]+summary["scr07"]["modelWitnessesThisWave"]+summary["scr08"]["modelWitnessesThisWave"]+summary["scr09"]["modelWitnessesThisWave"]+summary["scr10"]["modelWitnessesThisWave"]+summary["scr11"]["modelWitnessesThisWave"])+" design-only observations; "+str(summary["scr11"]["newOwnerReviewFindings"])+" proposed clarifications; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
 
 if __name__ == "__main__":
     main()

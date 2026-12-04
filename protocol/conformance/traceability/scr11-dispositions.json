@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 1,
+  "review": "Q2-SCR-11",
+  "status": "BOUNDED_CORE_CROSS_PROFILE_REVIEW_CANDIDATE",
+  "baseline": {
+    "commit": "7f9aaeb31cc8e36e950095f4d18d276f1f9e687b",
+    "tree": "ba03470dca495023570855c6c059fcb8993058d9",
+    "scr10PolicySHA256": "19fc5c4972150b0232fb06c09cca81992e74473fe60b1db84b94afcc2b1f403a",
+    "priorQualificationSHA256": "fb27e794006d3bd12c58fef98130cffea7c8dea21d531720af5b55f872c8eaa5",
+    "priorReviewGatesSHA256": "3d0287f2cef4a03368d6d9c4b303c628c7507f6f6e42e98772f8f8f167147f69"
+  },
+  "core": {
+    "path": "specification/CDA-0001-circle-delivery-api.md",
+    "sha256": "5eccf92b5618c067ed1f6b57653a6027823e9e23b1c96ba1da07b4c6264cf9ee",
+    "priorReviewedLines": 26,
+    "newLines": 374
+  },
+  "coreLineRanges": [
+    [
+      1,
+      18,
+      "Document identity, draft status and guarded source authority; no certification or runtime admission."
+    ],
+    [
+      20,
+      30,
+      "Fixed 2–8 local membership, opaque E2E transport, separate out-of-band bootstrap, optional Push, local cursors."
+    ],
+    [
+      32,
+      36,
+      "BCP14 applies to explicit and implicit requirements; definitions are not new protocol operations."
+    ],
+    [
+      38,
+      40,
+      "Circle, Member and stable membership are distinct; one endpoint per membership initially, CR-02 blocked."
+    ],
+    [
+      41,
+      44,
+      "Formation precedes transport and separate scoped identifiers/HTTP keys are not account or MLS credentials."
+    ],
+    [
+      45,
+      53,
+      "Opaque MLS transport, monotone sequence and local cursor/floor, persistence-only receipt, out-of-band Welcome, scoped subscription."
+    ],
+    [
+      55,
+      63,
+      "No global identity or cross-Circle lookup; identifiers alone do not authorize; AP/KL own proof and lifecycle."
+    ],
+    [
+      65,
+      73,
+      "Client owns crypto/application; provider owns bounded temporary log and scoped HTTP; Push hint is independent."
+    ],
+    [
+      75,
+      87,
+      "Opaque provider cannot parse, decrypt, rewrite, infer MLS/human/domain meaning; framing/auth limits separate."
+    ],
+    [
+      89,
+      95,
+      "Atomic unique sequence, common serialization (not event time), verified ordered commit, no global anti-equivocation guarantee."
+    ],
+    [
+      97,
+      101,
+      "Mandatory independent Pull at launch/foreground/manual; optional-only Push failure not shared-authority bypass."
+    ],
+    [
+      135,
+      139,
+      "FP governs direct trust, fixed stable local membership, immutable manifest and client-only 7d/30m windows then 24h F/E."
+    ],
+    [
+      141,
+      145,
+      "Exact JCS descriptor, first provision qualified never-reserved proof and atomic reservation, active exact retry distinct from new admission; AP/FP terminal rules govern."
+    ],
+    [
+      147,
+      151,
+      "Unanimous initial-key activation, separate local G01–03/AExp/matching Active gate; pending abort/expiry serialization, no unknown-proof inference."
+    ],
+    [
+      153,
+      157,
+      "Fixed roster, fresh Circle/MLS on membership change, CR-02 excluded; local history no automatic migration."
+    ],
+    [
+      159,
+      166,
+      "Three public states only; formationOutcome separate; retained closed access and receipt exception under AP/CL/RT, no reactivation."
+    ],
+    [
+      168,
+      174,
+      "Exact scoped proof for protected routes; negative routes generic before lookup; identifiers not credentials."
+    ],
+    [
+      176,
+      188,
+      "Endpoint-only private key, scoped public key tuple, strict point admission in KL/FP, MLS independence and QR-bound trust."
+    ],
+    [
+      190,
+      200,
+      "RFC9421 exact single header/dictionary occurrence, stable tag, matching arbitrary label, fixed Ed25519 without alg, ordered params."
+    ],
+    [
+      202,
+      207,
+      "Ordered covered fields, only body-bearing digest/type and Append MessageID; exact target."
+    ],
+    [
+      209,
+      213,
+      "Exact body bytes and RFC9530 digest, bodyless omissions, no content-encoding, standard signature base."
+    ],
+    [
+      215,
+      226,
+      "All six time predicates with trusted representable clock; diagnostic only after verified proof under AP §15; F018 identifies overly broad Core sentence."
+    ],
+    [
+      228,
+      238,
+      "Canonical 128-bit IDs/nonces, scoped atomic proof/lane admission and replay before quota; inclusive expiry, fresh proof on exact retry, closure prevails."
+    ],
+    [
+      240,
+      258,
+      "KL two-phase rotation, one current/pending, immutable expiry, exact confirmation/retry, closure and F014 existing-phase exception only."
+    ],
+    [
+      260,
+      264,
+      "HTTP proof grants endpoint operation, not human or cryptographic message authority; separate MLS proof."
+    ],
+    [
+      266,
+      268,
+      "AP raw ingress, cache/challenge, privacy and verified lifecycle matrix; unknown retired proof generic 401."
+    ],
+    [
+      270,
+      280,
+      "Append exact opaque one MLSMessage is client obligation; provider must not parse, scoped m1 ID and immutable signed predecessor."
+    ],
+    [
+      282,
+      291,
+      "AP recheck, logical expiry and retained retry before absent freshness/head, F008/F013 precede quota, BR finalize exact cut before external effects, no retarget."
+    ],
+    [
+      293,
+      299,
+      "Exact retained retry original receipt, immutable expiry, differing bytes/head conflict, stale absent ID no resurrection; closure precedes retry."
+    ],
+    [
+      301,
+      309,
+      "Receipt exact ID/seq/digest/storedAt, transport only; DR prohibits delivery/human receipt/remote cursors."
+    ],
+    [
+      311,
+      325,
+      "Fetch exact positive clamped limit, longest contiguous suffix within row/raw cap, complete snapshot fields; Appendix G bounds."
+    ],
+    [
+      327,
+      335,
+      "Authorized consistent snapshot, sticky closure, exact nextCursor/hasMore, nondestructive retrieval and durable verified integration; gaps block."
+    ],
+    [
+      337,
+      343,
+      "Exact UInt64 sequences not JSON numbers; reserved max floor, no reuse/wrap, total serialization under conforming log."
+    ],
+    [
+      345,
+      358,
+      "Head/floor/state/time/retention exact authorized snapshot; empty log/suffix relation, closure immutable."
+    ],
+    [
+      360,
+      368,
+      "Exact original 90d strict expiry, no early deletion/extension; prefix purge and ahead before successor arithmetic under RT/G; local ownership and BR custody."
+    ],
+    [
+      370,
+      378,
+      "OOB-only bootstrap, no provider payload parsing or private aliases, unassigned generic 404 after bounded ingress, no fallback/version bypass."
+    ],
+    [
+      380,
+      384,
+      "First self-Leave atomically closes and revokes/cancels Push, remaining own Leave/retained reads, immutable bounded receipt, no administrative rejoin."
+    ],
+    [
+      386,
+      394,
+      "Optional Push same origin/version and proof; positive profiles required, no formation or Core dependency."
+    ],
+    [
+      396,
+      402,
+      "Only qualified apns/fcm; other platforms can be Pull-only."
+    ],
+    [
+      404,
+      412,
+      "Scoped registration, active exact authorization, PT F016 syntax before replace, generation + envelope on accepted PUT, no echo or cross-Circle identity."
+    ],
+    [
+      414,
+      418,
+      "Scoped DELETE idempotence; own active operation only, first Leave invalidates all subscriptions and later dispatch, in-flight nonrecallable."
+    ],
+    [
+      420,
+      436,
+      "Two modes, fixed localized static alert or silent hint only, no dynamic IDs or urgency; same-ID replacement, generic event and independent Pull."
+    ],
+    [
+      438,
+      451,
+      "Exact nonurgent native mappings and app-wide collapse; one-hour hint not transport deadline, no cross-Circle index, finalized current generation only, optional failure no rollback."
+    ],
+    [
+      453,
+      459,
+      "PT envelope/root/adapter and PM mapping own privacy; no metadata anonymity or plaintext queue/log/read, qualified native admission required."
+    ],
+    [
+      461,
+      465,
+      "Unsupported Push is operation-specific after AP proof/lifecycle and CL closure; F019 flags Core unconditional summary; pure optional failure independent."
+    ],
+    [
+      467,
+      478,
+      "Exact media and Problem code; safe diagnostic only, closed shape and AP cache/challenge rules; no raw secrets."
+    ],
+    [
+      480,
+      499,
+      "Summary status table is not exhaustive operation-specific precedence; Appendix G and wire contract own exact matrix; ingress and intermediary distinct."
+    ],
+    [
+      501,
+      503,
+      "Canonical Retry-After only qualified quota, reliable 503 optional; F008/F013 nonavailability and nondisclosure preserved."
+    ],
+    [
+      505,
+      509,
+      "Exact RL bounds, per-member lanes and daily commit quota, namespace reservation, no early purge, no resource availability guarantee."
+    ],
+    [
+      519,
+      532,
+      "Cloudflare nonnormative reference scaffold fail-closed; provider-specific storage cannot change protocol."
+    ],
+    [
+      534,
+      546,
+      "TLS vs MLS boundaries, known metadata, logical vs physical erasure, retention gaps and local copies; no human/remote receipt."
+    ],
+    [
+      548,
+      563,
+      "References contextual; no new normative requirement or native/current qualification inferred."
+    ],
+    [
+      565,
+      580,
+      "Twelve exact route inventory entries; unassigned routes and exact query/authorization matrix under AP; no new endpoint."
+    ],
+    [
+      582,
+      598,
+      "Conserved routing, cryptographic and ownership boundaries; optional Push, contiguous retention, no server bootstrap, nonrollback and no shared acknowledgements."
+    ],
+    [
+      601,
+      603,
+      "Informative publication authority; no freeze or normative external endorsement."
+    ],
+    [
+      605,
+      607,
+      "AC02 exact cache/challenge, raw ingress and ordered proof decisions under AP; no extra credential scheme."
+    ],
+    [
+      609,
+      611,
+      "AC03 immutable signed predecessor and exact MLS AAD; F017 narrow reconciliation, KL key lifecycle distinct; no rollback."
+    ],
+    [
+      613,
+      617,
+      "AC04 independent current authority/finalization, optional-only vs shared authority, no historical restore; F015 qualified administrative reconciliation not service reopen."
+    ],
+    [
+      619,
+      623,
+      "AC05 strict UTF8, duplicate names, canonical integers, depth/count bounds before semantic conversion; schema not sufficient and opaque Append unparsed."
+    ],
+    [
+      625,
+      625,
+      "Exact UInt64 domain, reserved floor, ahead first, no overflow, max-head 503 before quota (F008), exact retained retry preserved, clamp Fetch before conversion."
+    ],
+    [
+      627,
+      627,
+      "Exact UTC range/calendar and representable deadlines, no shortened promises; native time/MLS epoch distinct."
+    ],
+    [
+      629,
+      631,
+      "Raw and response octet bounds, canonical decoded payload, maximal page and contiguous verified fields; independent parser/stream tests still open."
+    ],
+    [
+      637,
+      642,
+      "Operation-specific status/media/code and safe Problem fields, generic ingress, no unknown response as success/loss, no schema-only or production conformance claim."
+    ]
+  ],
+  "formationIndex": {
+    "path": "protocol/formation/wire-admission-contract.json",
+    "sha256": "d43e53bc18dffcc9c00350a0e62deb8662a68d5a6f3706c29d693a9de71671e5",
+    "leafCount": 224,
+    "groupRationale": {
+      "document": "Index identity metadata, not executable state machine.",
+      "status": "Explicit review candidate; no product conformance.",
+      "profile": "Exact successor formation profile, no downgrade.",
+      "edition": "Exact guarded edition, no release claim.",
+      "normativeAuthority": "Prose FP/AP/MLS/RT authority; index never silently supersedes it.",
+      "shapeLibraries": "Exact F02A/F02B source blob binding; shape only, not canonical byte, role or crypto admission.",
+      "keyAdmission": "X25519 and Ed25519 canonical external admission, role uniqueness, qualified real primitive, domain-separated formation signature; no changes to HTTP or MLS engine primitive.",
+      "binary": "Exact complete MLSMessage envelopes, size, hash, group/context/epoch authenticator, verified engine; no partial parser or provider access.",
+      "time": "Distinct human/pair/finalization/HTTP and terminal/nonce windows, strict boundaries, first admission requires verified proof, horizon and exact current state.",
+      "qualification": "Only historical/synthetic observations, actual native/provider/engine NOT_RUN and independent crypto OPEN; no promotion.",
+      "state": "Durable exposure/one-use/replay, sticky stop/terminal, qualified advisory, bounded exact activation rendezvous and no automatic Leave.",
+      "assurance": "Purpose-bound group-wide exporter plus distinct pinned signer and complete roster/context; no exclusive proof or global consensus; actual assurance review open.",
+      "product": "Fixed membership and exact example transfer counts, no extra wire/batch feature or native UX qualification; CR-02 and full product scope open."
+    }
+  },
+  "caseWitnesses": {
+    "CDA-G015": "Exact bytes and signed predecessor at finalized commit; malformed payload is opaque provider fixture, actual client MLS validity separate.",
+    "CDA-G016": "Exact immutable receipt ID/sequence/digest/time, finalized cut and exact retry receipt identity.",
+    "CDA-G017": "Retained exact replay after advance, original receipt/expiry, no new daily/storage/Push charge, fresh HTTP proof.",
+    "CDA-G018": "Different retained bytes or predecessor returns conflict under qualified active scope; closure/expiry precedence.",
+    "CDA-G019": "Concurrent same-slot attempts, exact >2^53 and maximum head, one assigned sequence, no reuse after purge.",
+    "CDA-G020": "Persist exact bytes including arbitrary non-MLS opaque fixture; hash and returned encoded bytes round-trip.",
+    "CDA-G021": "Inspect actual Provider isolation and absence of MLS parsing/secrets/domain interpretation; opaque malformed MLS not rejected as crypto.",
+    "CDA-G022": "Reject Append to pending Circle under AP eligibility before ordinary admission; no log, sequence, daily budget or Push.",
+    "CDA-G023": "Reject Append including exact retained retry after closure; closed current reader 410, other proofs follow AP privacy and cutoff.",
+    "CDA-C001": "Exact canonical atHead query in raw signed target, no normalization, no missing/aliased/duplicate parameter or edition fallback.",
+    "CDA-C002": "Two/four/eight same-slot concurrent admissions, exact predecessor and finalization; at most one new commit, no assumed Byzantine consistency.",
+    "CDA-C003": "Retained exact/different predecessor, absent stale/ahead/expired ID, max head and F008/F013 ordering; no retarget.",
+    "CDA-C004": "Crash at proof/mutation/finalization cuts, logical quota/capacity/time, closure and quarantine; no duplicate effects, proof stays spent.",
+    "CDA-A010": "All six time predicates after verified proof, invalid/unknown proof with stale timestamps remains generic; uncertain clock/authority 503.",
+    "CDA-H004": "Compare missing, invalid/unknown and cryptographically verified stale proof; fixed generic challenge and no lifecycle/tombstone diagnostic.",
+    "CDA-H008": "Resample clock and eligibility before nonce/lane; expired verified proof no charge; uncertain current authority fails closed.",
+    "CDA-H009": "Proof-to-operation time/fence/lifecycle changes; expiry after admission spends proof, no mutation or snapshot.",
+    "CDA-H012": "Real decision matrix including unsupported Push: closure/current, pending/inactive, retired/unknown, cutoff and authority failures before optional feature result.",
+    "CDA-L005": "Closed current reader only Head/Fetch/own Leave; unsupported Push must not mask closure, inactive/retired denial.",
+    "CDA-P001": "Core-only public discovery, no native dependencies; qualified active Push proof reaches 501 only after prior gates.",
+    "CDA-P002": "Missing/invalid/wrong-scope and closed or inactive proof do not get feature-specific disclosure; authorized active unsupported path 501.",
+    "CDA-P013": "Advertised qualified combinations, 422 unsupported combination versus 501 unsupported feature; existing closure/authority order."
+  },
+  "findings": [
+    {
+      "id": "SCR-F018",
+      "classification": "SIGNATURE_EXPIRY_DIAGNOSTIC_AFTER_VERIFIED_PROOF",
+      "sourceRefs": [
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "A signature failing any one condition MUST be rejected with `401 cda.signature_expired` (or `cda.authentication_failed` for malformed timestamp syntax)."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "Only a correctly verified proof may receive 401 cda.signature_expired."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "All other unverifiable proofs (unknown Circle/Member/key, wrong scope, malformed/partial proof, failed digest/signature, path mismatch) return the same 401 cda.authentication_failed Problem body and challenge."
+        }
+      ],
+      "finding": "Core §5.4 can be read as authorizing a signature-expired diagnostic from unauthenticated timestamps. AP §15 requires exact cryptographic proof, trusted time and recovery authority before the specific time diagnostic. Reconcile summary without changing six time predicates or operation-time rechecks.",
+      "proposedText": "Under the existing bounded ingress and ordered CDA-AP-001 §§15–16 algorithm, only a cryptographically verified exact scoped proof evaluated under trustworthy current time and recovery/namespace authority may receive 401 cda.signature_expired for a failed time predicate. Missing proof and malformed, unknown-scope or unverifiable proofs retain their existing generic authentication outcomes regardless of claimed timestamps; uncertainty in required authority or time remains generic 503 under the applicable gate. Preserve every time predicate, pre-admission no-charge semantics, operation-time recheck and spent-proof conservation.",
+      "caseIDs": [
+        "CDA-A010",
+        "CDA-H004",
+        "CDA-H008",
+        "CDA-H009"
+      ],
+      "witnesses": [
+        "Invalid/unknown proof with a stale timestamp stays generic authentication_failed; missing proof stays authentication_required.",
+        "Correctly verified proof with a failed predicate under trustworthy current time/authority receives signature_expired; no proof admission.",
+        "Authority/time uncertainty remains 503; expiry between proof admission and operation denies with admitted proof spent."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR-F019",
+      "classification": "UNSUPPORTED_PUSH_AFTER_AUTHORIZATION_AND_CLOSURE_GATES",
+      "sourceRefs": [
+        {
+          "path": "specification/CDA-0001-circle-delivery-api.md",
+          "excerpt": "If a client calls a Push operation that the Provider does not support, the Provider MUST return `501 Not Implemented` with `cda.feature_unavailable`."
+        },
+        {
+          "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+          "excerpt": "Closure takes precedence over append retry and unsupported Push."
+        },
+        {
+          "path": "specification/profiles/CDA-CL-001-circle-closure.md",
+          "excerpt": "An unsupported optional Push endpoint may return its feature-unavailable result only for an active Circle; closure denial takes precedence for an authenticated current reader."
+        }
+      ],
+      "finding": "Core §7.8 sounds unconditional although AP/CL require prior scope, current proof, authority and lifecycle gates. A Core-only provider still recognizes assigned Push routes; it must not use feature availability to bypass nondisclosure, closure or proof accounting.",
+      "proposedText": "For an assigned Push operation, return 501 cda.feature_unavailable only after the existing applicable ingress, scoped proof, current authority, lifecycle eligibility and proof-admission/operation recheck gates under CDA-AP-001 and CDA-CL-001 have been satisfied. A prior applicable denial takes precedence, including generic authentication failure, closed-reader 410 and cutoff/retirement privacy rules; no feature-specific result restores access or waives required proof accounting. Preserve the existing unsupported-combination semantics for supported Push and the independence of Core from optional-only Push failures.",
+      "caseIDs": [
+        "CDA-H012",
+        "CDA-L005",
+        "CDA-P001",
+        "CDA-P002",
+        "CDA-P013"
+      ],
+      "witnesses": [
+        "Eligible active current proof at an assigned unsupported Push route receives the specified 501 with ordinary proof accounting.",
+        "Missing/invalid/unknown or ineligible proof, closed current reader and cutoff/retired proof receive applicable prior denial rather than 501.",
+        "Qualified supported feature with unsupported platform/mode retains 422; pure optional failure never changes Core."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    }
+  ],
+  "gate": {
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
+  }
+}
