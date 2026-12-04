@@ -116,6 +116,12 @@ jobs:
           node-version: '22.16.0'
       - name: Verify generated schema text module
         run: node providers/cloudflare/scripts/build-schema-text.mjs --check
+      - name: Type-check Cloudflare reference provider
+        shell: bash
+        run: |
+          set -o pipefail
+          npm install --prefix "$RUNNER_TEMP/cda-typescript" --save-exact --no-audit --no-fund typescript@5.8.3
+          "$RUNNER_TEMP/cda-typescript/node_modules/.bin/tsc" --noEmit -p providers/cloudflare/tsconfig.json
       - name: Validate exact successor storage component locally (no deployment)
         shell: bash
         run: |
