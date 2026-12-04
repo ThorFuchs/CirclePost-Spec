@@ -112,7 +112,12 @@ assert.equal(newAppendAdmission(now,undefined,[{bytes:65536,storedAt:now-7}],1,s
 assert.equal(newAppendAdmission(now,undefined,[{bytes:1,storedAt:now-3},{bytes:1,storedAt:now-2}],1,small).retryAfter,172797);
 assert.equal(newAppendAdmission(now,undefined,Array.from({length:272},()=>({bytes:65536,storedAt:now})),1,cfg).retainedPayloadBytes,17*1024*1024+1);
 assert.equal(pagePrefix(Array(101).fill(1),undefined,cfg).rows,100);
-for(const patch of [{maxRetainedPayloadBytes:65535},{maxRetainedMessages:0},{maxMembers:9},{minimumRetentionSeconds:86460},{newAppendsPerMemberPerDay:1125899906842624},{dataRequestsPerMemberPerMinute:187649984473769,controlRequestsPerMemberPerMinute:1},{controlRequestsPerMemberPerMinute:0}]){
+for(const patch of [{maxRetainedPayloadBytes:65535},{maxRetainedMessages:0},{maxMembers:9},{minimumRetentionSeconds:86460},{newAppendsPerMemberPerDay:1125899906842624},{dataRequestsPerMemberPerMinute:287649984473769,controlRequestsPerMemberPerMinute:1},{controlRequestsPerMemberPerMinute:0}]){
  assert.throws(()=>validateOffer({...cfg,...patch}));
 }
 console.log("PASS configured offer arithmetic, derived nonce and daily bounds, lane isolation/replay, row/byte admission and expiry Retry-After beyond legacy limits.");
+
+const lastRateOffer={...cfg,dataRequestsPerMemberPerMinute:187649984473769,controlRequestsPerMemberPerMinute:1};
+assert.equal(liveNonceBound(lastRateOffer),9007199254740960);
+assert.throws(()=>validateOffer({...lastRateOffer,controlRequestsPerMemberPerMinute:2}));
+console.log("PASS exact combined nonce-capacity safe-integer boundary.");

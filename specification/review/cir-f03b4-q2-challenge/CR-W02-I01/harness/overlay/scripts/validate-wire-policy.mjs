@@ -54,7 +54,7 @@ for(const mutate of [
  x=>{x.retention.minimumSeconds=x.retention.maximumSeconds=x.limits.minimumRetentionSeconds=86460;},
  x=>x.retention.maximumSeconds=86461,x=>x.limits.minimumRetentionSeconds=86461,
  x=>x.limits.maxRetainedPayloadBytes=65535,x=>x.limits.maxRetainedMessages=0,
- x=>{x.limits.dataRequestsPerMemberPerMinute=187649984473769;x.limits.controlRequestsPerMemberPerMinute=1;},
+ x=>{x.limits.dataRequestsPerMemberPerMinute=187649984473769;x.limits.controlRequestsPerMemberPerMinute=2;},
  x=>x.limits.newAppendsPerMemberPerDay=1125899906842624,x=>x.limits.maxMessageBytes=65537,
  x=>x.retention.firstAdmissionSeconds=1,x=>x.limits.dataRequestsPerMemberPerMinute=0
 ]){const c=structuredClone(configured);mutate(c);assert.throws(()=>compatibility(c,core,api.info.version,api));}
@@ -124,3 +124,8 @@ assert.throws(()=>createLeaveReceipt(cid,cid,MAX_SECOND,String(MAX_SEQ),MAX_SECO
 assert.throws(()=>createLeaveReceipt(cid,cid,t,String(MAX_U64),t));
 assert.equal(timeValid({created:MAX_SECOND-1,expires:MAX_SECOND+1},MAX_SECOND-1),false);
 console.log("PASS AC-05 wire: "+parseNeg+" strict parser negatives; 15 schema keyword inventories, representative shape and semantic positives/negatives, "+statuses+" operation/status rows, exact UTC/UInt64 boundaries, "+raw.length+" byte 100-row/524288-byte max-payload page (bound 725262). NOT_RUN independent general JSON Schema engine, actual raw HTTP/native parsing and deployed longest-prefix proof.");
+
+const lastRateCap=structuredClone(configured);lastRateCap.limits.dataRequestsPerMemberPerMinute=187649984473769;lastRateCap.limits.controlRequestsPerMemberPerMinute=1;
+assert(compatibility(lastRateCap,core,api.info.version,api));
+lastRateCap.limits.controlRequestsPerMemberPerMinute=2;assert.throws(()=>compatibility(lastRateCap,core,api.info.version,api));
+console.log("PASS configured discovery combined nonce-capacity boundary.");
