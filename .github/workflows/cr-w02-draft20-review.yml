@@ -6,6 +6,10 @@ on:
       - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/**'
       - '.github/workflows/cr-w02-draft20-review.yml'
       - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/harness/**'
+      - 'providers/cloudflare/schema.draft20.sql'
+      - 'providers/cloudflare/src/service-offer.ts'
+      - 'providers/cloudflare/tests/i01-c01-storage.mjs'
+      - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/C01-RETURN.md'
   workflow_dispatch:
 
 permissions:
@@ -90,5 +94,35 @@ jobs:
         with:
           name: cda-draft20-design-conformance
           path: ${{ runner.temp }}/cda-b3-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+  successor-provider-c01:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Validate exact successor storage component locally (no deployment)
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/cda-c01-evidence"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/cda-c01-evidence/checkout.txt"
+          candidate="specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20"
+          test "$(git rev-parse HEAD:"$candidate")" = d9a0e10e742a61c95f75fd032419871bef768380
+          sha256sum providers/cloudflare/schema.sql providers/cloudflare/schema.draft20.sql providers/cloudflare/src/service-offer.ts providers/cloudflare/tests/i01-c01-storage.mjs > "$RUNNER_TEMP/cda-c01-evidence/source-sha256.txt"
+          node --experimental-strip-types providers/cloudflare/tests/i01-c01-storage.mjs | tee "$RUNNER_TEMP/cda-c01-evidence/local-storage.log"
+      - name: Preserve exact C01 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cda-i01-c01-storage
+          path: ${{ runner.temp }}/cda-c01-evidence/
           if-no-files-found: error
           retention-days: 30
