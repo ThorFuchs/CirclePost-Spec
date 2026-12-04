@@ -359,6 +359,31 @@
         "id": "APNS-BACKGROUND",
         "title": "Pushing background updates to your App",
         "url": "https://developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app"
+      },
+      {
+        "id": "GROOVE-2007",
+        "title": "Microsoft Office Groove 2007 — decentralized workspaces and encrypted store-and-forward relay (MSDN Magazine, May 2007)",
+        "url": "https://learn.microsoft.com/en-us/archive/msdn-magazine/2007/may/help-teams-collaborate-with-web-services-and-groove-2007"
+      },
+      {
+        "id": "GROOVE-PROTOCOLS",
+        "title": "Microsoft Groove and SharePoint Workspace system — Protocol Summary [MS-GRVPROT]",
+        "url": "https://learn.microsoft.com/en-us/openspecs/office_protocols/ms-grvprot/e6f46063-56dd-46f6-a5d3-bf2bc206aa33"
+      },
+      {
+        "id": "NOTES-REPLICATION",
+        "title": "Lotus Notes architecture (continued in HCL Notes) — local replicas and replication",
+        "url": "https://help.hcl-software.com/notes/14.5.1/client/rep_create_replica_local_t.html"
+      },
+      {
+        "id": "NOTES-CONFLICTS",
+        "title": "Lotus Notes architecture (continued in HCL Notes) — replication and save conflicts",
+        "url": "https://help.hcl-software.com/notes/12.0.2/client/rep_save_conflicts_t.html"
+      },
+      {
+        "id": "LOCAL-FIRST-2019",
+        "title": "Kleppmann et al., Local-First Software: You Own Your Data, in spite of the Cloud (Onward! 2019)",
+        "url": "https://www.inkandswitch.com/essay/local-first/"
       }
     ]
   },
