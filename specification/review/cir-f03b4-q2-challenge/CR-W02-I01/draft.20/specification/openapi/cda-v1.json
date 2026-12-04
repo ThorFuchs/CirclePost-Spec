@@ -1,0 +1,3404 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Circle Delivery API",
+    "version": "0.1.0-draft.20",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: stable configured per-message transport retention R, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed protocol bounds and configured resource offer, bounded namespace admission. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. Existing append and leave receipts unchanged. AC-01 aligns existing canonical encoding and media-type contracts; unresolved review findings are recorded separately. No new operation or schema. AC-02 defines raw ingress, no-store, private challenge and ordered eligibility/admission; no new operation/schema. AC-03 introduces mandatory conditional Append, authenticated predecessor and Circle-local key continuity before first V1 release. CR-W02: qualified trusted-platform current-state and incident boundary; optional Push targetProfile cda-native-target-v1 and narrow native boundary. No new operation or schema. AC-05 exact wire bounds and edition compatibility; see Appendix G and protocol/conformance/wire-contract.json."
+  },
+  "servers": [
+    {
+      "url": "https://provider.example",
+      "description": "Example only; configure the selected provider origin."
+    }
+  ],
+  "security": [
+    {
+      "CDA-Member-ID": [],
+      "Signature-Input": [],
+      "Signature": []
+    }
+  ],
+  "paths": {
+    "/v1/capabilities": {
+      "get": {
+        "operationId": "getCapabilities",
+        "summary": "Discover provider capabilities",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Capabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capabilities"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          }
+        ]
+      }
+    },
+    "/v1/circles/{circleID}": {
+      "put": {
+        "operationId": "provisionCircle",
+        "summary": "Provision a locally verified fixed-roster Circle",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CircleProvision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Identical provision retry: current status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircleStatus"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Circle provisioned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircleStatus"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or noncanonical formation request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported CDA request media type (CDA-0001 section 8, cda.unsupported_media_type)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid roster size or other semantic invariant",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "New Circle: verify creator proof against included key. Existing Circle: authenticate only against stored initial creator key; identical canonical body returns current status. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+      }
+    },
+    "/v1/circles/{circleID}/activation": {
+      "post": {
+        "operationId": "confirmCircleActivation",
+        "summary": "Confirm the exact initial roster commitment",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivationConfirmation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Circle is active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircleStatus"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Confirmation recorded; other Members have not yet confirmed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircleStatus"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or noncanonical formation request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported CDA request media type (CDA-0001 section 8, cda.unsupported_media_type)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "Independent initial Member confirmation of locally pinned formation. Distinct MemberIDs only; final confirmation and activation are atomic. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+      }
+    },
+    "/v1/circles/{circleID}/head": {
+      "get": {
+        "operationId": "getCircleHead",
+        "summary": "Get current log head and retention floor",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Circle log head",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogHead"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "Current reader only. Closed state returns immutable final head and closedAt; retention floor may advance. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+      }
+    },
+    "/v1/circles/{circleID}/messages": {
+      "post": {
+        "operationId": "appendMessage",
+        "summary": "Append one opaque MLS message",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "CDA-Message-ID",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^m1\\.(0|[1-9][0-9]{0,11})\\.[A-Za-z0-9_-]{21}[AQgw]$",
+              "description": "m1.<safe UTC Unix second>.<canonical unpadded base64url of 16 random octets>. See CDA-RT-001 for first-admission window and retained retry.",
+              "maxLength": 38
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          },
+          {
+            "name": "atHead",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 20
+            },
+            "description": "Immutable canonical decimal predecessor; exact original value on every retry. Signed via @target-uri. New Append requires atHead=current head in its durable transaction."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "description": "Nonempty exact bytes; maximum 65536 octets. Streaming enforcement, not a JSON string-length check."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Identical idempotent retry with original atHead while active and retained; original receipt even after head advances",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppendReceipt"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Message durably appended at sequence=atHead+1",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppendReceipt"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or too-far-future MessageID or invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "cda.head_changed (absent fresh ID, stale predecessor) or cda.message_id_conflict (retained ID with different bytes or predecessor); no head disclosure or new append",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "cda.circle_closed or cda.message_id_expired (absent retained entry and first-admission window elapsed)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported CDA request media type (CDA-0001 section 8, cda.unsupported_media_type)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "Active Circle only, including identical idempotent retry. Closure wins over idempotency; an authenticated remaining reader receives 410. Configured stable logical retention; no expired MessageID may be re-admitted. Exact retained retries never refresh storedAt. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 atomic daily/retained quota; exact retained retries do not charge new-message budgets. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply. AC-03: mandatory predecessor CAS after retained retry and freshness classification, before quota. atHead ahead is 400; stale is 409 head_changed. Exact bytes/ID/predecessor never retargeted."
+      },
+      "get": {
+        "operationId": "fetchMessages",
+        "summary": "Fetch a non-destructive ordered log page",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": true,
+            "description": "Exclusive cursor; initial cursor is 0.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 20
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$",
+              "default": "100",
+              "maxLength": 4096
+            },
+            "description": "Positive canonical decimal; clamp to 100. Returned rows also limited to 524288 raw payload bytes."
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ordered message page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagePage"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid cursor",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "410": {
+            "description": "Requested history is no longer retained",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorExpiredProblem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "Authorized snapshot includes stateAtRead; closed pages carry original closedAt and frozen headAtRead. Retention gaps remain explicit. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+      }
+    },
+    "/v1/circles/{circleID}/leave": {
+      "post": {
+        "operationId": "leaveCircle",
+        "summary": "Leave and close the fixed-roster Circle",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Durable self-departure; immutable original receipt on eligible same-key retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaveReceipt"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or body/header shape",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "Bodyless self-Leave. First accepted departure atomically closes and freezes the Circle; further current readers may relinquish their own access. Fresh exact departure-key receipt retry only before its strict deadline. No query or request content. See CDA-CL-001. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+      }
+    },
+    "/v1/circles/{circleID}/push-subscriptions/{subscriptionID}": {
+      "put": {
+        "operationId": "registerPushSubscription",
+        "summary": "Register or rotate a Circle-scoped native Push destination",
+        "x-cda-optional-capability": "push",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "subscriptionID",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 22,
+              "maxLength": 22,
+              "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+              "description": "Fresh canonical unpadded base64url of 16 random octets; Circle-local and Member-owned."
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscription"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Existing subscription replaced; no response body",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Subscription created; no response body",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported CDA request media type (CDA-0001 section 8, cda.unsupported_media_type)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "cda.push_configuration_unsupported: platform or mode not advertised",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "501": {
+            "$ref": "#/components/responses/FeatureUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. One current subscription per Member; different ID conflicts. Token is at most 4096 UTF-8 bytes. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply. CDA-PT-001: no-store; only Member-owned subscription, no token echo or read, generation-safe replacement and deletion."
+      },
+      "delete": {
+        "operationId": "unregisterPushSubscription",
+        "summary": "Remove a Circle-scoped Push destination",
+        "x-cda-optional-capability": "push",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "name": "subscriptionID",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 22,
+              "maxLength": 22,
+              "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+              "description": "Fresh canonical unpadded base64url of 16 random octets; Circle-local and Member-owned."
+            }
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Subscription removed or already absent",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "501": {
+            "$ref": "#/components/responses/FeatureUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply. CDA-PT-001: no-store; only Member-owned subscription, no token echo or read, generation-safe replacement and deletion."
+      }
+    },
+    "/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}": {
+      "put": {
+        "operationId": "registerAuthorizationKeyRotation",
+        "summary": "Register a pending replacement Ed25519 key using the current active key",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "$ref": "#/components/parameters/MemberID"
+          },
+          {
+            "$ref": "#/components/parameters/NewKeyID"
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizationKeyRotationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Idempotent retry of the same pending rotation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationKeyRotationStatus"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Pending rotation registered; old key remains active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationKeyRotationStatus"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported CDA request media type (CDA-0001 section 8, cda.unsupported_media_type)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid canonical public key or semantic invariant",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. 409 cda.key_budget_exhausted for a genuinely new registration beyond lifetime cap. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+      }
+    },
+    "/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm": {
+      "post": {
+        "operationId": "confirmAuthorizationKeyRotation",
+        "summary": "Prove possession of the pending key and atomically replace the old key",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "$ref": "#/components/parameters/MemberID"
+          },
+          {
+            "$ref": "#/components/parameters/NewKeyID"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rotation confirmed; new key active and old key retired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationKeyRotationStatus"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+      }
+    },
+    "/v1/circles/{circleID}/formation-abort": {
+      "post": {
+        "operationId": "abortCircleFormation",
+        "summary": "Abort a pending formation",
+        "description": "Any initial Member may abort the pending Circle. Terminal receipt retry is narrowly scoped to the matching formation and original aborting Member. No ordinary operations are authorized by revoked keys. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CircleID"
+          },
+          {
+            "$ref": "#/components/parameters/ContentDigest"
+          },
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivationConfirmation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Closed/aborted or matching terminal retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CircleStatus"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or noncanonical formation request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported CDA request media type (CDA-0001 section 8, cda.unsupported_media_type)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "CDA-Member-ID": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "CDA-Member-ID",
+        "description": "Circle-scoped MemberID. Identifier only; not a credential. It is covered by the RFC 9421 signature."
+      },
+      "Signature-Input": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Signature-Input",
+        "description": "RFC 9421 Signature-Input; exactly one dictionary member with created, expires, keyid, nonce and tag=cda-v1. The signature label is not fixed. Ed25519 is pinned by CDA-AP-001; alg MUST be omitted."
+      },
+      "Signature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Signature",
+        "description": "Exactly one RFC 9421 Signature dictionary member with the same label as Signature-Input; Ed25519 signature value is 64 octets."
+      }
+    },
+    "parameters": {
+      "CircleID": {
+        "name": "circleID",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+          "minLength": 22,
+          "maxLength": 22,
+          "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+        }
+      },
+      "ContentDigest": {
+        "name": "Content-Digest",
+        "in": "header",
+        "required": true,
+        "description": "Required only when the request carries HTTP content. RFC 9530 Content-Digest over the exact received content bytes, exactly one sha-256 Structured Fields dictionary member. Omitted on bodyless operations. The signature covers this field using the RFC 9421 sf component parameter.",
+        "schema": {
+          "type": "string",
+          "pattern": "^sha-256=:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=:$",
+          "minLength": 54,
+          "maxLength": 54
+        }
+      },
+      "MemberID": {
+        "name": "memberID",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+          "minLength": 22,
+          "maxLength": 22,
+          "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+        }
+      },
+      "NewKeyID": {
+        "name": "newKeyID",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+          "minLength": 22,
+          "maxLength": 22,
+          "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Missing or invalid endpoint proof",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "WWW-Authenticate": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "CDA-Signature realm=\"cda-v1\""
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Authenticated endpoint is not permitted",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Unknown or undiscoverable resource",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Identifier, roster or idempotency conflict",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "Gone": {
+        "description": "Closed resource or unavailable history",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "Payload exceeds advertised maximum",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Per-Member proof/daily rate or Circle retained capacity exhausted; no acceptance or eviction.",
+        "headers": {
+          "Retry-After": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$",
+              "maxLength": 12
+            },
+            "description": "Positive canonical decimal delay seconds; earliest opportunity, not a reservation."
+          },
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Provider temporarily unavailable",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "string",
+              "maxLength": 12
+            }
+          },
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "FeatureUnavailable": {
+        "description": "Optional capability is not supported",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri-reference",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference",
+            "maxLength": 256
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^cda\\.[a-z][a-z0-9_]*$"
+          },
+          "requestID": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "requestedCursor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20
+          },
+          "retentionFloor": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "maxLength": 20
+          },
+          "head": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "code": {
+                  "const": "cda.cursor_expired"
+                }
+              },
+              "required": [
+                "code"
+              ]
+            },
+            "then": {
+              "required": [
+                "requestedCursor",
+                "retentionFloor",
+                "head"
+              ]
+            },
+            "else": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "requestedCursor"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "retentionFloor"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "head"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "CursorExpiredProblem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Problem"
+          },
+          {
+            "type": "object",
+            "required": [
+              "requestedCursor",
+              "retentionFloor",
+              "head"
+            ],
+            "properties": {
+              "code": {
+                "const": "cda.cursor_expired"
+              },
+              "requestedCursor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "retentionFloor": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$",
+                "maxLength": 20
+              },
+              "head": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              }
+            }
+          }
+        ]
+      },
+      "Capabilities": {
+        "type": "object",
+        "required": [
+          "protocol",
+          "version",
+          "supportedCoreFeatures",
+          "supportedOptionalFeatures",
+          "limits",
+          "retention",
+          "formationProfiles",
+          "welcomeDelivery",
+          "namespaceCapacity"
+        ],
+        "properties": {
+          "protocol": {
+            "const": "CDA"
+          },
+          "version": {
+            "type": "string",
+            "const": "0.1.0-draft.20",
+            "maxLength": 32,
+            "description": "Exact review edition; no implicit draft compatibility or release claim."
+          },
+          "limits": {
+            "type": "object",
+            "required": [
+              "maxMembers",
+              "maxMessageBytes",
+              "maxControlBodyBytes",
+              "maxRequestTargetBytes",
+              "maxRequestHeaderBytes",
+              "maxPageSize",
+              "maxPagePayloadBytes",
+              "maxRetainedMessages",
+              "maxRetainedPayloadBytes",
+              "dataRequestsPerMemberPerMinute",
+              "controlRequestsPerMemberPerMinute",
+              "newAppendsPerMemberPerDay",
+              "maxLifetimeKeysPerMember",
+              "maxPushSubscriptionsPerMember",
+              "maxPushTokenBytes",
+              "pendingFormationSeconds",
+              "minimumRetentionSeconds"
+            ],
+            "properties": {
+              "maxMembers": {
+                "const": 8
+              },
+              "maxMessageBytes": {
+                "const": 65536
+              },
+              "maxControlBodyBytes": {
+                "const": 16384
+              },
+              "maxRequestTargetBytes": {
+                "const": 4096
+              },
+              "maxRequestHeaderBytes": {
+                "const": 16384
+              },
+              "maxPageSize": {
+                "const": 100
+              },
+              "maxPagePayloadBytes": {
+                "const": 524288
+              },
+              "maxRetainedMessages": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "maxRetainedPayloadBytes": {
+                "type": "integer",
+                "minimum": 65536,
+                "maximum": 9007199254740991
+              },
+              "dataRequestsPerMemberPerMinute": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 187649984473769
+              },
+              "controlRequestsPerMemberPerMinute": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 187649984473769
+              },
+              "newAppendsPerMemberPerDay": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1125899906842623
+              },
+              "maxLifetimeKeysPerMember": {
+                "const": 64
+              },
+              "maxPushSubscriptionsPerMember": {
+                "const": 1
+              },
+              "maxPushTokenBytes": {
+                "const": 4096
+              },
+              "pendingFormationSeconds": {
+                "const": 86400
+              },
+              "minimumRetentionSeconds": {
+                "type": "integer",
+                "minimum": 86461,
+                "maximum": 7776000
+              }
+            },
+            "additionalProperties": false,
+            "description": "Eleven fixed protocol bounds and six stable configured service values; require 48*(data+control) <= 9007199254740991, checked 8*daily, qualified physical/resource bounds, and matching configured R. Cross-field requirements are semantic under CDA-RL/RT-001."
+          },
+          "retention": {
+            "type": "object",
+            "required": [
+              "policy",
+              "minimumSeconds",
+              "maximumSeconds",
+              "firstAdmissionSeconds",
+              "maximumFutureIssuedSeconds"
+            ],
+            "properties": {
+              "policy": {
+                "const": "time-based"
+              },
+              "minimumSeconds": {
+                "type": "integer",
+                "minimum": 86461,
+                "maximum": 7776000
+              },
+              "maximumSeconds": {
+                "type": "integer",
+                "minimum": 86461,
+                "maximum": 7776000
+              },
+              "firstAdmissionSeconds": {
+                "const": 86400
+              },
+              "maximumFutureIssuedSeconds": {
+                "const": 60
+              }
+            },
+            "additionalProperties": false,
+            "description": "Stable exact logical R for the canonical origin: minimumSeconds = maximumSeconds = limits.minimumRetentionSeconds = LogHead.minimumRetentionSeconds. R > 86460. First admission and future skew fixed. No physical-erasure or uptime claim."
+          },
+          "welcomeDelivery": {
+            "type": "object",
+            "required": [
+              "supported"
+            ],
+            "properties": {
+              "supported": {
+                "const": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "Required negative V1 marker. Provider-assisted MLS bootstrap is excluded."
+          },
+          "push": {
+            "type": "object",
+            "required": [
+              "supported"
+            ],
+            "properties": {
+              "supported": {
+                "type": "boolean"
+              },
+              "platforms": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "apns",
+                    "fcm"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true,
+                "maxItems": 2
+              },
+              "modes": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "generic-alert",
+                    "background-wakeup"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true,
+                "description": "Each advertised mode is supported on every advertised platform. V1 modes are generic-alert and background-wakeup; see CDA-PM-001.",
+                "maxItems": 2
+              },
+              "tokenProtectionProfile": {
+                "const": "cda-push-token-v1"
+              },
+              "targetProfile": {
+                "const": "cda-native-target-v1",
+                "description": "AC-04: direct APNs device token and registered FCM Firebase Installation ID (message.fid), no legacy fallback."
+              }
+            },
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "supported": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "supported"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "platforms",
+                    "modes",
+                    "tokenProtectionProfile",
+                    "targetProfile"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "platforms"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "modes"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "tokenProtectionProfile"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "targetProfile"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "supportedCoreFeatures": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "not": {
+                "const": "welcome-delivery"
+              },
+              "allOf": [
+                {
+                  "not": {
+                    "enum": [
+                      "delivery-receipts",
+                      "delivery-receipt",
+                      "read-receipts",
+                      "read-receipt",
+                      "endpoint-receipts",
+                      "acknowledgements",
+                      "cursors"
+                    ]
+                  }
+                }
+              ],
+              "pattern": "^[a-z][a-z0-9-]{0,63}$",
+              "maxLength": 64,
+              "enum": [
+                "circle-provisioning",
+                "circle-activation",
+                "member-authorization",
+                "ordered-log",
+                "append-idempotency",
+                "non-destructive-fetch",
+                "retention-gap-detection",
+                "circle-leave",
+                "formation-abort",
+                "conditional-append"
+              ]
+            },
+            "contains": {
+              "const": "conditional-append"
+            },
+            "uniqueItems": true,
+            "maxItems": 10,
+            "minItems": 10
+          },
+          "supportedOptionalFeatures": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "not": {
+                "const": "welcome-delivery"
+              },
+              "allOf": [
+                {
+                  "not": {
+                    "enum": [
+                      "delivery-receipts",
+                      "delivery-receipt",
+                      "read-receipts",
+                      "read-receipt",
+                      "endpoint-receipts",
+                      "acknowledgements",
+                      "cursors"
+                    ]
+                  }
+                }
+              ],
+              "pattern": "^[a-z][a-z0-9-]{0,63}$",
+              "maxLength": 64
+            },
+            "uniqueItems": true,
+            "maxItems": 32
+          },
+          "formationProfiles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$",
+              "maxLength": 64
+            },
+            "uniqueItems": true,
+            "description": "Exact successor formation profile for this candidate edition; no implicit downgrade or legacy fallback.",
+            "maxItems": 1,
+            "contains": {
+              "const": "cda-formation-async-v1"
+            }
+          },
+          "namespaceCapacity": {
+            "type": "object",
+            "required": [
+              "maxLiveCircles",
+              "maxLifetimeCircleIDs"
+            ],
+            "properties": {
+              "maxLiveCircles": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "maxLifetimeCircleIDs": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false,
+            "description": "Static deployment ceilings, not occupancy. maxLiveCircles <= maxLifetimeCircleIDs; both include in-flight reservations."
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "not": {
+              "required": [
+                "deliveryReceipts"
+              ]
+            }
+          }
+        ]
+      },
+      "CircleProvision": {
+        "type": "object",
+        "required": [
+          "formationProfile",
+          "circleID",
+          "formationID",
+          "providerOrigin",
+          "creatorMemberID",
+          "issuedAt",
+          "expiresAt",
+          "roster",
+          "formationContextCommitment",
+          "rosterCommitment"
+        ],
+        "properties": {
+          "formationProfile": {
+            "const": "cda-formation-async-v1"
+          },
+          "circleID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "formationID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "providerOrigin": {
+            "type": "string",
+            "format": "uri",
+            "description": "Exact canonical ASCII HTTPS origin; no path, trailing slash or default port.",
+            "maxLength": 512
+          },
+          "creatorMemberID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "issuedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253402300799,
+            "description": "Exact UTC Unix second F, committed finalization start after full qualified human roster. First verified admission requires F<=provider now<E and E-F=86400; no descriptor future-issued tolerance. HTTP signature time is separate. See CDA-FP-001 §3.2.1 and §6.1 for semantic admission and status precedence."
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253402300799,
+            "description": "Exact fixed finalization deadline E=F+86400. Strict new/pending admission cutoff; no sliding deadline. At first admission E+601 MUST be representable for terminal proof/nonce cleanup horizon. This is not an active-membership expiry or extended receipt window; see CDA-FP-001 §3.2.1 and §6.3."
+          },
+          "roster": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": [
+                "memberID",
+                "authorizationKey"
+              ],
+              "properties": {
+                "memberID": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+                  "minLength": 22,
+                  "maxLength": 22,
+                  "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+                },
+                "authorizationKey": {
+                  "$ref": "#/components/schemas/EndpointAuthorizationKey"
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Strictly increasing ASCII MemberID; no repeated MemberIDs or public keys.",
+            "maxItems": 8
+          },
+          "formationContextCommitment": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "minLength": 43,
+            "maxLength": 43,
+            "description": "Canonical unpadded base64url of 32 octets."
+          },
+          "rosterCommitment": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "minLength": 43,
+            "maxLength": 43,
+            "description": "Canonical unpadded base64url of 32 octets."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Exact flattened routing descriptor plus opaque local MLS-context commitment and recomputable outer commitment. JCS canonical request body required."
+      },
+      "ActivationConfirmation": {
+        "type": "object",
+        "required": [
+          "formationID",
+          "rosterCommitment"
+        ],
+        "properties": {
+          "formationID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "rosterCommitment": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "minLength": 43,
+            "maxLength": 43,
+            "description": "Canonical unpadded base64url of 32 octets."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Shared request body for activation and pending formation abort."
+      },
+      "CircleStatus": {
+        "type": "object",
+        "required": [
+          "circleID",
+          "state",
+          "rosterCommitment",
+          "rosterSize",
+          "confirmationsReceived",
+          "formationID",
+          "expiresAt",
+          "formationOutcome"
+        ],
+        "properties": {
+          "circleID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "active",
+              "closed"
+            ]
+          },
+          "rosterCommitment": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "minLength": 43,
+            "maxLength": 43,
+            "description": "Canonical unpadded base64url of 32 octets."
+          },
+          "rosterSize": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8
+          },
+          "confirmationsReceived": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "formationID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253402300799,
+            "description": "Immutable original finalization deadline E, equal to the pinned provision descriptor; no renewal. Already activated outcome is not expired by E. Exact UTC Unix-second domain, CDA-FP-001 §6.4 and CDA-0001 Appendix G."
+          },
+          "formationOutcome": {
+            "enum": [
+              "pending",
+              "activated",
+              "aborted",
+              "expired"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "pending"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "formationOutcome": {
+                  "const": "pending"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "active"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "formationOutcome": {
+                  "const": "activated"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "closed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "formationOutcome": {
+                  "enum": [
+                    "activated",
+                    "aborted",
+                    "expired"
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "description": "confirmationsReceived counts distinct members and cannot exceed rosterSize; active requires confirmationsReceived == rosterSize. See CDA-FP-001 for cross-field semantics."
+      },
+      "LogHead": {
+        "type": "object",
+        "required": [
+          "state",
+          "head",
+          "retentionFloor",
+          "minimumRetentionSeconds"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "active",
+              "closed"
+            ]
+          },
+          "head": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20
+          },
+          "retentionFloor": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "maxLength": 20
+          },
+          "minimumRetentionSeconds": {
+            "type": "integer",
+            "minimum": 86461,
+            "maximum": 7776000,
+            "description": "Exact configured R, matching selected stable discovery offer."
+          },
+          "closedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253402300799,
+            "description": "Immutable first ordinary closure time; present exactly when closed. Exact UTC Unix-second representable range, Appendix G."
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "closed"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "required": [
+                "closedAt"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "closedAt"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "AppendReceipt": {
+        "type": "object",
+        "required": [
+          "messageID",
+          "sequence",
+          "payloadDigest",
+          "storedAt"
+        ],
+        "properties": {
+          "messageID": {
+            "type": "string",
+            "pattern": "^m1\\.(0|[1-9][0-9]{0,11})\\.[A-Za-z0-9_-]{21}[AQgw]$",
+            "description": "m1.<safe UTC Unix second>.<canonical unpadded base64url of 16 random octets>. See CDA-RT-001 for first-admission window and retained retry.",
+            "maxLength": 38
+          },
+          "sequence": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "maxLength": 20
+          },
+          "payloadDigest": {
+            "type": "object",
+            "required": [
+              "algorithm",
+              "value"
+            ],
+            "properties": {
+              "algorithm": {
+                "const": "sha-256"
+              },
+              "value": {
+                "type": "string",
+                "contentEncoding": "base64url",
+                "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+                "minLength": 43,
+                "maxLength": 43
+              }
+            },
+            "additionalProperties": false
+          },
+          "storedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+            "description": "Provider durable acceptance UTC second. Logical expiry is this second + configured R; never reset.",
+            "minLength": 20,
+            "maxLength": 20
+          }
+        },
+        "additionalProperties": false
+      },
+      "LogMessage": {
+        "type": "object",
+        "required": [
+          "messageID",
+          "senderMemberID",
+          "sequence",
+          "storedAt",
+          "payload"
+        ],
+        "properties": {
+          "messageID": {
+            "type": "string",
+            "pattern": "^m1\\.(0|[1-9][0-9]{0,11})\\.[A-Za-z0-9_-]{21}[AQgw]$",
+            "description": "m1.<safe UTC Unix second>.<canonical unpadded base64url of 16 random octets>. See CDA-RT-001 for first-admission window and retained retry.",
+            "maxLength": 38
+          },
+          "senderMemberID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22
+          },
+          "sequence": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "maxLength": 20
+          },
+          "storedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+            "description": "Provider durable acceptance UTC second. Logical expiry is this second + configured R; never reset.",
+            "minLength": 20,
+            "maxLength": 20
+          },
+          "payload": {
+            "type": "string",
+            "contentEncoding": "base64url",
+            "minLength": 2,
+            "maxLength": 87382,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "Nonempty canonical unpadded base64url, decode/re-encode exact, 1..65536 raw bytes."
+          }
+        },
+        "additionalProperties": false
+      },
+      "MessagePage": {
+        "type": "object",
+        "required": [
+          "messages",
+          "nextCursor",
+          "headAtRead",
+          "retentionFloorAtRead",
+          "hasMore",
+          "stateAtRead"
+        ],
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogMessage"
+            },
+            "maxItems": 100,
+            "description": "Longest contiguous prefix within requested/clamped row limit and 524288 raw payload octets."
+          },
+          "nextCursor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20
+          },
+          "headAtRead": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20
+          },
+          "retentionFloorAtRead": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "maxLength": 20
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "stateAtRead": {
+            "enum": [
+              "active",
+              "closed"
+            ]
+          },
+          "closedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253402300799,
+            "description": "Immutable first ordinary closure time; present exactly when closed. Exact UTC Unix-second representable range, Appendix G."
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "stateAtRead": {
+                  "const": "closed"
+                }
+              },
+              "required": [
+                "stateAtRead"
+              ]
+            },
+            "then": {
+              "required": [
+                "closedAt"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "closedAt"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "PushSubscription": {
+        "type": "object",
+        "required": [
+          "platform",
+          "token",
+          "mode"
+        ],
+        "properties": {
+          "platform": {
+            "enum": [
+              "apns",
+              "fcm"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Opaque nonempty well-formed Unicode, exact 1..4096 UTF-8 bytes, no C0 controls or DEL, no normalization. Never echoed or retrievable. Native validation is platform-specific. Under targetProfile cda-native-target-v1, apns is canonical lowercase hexadecimal platform device token, fcm is FCM-registered Firebase Installation ID; no legacy registration token or fallback. Native validation and registration qualification are behavioral."
+          },
+          "mode": {
+            "enum": [
+              "generic-alert",
+              "background-wakeup"
+            ],
+            "description": "Exactly one advertised mode for this subscription; changing mode creates a new generation. See CDA-PM-001."
+          }
+        },
+        "additionalProperties": false
+      },
+      "EndpointAuthorizationKey": {
+        "type": "object",
+        "required": [
+          "keyID",
+          "algorithm",
+          "publicKey"
+        ],
+        "properties": {
+          "keyID": {
+            "type": "string",
+            "minLength": 22,
+            "maxLength": 22,
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "description": "128-bit random key identifier encoded as canonical unpadded base64url. Unique and never reused within the Member's Circle membership."
+          },
+          "algorithm": {
+            "const": "ed25519",
+            "description": "Fixed by CDA-D01; runtime algorithm negotiation is not used."
+          },
+          "publicKey": {
+            "type": "string",
+            "contentEncoding": "base64url",
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "description": "Raw 32-octet Ed25519 public verification key encoded as unpadded base64url. Placeholder values in examples are not deployable keys.",
+            "minLength": 43,
+            "maxLength": 43
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuthorizationKeyRotationRequest": {
+        "type": "object",
+        "required": [
+          "algorithm",
+          "publicKey"
+        ],
+        "properties": {
+          "algorithm": {
+            "const": "ed25519"
+          },
+          "publicKey": {
+            "type": "string",
+            "contentEncoding": "base64url",
+            "minLength": 43,
+            "maxLength": 43,
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "description": "Raw 32-octet Ed25519 public key encoded as canonical unpadded base64url. Strictly validated canonical Ed25519 public key, unique across all Circle lifetime authorization key records; exact pending retry excepted."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuthorizationKeyRotationStatus": {
+        "type": "object",
+        "required": [
+          "memberID",
+          "oldKeyID",
+          "newKeyID",
+          "state",
+          "createdAt",
+          "expiresAt"
+        ],
+        "properties": {
+          "memberID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22
+          },
+          "oldKeyID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22
+          },
+          "newKeyID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "expired"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "minLength": 20,
+            "maxLength": 20,
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "minLength": 20,
+            "maxLength": 20,
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time",
+            "minLength": 20,
+            "maxLength": 20,
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "confirmed"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "required": [
+                "confirmedAt"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "confirmedAt"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "LeaveReceipt": {
+        "type": "object",
+        "required": [
+          "circleID",
+          "memberID",
+          "state",
+          "closedAt",
+          "finalHead",
+          "departedAt",
+          "receiptExpiresAt"
+        ],
+        "properties": {
+          "circleID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "memberID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+            "minLength": 22,
+            "maxLength": 22,
+            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+          },
+          "state": {
+            "const": "closed"
+          },
+          "closedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253402300799,
+            "description": "Immutable first closure time, UTC Unix seconds. Exact UTC Unix-second representable range, Appendix G."
+          },
+          "finalHead": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Frozen exact head at first closure, including 0.",
+            "maxLength": 20
+          },
+          "departedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253402300799,
+            "description": "Own committed departure, >= closedAt. Exact UTC Unix-second representable range, Appendix G."
+          },
+          "receiptExpiresAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253402300799,
+            "description": "Exactly departedAt + 86400; strict expiry. Exact UTC Unix-second representable range, Appendix G."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Immutable durable self-departure receipt, not delivery, consent or erasure evidence. Same-key proof exception does not restore access."
+      }
+    }
+  }
+}
