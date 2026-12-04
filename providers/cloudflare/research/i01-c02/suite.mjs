@@ -48,7 +48,7 @@ export async function runSuite(driver,fixtures) {
  const first=await admit(f,memberA,{kind:"append",messageID:id1,atHead:"0",payload:bytesToB64(body1)},T,"append-1");
  assert.equal(first.result.kind,"admitted");
  const r1=await call(mainID,"append",{grantID:"append-1",now:T});
- assert.equal(r1.status,201);assert.equal(r1.sequence,"1");assert.equal(r1.messageID,id1);
+ assert.equal(r1.status,201,JSON.stringify(r1));assert.equal(r1.sequence,"1");assert.equal(r1.messageID,id1);
 
  // Retained exact retry uses a fresh proof and same immutable MessageID/body/predecessor.
  const retry=await admit(f,memberA,{kind:"append",messageID:id1,atHead:"0",payload:bytesToB64(Uint8Array.from([1,2,3,4]))},T+1,"retry-1");
