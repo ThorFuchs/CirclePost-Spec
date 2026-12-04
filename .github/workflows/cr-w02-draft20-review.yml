@@ -117,7 +117,7 @@ jobs:
           candidate="specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20"
           test "$(git rev-parse HEAD:"$candidate")" = d9a0e10e742a61c95f75fd032419871bef768380
           sha256sum providers/cloudflare/schema.sql providers/cloudflare/schema.draft20.sql providers/cloudflare/src/service-offer.ts providers/cloudflare/tests/i01-c01-storage.mjs > "$RUNNER_TEMP/cda-c01-evidence/source-sha256.txt"
-          node --experimental-strip-types providers/cloudflare/tests/i01-c01-storage.mjs | tee "$RUNNER_TEMP/cda-c01-evidence/local-storage.log"
+          node --experimental-strip-types providers/cloudflare/tests/i01-c01-storage.mjs 2>&1 | tee "$RUNNER_TEMP/cda-c01-evidence/local-storage.log"
       - name: Preserve exact C01 evidence
         if: always()
         uses: actions/upload-artifact@v4

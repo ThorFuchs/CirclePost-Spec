@@ -59,7 +59,8 @@ function append(db,seq,body,stored=T){
  run(db,"INSERT INTO messages VALUES (?,?,?,?,?,?)",seq,M,"synthetic-"+seq,body,"synthetic-digest",stored);
  run(db,"UPDATE circle_meta SET head_sequence=?",seq);
 }
-const reject=f=>assert.throws(f,/constraint|immutable|cannot be replaced|configured/i);
+// Check the SQLite constraint error category, not an arbitrary trigger message.
+const reject=f=>assert.throws(f,e=>e?.code==="ERR_SQLITE_ERROR"&&e?.errstr==="constraint failed");
 const dir=mkdtempSync(join(tmpdir(),"cda-c01-"));let db;
 let offerCount=0, mismatchCount=0, largeRows=0;
 try{
@@ -101,10 +102,16 @@ try{
    tx(db,()=>append(db,"1",new Uint8Array(65536)));
    const full=facts(db);
    reject(()=>tx(db,()=>append(db,"2",new Uint8Array([2]))));assert.deepEqual(facts(db),full);
-   // Test row cap independently, then leave all rows present on reopen.
-   tx(db,()=>{run(db,"DELETE FROM messages");for(let n=0;n<o.maxRetainedMessages;n++)append(db,String(n+2),new Uint8Array([n]));});
+   // Test row cap independently after a synthetic eligible prefix expiry.
+   // C02 will own qualified time and actual bounded expiry, not this seed.
+   tx(db,()=>{
+    const now=T+o.retentionSeconds;
+    run(db,"DELETE FROM messages WHERE stored_at<=?",now-o.retentionSeconds);
+    run(db,"UPDATE circle_meta SET retention_floor='2',last_retention_second=?",now);
+    for(let n=0;n<o.maxRetainedMessages;n++)append(db,String(n+2),new Uint8Array([n]),now);
+   });
    const rowFull=facts(db);
-   reject(()=>tx(db,()=>append(db,"99",new Uint8Array([1]))));assert.deepEqual(facts(db),rowFull);
+   reject(()=>tx(db,()=>append(db,"99",new Uint8Array([1]),T+o.retentionSeconds)));assert.deepEqual(facts(db),rowFull);
    assert.equal(rowFull[0][2],o.maxRetainedMessages);
   }
   if(o===alternate){
@@ -120,7 +127,27 @@ try{
   assert.equal(q(db,"PRAGMA foreign_key_check").length,0);
   db.close();db=undefined;offerCount++;
  }
+ // Exercise SQL constraint backstops independently of TS offer validation.
+ db=connect(":memory:");db.exec(schema);
+ const rawInsert=vals=>run(db,"INSERT INTO circle_meta("+columns.join(",")+") VALUES("+columns.map(()=>"?").join(",")+")",...vals);
+ const rawInvalid=[
+  ["retentionSeconds",86460],["retentionSeconds",7776001],
+  ["maxRetainedMessages",0],["maxRetainedPayloadBytes",65535],
+  ["dataRequestsPerMemberPerMinute",0],["controlRequestsPerMemberPerMinute",0],
+  ["newAppendsPerMemberPerDay",1125899906842624],
+  ["maxLiveCircles",legacy.maxLifetimeCircleIDs+1],["maxLifetimeCircleIDs",0],
+  ["dataRequestsPerMemberPerMinute",187649984473770],
+ ];
+ for(const [field,value] of rawInvalid){
+  const vals=values(legacy);vals[columns.length-OFFER_FIELDS.length+OFFER_FIELDS.indexOf(field)]=value;
+  reject(()=>rawInsert(vals));assert.equal(q(db,"SELECT COUNT(*) AS n FROM circle_meta")[0].n,0);
+ }
+ const noOffer=columns.slice(0,-OFFER_COLUMNS.length);
+ reject(()=>run(db,"INSERT INTO circle_meta("+noOffer.join(",")+") VALUES("+noOffer.map(()=>"?").join(",")+")",...values(legacy).slice(0,-OFFER_COLUMNS.length)));
+ db.close();db=undefined;
  // Timestamp and exact decimal sequence boundaries, on fresh isolated stores.
+ // Deliberately sparse synthetic high sequence rows test representation only,
+ // not full contiguous log semantics (C02).
  for(const o of [offers[0],legacy]){
   db=connect(":memory:");db.exec(schema);tx(db,()=>seed(db,o));
   const last=MAX_UTC_SECOND-o.retentionSeconds;
