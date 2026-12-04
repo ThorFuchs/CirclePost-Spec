@@ -119,6 +119,12 @@ export class DeliveryStore {
     return this.storage.sql.exec(query, ...bindings).toArray();
   }
 
+  one(query, ...bindings) {
+    const result = this.rows(query, ...bindings);
+    if (result.length !== 1) throw new Error("incoherent SQLite row cardinality");
+    return result[0];
+  }
+
   async initialize() {
     if (this.initialized) return;
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(schemaSQL)));

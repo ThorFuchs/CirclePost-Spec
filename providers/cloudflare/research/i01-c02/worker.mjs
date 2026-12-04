@@ -70,9 +70,7 @@ export class DeliveryStoreTestObject {
      const result=this.store.fetch(grant);
      return json({...result,messages:result.messages?.map(m=>({...m,payload:encode(m.payload)}))});
     }
-    const appendResult=await this.store.append(grant);
-    console.log("C02_APPEND_RESULT",JSON.stringify(appendResult),"GRANT_PRESENT",Boolean(grant));
-    return json(appendResult===undefined?{debug:"append-result-undefined",grantPresent:Boolean(grant)}:appendResult);
+    return json(await this.store.append(grant));
    }
    if(input.op==="inspect") {
     return json({
