@@ -13,6 +13,6 @@
 
 ## Evidence boundary
 
-The workerd test worker uses synthetic preverified proof and trusted-clock adapters against local SQLite Durable Objects. It is not an HTTP verifier, deployment, actual qualified clock, rollback/fencing proof, MLS or live conformance. The real Worker continues returning 501 for private routes. The C02 implementation must not change normative Draft.20 or enable routes.
+The workerd test worker uses synthetic preverified proof and trusted-clock adapters against local SQLite Durable Objects. It is not an HTTP verifier, deployment, actual qualified clock, rollback/fencing proof, MLS or live conformance. The production Worker and Circle Durable Object continue returning 501 for private routes; the C02 test Worker supplies the SQL Text module explicitly to avoid coupling the Node design harness to a runtime-specific .sql loader. Production DO wiring remains separately gated. The C02 implementation must not change normative Draft.20 or enable routes.
 
 C02 is complete only after the actual workerd-backed store tests pass for replay, grant single-use/restart, Append exact retry/conflict/predecessor, atomic rollback, competing appends, page/cursor semantics, exact retention boundary, resource budgets and execution revocation. C03/C04 remain separate gates.
