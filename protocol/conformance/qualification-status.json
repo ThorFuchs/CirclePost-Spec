@@ -1735,5 +1735,31 @@
     "ACF014": "OPEN",
     "normativeFreeze": false,
     "certification": "NONE"
+  },
+  "q2scr13": {
+    "status": "BOUNDED_RESIDUAL_INVENTORY_GOVERNANCE_REVIEW_CANDIDATE",
+    "inputCommit": "f2b73d38090840af09d705abfde9bc3305c87a3e",
+    "inputTree": "f3526715ed96539798675c544d6fd4d3ae361d18",
+    "review": "protocol/conformance/traceability/SCR13-REVIEW.md",
+    "policy": "protocol/conformance/traceability/scr13-dispositions.json",
+    "ownerRatification": "specification/review/cir-f03b4-q2-scr12/OWNER-RATIFICATION.json",
+    "ratifiedFindings": [
+      "SCR-F020",
+      "SCR-F021",
+      "SCR-F022"
+    ],
+    "ratifiedClarificationsCumulative": 20,
+    "predecessorResidualUnits": 830,
+    "inventoryDispositionTarget": "ALL_CURRENT_UNITS_ROUTED_AND_BOUNDED_REVIEWED",
+    "newOwnerReviewFindings": [
+      "SCR-F023",
+      "SCR-F024"
+    ],
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
   }
 }

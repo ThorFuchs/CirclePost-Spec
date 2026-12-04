@@ -3597,8 +3597,8 @@ def scr12_review(policy,files,ledger,previous_reports):
     return rows,projection,cases,[{**f,"sourceRefs":scr01_refs(f["sourceRefs"],files)} for f in findings],shape
 
 
-def build(bundle):
-    e,eh,files=bundle_read(bundle);policy=load(files[SCR12_POLICY]);record=load(files[SCR11_RATIFICATION]);prior=scr12_prior(files,record,policy)
+def build_scr12(e,eh,files):
+    policy=load(files[SCR12_POLICY]);record=load(files[SCR11_RATIFICATION]);prior=scr12_prior(files,record,policy)
     out,summary=build_scr11(e,eh,prior);ledger=load(out["ledger.json"]);old=load(out["scr11-review.json"]);docs=load(files[EDITION])["documents"]
     units,per_doc=inventory(docs,files);machine,machine_inputs=machine_inventory(files);byline={(u["document"],u["line"]):u for u in units};oldbyid={u["id"]:u for u in ledger["sourceUnits"]}
     previous=ledger["currentBindings"];bindings=[];rebound=[];id_map={};source_migrations=[]
@@ -3678,6 +3678,169 @@ def build(bundle):
     return out,summary
 
 
+SCR13_PINS={'commit': 'f2b73d38090840af09d705abfde9bc3305c87a3e', 'tree': 'f3526715ed96539798675c544d6fd4d3ae361d18', 'priorPolicySHA256': '000635443868f3ad0061b65ce6836c8b16c15301e06e7db6e27412a53a2c576a', 'priorQualificationSHA256': '7857f149ba2598898471345d032452c31834942f983b404199553c2bd5402700', 'priorReviewGatesSHA256': '73f439e1db9ec89d83836035cc066519323535ab73160d2997cf331b17598c3f'}
+SCR13_CURRENT={'specification/review/cir-f03b4-q2-scr12/OWNER-RATIFICATION.json': '1730e578567697bcc93ee51f87eb53f9b3253478232022c57a44e6955dfc5765', 'protocol/conformance/qualification-status.json': 'd6d70d2ffe7b7eda866c93a7be1561615417fc1cfb7c093f721933ebf96ec410', 'specification/REVIEW-GATES.md': '00f6c3c18a198a87eba4be1cd41f931f912d2c9692f9f5af8269bea1d97b60de', 'protocol/ERROR-CODES.md': 'bd56434efdf2e749f7a0cfe2c7e07e85b1eddc677b78ad8e136b16e7c31380da', 'security/THREAT-MODEL.md': '00c7c22df5aa21cd836b259c8508bb6c184b33a22cc570e868ade0ce8a7e507d', 'protocol/PROVIDER-CONFORMANCE.md': 'b68f48723a5ae4ed71680da7ede30a5fabb7d0b7d5e870c646f761d1437c712d'}
+SCR13_POLICY_PIN='b061a567d4fd1dc1c6aa59935a3604774c45b8ae639bed331b9e62f00cd8868e'
+# SCR13 preserves historical build views and completes bounded residual inventory routing.
+SCR13_POLICY="protocol/conformance/traceability/scr13-dispositions.json"
+SCR12_RATIFICATION="specification/review/cir-f03b4-q2-scr12/OWNER-RATIFICATION.json"
+SCR13_BASE="f2b73d38090840af09d705abfde9bc3305c87a3e"
+SCR13_TREE="f3526715ed96539798675c544d6fd4d3ae361d18"
+SCR13_MARKER=b"\n## Q2-SCR-12 owner ratification and SCR-13 residual inventory/governance review\n"
+SCR13_STATUS="BOUNDED_RESIDUAL_INVENTORY_GOVERNANCE_REVIEW_CANDIDATE"
+
+
+def scr13_prior(files,record,policy):
+    require(policy['baseline']==SCR13_PINS and sha(files[SCR12_POLICY])==SCR13_PINS['priorPolicySHA256'], 'SCR13 predecessor identity')
+    require(policy['currentPins']==SCR13_CURRENT and all(sha(files[p])==h for p,h in SCR13_CURRENT.items()),'SCR13 exact current source pins')
+    fs=load(files[SCR12_POLICY])['findings'];ids=['SCR-F020','SCR-F021','SCR-F022']
+    require([f['id'] for f in fs]==ids and record==load(files[SCR12_RATIFICATION]) and record['acceptedFindings']==[{'id':f['id'],'acceptedText':f['proposedText'],'witnesses':f['witnesses']} for f in fs],'SCR13 exact owner wording')
+    require(record['ratifiedCommit']==SCR13_BASE and record['ratifiedTree']==SCR13_TREE and record['reviewPolicySHA256']==SCR13_PINS['priorPolicySHA256'] and record['status']=='OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN','SCR13 ratification scope')
+    prior=dict(files); migrations=record['migrations'];require(len(migrations)==3,'SCR13 three migrations')
+    for f,m in zip(fs,migrations):
+        p=f['sourceRefs'][0]['path'];a=f['sourceRefs'][0]['excerpt'];b=f['proposedText']
+        if f['id']=='SCR-F020':a+=' | Generate a new 128-bit keyID';b='Used membership keyID or previously recorded Circle-local authorization public key | '+b
+        elif f['id']=='SCR-F021':b+=' No native mode/credential/restore qualification or production claim follows from design witnesses.'
+        cur=files[p];require(m=={'path':p,'oldSHA256':next(v['sha256'] for v in SCR12_DOCS.values() if v['path']==p),'newSHA256':sha(cur),'edits':[{'findingID':f['id'],'oldText':a,'newText':b}]} and cur.count(b.encode())==1,'SCR13 exact migration')
+        old=cur.replace(b.encode(),a.encode());require(sha(old)==m['oldSHA256'] and old.count(a.encode())==1 and old.replace(a.encode(),b.encode())==cur and len(old.splitlines())==len(cur.splitlines()),'SCR13 reversible bytes');prior[p]=old
+    q=load(files[QUALIFICATION]);new=q.pop('q2scr13');require(new=={'status':SCR13_STATUS,'inputCommit':SCR13_BASE,'inputTree':SCR13_TREE,'review':'protocol/conformance/traceability/SCR13-REVIEW.md','policy':SCR13_POLICY,'ownerRatification':SCR12_RATIFICATION,'ratifiedFindings':ids,'ratifiedClarificationsCumulative':20,'predecessorResidualUnits':830,'inventoryDispositionTarget':'ALL_CURRENT_UNITS_ROUTED_AND_BOUNDED_REVIEWED','newOwnerReviewFindings':['SCR-F023','SCR-F024'],**SCR07_GATE},'SCR13 status scope')
+    prior[QUALIFICATION]=canonical_owner_bytes(q);require(sha(prior[QUALIFICATION])==SCR13_PINS['priorQualificationSHA256'],'SCR13 qualification predecessor')
+    require(files[SCR07_GATES].count(SCR13_MARKER)==1,'SCR13 gate marker');prior[SCR07_GATES]=files[SCR07_GATES].split(SCR13_MARKER)[0];require(sha(prior[SCR07_GATES])==SCR13_PINS['priorReviewGatesSHA256'],'SCR13 gate predecessor')
+    return prior
+
+
+def scr13_wire_checks(files):
+    a=load(files[MACHINE['openapi'][0]]);w=load(files[MACHINE['wire'][0]]);p=a['components']['parameters'];c=a['components'];pat='^[A-Za-z0-9_-]{21}[AQgw]$'
+    for key,name in [('CircleID','circleID'),('MemberID','memberID'),('NewKeyID','newKeyID')]:
+        x=p[key];s=x['schema'];require(x['in']=='path' and x['name']==name and x['required'] is True and s['type']=='string' and s['minLength']==s['maxLength']==22 and s['pattern']==pat,'SCR13 canonical path ID '+key)
+    x=p['ContentDigest'];s=x['schema'];require(x['in']=='header' and x['name']=='Content-Digest' and x['required'] is True and s['type']=='string' and s['minLength']==s['maxLength']==54 and s['pattern']=='^sha-256=:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=:$','SCR13 digest lexical shape')
+    for k in ('Conflict','FeatureUnavailable','Gone','PayloadTooLarge'):
+        x=c['responses'][k];require(x['content']=={'application/problem+json':{'schema':{'$ref':'#/components/schemas/Problem'}}} and x['headers']=={'Cache-Control':{'required':True,'schema':{'type':'string','const':'no-store'}}},'SCR13 problem response '+k)
+    headers={'CDA-Member-ID','Signature','Signature-Input'};require(set(c['securitySchemes'])==headers and a['security']==[{k:[] for k in headers}],'SCR13 joint proof declaration')
+    for k in headers:
+        x=c['securitySchemes'][k];require(x['in']=='header' and x['type']=='apiKey' and x['name']==k,'SCR13 header identity')
+    require(a['openapi']=='3.1.0' and a['info']['title']=='Circle Delivery API' and a['info']['version']==load(files[EDITION])['edition']==load(files[MANIFEST])['protocolVersion'] and a['servers']==[{'url':'https://provider.example','description':'Example only; configure the selected provider origin.'}],'SCR13 edition/example metadata')
+    o=a['paths']['/v1/capabilities']['get'];x=w['operations'][0];expected={'200':[],'400':['cda.invalid_request'],'414':['cda.invalid_request'],'429':['cda.rate_limited'],'431':['cda.invalid_request'],'503':['cda.provider_unavailable']}
+    require(x['id']==o['operationId']=='getCapabilities' and x['method']=='GET' and x['path']=='/v1/capabilities' and x['request']=={'media':None,'schema':None} and o['security']==[] and 'requestBody' not in o and set(x['responses'])==set(o['responses'])==set(expected),'SCR13 public discovery operation')
+    for status,codes in expected.items():
+        z=x['responses'][status];r=o['responses'][status];r=c['responses'][r['$ref'].split('/')[-1]] if '$ref' in r else r
+        media,schema=('application/json','Capabilities') if status=='200' else ('application/problem+json','Problem')
+        require(z=={'media':media,'schema':schema,'codes':codes} and r['content']=={media:{'schema':{'$ref':'#/components/schemas/'+schema}}} and r['headers']['Cache-Control']=={'required':True,'schema':{'type':'string','const':'no-store'}} and 'WWW-Authenticate' not in r['headers'],'SCR13 discovery response '+status)
+    return {'scope':'SELECTED_STRUCTURAL_PREDICATES_AND_PINNED_DESCRIPTIONS','semanticAdequacyAccepted':False,'actualEvidence':'NOT_RUN'}
+
+
+def scr13_governance_checks(files):
+    q=load(files[QUALIFICATION]);m=load(files[MANIFEST]);e=load(files[EDITION]);ids={x['id'] for x in m['cases']};ret=set(m['retiredIDs'])
+    require(q['status']=='INTEGRATED_REVIEW_ONLY' and q['edition']==m['protocolVersion']==e['edition'] and not e['normativeFreeze'] and e['certification']=='NONE','SCR13 current governance gates')
+    require(len(ids)==236 and len(ret)==5 and not ids&ret and set(q['retiredIDs'])==ret and len(q['revisedCases'])==len(set(q['revisedCases']))==31 and set(q['revisedCases'])<=ids,'SCR13 active/retired/historical case identities')
+    require(Counter(x['id'] for x in q['actualCaseResults'])==Counter(x['id'] for x in m['cases']) and all(x['status']=='NOT_RUN' and x['reason'].strip() for x in q['actualCaseResults']),'SCR13 no case promotion')
+    require(len(m['designSuites'])==q['designSuiteInventory']['count']==30 and q['designSuiteInventory']['evidenceCommit']==q['q1']['commit'] and q['designSuiteInventory']['evidenceTree']==q['q1']['tree'] and q['designSuiteInventory']['run']==q['q1']['run'] and q['q1']['actualCaseStatus']=='NOT_RUN','SCR13 Q1 design custody')
+    for k,v in q.items():
+        if not isinstance(v,dict):continue
+        for key,value in SCR07_GATE.items():
+            if key in v:require(v[key]==value,'SCR13 historical/current gate promotion '+k+':'+key)
+    cross=files['protocol/conformance/formation-crosswalk.md'].decode();form=re.findall(r'^\| (FORM-\d\d) \|',cross,re.M);cfw=re.findall(r'^\| (CFW\d\d) \|.*\| (NOT_RUN) \|$',cross,re.M)
+    require(form==[f'FORM-{i:02}' for i in range(1,29)] and [x[0] for x in cfw]==[f'CFW{i:02}' for i in range(1,33)] and all(x[1]=='NOT_RUN' for x in cfw) and 'CFW13 remains gated by CR-02.' in cross,'SCR13 FORM/CFW custody')
+    ac=files['specification/review/AC-01-architecture-review.md'].decode();require(re.findall(r'^\| (AC-F\d{3}) \|',ac,re.M)==[f'AC-F{i:03}' for i in range(1,15)],'SCR13 AC finding inventory')
+    fam=load(files[FAMILIES])['groups'];require([g['caseIDs'] for g in fam if g['id']=='REQ-MLS']==[[f'CDA-F{i:03}' for i in range(101,108)]+[f'CDA-M{i:03}' for i in range(1,23)]],'SCR13 current MLS case scope')
+    cat=scr05_manifest_projection(m,files['protocol/PROVIDER-CONFORMANCE.md'].decode());require(len(cat)==236,'SCR13 current catalogue conservation')
+    return {'activeCases':236,'retiredCases':5,'historicalRevisedCases':31,'designSuites':30,'FORM':28,'CFW':32,'ACFindings':14,'clientMLS':29,'independentReview':'PENDING','actualEvidence':'NOT_RUN'}
+
+
+def scr13_review(policy,files,ledger,residual,previous_residual):
+    require(policy['schemaVersion']==1 and policy['review']=='Q2-SCR-13' and policy['status']==SCR13_STATUS and policy['gate']==SCR07_GATE,'SCR13 review gate')
+    require(sha(files[SCR13_POLICY])==SCR13_POLICY_PIN and policy==load(files[SCR13_POLICY]),'SCR13 reviewed policy identity')
+    docs=policy['residualTextDocuments'];qual=policy['qualificationRationale'];scope=policy['projectionScope'];require(set(docs)=={'ac-01','cda-issues','cda-engine-qualification','cir-formation-crosswalk','cir-f02c-gates'},'SCR13 residual documents')
+    require(all(sha(files[d['path']])==d['sha256'] for d in docs.values()),'SCR13 residual source pins')
+    require(Counter(u['document'] for u in previous_residual if 'document' in u)=={'ac-01':61,'cda-issues':64,'cda-engine-qualification':24,'cir-formation-crosswalk':69,'cir-f02c-gates':77} and Counter(u['input'] for u in previous_residual if 'input' in u)=={'qualification':439,'openapi':73,'wire':23},'SCR13 exact predecessor residual')
+    rows=[];structured=[];projection=[]
+    for u in residual:
+        if 'document' in u:
+            k=u['document'];t=u['text'];section=u['headings'][-1] if u['headings'] else '';d=docs[k];require(u['path']==d['path'],'SCR13 source identity')
+            if 'HEADING' in u['signals'] or re.fullmatch(r'\|\s*[-:| ]+\|?',t):reason='Structure and review navigation; not an independent normative acceptance.'
+            elif section in d['sections']:reason=d['sections'][section]
+            elif k=='cir-formation-crosswalk':reason='FORM requirement or CFW witness mapping to the integrated profile; actual witness remains NOT_RUN and CR-02 excluded. This mapping is not a CDA case or semantic equivalence proof.'
+            elif k=='cir-f02c-gates' and section.startswith(('Q2-T','Q2-SCR-')):reason='Exact historical review-wave scope or current SCR13 bounded review record; do not promote author/design evidence or admit freeze.'
+            elif k=='cda-issues' and (u['line']<=20 or t.startswith('**')):reason='Issue inventory/current candidate or resolution metadata; preserve explicit decision authority, actual qualification and later profile precedence; only OI-01 design resolved.'
+            elif k in ('ac-01','cda-engine-qualification','cir-f02c-gates') and (t.startswith('**') or len(u['headings'])==1):reason='Document purpose/baseline and scope; historical references and prospective evidence only, not current product PASS.'
+            else:raise ValueError('SCR13 missing text disposition '+k+':'+str(u['line'])+' '+section)
+            rows.append({'sourceUnitID':u['id'],'area':k,'line':u['line'],'source':u,'originalIDs':u['obligationIDs'],'rationale':reason,'disposition':'BOUNDED_GOVERNANCE_AUTHOR_DISPOSITION','independentReview':'PENDING'})
+        elif u['input']=='qualification':
+            k=u['jsonPointer'].split('/')[1];require(k in qual and qual[k].strip(),'SCR13 qualification rationale '+k)
+            structured.append({'id':u['id'],'input':u['input'],'pointer':u['jsonPointer'],'valueSHA256':u['valueSHA256'],'sourceSHA256':u['sourceSHA256'],'rationale':qual[k],'disposition':'BOUNDED_GOVERNANCE_AUTHOR_DISPOSITION','independentReview':'PENDING','actualEvidence':'NOT_RUN'})
+        else:
+            k=u['input'];p=u['jsonPointer'];match=[s for s in scope.get(k,[]) if p==s or p.startswith(s+'/')];require(len(match)==1,'SCR13 projection scope')
+            projection.append({'id':u['id'],'input':k,'path':u['path'],'pointer':p,'valueSHA256':u['valueSHA256'],'sourceSHA256':u['sourceSHA256'],'rationale':'Selected structural predicates and exact source-pinned component/discovery metadata; no actual parser, authority or execution acceptance.','disposition':'RULE_CHECKED_STRUCTURAL_PROJECTION','semanticAdequacyAccepted':False,'independentReview':'PENDING','actualEvidence':'NOT_RUN'})
+    require(Counter(r['input'] for r in projection)=={'openapi':73,'wire':23} and len(projection)==96,'SCR13 projection count')
+    require({u['jsonPointer'].split('/')[1] for u in residual if u.get('input')=='qualification'}==set(qual),'SCR13 qualification disposition completeness')
+    findings=policy['findings'];require([f['id'] for f in findings]==['SCR-F023','SCR-F024'] and all(f['decision']=='PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED' and f['actualEvidence']=='NOT_RUN' and f['independentReview']=='PENDING' and set(f['caseIDs'])<={c['id'] for c in ledger['caseIndex']} for f in findings),'SCR13 finding scope')
+    return rows,structured,projection,[{**f,'sourceRefs':scr01_refs(f['sourceRefs'],files)} for f in findings]
+
+
+def build(bundle):
+    e,eh,files=bundle_read(bundle);policy=load(files[SCR13_POLICY]);record=load(files[SCR12_RATIFICATION]);prior=scr13_prior(files,record,policy)
+    out,summary=build_scr12(e,eh,prior);ledger=load(out['ledger.json']);old=load(out['scr12-review.json']);old_t5=load(out['t5-consolidation.json']);docs=load(files[EDITION])['documents']
+    oldunits={u['id']:u for u in ledger['sourceUnits']+ledger['structuredUnits']};units,per_doc=inventory(docs,files);machine,machine_inputs=machine_inventory(files);byline={(u['document'],u['line']):u for u in units};current={u['id']:u for u in units+machine};idmap={};migrations=[];migrated_paths={m['path'] for m in record['migrations']}
+    for u in ledger['sourceUnits']:
+        v=byline[(u['document'],u['line'])];idmap[u['id']]=v['id'];require(v['path']==u['path'],'SCR13 source path conservation')
+        if u['path'] in migrated_paths:migrations.append({'historicalSource':u,'currentSource':v,'disposition':'OWNER_RATIFIED_LINE_REPLACEMENT' if u['text']!=v['text'] else 'REBOUND_UNCHANGED_LINE','independentReview':'PENDING'})
+        elif u['path']==SCR07_GATES:require(u['text']==v['text'],'SCR13 historical gate line drift')
+        else:require(u['text']==v['text'] and u['sourceSHA256']==v['sourceSHA256'],'SCR13 unrelated source drift')
+    require(len(migrations)==492 and Counter(x['historicalSource']['path'] for x in migrations if x['disposition']=='OWNER_RATIFIED_LINE_REPLACEMENT')==Counter(migrated_paths),'SCR13 exact three supporting line edits')
+    for u in ledger['structuredUnits']:
+        v=current[u['id']];idmap[u['id']]=v['id'];require((u['input'],u['jsonPointer'],u['valueSHA256'])==(v['input'],v['jsonPointer'],v['valueSHA256']),'SCR13 prior structured value drift')
+    require(len(idmap)==8161 and len(set(idmap.values()))==8161,'SCR13 predecessor unit conservation')
+    previous=ledger['currentBindings']
+    for b in previous:
+        s=b['currentSource'];u=byline[(s['document'],s['line'])];require(s['path']==u['path'] and s['sourceUnitID']==u['id'] and s['sourceSHA256']==u['sourceSHA256'] and files[u['path']][s['byteStart']:s['byteEndExclusive']].decode()==s['quote'],'SCR13 unchanged obligation binding')
+        u['obligationIDs'].append(b['obligationID']);u['semanticState']='SEED_PARTIALLY_DECOMPOSED'
+    require(len(previous)==949,'SCR13 binding inventory')
+    for u in units:u['obligationIDs'].sort()
+    for d in per_doc:
+        d['seedObligations']=sum(b['currentSource']['document']==d['id'] for b in previous);d['seedTouchedUnits']=sum(u['document']==d['id'] and bool(u['obligationIDs']) for u in units);d['fullyReviewedUnits']=0
+    ledger.update(documents=per_doc,sourceUnits=units,structuredUnits=machine,structuredInputs=machine_inputs,currentBindings=previous)
+    wps={x['id']:x for x in old_t5['workPackages']};pending=set()
+    for x in old['workPackageProgress']:
+        if x['remainingWithoutEitherReview']:
+            require(x['remainingWithoutEitherReview']==x['unitCount']==wps[x['id']]['count'],'SCR13 predecessor partially reviewed work package');pending.update(wps[x['id']]['unitIDs'])
+    require(len(pending)==830 and pending<=set(oldunits),'SCR13 predecessor residual unit IDs')
+    oldproj=old['priorProjectionBindings']+old['projectionDispositions'];proj0={r['id'] for r in oldproj};require(len(proj0)==5347 and not pending&proj0,'SCR13 prior projections')
+    a0=set(oldunits)-pending-proj0;require(len(a0)==1984,'SCR13 predecessor author inventory')
+    new=set(current)-set(idmap.values());require(all((current[i].get('document')=='cir-f02c-gates' or (current[i].get('input')=='qualification' and current[i]['jsonPointer'].startswith('/q2scr13/'))) for i in new),'SCR13 additions scope')
+    residual_ids={idmap[i] for i in pending}|new;residual=[u for u in units+machine if u['id'] in residual_ids]
+    rows,structured,projection,findings=scr13_review(policy,files,ledger,residual,[oldunits[i] for i in pending]);wire=scr13_wire_checks(files);gov=scr13_governance_checks(files)
+    prior_proj=[]
+    for r in oldproj:
+        u=current[r['id']];require((u['input'],u['jsonPointer'],u['valueSHA256'])==(r['input'],r['pointer'],r['valueSHA256']),'SCR13 exact prior projection');prior_proj.append({'id':r['id'],'input':r['input'],'pointer':r['pointer'],'valueSHA256':r['valueSHA256'],'currentSourceSHA256':u['sourceSHA256'],'disposition':'REBOUND_PRIOR_PROJECTION','independentReview':'PENDING','actualEvidence':'NOT_RUN'})
+    reviewed={r['sourceUnitID'] for r in rows}|{r['id'] for r in structured};pnew={r['id'] for r in projection};require(not reviewed&pnew and reviewed|pnew==residual_ids,'SCR13 residual dispositions partition')
+    author={idmap[i] for i in a0}|reviewed;projected=proj0|pnew;require(not author&projected and author|projected==set(current),'SCR13 complete bounded inventory disposition')
+    t5=t5_consolidation(load(files[T5_POLICY]),ledger,files);packages=[]
+    for q in t5['workPackages']:
+        a=sum(i in author for i in q['unitIDs']);p=sum(i in projected for i in q['unitIDs']);require(a+p==q['count'],'SCR13 package coverage');packages.append({'id':q['id'],'source':q['source'],'scope':q['scope'],'unitCount':q['count'],'authorDispositionCount':a,'ruleCheckedProjectionCount':p,'remainingWithoutEitherReview':0,'status':'AUTHOR_DISPOSITION_COMPLETE_PENDING_INDEPENDENT' if a==q['count'] else 'PROJECTION_COMPLETE_SEMANTIC_ADEQUACY_OPEN' if p==q['count'] else 'MIXED_DISPOSITION_COMPLETE_PENDING_INDEPENDENT','independentReview':'PENDING'})
+    require(sum(q['unitCount'] for q in packages)==len(current) and sum(q['authorDispositionCount'] for q in packages)==len(author) and sum(q['ruleCheckedProjectionCount'] for q in packages)==len(projected),'SCR13 queue conservation')
+    tests=[]
+    def reject(name,fn):
+        try:fn()
+        except (ValueError,KeyError,IndexError,TypeError):tests.append(name)
+        else:raise ValueError('invalid SCR13 input accepted: '+name)
+    for p in SCR13_CURRENT:
+        f=dict(files);f[p]+=b' ';reject('scr13-current-drift:'+p,lambda:scr13_prior(f,record,policy))
+    p=copy.deepcopy(policy);p['gate']['semanticClosure']=True;reject('scr13-closure-promotion',lambda:scr13_review(p,files,ledger,residual,[oldunits[i] for i in pending]))
+    reject('scr13-residual-omission',lambda:scr13_review(policy,files,ledger,residual,[oldunits[i] for i in list(pending)[1:]]))
+    for name,p,mut in [('path-id',MACHINE['openapi'][0],lambda a:a['components']['parameters']['CircleID']['schema'].update(maxLength=23)),('digest',MACHINE['openapi'][0],lambda a:a['components']['parameters']['ContentDigest']['schema'].update(minLength=53)),('joint-proof',MACHINE['openapi'][0],lambda a:a['security'][0].pop('Signature')),('problem-cache',MACHINE['openapi'][0],lambda a:a['components']['responses']['Gone']['headers'].clear()),('discovery-auth',MACHINE['openapi'][0],lambda a:a['paths']['/v1/capabilities']['get'].update(security=[{}])),('discovery-code',MACHINE['wire'][0],lambda a:a['operations'][0]['responses']['503']['codes'].clear())]:
+        f=dict(files);a=load(f[p]);mut(a);f[p]=canonical_owner_bytes(a);reject('scr13-'+name,lambda:scr13_wire_checks(f))
+    for name,mut in [('actual-promotion',lambda q:q['actualCaseResults'][0].update(status='PASS')),('retired-identity',lambda q:q['retiredIDs'].pop()),('historical-promotion',lambda q:q['q2scr12'].update(semanticClosure=True)),('q1-custody',lambda q:q['q1'].update(tree='0'*40))]:
+        f=dict(files);q=load(f[QUALIFICATION]);mut(q);f[QUALIFICATION]=canonical_owner_bytes(q);reject('scr13-'+name,lambda:scr13_governance_checks(f))
+    f=dict(files);p='protocol/conformance/formation-crosswalk.md';f[p]=f[p].replace(b'CFW13 | 1, 5.5 (CR-02) | M/P/N/D recovery; CR-02 BLOCKED | NOT_RUN',b'CFW13 | 1, 5.5 (CR-02) | M/P/N/D recovery; CR-02 BLOCKED | PASS');reject('scr13-cfw13-promotion',lambda:scr13_governance_checks(f))
+    s={'status':'SCR13_BOUNDED_RESIDUAL_INVENTORY_GOVERNANCE_REVIEW_OPEN','ownerRatifiedFindingsCumulative':20,'predecessorResidualUnits':830,'newGovernanceInventoryUnits':len(new),'textUnitsReviewed':len(rows),'structuredAuthorUnitsReviewed':len(structured),'projectionLeafUnitsThisWave':len(projection),'projectionByInput':dict(Counter(r['input'] for r in projection)),'newOwnerReviewFindings':len(findings),'modelWitnessesThisWave':0,'authorDispositionUnitsCumulative':len(author),'ruleCheckedProjectionUnitsCumulative':len(projected),'inventoryUnitsWithEitherReview':len(author|projected),'inventoryUnitsWithoutEitherReview':0,'inventoryUnits':len(current),'authorDispositionCompleteWorkPackages':sum(q['status']=='AUTHOR_DISPOSITION_COMPLETE_PENDING_INDEPENDENT' for q in packages),'projectionCompleteWorkPackages':sum(q['status']=='PROJECTION_COMPLETE_SEMANTIC_ADEQUACY_OPEN' for q in packages),'mixedDispositionCompleteWorkPackages':sum(q['status']=='MIXED_DISPOSITION_COMPLETE_PENDING_INDEPENDENT' for q in packages),'workPackagesAwaitingIndependentReview':len(packages),'acceptedCanonicalSemanticCount':None,'independentReviewsAccepted':0,'actualCaseNOT_RUN':236,'negativeChecks':{'passed':len(tests),'names':tests},**SCR07_GATE}
+    review={'summary':s,'ownerRatification':record,'ratifiedCurrentSpans':scr01_refs([{'path':m['path'],'excerpt':f['acceptedText']} for m,f in zip(record['migrations'],record['acceptedFindings'])],files),'sourceMigrations':migrations,'priorProjectionBindings':prior_proj,'sourceDispositions':rows,'structuredDispositions':structured,'projectionDispositions':projection,'wireChecks':wire,'governanceChecks':gov,'findings':findings,'workPackageProgress':packages,'gate':policy['gate']}
+    summary.update(sourceUnits=len(units),sourceUnitsByDocumentRole=dict(Counter(u['documentRole'] for u in units)),sourceUnitsWithBCP14Tokens=sum('BCP14_TOKEN' in u['signals'] for u in units),sourceUnitsWithoutBCP14Tokens=sum('BCP14_TOKEN' not in u['signals'] for u in units),sourceUnitStates=dict(Counter(u['semanticState'] for u in units)),structuredInputs=len(machine_inputs),structuredLeafUnits=len(machine),t5=t5['summary'],scr13=s)
+    summary['negativeChecks']['names']+=tests;summary['negativeChecks']['passed']=len(summary['negativeChecks']['names']);ledger.update(summary=summary,t5Summary=t5['summary'],scr13Summary=s)
+    out.update({'ledger.json':canonical(ledger),'summary.json':canonical(summary),'scr13-review.json':canonical(review),'t5-consolidation.json':canonical(t5),'t5-review-queue.tsv':tsv(['kind','source','scope','id','count','status'],([q['kind'],q['source'],q['scope'],q['id'],q['count'],q['status']] for q in t5['workPackages'])),'source-units.tsv':tsv(['id','document','role','line','state','signals','obligations','text'],([u['id'],u['document'],u['documentRole'],u['line'],u['semanticState'],' '.join(u['signals']),' '.join(u['obligationIDs']),u['text']] for u in units)),'scr13-source-dispositions.tsv':tsv(['sourceUnitID','area','line','disposition','rationale','independentReview'],([r['sourceUnitID'],r['area'],r['line'],r['disposition'],r['rationale'],r['independentReview']] for r in rows)),'scr13-structured-dispositions.tsv':tsv(['id','input','pointer','valueSHA256','disposition','rationale','independentReview'],([r['id'],r['input'],r['pointer'],r['valueSHA256'],r['disposition'],r['rationale'],r['independentReview']] for r in structured+projection)),'scr13-findings.tsv':tsv(['id','classification','finding','proposedText','decision'],([r['id'],r['classification'],r['finding'],r['proposedText'],r['decision']] for r in findings)),'scr13-work-package-progress.tsv':tsv(['id','source','scope','units','authorDisposition','projection','remaining','status','independentReview'],([r['id'],r['source'],r['scope'],r['unitCount'],r['authorDispositionCount'],r['ruleCheckedProjectionCount'],r['remainingWithoutEitherReview'],r['status'],r['independentReview']] for r in packages))})
+    out.pop('SHA256SUMS');out['SHA256SUMS']=''.join(sha(b)+'  '+name+'\n' for name,b in sorted(out.items())).encode('ascii')
+    return out,summary
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("publication", type=Path)
@@ -3694,12 +3857,12 @@ def main():
         require(not any(args.out.iterdir()), "traceability output must be empty")
         for path, b in outputs.items():
             (args.out/path).write_bytes(b)
-    print("PASS Q2-SCR-12 " + ("readback" if args.verify else "build") + ": " +
+    print("PASS Q2-SCR-13 " + ("readback" if args.verify else "build") + ": " +
           str(summary["documents"]) + " documents; " + str(summary["sourceUnits"]) + " nonblank source units; " +
           str(summary["structuredLeafUnits"]) + " JSON leaf units; " + str(summary["atomicSeedCandidates"]) +
           " curated obligation candidates; " + str(summary["casesWithSeedLinks"]) +
           "/236 case IDs linked by seed; " + str(summary["t5"]["casesWithCandidateAssociations"]) + "/236 associated after audit; " + str(summary["negativeChecks"]["passed"]) +
-          " negative checks; "+str(summary["scr12"]["authorDispositionUnitsCumulative"])+" bounded author-disposed inventory units; "+str(summary["scr12"]["ruleCheckedProjectionUnitsCumulative"])+" cumulative rule-checked leaves; "+str(summary["scr06"]["modelWitnesses"]+summary["scr07"]["modelWitnessesThisWave"]+summary["scr08"]["modelWitnessesThisWave"]+summary["scr09"]["modelWitnessesThisWave"]+summary["scr10"]["modelWitnessesThisWave"]+summary["scr11"]["modelWitnessesThisWave"]+summary["scr12"]["modelWitnessesThisWave"])+" design-only observations; "+str(summary["scr12"]["newOwnerReviewFindings"])+" proposed clarifications; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
+          " negative checks; "+str(summary["scr13"]["authorDispositionUnitsCumulative"])+" bounded author-disposed inventory units; "+str(summary["scr13"]["ruleCheckedProjectionUnitsCumulative"])+" cumulative rule-checked leaves; "+str(summary["scr06"]["modelWitnesses"]+summary["scr07"]["modelWitnessesThisWave"]+summary["scr08"]["modelWitnessesThisWave"]+summary["scr09"]["modelWitnessesThisWave"]+summary["scr10"]["modelWitnessesThisWave"]+summary["scr11"]["modelWitnessesThisWave"]+summary["scr12"]["modelWitnessesThisWave"])+" design-only observations; "+str(summary["scr13"]["newOwnerReviewFindings"])+" proposed clarifications; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
 
 if __name__ == "__main__":
     main()
