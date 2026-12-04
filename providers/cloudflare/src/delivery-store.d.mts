@@ -21,7 +21,7 @@ export type ProofAdmission =
   | { kind: "denied"; status: number; code: string; retryAfter?: number };
 export class DeliveryStore {
   constructor(storage: DurableObjectStorage, clock?: () => ClockSample);
-  initialize(schemaSQL: string): Promise<void>;
+  initialize(): Promise<void>;
   revokeExecution(): void;
   admitVerifiedProof(proof: VerifiedProof, operation: OperationBinding): ProofAdmission;
   head(grant: object): Record<string, unknown>;

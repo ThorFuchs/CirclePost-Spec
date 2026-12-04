@@ -1,3 +1,5 @@
+import schemaSQL from "./schema-text.mjs";
+
 const SCHEMA_VERSION = "cda-draft20-i01-c02";
 const MAX_UTC_SECOND = 253402300799;
 const MAX_SEQUENCE = 18446744073709551614n;
@@ -123,17 +125,16 @@ export class DeliveryStore {
     return result[0];
   }
 
-  async initialize(schemaText) {
+  async initialize() {
     if (this.initialized) return;
-    if (typeof schemaText !== "string" || schemaText.length === 0) throw new Error("successor schema text is required");
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(schemaText)));
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(schemaSQL)));
     const schemaHash = hex(digest);
     this.storage.transactionSync(() => {
       const tables = this.rows(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
       ).map(row => row.name);
       if (tables.length === 0) {
-        this.storage.sql.exec(schemaText);
+        this.storage.sql.exec(schemaSQL);
         this.storage.sql.exec(
           "INSERT INTO cda_schema_migrations(version, schema_sha256) VALUES (?, ?)",
           SCHEMA_VERSION, schemaHash

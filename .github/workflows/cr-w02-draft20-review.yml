@@ -8,6 +8,12 @@ on:
       - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/harness/**'
       - 'providers/cloudflare/schema.draft20.sql'
       - 'providers/cloudflare/src/service-offer.ts'
+      - 'providers/cloudflare/scripts/build-schema-text.mjs'
+      - 'providers/cloudflare/src/schema-text.mjs'
+      - 'providers/cloudflare/src/delivery-store.mjs'
+      - 'providers/cloudflare/src/delivery-store.d.mts'
+      - 'providers/cloudflare/src/circle-object.ts'
+      - 'providers/cloudflare/src/cloudflare-types.d.ts'
       - 'providers/cloudflare/tests/i01-c01-storage.mjs'
       - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/C01-RETURN.md'
   workflow_dispatch:
@@ -108,6 +114,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
+      - name: Verify generated schema text module
+        run: node providers/cloudflare/scripts/build-schema-text.mjs --check
       - name: Validate exact successor storage component locally (no deployment)
         shell: bash
         run: |

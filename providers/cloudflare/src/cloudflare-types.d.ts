@@ -23,3 +23,7 @@ interface DurableObjectState {
   storage: DurableObjectStorage;
   blockConcurrencyWhile<T>(callback: () => Promise<T> | T): Promise<T>;
 }
+
+interface DurableObjectState {
+  blockConcurrencyWhile<T>(callback: () => Promise<T> | T): Promise<T>;
+}

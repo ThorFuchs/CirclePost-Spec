@@ -1,5 +1,4 @@
 import {DeliveryStore} from "../../src/delivery-store.mjs";
-import schemaSQL from "../../schema.draft20.sql";
 
 function decode(value) {
  const padded=value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4);
@@ -15,7 +14,7 @@ export class DeliveryStoreTestObject {
   this.ctx=ctx;this.now=0;this.trustworthy=true;this.executionQualified=true;
   this.store=new DeliveryStore(ctx.storage,()=>({now:this.now,trustworthy:this.trustworthy,executionQualified:this.executionQualified}));
   this.grants=new Map();
-  this.ready=ctx.blockConcurrencyWhile(async()=>this.store.initialize(schemaSQL));
+  this.ready=ctx.blockConcurrencyWhile(async()=>this.store.initialize());
  }
  async fetch(request) {
   await this.ready;

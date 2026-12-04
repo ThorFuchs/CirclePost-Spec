@@ -12,7 +12,6 @@ let mf;
 const options=()=>({
  modules:true,
  scriptPath:fileURLToPath(new URL("./worker.mjs",import.meta.url)),
- modulesRules:[{type:"Text",include:["**/*.sql"]}],
  compatibilityDate:"2026-07-30",
  durableObjects:{CIRCLES:{className:"DeliveryStoreTestObject",useSQLite:true}},
  durableObjectsPersist:dir,

@@ -4,6 +4,8 @@ on:
     paths:
       - 'providers/cloudflare/research/cr-w02-smoke/**'
       - 'providers/cloudflare/research/i01-c02/**'
+      - 'providers/cloudflare/scripts/build-schema-text.mjs'
+      - 'providers/cloudflare/src/schema-text.mjs'
       - 'providers/cloudflare/src/delivery-store.mjs'
       - 'providers/cloudflare/src/delivery-store.d.mts'
       - 'providers/cloudflare/src/circle-object.ts'
@@ -24,6 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
+      - name: Verify generated schema text module
+        run: node providers/cloudflare/scripts/build-schema-text.mjs --check
       - name: Execute isolated SQLite design smoke
         shell: bash
         run: |
