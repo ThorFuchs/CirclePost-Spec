@@ -2919,7 +2919,7 @@ def scr09_prior(files,record,policy):
     q=load(files[QUALIFICATION]);new=q.pop("q2scr09")
     require(new=={"status":SCR09_STATUS,"inputCommit":SCR09_BASE,"inputTree":SCR09_TREE,"review":"protocol/conformance/traceability/SCR09-REVIEW.md","policy":SCR09_POLICY,"ownerRatification":SCR08_RATIFICATION,"ratifiedFindings":["SCR-F015"],"ratifiedClarificationsCumulative":13,"profileTextUnitsReviewed":86,"originalCandidateReviews":186,"caseAdequacyReviews":40,"projectionLeafUnits":223,"newOwnerReviewFindings":["SCR-F016"],**SCR07_GATE},"SCR09 qualification scope")
     prior[QUALIFICATION]=canonical_owner_bytes(q);require(sha(prior[QUALIFICATION])==SCR09_PINS["priorQualificationSHA256"],"SCR09 historic qualification bytes")
-    require(files[SCR07_GATES].count(SCR09_MARKER)==1,"SCR09 gate boundary");prior[SCR07_GATES]=files[SCR07_GATES].split(SCR09_MARKER)[0]
+    require(git_blob(files[SCR07_GATES])=="f3d9ca4b4f79657ad29c748a31abd998b3c69f5b" and files[SCR07_GATES].count(SCR09_MARKER)==1,"SCR09 exact current gate boundary");prior[SCR07_GATES]=files[SCR07_GATES].split(SCR09_MARKER)[0]
     require(sha(prior[SCR07_GATES])==SCR09_PINS["priorReviewGatesSHA256"],"SCR09 historic gates bytes")
     return prior
 
