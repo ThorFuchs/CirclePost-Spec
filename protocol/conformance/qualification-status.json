@@ -1657,5 +1657,30 @@
     "ACF014": "OPEN",
     "normativeFreeze": false,
     "certification": "NONE"
+  },
+  "q2scr10": {
+    "status": "BOUNDED_FORMATION_TRUST_MLS_REVIEW_CANDIDATE",
+    "inputCommit": "e0f6f02cc430f38fc81a5c31cfdaee9a7584e09e",
+    "inputTree": "b5d6c83d475c67e8530910602482d86b3da86b0b",
+    "review": "protocol/conformance/traceability/SCR10-REVIEW.md",
+    "policy": "protocol/conformance/traceability/scr10-dispositions.json",
+    "ownerRatification": "specification/review/cir-f03b4-q2-scr09/OWNER-RATIFICATION.json",
+    "ratifiedFindings": [
+      "SCR-F016"
+    ],
+    "ratifiedClarificationsCumulative": 14,
+    "profileTextUnitsReviewed": 305,
+    "originalCandidateReviews": 217,
+    "caseAdequacyReviews": 52,
+    "projectionLeafUnits": 444,
+    "newOwnerReviewFindings": [
+      "SCR-F017"
+    ],
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
   }
 }
