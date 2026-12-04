@@ -129,7 +129,8 @@ export async function runSuite(driver,fixtures) {
  const firstRate=await call(rateID,"admit",{proof:rateProof,operation:{kind:"head"},grantID:"rate-1",now:T});
  assert.equal(firstRate.kind,"admitted");
  await call(rateID,"head",{grantID:"rate-1",now:T});
- const limited=await call(rateID,"admit",{proof:proof(rateFormation,memberA,T),operation:{kind:"head"},grantID:"rate-2",now:T});
+ const limitedProof=proof(rateFormation,memberA,T);
+ const limited=await call(rateID,"admit",{proof:limitedProof,operation:{kind:"head"},grantID:"rate-2",now:T});
  assert.equal(limited.status,429);assert.equal(limited.code,"cda.rate_limited");
  const unspent=await call(rateID,"admit",{proof:limitedProof,operation:{kind:"head"},grantID:"rate-3",now:T+60});
  assert.equal(unspent.kind,"admitted");
