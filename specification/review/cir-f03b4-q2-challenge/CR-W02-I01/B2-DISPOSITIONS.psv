@@ -1,0 +1,121 @@
+RT-001|PARAMETERIZED|RT:7,15,23|Fixed duration replaced by exact stable R with strict idempotency inequality; deadlines remain immutable.
+AP-058|PRESERVED|AP:153;BR:14,16|Same scope/key/role/time/lifecycle recheck at actual operation; current execution replaces independent fence, spent proof retained.
+RT-022|MECHANISM_REPLACED|RT:17;RL:58,60,74|Atomic actual append accounting and qualified headroom replace blanket reserve; reject before acceptance if retention cannot be honored.
+CL-042|PARAMETERIZED|CL:55;RT:35,37|Ordinary access ends at closedAt+R; earned exact receipt/proof/nonce windows survive independently.
+BR-001|FAULT_SCOPE_NARROWED|BR:8,10,26,28|No known/suspected security rollback or historical restore; undetected whole trusted-domain rollback explicitly excluded by P01, not a pass.
+BR-002|PRESERVED|BR:8|Initial reference deployment prohibits application-owned historical Circle backups and automatic same-Circle recovery; managed current-state durability/residuals distinct.
+BR-003|PRESERVED|BR:8|Historical production PITR remains prohibited.
+BR-004|PRESERVED_CLARIFIED|BR:22;PT:17,35|Explicit sensitive export ban restored; protected native token and root custody remain under PT, no raw diagnostics.
+BR-005|PRESERVED_CLARIFIED|BR:22,38|Retain actual storage/access/deletion/key custody and evidence limitations; no physical erasure claim.
+BR-006|PRESERVED|BR:22;RT:31|No assumed physical deadline from logical expiry or residual PITR; not a deletion warranty.
+BR-007|PRESERVED|BR:10,26,28|Known/suspected loss, storage/clock/execution uncertainty block private service before new effects under qualified fault scope.
+BR-008|PRESERVED_CLARIFIED|BR:26,30|Operational quarantine is not closure or abort, cannot manufacture a receipt.
+BR-009|PRESERVED|BR:26;AP:151|Generic 503 with no new protected effects, subject to AP proof/nondisclosure precedence.
+BR-010|PRESERVED|BR:26,30;RL:74|Uncertain namespace stops new admission; abandon old namespace if unrecoverable.
+BR-011|PRESERVED|BR:26,30|Stop entire namespace if affected scope cannot be safely determined.
+BR-012|PRESERVED|BR:26,28|Neither timeout nor operator override grants access; qualified current state required.
+BR-013|DEFERRED_HISTORICAL_RECOVERY|BR:8,10,38|Destructive recovery outside V1. Independent cross-domain restoration protocol is not a current requirement; separate future approval required.
+BR-014|MECHANISM_REPLACED|BR:16,28,30,38|No destructive restore; actual obsolete execution drain/revoke before admin reconciliation remains; no external fence protocol imposed.
+BR-015|FAULT_SCOPE_NARROWED|BR:10,28|Historical image or marker alone cannot resolve known uncertainty; no independent detection of silent whole-domain rollback.
+BR-016|DEFERRED_HISTORICAL_RECOVERY|BR:8,10,28,38|Exclusive recovery generation and external cut commitment removed from initial scope; ordinary current-state build/time/execution and custody qualification remains.
+BR-017|DEFERRED_HISTORICAL_RECOVERY|BR:8,14,16,38|External durable advancement belongs to unadmitted future destructive recovery; native durable commit before acceptance and current output checks remain.
+BR-018|PRESERVED_CLARIFIED|BR:10,28|Explicitly reject standalone stale witnesses in known uncertainty; no impossible claim of detecting undetected platform-wide restore.
+BR-019|DEFERRED_HISTORICAL_RECOVERY|BR:8,16,22;RT:23,31,37|No V1 authority commitment/history store; bounded normal retention, no indefinite per-message diagnostics, minimal non-reuse remains.
+BR-020|FAULT_SCOPE_NARROWED|BR:10,28,30|Resume only qualified current authoritative state, no historical reconstruction; independent latest-cut proof not promised in excluded whole-domain fault.
+BR-021|PRESERVED_CLARIFIED|BR:28,30;RL:60;RT:27|No guessing, resets, silent retained gaps, reuse or invented receipts; abandon transport on irrecoverable loss.
+BR-022|DEFERRED_HISTORICAL_RECOVERY|BR:8,14,28;FP:350,385;CL:51,55|Old list is a destructive-recovery inventory; normal formation/departure/closure facts remain authoritative in existing profiles; never restore historical snapshot.
+BR-023|DEFERRED_HISTORICAL_RECOVERY|BR:8,14,28;RL:45,47,60,66;AP:153|No restore inventory, keep lifetime key/nonce/counter state on qualified current restart; no refunds/reset.
+BR-024|DEFERRED_HISTORICAL_RECOVERY|BR:8,14,28;RT:17,23,27|No historical suffix reconstruction; current exact log, monotone watermark and original accepted facts remain mandatory.
+BR-025|MECHANISM_REPLACED|BR:20,30;RL:72,74;RT:37|Preserve live/in-flight/permanent custody and safe retirement; eliminate full empty-Circle payload reservation only.
+BR-026|DEFERRED_HISTORICAL_RECOVERY|BR:8,38;PT:17,25,29,33|No restore of protected subscription/root state; actual current generation/root checks and separate secret boundary remain.
+BR-027|MECHANISM_REPLACED|BR:28;RT:17;BR:22|Current qualified execution and trusted nonregressing time before safe cleanup, not independent ticket.
+BR-028|PRESERVED|BR:20,22,28;RT:15,17,35,37;AP:151,153|Original expiry and terminal proof/lifecycle deadlines preserved under existing profiles, atomic serialized reconciliation.
+BR-029|DEFERRED_HISTORICAL_RECOVERY|BR:8,30,34;PT:29,33|No destructive recovery workflow; new independent Circle uses fresh state/registration, old dispatch cannot be newly authorized.
+BR-030|PRESERVED|PT:25,29,33,47;BR:16|Disabled roots and superseded generation cannot authorize new native dispatch; in-flight already admitted hint caveat unchanged.
+BR-031|MECHANISM_REPLACED|BR:14,20,28;RL:60,72,74|Qualified current counters/custody before serving; no cross-store current-cut finalization, no reset.
+BR-032|MECHANISM_REPLACED|BR:16,26,28|Failure or unqualified execution stops effects; stale execution cannot perform administrative reconciliation, no fence-revision machinery.
+BR-033|PRESERVED|BR:26,28,30;AP:156|Report loss/unavailability for verified applicable request, preserve nondisclosure, no old ID recreation or false nonexistence.
+BR-034|PRESERVED_CLARIFIED|BR:30,34;CORE:619|No public recovery/reset route or server resync; fresh formation is existing independent operation.
+BR-035|MECHANISM_REPLACED|BR:10,16,28,38|Ordinary restart only qualified current state/time/compatible execution, not external current-cut authority.
+BR-036|MECHANISM_REPLACED|BR:26,30;RL:72,74|Keep authoritative nonreuse and uncertain admission custody; stop scope and disclose incident without protected data, no full payload reserve.
+BR-037|MECHANISM_REPLACED|BR:22,28;RT:37|Cleanup only on qualified current state/time/execution and nonreuse, no new grants; no independent administrative ticket.
+BR-038|PRESERVED|BR:28,30|If safe cleanup cannot be established, isolate and report deviation, no false compliance or recovery claim.
+BR-039|PRESERVED|BR:38|No destructive qualification on production/real user data; synthetic isolated faults only.
+BR-040|MECHANISM_REMOVED|BR:10,16,38|P01 removes separate authority dependency for normal service; current platform trust and actual operational controls mandatory; silent whole-domain rollback excluded.
+BR-041|FAULT_SCOPE_NARROWED|BR:10|Do not assert independence from native storage or same-domain marker; no universal independent authority claim in V1.
+BR-042|MECHANISM_REMOVED|BR:16,20;RL:72,74|No external current-cut records; minimal bounded namespace admission metadata remains only where needed.
+BR-043|MECHANISM_REMOVED|BR:14,16,26|No outstanding authority ticket; serializable local operation and stop on uncertainty remain.
+BR-044|MECHANISM_REMOVED|BR:8,16,22;RL:74;PT:17,35;RT:31,37|No authority store to populate; no provider MLS secrets/global identity, sensitive exports/diagnostics and minimal metadata boundaries remain. Normal opaque payload/protected tokens still admitted.
+BR-045|MECHANISM_REMOVED|BR:14,16,38|Canonical complete cross-store commitment not required; exact local transaction/log and current state qualification retained.
+BR-046|MECHANISM_REMOVED|BR:16,38;AP:150,153|No digest encoding version binding; preserve exact authenticated scope and qualified build/config, wire compatibility.
+BR-047|MECHANISM_REMOVED|BR:16,38;RL:74|No commitment encoder/coverage/reconciliation qualification; actual state/transactions and headroom/work qualification remain.
+BR-048|MECHANISM_REPLACED|BR:14,16,22,26;PT:33,47;RL:72|All enumerated private paths, alarm/maintenance, Push and admission/retirement use current qualified state/execution; no independent authority ticket.
+BR-049|MECHANISM_REPLACED|AP:149,150,152;FP:350;RL:72;CORE:380;DR:15|Public/unassigned and invalid proofs cannot allocate Circle state or consume proof, no tickets exist.
+BR-050|PRESERVED|BR:26;AP:151|Generic 503 with nondisclosure ordering, no protected snapshot.
+BR-051|MECHANISM_REPLACED|BR:10,14,16,38;AP:151,153;RL:58|Qualified current state/execution/build/custody and operation eligibility, no independent pre-cut/fence/revision proof.
+BR-052|MECHANISM_REMOVED|BR:14,16|No durable external ticket CAS; native transaction serialization and durability remain.
+BR-053|MECHANISM_REMOVED|BR:14,16,26|No ticket/pre-cut record or second-ticket rule; no unauthorized stale execution/unknown outcome effect.
+BR-054|FAULT_SCOPE_NARROWED|BR:8,10,28|No historical production restore and no in-image standalone proof on known incident; excluded silent whole-domain rollback not independently detectable.
+BR-055|MECHANISM_REPLACED|BR:14,16,38|Qualify actual storage/snapshot and external effect boundaries, not independent ticket enforcement.
+BR-056|PRESERVED|BR:14;AP:152,153|Recheck exact proof, time, role, lifecycle/deadlines under serialized operation; no cached eligibility.
+BR-057|MECHANISM_REPLACED|BR:14,16;RL:60|Commit operation atomically, no ticket-bound post-cut metadata; distinct proof spend conserved.
+BR-058|MECHANISM_REPLACED|BR:14,16;AP:152,153;RT:23|No ticket-specific duplicate execution record; single-use exact proof admission and fresh proof for retries explicitly preserve one operation/snapshot per admission, including internal retry after crash.
+BR-059|MECHANISM_REMOVED|BR:16,20;RL:74|No ticket binding metadata or separate commitment/log; bounded minimal admission metadata only.
+BR-060|PRESERVED|BR:14;RL:47,60;AP:153|Separate durable proof cut where required; later failure never refunds nonce/lane.
+BR-061|MECHANISM_REPLACED|BR:14,16|Verify local durable completion before acknowledgment and qualified current output, no post-cut submission.
+BR-062|MECHANISM_REMOVED|BR:14,16|No external finalize or revision transition; native durable commit/output qualification retained.
+BR-063|MECHANISM_REPLACED|BR:14,16;AP:153|Current qualified execution authorizes selected result; no finalize token. Already authorized in-flight snapshot may arrive later; no fresh stale effect.
+BR-064|PRESERVED_CLARIFIED|BR:16,28|No reconstruction of permission for abandoned continuation from persisted marker/result; fresh exact authorized retries distinct.
+BR-065|MECHANISM_REPLACED|PT:33,47;BR:14,16|Current serialized native admission before volatile send; no external finalize ticket; previously admitted hints may arrive late.
+BR-066|MECHANISM_REPLACED|BR:16;AP:153;RT:23|No old finalization mechanism, no revived stale permission; fresh authorized receipt retry distinct.
+BR-067|PRESERVED_CLARIFIED|BR:16,26,28|Unknown outcome/lost qualification stops new effects; if committed state uncertain stop affected scope, not every client timeout.
+BR-068|MECHANISM_REPLACED|BR:14,16,28;AP:152,153;RT:23|New request needs fresh qualified state/proof; exact retained retry valid; abandoned continuation cannot publish anew; no independent grant.
+BR-069|MECHANISM_REPLACED|BR:26,28|No outstanding ticket state; known/suspected continuity uncertainty quarantines; no timeout grant.
+BR-070|PRESERVED|BR:14,28;FP:350|No response is not evidence of no commit; exact retry and conservative custody, not lease inference.
+BR-071|MECHANISM_REMOVED|BR:16,26,28|No ticket or automatic takeover; still no time/admin override of uncertain state.
+BR-072|PRESERVED_CLARIFIED|BR:14,28;RL:45,47,60;RT:23|No blind replay/reset; only permitted exact retry with fresh proof, counters conserved.
+BR-073|MECHANISM_REPLACED|BR:16,38|Actually enforce current execution at storage/output boundaries, qualify obsolete execution; no external fence protocol.
+BR-074|PRESERVED_CLARIFIED|BR:10,16,28|Cached/marker/time alone insufficient when uncertain; recheck current execution at actual effect; no same-domain independence claim.
+BR-075|MECHANISM_REPLACED|BR:16,28,30,38|Confirm obsolete execution drain/revocation before admin reconciliation; no independent recovery fence requirement.
+BR-076|PRESERVED|BR:38;CORE:619|Qualification before private service, no service when current execution/state/time unqualified.
+BR-077|MECHANISM_REPLACED|RL:72,74;AP:152;RT:37|Live and permanent ID custody before initial acceptance, no release uncertain, only live capacity after grace; not full future payload reserve.
+BR-078|PRESERVED|RL:72;RT:37;BR:30|Permanent nonreuse persists namespace lifetime; distinct origin if old namespace irrecoverable.
+BR-079|MECHANISM_REPLACED|BR:14,16|Durable local commit and qualified current output before acceptance; external finalize removed.
+BR-080|PRESERVED|BR:22;RT:31|Earliest relevant deadline and <=24h cleanup checkpoint while operational; expiry on access.
+BR-082|MECHANISM_REPLACED|BR:14,22,26|Idempotent alarm retries recheck qualified current execution/time, no independent ticket.
+BR-083|PRESERVED|BR:22;RT:29,31|No expired content even if cleanup alarm delayed, logical cutoff exact.
+BR-084|PRESERVED_CLARIFIED|BR:22,26,28;RT:31|Monitor overdue cleanup; stop/quarantine if unsafe; no expired reads or unsupported deletion claim.
+BR-085|PRESERVED_CLARIFIED|BR:22;RT:27,29;RL:33,41|Bound work and no visible partial expired prefix; contiguous bounded page and atomic floor.
+BR-086|PRESERVED_CLARIFIED|BR:22|Alarms are triggers not time proof; no promise of exact callback timing.
+RL-008|PARAMETERIZED|RL:22,33,56,60|Finite configured row cap; at least one row, checked atomic conjunction; old 10000 example not universal.
+RL-009|PARAMETERIZED|RL:23,33,57,60|Configured raw byte cap >= one max record; exact new total, physical headroom; 16 MiB not universal.
+RL-010|PARAMETERIZED|RL:24,33,35,45,47|D is configured, positive safe bounded; per-Member fixed minute lane, checked derived nonce capacity, atomic replay accounting.
+RL-011|PARAMETERIZED|RL:25,33,35,45,47,49|C configured but independent control lane and no cross charging; derived nonce bound enforced.
+RL-012|PARAMETERIZED|RL:26,35,55,60|A configured positive safe with checked aggregate; exact UTC day only genuine new commits charged.
+RL-017|PARAMETERIZED|RL:31;RT:7,15,23,41|Exact configured R with strict lower/upper bound and matching discovery/Head; no normal early expiry.
+RL-018|PRESERVED|RL:11,33;RT:7,15;CORE:639|Stable pinned offer, no silent lowering/deadline reset; transient pre-acceptance overload distinct.
+RL-019|PARAMETERIZED|RL:33,35,78|Derived logical maxima, not measured capacity. Old rates are examples; actual measured deployment headroom remains gate.
+RL-049|PARAMETERIZED|RL:53,55,60|Use configured A with exact UTC day; only new commit counts, rollback not charged.
+RL-050|PARAMETERIZED|RL:33,56,60|One more row within configured cap, checked before adding, atomically update count.
+RL-051|PARAMETERIZED|RL:33,57,60|Exact raw bytes + new payload <= configured cap, checked arithmetic and same transaction.
+RL-052|MECHANISM_REPLACED|RL:58,60,74;RT:17|Qualified namespace custody and actual append capacity instead of full empty-Circle reserve; honor accepted R.
+RL-061|PARAMETERIZED|RL:62|Retry-After earliest opportunity 1..R (R > one UTC day), not reservation; existing uncertainty/503 ordering remains.
+RL-069|PRESERVED|RL:72;CORE:639|Advertise positive safe namespace ceilings live<=lifetime, not occupancy, stable compatible configuration.
+RL-070|PRESERVED|RL:72;RT:37|Count all reserved/in-flight and nonretired Circle states through required terminal windows.
+RL-071|PRESERVED|RL:72;RT:37|Lifetime slots include permanent and in-flight reservations, no reuse.
+RL-072|MECHANISM_REPLACED|RL:72,74;AP:152;FP:350|Verified initial proof/descriptor and one live/permanent slot + initial proof/state atomic or qualified fail-closed protocol; remove full payload reserve only.
+RL-073|PRESERVED_CLARIFIED|RL:72,74|Reject if slot cannot fit; physical headroom/accepted retention policy qualifies actual future append, not entire empty offer reserve.
+RL-074|MECHANISM_REPLACED|RL:72,74;BR:26,30;AP:150|Unknown namespace blocks admission/service, missing object not proof of unreserved ID; abandon old scope if unprovable, no guessed ledger reconstruction.
+RL-075|PRESERVED|RL:72;FP:350,352|Authorized identical existing provision retry uses same slot, stored identity not submitted fallback.
+RL-076|PRESERVED|RL:72;FP:350;RT:37|Conflicting or tombstoned ID cannot become new Circle; no namespace reset.
+RL-077|PRESERVED_CLARIFIED|RL:72,74;AP:152|Qualify atomic admission/failure protocol with no oversubscribed live/lifetime counts or orphan accepted Circle; full empty payload reserve no longer mandatory.
+RL-078|PRESERVED|RL:72;BR:26,30|Uncertain in-flight custody remains occupied until conclusive safe resolution; no timeout release.
+RL-079|MECHANISM_REPLACED|RL:72;RT:37|Release live capacity only after qualified logical retirement/cleanup/grace, not permanent nonreuse; no mandatory full envelope reserve.
+RL-080|PRESERVED|RL:72;RT:37;BR:30|Permanent ID slot remains for operational namespace, no reuse after loss; new distinct origin.
+RL-081|PRESERVED|RL:74,62;AP:151|Namespace/physical/operational failure generic 503 with existing nondisclosure order, no fabricated success.
+RL-082|PRESERVED|RL:74|Retry-After only reliable opportunity; no guarantee of future capacity.
+RL-083|PRESERVED_CLARIFIED|RL:72,74|Minimal namespace custody metadata, no public occupancy or cross-Circle Member linkage or global identity.
+CORE-077|PARAMETERIZED|CORE:639;RL:11,33;RT:7,41|Eleven exact fixed fields and six validated configured fields, no key ordering, stable pinned offer and Head consistency.
+PM-008|PARAMETERIZED|PM:13;RT:15|Native hint TTL never changes accepted R or logical expiry; optional delivery remains best effort.
+PT-057|MECHANISM_REPLACED|PT:29,33,47;BR:8,30,34|Explicitly exclude destructive same-Circle recovery and historical Push resume; fresh Circle/registration and no root/credential resurrection.
+CORE-006|MECHANISM_REPLACED|CORE:287;AP:151,152,153;BR:14,16|Qualified current state and execution replace external authority; retain current proof, active scope, time and operation eligibility.

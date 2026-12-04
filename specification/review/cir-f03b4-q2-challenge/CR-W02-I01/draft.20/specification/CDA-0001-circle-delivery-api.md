@@ -227,7 +227,7 @@ The target URI binds the full authority, path and query string. A reverse proxy 
 - `expires - created` MUST NOT exceed 300 seconds.
 - `expires` MUST NOT be later than `now + 300` seconds.
 
-Under the existing bounded ingress and ordered CDA-AP-001 §§15–16 algorithm, only a cryptographically verified exact scoped proof evaluated under trustworthy current time and recovery/namespace authority may receive 401 cda.signature_expired for a failed time predicate. Missing proof and malformed, unknown-scope or unverifiable proofs retain their existing generic authentication outcomes regardless of claimed timestamps; uncertainty in required authority or time remains generic 503 under the applicable gate. Preserve every time predicate, pre-admission no-charge semantics, operation-time recheck and spent-proof conservation. The 60-second allowance applies only to a future `created` value; it MUST NOT extend `expires`.
+Under the existing bounded ingress and ordered CDA-AP-001 §§15–16 algorithm, only a cryptographically verified exact scoped proof evaluated under trustworthy current time and qualified current Circle/namespace state and execution under CDA-BR-001 may receive 401 cda.signature_expired for a failed time predicate. Missing proof and malformed, unknown-scope or unverifiable proofs retain their existing generic authentication outcomes regardless of claimed timestamps; uncertainty in required current state, execution or time remains generic 503 under the applicable gate. Preserve every time predicate, pre-admission no-charge semantics, operation-time recheck and spent-proof conservation. The 60-second allowance applies only to a future `created` value; it MUST NOT extend `expires`.
 
 ### 5.5 Key identifiers, nonces and replay protection
 
@@ -284,7 +284,7 @@ The request MUST include `CDA-Message-ID`, a sender-generated canonical `m1.<iss
 The required atHead query is the canonical nonnegative decimal string of the last durably integrated log sequence (0 for a never-written log), bound by the existing RFC 9421 @target-uri. It is an immutable predecessor, not an epoch, cursor registration, clock or additional credential. Compare exact integers, never floating point.
 
 The Provider MUST:
-1. authenticate, admit proof and revalidate current authorization, trustworthy time, active Circle and recovery authority under CDA-AP-001;
+1. authenticate, admit proof and revalidate current authorization, trustworthy time, active Circle and qualified current state/execution under CDA-AP-001 and CDA-BR-001;
 2. enforce existing body limits and logical prefix expiry;
 3. classify retained idempotency before first-admission freshness, then compare the predecessor under CDA-RT-001;
 4. for a genuinely new Append, require atHead=current head in the same serialized transaction that reserves the daily and retained-row/byte budget, assigns sequence=atHead+1, computes/records the digest and persists exact bytes and original acceptance time;
@@ -369,7 +369,7 @@ The Provider MUST serialize expiry of a contiguous prefix and advancement of the
 
 Primary long-term copies, their deletion, organization, export and backup are solely local application/user responsibilities. A future local projection of several independently formed Circles is allowed but outside CDA. No successor linkage, cross-Circle query, identity reuse or history copying exists at the Provider.
 
-The precise fixed window, clock and purge policy, MessageID admission, closed metadata retirement and backup boundary are defined by [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md) and [CDA-D05](decisions/CDA-D05-retention-and-local-ownership.md) (OI-05 review candidate). [CDA-BR-001](profiles/CDA-BR-001-backup-and-recovery.md) defines recovery without security rollback (OI-12 candidate): no automatic historical restore, fail-closed quarantine on uncertain continuity, no application-managed historical backups in the initial Cloudflare profile, and explicit distinction between logical expiry and physical deletion.
+The precise configured window, clock and purge policy, MessageID admission, closed metadata retirement and backup boundary are defined by [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md) and [CDA-D05](decisions/CDA-D05-retention-and-local-ownership.md) (OI-05 review candidate). [CDA-BR-001](profiles/CDA-BR-001-backup-and-recovery.md) defines controlled incident handling under the qualified trusted-platform fault model (OI-12 candidate): no historical production restore, fail-closed quarantine on uncertain continuity, no application-managed historical backups in the initial Cloudflare profile, and explicit distinction between logical expiry and physical deletion.
 
 ### 6.6 Formation bootstrap exclusion (V1)
 

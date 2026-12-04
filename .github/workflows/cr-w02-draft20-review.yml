@@ -41,6 +41,12 @@ jobs:
           diff -qr "$RUNNER_TEMP/cda20" "$RUNNER_TEMP/cda20-repeat"
           sha256sum "$RUNNER_TEMP/cda20/index.html" "$RUNNER_TEMP/cda20-migration/"*.json
           echo "Bounded source and schema checks only. No actual provider, client, MLS, or successor design suite execution."
+      - name: Verify B2 author disposition routing and exact locators
+        shell: bash
+        run: |
+          set -o pipefail
+          candidate="specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20"
+          python3 "specification/review/cir-f03b4-q2-challenge/CR-W02-I01/verify-b2.py" "$candidate" "$RUNNER_TEMP/cda19-ledger/ledger.json" "$RUNNER_TEMP/cda20-migration/obligation-migration-queue.json" | tee "$RUNNER_TEMP/cda20-migration/b2-routing-verification.log"
       - name: Preserve isolated successor publication
         uses: actions/upload-artifact@v4
         with:
