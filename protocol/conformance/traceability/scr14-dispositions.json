@@ -1,0 +1,448 @@
+{
+  "schemaVersion": 1,
+  "review": "Q2-SCR-14",
+  "status": "FINAL_INTEGRATION_INDEPENDENT_REVIEW_PREPARATION_CANDIDATE",
+  "baseline": {
+    "commit": "2a4be19384bece7ee0beb8298cb50093c1fb984a",
+    "tree": "3d7eab3e1f9cdead7c25c7db44da36bdc29ef856",
+    "priorPolicySHA256": "b061a567d4fd1dc1c6aa59935a3604774c45b8ae639bed331b9e62f00cd8868e",
+    "priorQualificationSHA256": "d6d70d2ffe7b7eda866c93a7be1561615417fc1cfb7c093f721933ebf96ec410",
+    "priorReviewGatesSHA256": "00f6c3c18a198a87eba4be1cd41f931f912d2c9692f9f5af8269bea1d97b60de"
+  },
+  "currentPins": {
+    "specification/review/cir-f03b4-q2-scr13/OWNER-RATIFICATION.json": "b84321222897797d217afd40468c40973311ea1f61d2626373890b4abd79a2d1",
+    "protocol/conformance/qualification-status.json": "569d9edb9774bb2c2913a2d747a427c3a9a939c7ebe90bfad0935921d2317b44",
+    "specification/REVIEW-GATES.md": "caebb5a2841e57652b612ab75cbb364794e909a22981581617e5252fa8838684",
+    "protocol/MLS-ENGINE-QUALIFICATION.md": "5143b06469fbe859ca82a7bc9e2144410606deb274cb2e535843097b74e387c1",
+    "specification/OPEN-ISSUES.md": "e0dec8b18ed59bd09ec4fbb968c6bacbf5fc602fcfb4db339f9520466f79cc17",
+    "protocol/conformance/traceability/SCR14-REVIEW.md": "f305bd08afe3f59e71bb8fbbd16690caf7afa02b0ab37603c1e30739cbf30ca0",
+    "protocol/conformance/traceability/SCR14-INDEPENDENT-REVIEW.md": "220c64e68903a90bfa56a5bba83d8e48bba737711baf9b363159f104717048d1"
+  },
+  "qualificationStatus": {
+    "status": "FINAL_INTEGRATION_INDEPENDENT_REVIEW_PREPARATION_CANDIDATE",
+    "inputCommit": "2a4be19384bece7ee0beb8298cb50093c1fb984a",
+    "inputTree": "3d7eab3e1f9cdead7c25c7db44da36bdc29ef856",
+    "review": "protocol/conformance/traceability/SCR14-REVIEW.md",
+    "policy": "protocol/conformance/traceability/scr14-dispositions.json",
+    "ownerRatification": "specification/review/cir-f03b4-q2-scr13/OWNER-RATIFICATION.json",
+    "ratifiedFindings": [
+      "SCR-F023",
+      "SCR-F024"
+    ],
+    "ratifiedClarificationsCumulative": 22,
+    "inventoryDisposition": "COMPLETE_BOUNDED_REVIEW",
+    "reviewPreparation": "STATIC_SOURCE_SEMANTIC_PACKAGES_PENDING_INDEPENDENT_ACCEPTANCE",
+    "reviewProcedure": "protocol/conformance/traceability/SCR14-INDEPENDENT-REVIEW.md",
+    "newOwnerReviewFindings": [],
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
+  },
+  "reviewProcedure": "protocol/conformance/traceability/SCR14-INDEPENDENT-REVIEW.md",
+  "baselineRouting": {
+    "headCommit": "2a4be19384bece7ee0beb8298cb50093c1fb984a",
+    "checkoutCommit": "2589eb63d8b863601dad02510a3c2a73c7dd67ac",
+    "tree": "3d7eab3e1f9cdead7c25c7db44da36bdc29ef856",
+    "ledgerSHA256": "dd81b6b0c3c67c48cc62b093c62551a8711f0035d43c41d94b7335c546e9dc61",
+    "consolidationSHA256": "3047ed6439471cf665e3f86809679c6e480ce2022db57640ac63b161b650250a",
+    "sourceDocuments": 21,
+    "structuredInputs": 10,
+    "workPackages": 1032,
+    "sourceUnits": 1971,
+    "structuredUnits": 6212,
+    "inventoryUnits": 8183,
+    "note": "Predecessor routing custody only; SCR14 generation must bind current units and include new governance/status units under the same exact source partition."
+  },
+  "reviewScopes": [
+    {
+      "id": "IR-01",
+      "title": "Core contract, HTTP wire and public discovery",
+      "sourceIDs": [
+        "cda-0001",
+        "cda-errors",
+        "openapi",
+        "wire",
+        "capabilities-core",
+        "capabilities-push"
+      ],
+      "reviewerExpertise": [
+        "HTTP and OpenAPI interoperability",
+        "Exact-byte parsing and serialization",
+        "Protocol specification review"
+      ],
+      "dependencies": [
+        "IR-02",
+        "IR-03",
+        "IR-04",
+        "IR-06",
+        "IR-07"
+      ],
+      "acceptanceChecklist": [
+        "Classify every assigned Core clause, error row, OpenAPI/wire leaf and synthetic capability projection; compare exact operation/status/body/header sets, edition and mandatory capabilities. A schema or fixture match does not establish semantic completeness or runtime conformance.",
+        "Reconcile Core summary clauses with their full companion-profile conditions, exceptions and denial precedence; explicitly examine F001-F003, F006-F010, F013, F018-F020 and later ratifications without rewriting historical evidence.",
+        "Review exact raw ingress/route/query grammar, decoded duplicate handling, content digest and signature field representation, no-store/private challenge, UInt64/time domains, byte bounds and public discovery; keep generic denial before protected state disclosure.",
+        "With IR-02 and IR-04, adjudicate admission versus operation rechecks, immutable Append predecessor, retained retry versus closure/retirement and quota versus unavailable-authority results. With IR-06, test whether absent Push and unsupported combinations preserve prior proof/lifecycle gates.",
+        "Independently disposition the CORE-044 TLS gap plan and modality split: TLS 1.2 minimum is distinct from recommended TLS 1.3. Static review cannot supply the actual deployed/native handshake witness."
+      ],
+      "caseFamilyIDs": [
+        "REQ-DISCOVERY",
+        "REQ-AUTH",
+        "REQ-FORMATION",
+        "REQ-APPEND",
+        "REQ-RETENTION",
+        "REQ-CLOSURE",
+        "REQ-LIMITS",
+        "REQ-PUSH",
+        "REQ-EVIDENCE"
+      ],
+      "gapPlanObligationIDs": [
+        "CDA-OBL-CORE-044"
+      ],
+      "baselineWorkPackages": 162,
+      "baselineInventoryUnits": 2384,
+      "baselineTextUnits": 447,
+      "baselineStructuredUnits": 1937
+    },
+    {
+      "id": "IR-02",
+      "title": "Scoped authentication, key lifecycle and admission resources",
+      "sourceIDs": [
+        "cda-ap-001",
+        "cda-kl-001",
+        "cda-rl-001"
+      ],
+      "reviewerExpertise": [
+        "HTTP Message Signatures and scoped authorization",
+        "Cryptographic key lifecycle",
+        "Concurrent admission and resource accounting"
+      ],
+      "dependencies": [
+        "IR-01",
+        "IR-03",
+        "IR-04",
+        "IR-05",
+        "IR-08"
+      ],
+      "acceptanceChecklist": [
+        "Decompose exact scoped proof, verification, key-state eligibility, trusted-time predicates, admission ordering, nonce replay retention, lane charging and operation-time rechecks; preserve pre-admission no-charge and post-admission spent-proof conservation.",
+        "Review the first-provision combined proof/reservation/state cut separately from later protected-operation proof cuts. SCR-F004 is source-consistent with execution open; absence of response, lease expiry or a local commit alone cannot establish rollback or externally finalized success.",
+        "Review current, pending, expired and revoked keys; exact pending retry; Circle-lifetime public-material uniqueness; initial-inclusive 64-record limit; original deadlines; closure cancellation; and the narrow F014 Phase 2 exception. F020 requires fresh material as well as a fresh ID for an eligible new rotation.",
+        "With IR-03/IR-04, review terminal formation proof windows and nonce retention (SCR-F005): E+300 inclusive admission, per-proof expiry at most E+600, and E+601 as representability guard only. No added deletion deadline or renewed proof window.",
+        "With IR-04/IR-06, review normal rate/retained-capacity limits against uncertain common authority, quarantine, optional-only Push faults and committed-state conservation; independently accept or reject group/relationship candidates without merging distinct transactions."
+      ],
+      "caseFamilyIDs": [
+        "REQ-AUTH",
+        "REQ-LIMITS",
+        "REQ-FORMATION",
+        "REQ-CLOSURE",
+        "REQ-RECOVERY"
+      ],
+      "gapPlanObligationIDs": [],
+      "baselineWorkPackages": 37,
+      "baselineInventoryUnits": 254,
+      "baselineTextUnits": 254,
+      "baselineStructuredUnits": 0
+    },
+    {
+      "id": "IR-03",
+      "title": "Formation, trust binding and local transfer admission",
+      "sourceIDs": [
+        "cda-fp-001",
+        "cir-formation-crosswalk",
+        "formation-admission",
+        "formation-a-schema",
+        "formation-b-schema"
+      ],
+      "reviewerExpertise": [
+        "Authenticated group formation and trust ceremony",
+        "HPKE/JCS/Unicode and strict schema admission",
+        "Durable native state machines and usability"
+      ],
+      "dependencies": [
+        "IR-01",
+        "IR-02",
+        "IR-04",
+        "IR-05",
+        "IR-07",
+        "IR-08"
+      ],
+      "acceptanceChecklist": [
+        "Review all frozen roster/context bindings, direct initiator trust and attested peers, separate key roles, pinned signatures, protected out-of-band transfers, ten transfer variants, provider opacity and explicit absence of provider bootstrap.",
+        "Separate lexical shape from canonical bytes, decoded lengths, key-point validation, cryptographic verification and state/time eligibility. Independently disposition FP-027: pinned local schema resolution with no external resolution requires actual harness/client evidence later.",
+        "Review original 7-day/30-minute/24-hour boundaries, exact F/E and nested historical proof, single revision-1 offer, complete selection lock, one-use package burn/custody and durable interruption behavior; broad schema revision bounds do not authorize offer renewal.",
+        "With IR-02/IR-04, examine activation/abort/expiry and final-confirm races, exact terminal receipts, advisory stop versus remote closure, uncertain-active custody and nonreuse. Preserve F004/F005 execution-open boundaries and existing no-revival rules.",
+        "With IR-05, review real epoch-1 binding, exporter context and complete original Ed25519 signer set; shared exporter knowledge is not signer-exclusive possession or unconditional consensus. Keep FORM/CFW witness plans distinct from CDA case IDs and CR-02/CFW13 blocked."
+      ],
+      "caseFamilyIDs": [
+        "REQ-FORMATION",
+        "REQ-BOOTSTRAP",
+        "REQ-MLS",
+        "REQ-AUTH",
+        "REQ-RECOVERY"
+      ],
+      "gapPlanObligationIDs": [
+        "CDA-OBL-FP-027"
+      ],
+      "baselineWorkPackages": 101,
+      "baselineInventoryUnits": 1357,
+      "baselineTextUnits": 330,
+      "baselineStructuredUnits": 1027
+    },
+    {
+      "id": "IR-04",
+      "title": "Delivery lifecycle, retention and current authority",
+      "sourceIDs": [
+        "cda-cl-001",
+        "cda-rt-001",
+        "cda-br-001",
+        "cda-dr-001"
+      ],
+      "reviewerExpertise": [
+        "Distributed transactions and independent fencing",
+        "Retention and terminal lifecycle",
+        "Privacy-preserving failure semantics"
+      ],
+      "dependencies": [
+        "IR-01",
+        "IR-02",
+        "IR-03",
+        "IR-05",
+        "IR-06",
+        "IR-08"
+      ],
+      "acceptanceChecklist": [
+        "Review exact retained retry/conflict/absent-ID ordering, immutable predecessor, sequence/head conservation, snapshot and longest-prefix semantics, strict logical expiry, explicit cursor gaps and non-destructive 90-day transport retention.",
+        "Review first versus later Leave, immutable final head, own exact-key receipt recovery, remaining-current-reader permissions, closed-resource cutoff, tombstones and nonce/key retirement; never conflate local ownership with server archive, physical erase or client receipt.",
+        "Review external current-cut authority, exclusive execution fence, reservation/ticket/finalization composition and quarantine; a local SQLite/design witness cannot establish distributed atomic authority or permit serving from an older image.",
+        "With IR-02/IR-06, adjudicate F015 administrative reconciliation and F021 optional-only Push versus shared authority failures: exact administrative cleanup is not service reopening, and optional faults cannot undo a durable Append.",
+        "With IR-05, preserve exact successor-slot evidence, unresolved own outcomes, no automatic stale resubmission or live-state recovery, and explicit separation of Append/Leave receipts from excluded endpoint delivery/read/shared-cursor APIs."
+      ],
+      "caseFamilyIDs": [
+        "REQ-APPEND",
+        "REQ-RETENTION",
+        "REQ-CLOSURE",
+        "REQ-RECOVERY",
+        "REQ-RECEIPTS",
+        "REQ-AUTH"
+      ],
+      "gapPlanObligationIDs": [],
+      "baselineWorkPackages": 31,
+      "baselineInventoryUnits": 110,
+      "baselineTextUnits": 110,
+      "baselineStructuredUnits": 0
+    },
+    {
+      "id": "IR-05",
+      "title": "MLS engine, ordered client state and native qualification",
+      "sourceIDs": [
+        "cda-mls-001",
+        "cda-engine-qualification"
+      ],
+      "reviewerExpertise": [
+        "MLS 1.0 and independent interoperability",
+        "Crash-safe native cryptographic state",
+        "Swift/Kotlin platform custody and lifecycle"
+      ],
+      "dependencies": [
+        "IR-01",
+        "IR-02",
+        "IR-03",
+        "IR-04",
+        "IR-06",
+        "IR-07",
+        "IR-08"
+      ],
+      "acceptanceChecklist": [
+        "Review fixed suite/version, exact whole MLSMessage and full-input consumption, verified GroupContext/group_id/authenticator, fixed roster and signing-key binding, private-message-only log, authenticated origin/MemberID/MessageID/predecessor and permitted empty self-update Commits.",
+        "Review durable local intent/preparation/outbox and ordered own-echo/peer-successor paths, strict epoch and ratchet bounds, generation burns, contradiction handling and F017 exact successor-slot proof; no retargeting or automatic unresolved resubmission.",
+        "With IR-03, review genuine epoch-1 MLS-Exporter plus independent original ready signatures, complete signer set, shared-group derivability, fork/collusion limitations and no post-stop activation; model HMAC/signature witnesses do not qualify an engine or device.",
+        "Under ratified F023, cover all 29 current REQ-MLS cases (F101-F107 and M001-M022), plus applicable formation, bootstrap, native, persistence and cross-profile cases; the historical M001-M013 range is not a qualification ceiling.",
+        "Prepare explicit unresolved actual engine/mixed-engine/native device and persistence witness requirements, including n=2/3/5/8; distinguish same-device durable continuation from lost-device recovery. CR-02/CFW13 remains blocked, and Q4 feasibility acceptance is separate."
+      ],
+      "caseFamilyIDs": [
+        "REQ-MLS",
+        "REQ-FORMATION",
+        "REQ-BOOTSTRAP",
+        "REQ-APPEND",
+        "REQ-RECOVERY"
+      ],
+      "gapPlanObligationIDs": [],
+      "baselineWorkPackages": 14,
+      "baselineInventoryUnits": 68,
+      "baselineTextUnits": 68,
+      "baselineStructuredUnits": 0
+    },
+    {
+      "id": "IR-06",
+      "title": "Optional Push protection, native mapping and isolation",
+      "sourceIDs": [
+        "cda-pt-001",
+        "cda-pm-001"
+      ],
+      "reviewerExpertise": [
+        "Secret/token protection and privacy",
+        "APNs/FCM native adapters",
+        "Concurrent generation-safe invalidation"
+      ],
+      "dependencies": [
+        "IR-01",
+        "IR-02",
+        "IR-04",
+        "IR-05",
+        "IR-07",
+        "IR-08"
+      ],
+      "acceptanceChecklist": [
+        "Review randomized scoped token protection, versioned roots, no deterministic cross-Circle lookup, generation-safe CAS/delete, dynamic adapter inputs limited to token/mode/fixed event and sensitive-data/log boundaries.",
+        "Review F016 registration-versus-dispatch native target validation, FID-only Android and direct APNs mapping, conservative typed invalidation and no raw-error or native retry escalation; current native vendor/runtime evidence remains a separate qualification obligation.",
+        "Review exactly two nonurgent, generic content-free modes, one-hour hint expiry, app-wide mode collapse and authoritative Pull; collapse identifiers do not promise independent offline queues, delivery or human receipt.",
+        "With IR-01/IR-02, review F019 prior authentication/authority/lifecycle/admission denial precedence before feature-unavailable; with IR-04, review F021 optional-only faults versus common authority quarantine without durable Append rollback.",
+        "Preserve proposed scheduling-witness modality (PM-074) and OS allowance constraints. With IR-07, require actual evidence for each selected platform × mode and explicit reviewed unselected scope; this packet never establishes native Push PASS."
+      ],
+      "caseFamilyIDs": [
+        "REQ-PUSH",
+        "REQ-PUSH-MODES",
+        "REQ-AUTH",
+        "REQ-RECOVERY"
+      ],
+      "gapPlanObligationIDs": [],
+      "baselineWorkPackages": 14,
+      "baselineInventoryUnits": 86,
+      "baselineTextUnits": 86,
+      "baselineStructuredUnits": 0
+    },
+    {
+      "id": "IR-07",
+      "title": "Conformance, case adequacy and semantic identity",
+      "sourceIDs": [
+        "cda-cf-001",
+        "cda-tests",
+        "manifest",
+        "families"
+      ],
+      "reviewerExpertise": [
+        "Independent conformance evidence and test adequacy",
+        "Requirement decomposition and identity governance",
+        "Evidence custody and bounded offline verification"
+      ],
+      "dependencies": [
+        "IR-01",
+        "IR-02",
+        "IR-03",
+        "IR-04",
+        "IR-05",
+        "IR-06",
+        "IR-08"
+      ],
+      "acceptanceChecklist": [
+        "Account for every one of the 236 active cases, five retired IDs, 14 requirement families and 30 design-suite identities; inspect exact current case expectations and immutable historical migrations. Under F022/F024, historical Q1 and 157/170 counts cannot replace the current inventory.",
+        "Coordinate independent adjudication of all 949 source-specific candidates, 14 shared-nucleus group proposals, 40 typed non-equivalence relations, four corrections/qualifications and four no-case gap plans. Representatives remain navigation IDs until explicit acceptance; no subtraction, transitive aliasing or coverage union.",
+        "Review case roles and semantic adequacy against every accepted atomic behavior and residual condition: positive, negative, boundary, temporal, race, privacy and cross-family effects. Existing associations and prior bounded case reviews are not coverage acceptance.",
+        "Review CF-033 allowlisted design-runner and CF-041 no-deploy/enable gap plans with actual process/permission evidence requirements; do not broaden them into a claim of hermetic CI or independent runtime qualification.",
+        "Review CF §6 and review-evidence.md boundary: static semantic review packets do not instantiate signed AC-05 actual evidence. Actual executor/reviewer independence, exact source/build/configuration/target binding, complete required case/scope cells, real evidence and independently authenticated keys are separate, unfulfilled gates.",
+        "When applicable implementation evidence is later reviewed, preserve principal evidence method plus all expected behavior, NOT_RUN and rejected decisions, mandatory Core, selected Push Cartesian product and product client/MLS scope. Never infer PASS, independence or certification from signatures, source hashes, design results or inventory counts."
+      ],
+      "caseFamilyIDs": [
+        "REQ-DISCOVERY",
+        "REQ-AUTH",
+        "REQ-FORMATION",
+        "REQ-BOOTSTRAP",
+        "REQ-APPEND",
+        "REQ-RETENTION",
+        "REQ-CLOSURE",
+        "REQ-LIMITS",
+        "REQ-PUSH",
+        "REQ-PUSH-MODES",
+        "REQ-MLS",
+        "REQ-RECOVERY",
+        "REQ-RECEIPTS",
+        "REQ-EVIDENCE"
+      ],
+      "gapPlanObligationIDs": [
+        "CDA-OBL-CF-033",
+        "CDA-OBL-CF-041"
+      ],
+      "baselineWorkPackages": 318,
+      "baselineInventoryUnits": 2438,
+      "baselineTextUnits": 357,
+      "baselineStructuredUnits": 2081
+    },
+    {
+      "id": "IR-08",
+      "title": "Security composition, governance and publication authority",
+      "sourceIDs": [
+        "cda-security",
+        "ac-01",
+        "cda-issues",
+        "cir-f02c-gates",
+        "qualification"
+      ],
+      "reviewerExpertise": [
+        "Independent security/privacy architecture review",
+        "Specification authority and review governance",
+        "Publication rights, attribution and scope"
+      ],
+      "dependencies": [
+        "IR-01",
+        "IR-02",
+        "IR-03",
+        "IR-04",
+        "IR-05",
+        "IR-06",
+        "IR-07"
+      ],
+      "acceptanceChecklist": [
+        "Review security assumptions, trust boundaries, metadata leakage, malicious-provider/endpoint limitations and cross-profile threat composition against all other streams; immutable opacity/no-global-identity/local-ownership boundaries remain in force.",
+        "Reconcile each current owner-ratified clarification with the exact source migrations and preserve historical policies/reports. F001-F003/F006-F024 are 22 ratified clarifications; F004/F005 remain source-consistent execution-open dispositions, not omitted or owner-pending findings.",
+        "Independently assess normative/informative authority, applicable supporting decisions and contracts outside the 21-text/10-JSON inventory, editor/attribution/licensing/publication rights and all AC-F001-AC-F014 closure criteria. Inventory partition completeness cannot establish full authority completeness or external publication approval.",
+        "Maintain exact source/edition/provenance custody and explicit current-versus-historical status; qualification metadata and successful publication are not semantic acceptance, independent review, actual execution or production claims.",
+        "Record remaining disputes and residual risks with exact scope and evidence. Q2 independent semantic acceptance, Q3 independent security, Q4 implementation/operational/native feasibility and Q5 separately authorized freeze remain distinct decisions; CR-02 and CFW13 remain separately blocked."
+      ],
+      "caseFamilyIDs": [
+        "REQ-DISCOVERY",
+        "REQ-AUTH",
+        "REQ-FORMATION",
+        "REQ-BOOTSTRAP",
+        "REQ-APPEND",
+        "REQ-RETENTION",
+        "REQ-CLOSURE",
+        "REQ-LIMITS",
+        "REQ-PUSH",
+        "REQ-PUSH-MODES",
+        "REQ-MLS",
+        "REQ-RECOVERY",
+        "REQ-RECEIPTS",
+        "REQ-EVIDENCE"
+      ],
+      "gapPlanObligationIDs": [],
+      "baselineWorkPackages": 355,
+      "baselineInventoryUnits": 1486,
+      "baselineTextUnits": 319,
+      "baselineStructuredUnits": 1167
+    }
+  ],
+  "globalAcceptanceChecklist": [
+    "Review a frozen exact candidate commit/tree, publication source digests, manifest and generated ledger; validate provenance and reproducibility before making any acceptance decision. Regenerate packet bindings for any changed source or governance unit; a predecessor count or digest is not a current binding.",
+    "Assign an authorized independent reviewer with suitable expertise and an independently authenticated identity. Record who reviewed which exact inputs, scope, decision, rationale, unresolved issues and evidence. No reviewer has been assigned or accepted anything by creating these packets; a different agent, separate key or valid signature alone does not prove independence.",
+    "For every assigned source line/JSON leaf, determine normative versus informative/structural/reference role and explicit atomic requirements or justified non-normative/duplicate disposition. Preserve actor, trigger/state, time/ordering, exact values, forbidden transitions, observable effects and exceptions; broad author dispositions and structural projections do not replace this work.",
+    "Retain all 949 original candidate IDs and their original source/case links, current bindings and immutable historical records. Explicitly adjudicate proposed equivalence, split/merge/supersession, typed relations, corrections and four no-case witness plans; do not manufacture a canonical obligation total or new case IDs.",
+    "Return explicit accept/reject/defer dispositions for the exact current workPackageIDs and their bound unitIDs, with source-cited atomic decomposition or non-normative rationale and every residual condition addressed. Return keyed decisions for each of the 14 candidate group IDs, 40 relation IDs, four correction obligation IDs and four gap-plan obligation IDs, preserving rejected/deferred proposals and historical identities; each decision needs rationale, affected case/witness mappings and any remaining action. Return current case-adequacy decisions for all 236 active IDs without turning them into actual outcomes.",
+    "Require explicit cross-stream adjudication whenever conditions or evidence span profiles; dependencies coordinate review and do not imply an execution order or independent acceptance. A work package has one routing owner, while all relevant reviewers examine shared semantics. A group or relation crossing streams requires agreement by the affected scopes.",
+    "Establish current case adequacy and gap dispositions for all required behavior and all 236 active case identities, including negative/boundary/race/temporal/privacy and cross-family conditions. Preserve five retired IDs. Structural associations, 100% inventory disposition and bounded author reviews cannot establish accepted semantic coverage.",
+    "Keep historical findings/policies unchanged and resolve current finding status through the ratification/disposition overlay. After F023/F024 integration no known SCR clarification remains owner-pending; F004/F005 still require execution evidence. This does not resolve AC findings, semantic review, operational gaps or actual conformance.",
+    "Retain static semantic review decisions separately from actual case evidence. Real execution, build/configuration/deployment and native target binding, external trust context and accepted independent human judgments are required by the existing CF/AC-05 contract before any applicable actual case can be accepted; do not create placeholder signatures, credentials or PASS records.",
+    "Do not accept Q2 closure with an unresolved mandatory semantic conflict, unreviewed atomic/case/identity gap or missing required independent disposition. Record Q3 security, Q4 feasibility/implementation, publication rights/AC-F014 and Q5 freeze decisions separately; no merge, service enablement, release, certification or CR-02 admission follows from packet preparation."
+  ],
+  "findings": [],
+  "gate": {
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
+  }
+}

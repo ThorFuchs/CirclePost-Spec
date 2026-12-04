@@ -3777,8 +3777,8 @@ def scr13_review(policy,files,ledger,residual,previous_residual):
     return rows,structured,projection,[{**f,'sourceRefs':scr01_refs(f['sourceRefs'],files)} for f in findings]
 
 
-def build(bundle):
-    e,eh,files=bundle_read(bundle);policy=load(files[SCR13_POLICY]);record=load(files[SCR12_RATIFICATION]);prior=scr13_prior(files,record,policy)
+def build_scr13(e,eh,files):
+    policy=load(files[SCR13_POLICY]);record=load(files[SCR12_RATIFICATION]);prior=scr13_prior(files,record,policy)
     out,summary=build_scr12(e,eh,prior);ledger=load(out['ledger.json']);old=load(out['scr12-review.json']);old_t5=load(out['t5-consolidation.json']);docs=load(files[EDITION])['documents']
     oldunits={u['id']:u for u in ledger['sourceUnits']+ledger['structuredUnits']};units,per_doc=inventory(docs,files);machine,machine_inputs=machine_inventory(files);byline={(u['document'],u['line']):u for u in units};current={u['id']:u for u in units+machine};idmap={};migrations=[];migrated_paths={m['path'] for m in record['migrations']}
     for u in ledger['sourceUnits']:
@@ -3841,6 +3841,317 @@ def build(bundle):
     return out,summary
 
 
+# SCR14 integrates the final approved clarifications and prepares static review work packets.
+# It does not create an AC-05 actual review-evidence bundle or independent decisions.
+SCR14_PINS = {'commit': '2a4be19384bece7ee0beb8298cb50093c1fb984a', 'tree': '3d7eab3e1f9cdead7c25c7db44da36bdc29ef856', 'priorPolicySHA256': 'b061a567d4fd1dc1c6aa59935a3604774c45b8ae639bed331b9e62f00cd8868e', 'priorQualificationSHA256': 'd6d70d2ffe7b7eda866c93a7be1561615417fc1cfb7c093f721933ebf96ec410', 'priorReviewGatesSHA256': '00f6c3c18a198a87eba4be1cd41f931f912d2c9692f9f5af8269bea1d97b60de'}
+SCR14_CURRENT = {'specification/review/cir-f03b4-q2-scr13/OWNER-RATIFICATION.json': 'b84321222897797d217afd40468c40973311ea1f61d2626373890b4abd79a2d1', 'protocol/conformance/qualification-status.json': '569d9edb9774bb2c2913a2d747a427c3a9a939c7ebe90bfad0935921d2317b44', 'specification/REVIEW-GATES.md': 'caebb5a2841e57652b612ab75cbb364794e909a22981581617e5252fa8838684', 'protocol/MLS-ENGINE-QUALIFICATION.md': '5143b06469fbe859ca82a7bc9e2144410606deb274cb2e535843097b74e387c1', 'specification/OPEN-ISSUES.md': 'e0dec8b18ed59bd09ec4fbb968c6bacbf5fc602fcfb4db339f9520466f79cc17', 'protocol/conformance/traceability/SCR14-REVIEW.md': 'f305bd08afe3f59e71bb8fbbd16690caf7afa02b0ab37603c1e30739cbf30ca0', 'protocol/conformance/traceability/SCR14-INDEPENDENT-REVIEW.md': '220c64e68903a90bfa56a5bba83d8e48bba737711baf9b363159f104717048d1'}
+SCR14_POLICY_PIN = 'd3dc6e9d07aa1244401846886b104f22ae9693b1307dae7333ea9de48211a1d6'
+SCR14_STATUS = 'FINAL_INTEGRATION_INDEPENDENT_REVIEW_PREPARATION_CANDIDATE'
+SCR14_MARKER = b'\n## Q2-SCR-13 owner ratification and SCR-14 final integration/review preparation\n'
+SCR14_POLICY = "protocol/conformance/traceability/scr14-dispositions.json"
+SCR13_RATIFICATION = "specification/review/cir-f03b4-q2-scr13/OWNER-RATIFICATION.json"
+SCR14_PACKET_KIND = "STATIC_SOURCE_SEMANTIC_REVIEW_WORK_PACKETS"
+SCR14_PACKET_STATUS = "PREPARED_NOT_SUBMITTED_PENDING_INDEPENDENT_ACCEPTANCE"
+SCR14_EDIT = "The initial thirteen client/MLS gates and seven formation gates are historical subsets; the current case inventory is stated under OI-09."
+
+
+def scr14_prior(files, record, policy):
+    require(policy['baseline'] == SCR14_PINS and sha(files[SCR13_POLICY]) == SCR14_PINS['priorPolicySHA256'], 'SCR14 predecessor identity')
+    require(policy['currentPins'] == SCR14_CURRENT and all(sha(files[p]) == h for p, h in SCR14_CURRENT.items()), 'SCR14 current source pins')
+    fs = load(files[SCR13_POLICY])['findings']
+    require([f['id'] for f in fs] == ['SCR-F023', 'SCR-F024'], 'SCR14 prior finding inventory')
+    require(record == load(files[SCR13_RATIFICATION]) and record['acceptedFindings'] == [{'id': f['id'], 'acceptedText': f['proposedText'], 'witnesses': f['witnesses']} for f in fs], 'SCR14 exact owner wording')
+    require(record['ratifiedCommit'] == SCR14_PINS['commit'] and record['ratifiedTree'] == SCR14_PINS['tree'] and record['reviewPolicySHA256'] == SCR14_PINS['priorPolicySHA256'] and record['status'] == 'OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN', 'SCR14 ratification authority scope')
+    prior = dict(files)
+    old_docs = load(files[SCR13_POLICY])['residualTextDocuments']
+    expected = []
+    for f in fs:
+        p = f['sourceRefs'][0]['path']
+        edits = [{'findingID': f['id'], 'oldText': f['sourceRefs'][0]['excerpt'], 'newText': f['proposedText']}]
+        if f['id'] == 'SCR-F024':
+            edits.append({'findingID': f['id'], 'oldText': f['sourceRefs'][1]['excerpt'], 'newText': SCR14_EDIT})
+        expected.append({'path': p, 'oldSHA256': next(d['sha256'] for d in old_docs.values() if d['path'] == p), 'newSHA256': sha(files[p]), 'edits': edits})
+    require(record['migrations'] == expected, 'SCR14 exact two-document three-edit migration')
+    for migration in expected:
+        p = migration['path']; cur = files[p]; old = cur
+        for edit in reversed(migration['edits']):
+            a, b = edit['oldText'].encode(), edit['newText'].encode()
+            require(old.count(b) == 1, 'SCR14 approved text occurrence')
+            old = old.replace(b, a)
+        require(sha(old) == migration['oldSHA256'] and len(old.splitlines()) == len(cur.splitlines()), 'SCR14 predecessor source reconstruction')
+        restored = old
+        for edit in migration['edits']:
+            a, b = edit['oldText'].encode(), edit['newText'].encode()
+            require(restored.count(a) == 1, 'SCR14 original text occurrence')
+            restored = restored.replace(a, b)
+        require(restored == cur, 'SCR14 reversible migration bytes')
+        prior[p] = old
+    q = load(files[QUALIFICATION]); status = q.pop('q2scr14')
+    require(status == policy['qualificationStatus'] and status['status'] == SCR14_STATUS and status['inputCommit'] == SCR14_PINS['commit'] and status['inputTree'] == SCR14_PINS['tree'] and status['ratifiedFindings'] == ['SCR-F023', 'SCR-F024'] and status['ratifiedClarificationsCumulative'] == 22 and status['newOwnerReviewFindings'] == [], 'SCR14 qualification scope')
+    require(all(status[k] == v for k, v in SCR07_GATE.items()), 'SCR14 no qualification promotion')
+    prior[QUALIFICATION] = canonical_owner_bytes(q)
+    require(sha(prior[QUALIFICATION]) == SCR14_PINS['priorQualificationSHA256'], 'SCR14 prior qualification bytes')
+    marker = SCR14_MARKER.encode() if isinstance(SCR14_MARKER, str) else SCR14_MARKER
+    require(files[SCR07_GATES].count(marker) == 1, 'SCR14 gates boundary')
+    prior[SCR07_GATES] = files[SCR07_GATES].split(marker)[0]
+    require(sha(prior[SCR07_GATES]) == SCR14_PINS['priorReviewGatesSHA256'], 'SCR14 prior gates bytes')
+    return prior
+
+
+def scr14_findings_register(files):
+    findings = {}; decisions = {}
+    for wave in range(1, 14):
+        p = f'protocol/conformance/traceability/scr{wave:02}-dispositions.json'
+        for f in load(files[p]).get('findings', []):
+            require(f['id'] not in findings, 'SCR14 duplicate historical finding')
+            findings[f['id']] = (p, f)
+        r = f'specification/review/cir-f03b4-q2-scr{wave:02}/OWNER-RATIFICATION.json'
+        if r not in files:
+            require(wave == 4, 'SCR14 missing prior ratification')
+            continue
+        record = load(files[r])
+        require(record['status'] == 'OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN' and record['reviewPolicySHA256'] == sha(files[p]), 'SCR14 ratification provenance')
+        for a in record['acceptedFindings']:
+            require(a['id'] not in decisions, 'SCR14 duplicate owner decision')
+            decisions[a['id']] = (r, record, a)
+    require(set(findings) == {f'SCR-F{i:03}' for i in range(1, 25)} and set(decisions) == set(findings) - {'SCR-F004', 'SCR-F005'}, 'SCR14 complete finding and decision register')
+    rows = []
+    for key in sorted(findings):
+        p, f = findings[key]
+        row = {'id': key, 'originalPolicy': p, 'originalPolicySHA256': sha(files[p]), 'historicalFinding': f, 'independentReview': 'PENDING', 'actualEvidence': 'NOT_RUN'}
+        if key in decisions:
+            r, record, a = decisions[key]
+            require(a['acceptedText'] == f['proposedText'], 'SCR14 ratified text conservation')
+            paths = sorted({x['path'] for x in f['sourceRefs']})
+            matches = [path for path in paths if a['acceptedText'].encode() in files[path]]
+            require(len(matches) == 1 and files[matches[0]].count(a['acceptedText'].encode()) == 1, 'SCR14 integrated clarification occurrence: ' + key)
+            row.update(status='OWNER_RATIFIED_CLARIFICATION', acceptedText=a['acceptedText'], acceptedTextSHA256=sha(a['acceptedText'].encode()), ownerRatification=r, ownerRatificationSHA256=sha(files[r]), ratifiedCommit=record['ratifiedCommit'], ratifiedTree=record['ratifiedTree'], currentAcceptedSpans=scr01_refs([{'path': matches[0], 'excerpt': a['acceptedText']}], files))
+        else:
+            expected = 'SOURCE_CONSISTENT_COMPOSITION_EXECUTION_OPEN' if key == 'SCR-F004' else 'SOURCE_CONSISTENT_BOUNDARIES_EXECUTION_OPEN'
+            require(f['disposition'] == expected and f['ownerDecisionRequired'] is False, 'SCR14 source-consistent finding status')
+            row.update(status=expected, ownerRatification=None, currentSupportingSpans=scr01_refs(f['sourceRefs'], files))
+        rows.append(row)
+    return {'schemaVersion': 1, 'review': 'Q2-SCR-14', 'status': 'OWNER_DECISIONS_INTEGRATED_INDEPENDENT_REVIEW_OPEN', 'ownerRatifiedClarifications': 22, 'sourceConsistentExecutionOpen': 2, 'newOwnerDecisionFindings': [], 'findings': rows, 'gate': dict(SCR07_GATE)}
+
+
+def scr14_packet_context(ledger, t5, policy):
+    units = {u['id']: u for u in ledger['sourceUnits'] + ledger['structuredUnits']}
+    packages = {q['id']: q for q in t5['workPackages']}
+    scopes = policy['reviewScopes']; source_owner = {}
+    require(len(scopes) == 8 and len({s['id'] for s in scopes}) == len(scopes), 'SCR14 review scope identity')
+    for scope in scopes:
+        require(scope['title'].strip() and scope['sourceIDs'] and len(scope['sourceIDs']) == len(set(scope['sourceIDs'])) and scope['acceptanceChecklist'] and all(x.strip() for x in scope['acceptanceChecklist']) and scope['reviewerExpertise'] and all(x.strip() for x in scope['reviewerExpertise']), 'SCR14 review scope substance')
+        require(set(scope['dependencies']) <= {s['id'] for s in scopes} and scope['id'] not in scope['dependencies'], 'SCR14 coordination dependencies')
+        require(set(scope.get('caseFamilyIDs', [])) <= {g['id'] for g in ledger['requirementFamilies']} and set(scope.get('gapPlanObligationIDs', [])) <= {g['obligationID'] for g in t5['knownGaps']}, 'SCR14 family and gap-plan references')
+        for source in scope['sourceIDs']:
+            require(source not in source_owner, 'SCR14 duplicate source assignment')
+            source_owner[source] = scope['id']
+    require(set(source_owner) == {q['source'] for q in packages.values()}, 'SCR14 complete source assignment')
+    candidate_owner = {b['obligationID']: source_owner[b['currentSource']['document']] for b in ledger['currentBindings']}
+    require(len(candidate_owner) == len(ledger['obligations']) == 949, 'SCR14 original candidate ownership')
+    require(policy['globalAcceptanceChecklist'] and all(x.strip() for x in policy['globalAcceptanceChecklist']), 'SCR14 global acceptance questions')
+    return units, packages, source_owner, candidate_owner
+
+
+def scr14_scope_members(scope, ledger, t5, context):
+    units, packages, source_owner, candidate_owner = context
+    package_ids = sorted(q['id'] for q in packages.values() if source_owner[q['source']] == scope['id'])
+    unit_ids = sorted(i for k in package_ids for i in packages[k]['unitIDs'])
+    candidate_ids = sorted(i for i, owner in candidate_owner.items() if owner == scope['id'])
+    candidate_set = set(candidate_ids)
+    case_ids = {row['caseID'] for row in t5['caseAudit'] if candidate_set & set(row['obligationIDs'])}
+    for family in ledger['requirementFamilies']:
+        if family['id'] in scope.get('caseFamilyIDs', []):
+            case_ids.update(family['caseIDs'])
+    # Catalogue/evidence review explicitly includes all cases, including the seven
+    # without original seed links. Other case lists overlap by design.
+    if set(scope['sourceIDs']) & {'cda-tests', 'manifest', 'families'}:
+        case_ids.update(c['id'] for c in ledger['caseIndex'])
+    groups = [g for g in t5['candidateGroups'] if candidate_set & set(g['members'])]
+    relations = [r for r in t5['relations'] if r['from'] in candidate_set or r['to'] in candidate_set]
+    gaps = [g for g in t5['knownGaps'] if g['obligationID'] in candidate_set]
+    require({g['obligationID'] for g in gaps} == set(scope.get('gapPlanObligationIDs', [])), 'SCR14 planned gap ownership')
+    return package_ids, unit_ids, candidate_ids, sorted(case_ids), groups, relations, gaps
+
+
+def scr14_prepare_packets(ledger, t5, files, policy, e, eh):
+    context = scr14_packet_context(ledger, t5, policy)
+    units, work, source_owner, candidate_owner = context
+    scopes = []
+    for scope in policy['reviewScopes']:
+        wp, ids, candidates, cases, groups, relations, gaps = scr14_scope_members(scope, ledger, t5, context)
+        source_rows = []
+        for source in sorted(scope['sourceIDs']):
+            own = [units[i] for i in ids if units[i].get('document', units[i].get('input')) == source]
+            paths = {u['path'] for u in own}; require(len(paths) == 1, 'SCR14 unique source path')
+            path = next(iter(paths))
+            source_rows.append({'id': source, 'path': path, 'sha256': sha(files[path]), 'unitCount': len(own)})
+        scopes.append({'id': scope['id'], 'title': scope['title'], 'status': SCR14_PACKET_STATUS, 'sourceIDs': sorted(scope['sourceIDs']), 'sources': source_rows, 'workPackageIDs': wp, 'unitIDs': ids, 'workPackages': [work[k] for k in wp], 'candidateIDs': candidates, 'candidateBindings': sorted((b for b in ledger['currentBindings'] if b['obligationID'] in candidates), key=lambda b: b['obligationID']), 'caseIDs': cases, 'caseExpectations': [c for c in ledger['caseIndex'] if c['id'] in cases], 'caseScope': 'OVERLAPPING_EXPECTATION_REVIEW_NOT_ACTUAL_EXECUTION', 'identityGroups': [{'group': g, 'scopeIDs': sorted({candidate_owner[i] for i in g['members']})} for g in groups], 'relationDependencies': [{'relation': r, 'fromScope': candidate_owner[r['from']], 'toScope': candidate_owner[r['to']]} for r in relations], 'gapWitnessPlans': gaps, 'reviewerExpertise': scope['reviewerExpertise'], 'acceptanceChecklist': scope['acceptanceChecklist'], 'coordinationDependencies': scope['dependencies'], 'reviewerAssignment': 'UNASSIGNED', 'independentDecision': None, 'semanticAdequacyAccepted': False, 'actualEvidence': 'NOT_RUN'})
+        scopes[-1]['caseFamilyIDs'] = sorted(scope.get('caseFamilyIDs', []))
+        scopes[-1]['gapPlanObligationIDs'] = sorted(scope.get('gapPlanObligationIDs', []))
+    return {'schemaVersion': 1, 'review': 'Q2-SCR-14', 'kind': SCR14_PACKET_KIND, 'status': SCR14_PACKET_STATUS, 'inputIdentity': {'publicationGitCommit': e['gitCommit'], 'publicationGitTree': e['gitTree'], 'publicationEvidenceSHA256': eh, 'policySHA256': sha(files[SCR14_POLICY]), 'manifestSHA256': sha(files[MANIFEST]), 'familiesSHA256': sha(files[FAMILIES])}, 'baseline': dict(SCR14_PINS), 'scopeMeaning': 'Work packages, inventory units and original candidates are partitioned exactly once. Case expectations and cross-scope semantic dependencies intentionally overlap. These are preparation packets, not signed AC-05 actual review-evidence packages or reviewer decisions.', 'globalAcceptanceChecklist': policy['globalAcceptanceChecklist'], 'openSemanticWork': {'canonicalSemanticCount': None, 'identityGroups': t5['candidateGroups'], 'relations': t5['relations'], 'gapWitnessPlans': t5['knownGaps'], 'mappingCorrections': t5['corrections'], 'ACFindingIDs': [f'AC-F{i:03}' for i in range(1, 15)], 'ACFindingsStatus': 'OPEN', 'publicationRights': 'OPEN', 'CR02': 'BLOCKED', 'CFW13': 'NOT_RUN_BLOCKED_BY_CR02', 'independentReview': 'PENDING'}, 'packages': scopes, 'gate': dict(SCR07_GATE)}
+
+
+def scr14_validate_packets(packet, ledger, t5, files, policy, e, eh):
+    require(packet['schemaVersion'] == 1 and packet['review'] == 'Q2-SCR-14' and packet['kind'] == SCR14_PACKET_KIND and packet['status'] == SCR14_PACKET_STATUS and packet['gate'] == SCR07_GATE, 'SCR14 packet nonacceptance boundary')
+    identity = packet['inputIdentity']
+    require(identity == {'publicationGitCommit': e['gitCommit'], 'publicationGitTree': e['gitTree'], 'publicationEvidenceSHA256': eh, 'policySHA256': sha(files[SCR14_POLICY]), 'manifestSHA256': sha(files[MANIFEST]), 'familiesSHA256': sha(files[FAMILIES])}, 'SCR14 packet exact publication identity')
+    require(packet['baseline'] == SCR14_PINS and packet['globalAcceptanceChecklist'] == policy['globalAcceptanceChecklist'], 'SCR14 packet review policy')
+    context = scr14_packet_context(ledger, t5, policy)
+    units, work, source_owner, candidate_owner = context
+    require([p['id'] for p in packet['packages']] == [s['id'] for s in policy['reviewScopes']], 'SCR14 packet scope inventory')
+    all_wp = []; all_units = []; all_candidates = []; all_cases = set()
+    for p, scope in zip(packet['packages'], policy['reviewScopes']):
+        wp, ids, candidates, cases, groups, relations, gaps = scr14_scope_members(scope, ledger, t5, context)
+        require(p['title'] == scope['title'] and p['sourceIDs'] == sorted(scope['sourceIDs']) and p['workPackageIDs'] == wp and p['unitIDs'] == ids and p['workPackages'] == [work[k] for k in wp], 'SCR14 exact work-package and unit membership')
+        require(p['candidateIDs'] == candidates and p['candidateBindings'] == sorted((b for b in ledger['currentBindings'] if b['obligationID'] in candidates), key=lambda b: b['obligationID']), 'SCR14 exact original candidate membership')
+        require(p['caseIDs'] == cases and p['caseExpectations'] == [c for c in ledger['caseIndex'] if c['id'] in cases] and p['caseScope'] == 'OVERLAPPING_EXPECTATION_REVIEW_NOT_ACTUAL_EXECUTION', 'SCR14 case audit scope conservation')
+        require(p['caseFamilyIDs'] == sorted(scope.get('caseFamilyIDs', [])) and p['gapPlanObligationIDs'] == sorted(scope.get('gapPlanObligationIDs', [])), 'SCR14 case-family and gap-plan scope')
+        require(len(p['sources']) == len(scope['sourceIDs']) and [r['id'] for r in p['sources']] == sorted(scope['sourceIDs']), 'SCR14 source inventory')
+        for row in p['sources']:
+            own = [units[i] for i in ids if units[i].get('document', units[i].get('input')) == row['id']]
+            require(row['unitCount'] == len(own) and {u['path'] for u in own} == {row['path']} and row['sha256'] == sha(files[row['path']]) and all(u['sourceSHA256'] == row['sha256'] for u in own), 'SCR14 current source hash binding')
+        require(p['identityGroups'] == [{'group': g, 'scopeIDs': sorted({candidate_owner[i] for i in g['members']})} for g in groups] and p['relationDependencies'] == [{'relation': r, 'fromScope': candidate_owner[r['from']], 'toScope': candidate_owner[r['to']]} for r in relations] and p['gapWitnessPlans'] == gaps, 'SCR14 semantic dependency conservation')
+        require(p['reviewerExpertise'] == scope['reviewerExpertise'] and p['acceptanceChecklist'] == scope['acceptanceChecklist'] and p['coordinationDependencies'] == scope['dependencies'], 'SCR14 scope-specific acceptance requirements')
+        require(p['status'] == SCR14_PACKET_STATUS and p['reviewerAssignment'] == 'UNASSIGNED' and p['independentDecision'] is None and p['semanticAdequacyAccepted'] is False and p['actualEvidence'] == 'NOT_RUN', 'SCR14 no reviewer or actual evidence fabrication')
+        all_wp += p['workPackageIDs']; all_units += p['unitIDs']; all_candidates += p['candidateIDs']; all_cases.update(p['caseIDs'])
+    require(len(all_wp) == len(set(all_wp)) == len(work) and set(all_wp) == set(work), 'SCR14 work-package partition')
+    require(len(all_units) == len(set(all_units)) == len(units) and set(all_units) == set(units), 'SCR14 inventory-unit partition')
+    require(len(all_candidates) == len(set(all_candidates)) == 949 and set(all_candidates) == set(candidate_owner), 'SCR14 candidate partition')
+    require(all_cases == {c['id'] for c in ledger['caseIndex']} and len(all_cases) == 236, 'SCR14 all current cases auditable')
+    o = packet['openSemanticWork']
+    require(o['canonicalSemanticCount'] is None and o['identityGroups'] == t5['candidateGroups'] and o['relations'] == t5['relations'] and o['gapWitnessPlans'] == t5['knownGaps'] and o['mappingCorrections'] == t5['corrections'], 'SCR14 outstanding semantic decisions conserved')
+    require(o['ACFindingIDs'] == [f'AC-F{i:03}' for i in range(1, 15)] and o['ACFindingsStatus'] == o['publicationRights'] == 'OPEN' and o['CR02'] == 'BLOCKED' and o['CFW13'] == 'NOT_RUN_BLOCKED_BY_CR02' and o['independentReview'] == 'PENDING', 'SCR14 broader closure gates')
+
+
+def build(bundle):
+    e, eh, files = bundle_read(bundle)
+    policy = load(files[SCR14_POLICY]); record = load(files[SCR13_RATIFICATION])
+    require(policy['schemaVersion'] == 1 and policy['review'] == 'Q2-SCR-14' and policy['status'] == SCR14_STATUS and policy['gate'] == SCR07_GATE and policy['findings'] == [], 'SCR14 review scope')
+    require(sha(files[SCR14_POLICY]) == SCR14_POLICY_PIN, 'SCR14 exact reviewed policy')
+    prior = scr14_prior(files, record, policy)
+    out, summary = build_scr13(e, eh, prior)
+    preserved_reports = {p: sha(b) for p, b in out.items() if p.startswith('scr')}
+    ledger = load(out['ledger.json']); old = load(out['scr13-review.json']); old_t5 = load(out['t5-consolidation.json'])
+    require(old['summary']['inventoryUnits'] == old['summary']['inventoryUnitsWithEitherReview'] == 8183 and old['summary']['inventoryUnitsWithoutEitherReview'] == 0, 'SCR14 complete predecessor disposition baseline')
+    oldunits = {u['id']: u for u in ledger['sourceUnits'] + ledger['structuredUnits']}
+    units, per_doc = inventory(load(files[EDITION])['documents'], files)
+    machine, machine_inputs = machine_inventory(files)
+    current = {u['id']: u for u in units + machine}; byline = {(u['document'], u['line']): u for u in units}
+    idmap = {}; migrations = []; paths = {m['path'] for m in record['migrations']}
+    for u in ledger['sourceUnits']:
+        v = byline[u['document'], u['line']]; idmap[u['id']] = v['id']
+        require(v['path'] == u['path'], 'SCR14 source path conservation')
+        if u['path'] in paths:
+            migrations.append({'historicalSource': u, 'currentSource': v, 'disposition': 'OWNER_RATIFIED_LINE_REPLACEMENT' if u['text'] != v['text'] else 'REBOUND_UNCHANGED_LINE', 'independentReview': 'PENDING'})
+        elif u['path'] == SCR07_GATES:
+            require(u['text'] == v['text'], 'SCR14 historical gate line drift')
+        else:
+            require(u['text'] == v['text'] and u['sourceSHA256'] == v['sourceSHA256'], 'SCR14 unrelated source drift')
+    require(len(migrations) == 88 and Counter(m['currentSource']['path'] for m in migrations if m['disposition'] == 'OWNER_RATIFIED_LINE_REPLACEMENT') == {'protocol/MLS-ENGINE-QUALIFICATION.md': 1, 'specification/OPEN-ISSUES.md': 2}, 'SCR14 exact integration line scope')
+    for u in ledger['structuredUnits']:
+        v = current[u['id']]; idmap[u['id']] = v['id']
+        require((u['input'], u['jsonPointer'], u['valueSHA256']) == (v['input'], v['jsonPointer'], v['valueSHA256']), 'SCR14 prior structured value drift')
+    require(len(idmap) == len(set(idmap.values())) == 8183, 'SCR14 predecessor inventory identity conservation')
+    previous = ledger['currentBindings']
+    for binding in previous:
+        s = binding['currentSource']; u = byline[s['document'], s['line']]
+        require(s['path'] == u['path'] and s['sourceUnitID'] == u['id'] and s['sourceSHA256'] == u['sourceSHA256'] and files[u['path']][s['byteStart']:s['byteEndExclusive']].decode() == s['quote'], 'SCR14 unchanged candidate source binding')
+        u['obligationIDs'].append(binding['obligationID']); u['semanticState'] = 'SEED_PARTIALLY_DECOMPOSED'
+    require(len(previous) == 949, 'SCR14 candidate inventory conservation')
+    for u in units: u['obligationIDs'].sort()
+    for d in per_doc:
+        d['seedObligations'] = sum(b['currentSource']['document'] == d['id'] for b in previous)
+        d['seedTouchedUnits'] = sum(u['document'] == d['id'] and bool(u['obligationIDs']) for u in units)
+        d['fullyReviewedUnits'] = 0
+    ledger.update(documents=per_doc, sourceUnits=units, structuredUnits=machine, structuredInputs=machine_inputs, currentBindings=previous)
+    prior_proj = old['priorProjectionBindings'] + old['projectionDispositions']
+    projected = {r['id'] for r in prior_proj}
+    require(len(projected) == 5443 and len(projected) == len(prior_proj), 'SCR14 predecessor projection inventory')
+    author_prior = set(oldunits) - projected
+    require(len(author_prior) == 2740, 'SCR14 predecessor author inventory')
+    additions = set(current) - set(idmap.values())
+    require(all(current[i].get('document') == 'cir-f02c-gates' or (current[i].get('input') == 'qualification' and current[i]['jsonPointer'].startswith('/q2scr14/')) for i in additions), 'SCR14 new governance inventory scope')
+    dispositions = []
+    for u in units + machine:
+        if u['id'] in additions:
+            dispositions.append({'id': u['id'], 'source': u, 'rationale': 'Current SCR14 owner integration and static independent-review preparation record; all semantic, independent and actual gates stay open. This inventory disposition does not accept a review.', 'disposition': 'BOUNDED_GOVERNANCE_AUTHOR_DISPOSITION', 'independentReview': 'PENDING', 'actualEvidence': 'NOT_RUN'})
+    author = {idmap[i] for i in author_prior} | additions
+    require(not author & projected and author | projected == set(current), 'SCR14 complete inventory disposition conservation')
+    projections = []
+    for row in prior_proj:
+        u = current[row['id']]
+        require((u['input'], u['jsonPointer'], u['valueSHA256']) == (row['input'], row['pointer'], row['valueSHA256']), 'SCR14 prior projection conservation')
+        projections.append({'id': u['id'], 'input': u['input'], 'pointer': u['jsonPointer'], 'valueSHA256': u['valueSHA256'], 'currentSourceSHA256': u['sourceSHA256'], 'disposition': 'REBOUND_PRIOR_PROJECTION', 'independentReview': 'PENDING', 'actualEvidence': 'NOT_RUN'})
+    t5 = t5_consolidation(load(files[T5_POLICY]), ledger, files)
+    for key in ('candidateGroups', 'caseAudit', 'corrections', 'identityIndex', 'knownGaps', 'relations'):
+        require(t5[key] == old_t5[key], 'SCR14 semantic candidate conservation: ' + key)
+    packages = []
+    for q in t5['workPackages']:
+        a = sum(i in author for i in q['unitIDs']); p = sum(i in projected for i in q['unitIDs'])
+        require(a + p == q['count'], 'SCR14 work-package disposition coverage')
+        packages.append({'id': q['id'], 'source': q['source'], 'scope': q['scope'], 'unitCount': q['count'], 'authorDispositionCount': a, 'ruleCheckedProjectionCount': p, 'remainingWithoutEitherReview': 0, 'status': 'AUTHOR_DISPOSITION_COMPLETE_PENDING_INDEPENDENT' if a == q['count'] else 'PROJECTION_COMPLETE_SEMANTIC_ADEQUACY_OPEN' if p == q['count'] else 'MIXED_DISPOSITION_COMPLETE_PENDING_INDEPENDENT', 'independentReview': 'PENDING'})
+    require(sum(p['unitCount'] for p in packages) == len(current) and sum(p['authorDispositionCount'] for p in packages) == len(author) and sum(p['ruleCheckedProjectionCount'] for p in packages) == len(projected), 'SCR14 work-package conservation')
+    registry = scr14_findings_register(files)
+    packet = scr14_prepare_packets(ledger, t5, files, policy, e, eh)
+    scr14_validate_packets(packet, ledger, t5, files, policy, e, eh)
+    governance = scr13_governance_checks(files)
+    tests = []
+    def reject(name, fn):
+        try: fn()
+        except (ValueError, KeyError, IndexError, TypeError): tests.append(name)
+        else: raise ValueError('invalid SCR14 input accepted: ' + name)
+    for p in SCR14_CURRENT:
+        f = dict(files); f[p] += b' '
+        reject('scr14-current-drift:' + p, lambda: scr14_prior(f, record, policy))
+    bad_record = copy.deepcopy(record); bad_record['acceptedFindings'][0]['acceptedText'] += ' changed'
+    reject('scr14-approved-text-substitution', lambda: scr14_prior(files, bad_record, policy))
+    bad_policy = copy.deepcopy(policy); bad_policy['reviewScopes'][1]['sourceIDs'].append(bad_policy['reviewScopes'][0]['sourceIDs'][0])
+    reject('scr14-duplicate-source-assignment', lambda: scr14_packet_context(ledger, t5, bad_policy))
+    bad_policy = copy.deepcopy(policy); bad_policy['reviewScopes'][0]['sourceIDs'].pop()
+    reject('scr14-unassigned-source', lambda: scr14_packet_context(ledger, t5, bad_policy))
+    mutations = [
+        ('publication-tree-substitution', lambda p: p['inputIdentity'].update(publicationGitTree='0' * 40)),
+        ('work-package-omission', lambda p: p['packages'][0]['workPackageIDs'].pop()),
+        ('unit-omission', lambda p: p['packages'][0]['unitIDs'].pop()),
+        ('candidate-omission', lambda p: next(x for x in p['packages'] if x['candidateIDs'])['candidateIDs'].pop()),
+        ('case-expectation-substitution', lambda p: next(x for x in p['packages'] if x['caseExpectations'])['caseExpectations'][0].update(expected='Unreviewed replacement')),
+        ('source-hash-substitution', lambda p: p['packages'][0]['sources'][0].update(sha256='0' * 64)),
+        ('independent-decision-fabrication', lambda p: p['packages'][0].update(independentDecision='ACCEPTED')),
+        ('actual-evidence-promotion', lambda p: p['packages'][0].update(actualEvidence='PASS')),
+        ('canonical-equivalence-promotion', lambda p: p['openSemanticWork'].update(canonicalSemanticCount=934)),
+        ('relation-omission', lambda p: p['openSemanticWork']['relations'].pop()),
+        ('gap-plan-omission', lambda p: p['openSemanticWork']['gapWitnessPlans'].pop()),
+        ('ac-finding-closure', lambda p: p['openSemanticWork'].update(ACFindingsStatus='CLOSED')),
+        ('publication-rights-promotion', lambda p: p['openSemanticWork'].update(publicationRights='ACCEPTED')),
+        ('cr02-scope-expansion', lambda p: p['openSemanticWork'].update(CR02='ADMITTED')),
+        ('semantic-closure-promotion', lambda p: p['gate'].update(semanticClosure=True)),
+    ]
+    for name, mutation in mutations:
+        p = copy.deepcopy(packet); mutation(p)
+        reject('scr14-' + name, lambda: scr14_validate_packets(p, ledger, t5, files, policy, e, eh))
+    f = dict(files); q = load(f[QUALIFICATION]); q['actualCaseResults'][0]['status'] = 'PASS'; f[QUALIFICATION] = canonical_owner_bytes(q)
+    reject('scr14-current-case-promotion', lambda: scr13_governance_checks(f))
+    f = dict(files); r = load(f[SCR13_RATIFICATION]); r['acceptedFindings'][0]['acceptedText'] += ' substituted'; f[SCR13_RATIFICATION] = canonical_owner_bytes(r)
+    reject('scr14-finding-owner-text-substitution', lambda: scr14_findings_register(f))
+    f = dict(files); p = 'protocol/conformance/traceability/scr02-dispositions.json'; d = load(f[p]); d['findings'][0]['disposition'] = 'OWNER_RATIFIED_CLARIFICATION'; f[p] = canonical_owner_bytes(d)
+    # Keep the mutant's provenance link internally consistent so this check
+    # reaches the source-consistent status boundary instead of only a hash guard.
+    rp = 'specification/review/cir-f03b4-q2-scr02/OWNER-RATIFICATION.json'; rd = load(f[rp]); rd['reviewPolicySHA256'] = sha(f[p]); f[rp] = canonical_owner_bytes(rd)
+    reject('scr14-source-consistent-ratification-promotion', lambda: scr14_findings_register(f))
+    s = {'status': 'SCR14_FINAL_INTEGRATION_STATIC_REVIEW_PREPARATION_OPEN', 'ownerRatifiedFindingsCumulative': 22, 'sourceConsistentExecutionOpenFindings': 2, 'newOwnerReviewFindings': 0, 'modelWitnessesThisWave': 0, 'predecessorInventoryUnits': 8183, 'newGovernanceInventoryUnits': len(additions), 'integratedSourceLines': 3, 'reboundSupportingSourceLines': len(migrations), 'authorDispositionUnitsCumulative': len(author), 'ruleCheckedProjectionUnitsCumulative': len(projected), 'inventoryUnitsWithEitherReview': len(current), 'inventoryUnitsWithoutEitherReview': 0, 'inventoryUnits': len(current), 'reviewPreparationPackages': len(packet['packages']), 'workPackagesAwaitingIndependentReview': len(packages), 'authorDispositionCompleteWorkPackages': sum(p['status'] == 'AUTHOR_DISPOSITION_COMPLETE_PENDING_INDEPENDENT' for p in packages), 'projectionCompleteWorkPackages': sum(p['status'] == 'PROJECTION_COMPLETE_SEMANTIC_ADEQUACY_OPEN' for p in packages), 'originalCandidatesPreparedForReview': 949, 'currentCasesPreparedForReview': 236, 'identityGroupsAwaitingIndependentReview': len(t5['candidateGroups']), 'relationsAwaitingIndependentReview': len(t5['relations']), 'gapWitnessPlansAwaitingIndependentReview': len(t5['knownGaps']), 'acceptedCanonicalSemanticCount': None, 'independentReviewsAccepted': 0, 'actualCaseNOT_RUN': 236, 'negativeChecks': {'passed': len(tests), 'names': tests}, **SCR07_GATE}
+    summary.update(sourceUnits=len(units), sourceUnitsByDocumentRole=dict(Counter(u['documentRole'] for u in units)), sourceUnitsWithBCP14Tokens=sum('BCP14_TOKEN' in u['signals'] for u in units), sourceUnitsWithoutBCP14Tokens=sum('BCP14_TOKEN' not in u['signals'] for u in units), sourceUnitStates=dict(Counter(u['semanticState'] for u in units)), structuredInputs=len(machine_inputs), structuredLeafUnits=len(machine), t5=t5['summary'], scr14=s)
+    summary['negativeChecks']['names'] += tests; summary['negativeChecks']['passed'] = len(summary['negativeChecks']['names'])
+    ledger.update(summary=summary, t5Summary=t5['summary'], scr14Summary=s)
+    ledger_bytes = canonical(ledger); t5_bytes = canonical(t5); registry_bytes = canonical(registry)
+    packet['artifactBindings'] = {'ledger.json': sha(ledger_bytes), 't5-consolidation.json': sha(t5_bytes), 'scr14-findings-register.json': sha(registry_bytes), 'historicalReports': preserved_reports}
+    packet_bytes = canonical(packet)
+    review = {'summary': s, 'ownerRatification': record, 'sourceMigrations': migrations, 'newGovernanceDispositions': dispositions, 'priorProjectionBindings': projections, 'findingsRegisterSHA256': sha(registry_bytes), 'independentReviewPackagesSHA256': sha(packet_bytes), 'independentReviewPreparationKind': SCR14_PACKET_KIND, 'workPackageProgress': packages, 'governanceChecks': governance, 'preservedHistoricalReports': preserved_reports, 'findings': [], 'gate': dict(SCR07_GATE)}
+    out.update({'ledger.json': ledger_bytes, 'summary.json': canonical(summary), 't5-consolidation.json': t5_bytes, 't5-review-queue.tsv': tsv(['kind', 'source', 'scope', 'id', 'count', 'status'], ([q['kind'], q['source'], q['scope'], q['id'], q['count'], q['status']] for q in t5['workPackages'])), 'source-units.tsv': tsv(['id', 'document', 'role', 'line', 'state', 'signals', 'obligations', 'text'], ([u['id'], u['document'], u['documentRole'], u['line'], u['semanticState'], ' '.join(u['signals']), ' '.join(u['obligationIDs']), u['text']] for u in units)), 'scr14-review.json': canonical(review), 'scr14-findings-register.json': registry_bytes, 'scr14-independent-review-packages.json': packet_bytes, 'scr14-work-package-progress.tsv': tsv(['id', 'source', 'scope', 'units', 'authorDisposition', 'projection', 'remaining', 'status', 'independentReview'], ([r['id'], r['source'], r['scope'], r['unitCount'], r['authorDispositionCount'], r['ruleCheckedProjectionCount'], r['remainingWithoutEitherReview'], r['status'], r['independentReview']] for r in packages)), 'scr14-review-package-index.tsv': tsv(['id', 'title', 'workPackages', 'units', 'candidates', 'cases', 'status'], ([r['id'], r['title'], len(r['workPackageIDs']), len(r['unitIDs']), len(r['candidateIDs']), len(r['caseIDs']), r['status']] for r in packet['packages']))})
+    require(all(sha(out[p]) == h for p, h in preserved_reports.items()), 'SCR14 historical report byte conservation')
+    out.pop('SHA256SUMS'); out['SHA256SUMS'] = ''.join(sha(b) + '  ' + name + '\n' for name, b in sorted(out.items())).encode('ascii')
+    return out, summary
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("publication", type=Path)
@@ -3857,12 +4168,12 @@ def main():
         require(not any(args.out.iterdir()), "traceability output must be empty")
         for path, b in outputs.items():
             (args.out/path).write_bytes(b)
-    print("PASS Q2-SCR-13 " + ("readback" if args.verify else "build") + ": " +
+    print("PASS Q2-SCR-14 " + ("readback" if args.verify else "build") + ": " +
           str(summary["documents"]) + " documents; " + str(summary["sourceUnits"]) + " nonblank source units; " +
           str(summary["structuredLeafUnits"]) + " JSON leaf units; " + str(summary["atomicSeedCandidates"]) +
           " curated obligation candidates; " + str(summary["casesWithSeedLinks"]) +
           "/236 case IDs linked by seed; " + str(summary["t5"]["casesWithCandidateAssociations"]) + "/236 associated after audit; " + str(summary["negativeChecks"]["passed"]) +
-          " negative checks; "+str(summary["scr13"]["authorDispositionUnitsCumulative"])+" bounded author-disposed inventory units; "+str(summary["scr13"]["ruleCheckedProjectionUnitsCumulative"])+" cumulative rule-checked leaves; "+str(summary["scr06"]["modelWitnesses"]+summary["scr07"]["modelWitnessesThisWave"]+summary["scr08"]["modelWitnessesThisWave"]+summary["scr09"]["modelWitnessesThisWave"]+summary["scr10"]["modelWitnessesThisWave"]+summary["scr11"]["modelWitnessesThisWave"]+summary["scr12"]["modelWitnessesThisWave"])+" design-only observations; "+str(summary["scr13"]["newOwnerReviewFindings"])+" proposed clarifications; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
+          " negative checks; "+str(summary["scr14"]["authorDispositionUnitsCumulative"])+" bounded author-disposed inventory units; "+str(summary["scr14"]["ruleCheckedProjectionUnitsCumulative"])+" cumulative rule-checked leaves; "+str(summary["scr06"]["modelWitnesses"]+summary["scr07"]["modelWitnessesThisWave"]+summary["scr08"]["modelWitnessesThisWave"]+summary["scr09"]["modelWitnessesThisWave"]+summary["scr10"]["modelWitnessesThisWave"]+summary["scr11"]["modelWitnessesThisWave"]+summary["scr12"]["modelWitnessesThisWave"])+" design-only observations; "+str(summary["scr14"]["newOwnerReviewFindings"])+" proposed clarifications; semantic closure OPEN. AC-F014 OPEN; actual case PASS not inferred.")
 
 if __name__ == "__main__":
     main()
