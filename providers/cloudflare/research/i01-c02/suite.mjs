@@ -1,0 +1,154 @@
+import assert from "node:assert/strict";
+const T=1800000000;
+const DAY=86400;
+const bytesToB64=b=>Buffer.from(b).toString("base64url");
+const nonce=n=>bytesToB64(Buffer.from(Array.from({length:16},(_,i)=>(n+i)&255)));
+const messageID=(issued,n)=>"m1."+issued+"."+nonce(n);
+let counter=0;
+const proof=(f,member,now)=>({
+ circleID:f.circleID,memberID:member.memberID,keyID:member.authorizationKey.keyID,
+ nonce:nonce(++counter),createdAt:now-1,expiresAt:now+299
+});
+export async function runSuite(driver,fixtures) {
+ const formation=fixtures.formation;
+ const memberA=formation.roster[0],memberB=formation.roster[1];
+ const small={origin:formation.providerOrigin,retentionSeconds:2*DAY,maxRetainedMessages:2,
+  maxRetainedPayloadBytes:131072,dataRequestsPerMemberPerMinute:100,
+  controlRequestsPerMemberPerMinute:20,newAppendsPerMemberPerDay:100,
+  maxLiveCircles:10,maxLifetimeCircleIDs:100};
+ const call=async(circleID,op,extra={})=>driver.call({circleID,op,now:extra.now??T,...extra});
+ const seed=async(circleID,offer=small)=>{
+  const f={...formation,circleID};
+  await call(circleID,"seed",{formation:f,offer,now:T});
+  return f;
+ };
+ const admit=async(f,member,operation,now,grantID)=>{
+  const p=proof(f,member,now);
+  const result=await call(f.circleID,"admit",{proof:p,operation,grantID,now});
+  return {result,proof:p};
+ };
+ const mainID=formation.circleID;
+ const f=await seed(mainID);
+ let a=await admit(f,memberA,{kind:"head"},T,"head-0");
+ assert.equal(a.result.kind,"admitted");
+ let h=await call(mainID,"head",{grantID:"head-0",now:T});
+ assert.equal(h.status,200);assert.equal(h.head,"0");assert.equal(h.retentionFloor,"1");
+ // One-use grant and durable proof nonce survive an object restart.
+ const spent=await admit(f,memberA,{kind:"head"},T,"restart-old");
+ assert.equal(spent.result.kind,"admitted");
+ await driver.restart();
+ const old=await call(mainID,"head",{grantID:"restart-old",now:T});
+ assert.equal(old.code,"cda.authentication_failed");
+ const replay=await call(mainID,"admit",{proof:spent.proof,operation:{kind:"head"},grantID:"restart-replay",now:T});
+ assert.equal(replay.code,"cda.nonce_replayed");
+
+ // Append one; the store owns an immutable copy of the exact payload.
+ const body1=Uint8Array.from([1,2,3,4]);
+ const id1=messageID(T,21);
+ const first=await admit(f,memberA,{kind:"append",messageID:id1,atHead:"0",payload:bytesToB64(body1)},T,"append-1");
+ assert.equal(first.result.kind,"admitted");
+ const r1=await call(mainID,"append",{grantID:"append-1",now:T});
+ assert.equal(r1.status,201);assert.equal(r1.sequence,"1");assert.equal(r1.messageID,id1);
+
+ // Retained exact retry uses a fresh proof and same immutable MessageID/body/predecessor.
+ const retry=await admit(f,memberA,{kind:"append",messageID:id1,atHead:"0",payload:bytesToB64(Uint8Array.from([1,2,3,4]))},T+1,"retry-1");
+ assert.equal(retry.result.kind,"admitted");
+ const rr=await call(mainID,"append",{grantID:"retry-1",now:T+1});
+ assert.equal(rr.status,200);assert.equal(rr.sequence,"1");assert.equal(rr.storedAt,r1.storedAt);
+
+ const conflict=await admit(f,memberA,{kind:"append",messageID:id1,atHead:"0",payload:bytesToB64(Uint8Array.from([9]))},T+1,"conflict-body");
+ assert.equal((await call(mainID,"append",{grantID:"conflict-body",now:T+1})).code,"cda.message_id_conflict");
+ const predecessor=await admit(f,memberA,{kind:"append",messageID:id1,atHead:"1",payload:bytesToB64(Uint8Array.from([1,2,3,4]))},T+1,"conflict-predecessor");
+ assert.equal((await call(mainID,"append",{grantID:"conflict-predecessor",now:T+1})).code,"cda.message_id_conflict");
+
+ const secondID=messageID(T+1,22);
+ const second=await admit(f,memberB,{kind:"append",messageID:secondID,atHead:"1",payload:bytesToB64(new Uint8Array(65536).fill(7))},T+1,"append-2");
+ assert.equal(second.result.kind,"admitted");
+ const r2=await call(mainID,"append",{grantID:"append-2",now:T+1});
+ assert.equal(r2.status,201);assert.equal(r2.sequence,"2");
+
+ const capacityID=messageID(T+2,23);
+ await admit(f,memberA,{kind:"append",messageID:capacityID,atHead:"2",payload:bytesToB64(Uint8Array.from([8]))},T+2,"capacity");
+ const capResult=await call(mainID,"append",{grantID:"capacity",now:T+2});
+ assert.equal(capResult.status,429);assert.equal(capResult.code,"cda.circle_capacity");
+ assert.equal(capResult.retryAfter,2*DAY-2);
+
+ const page=await admit(f,memberB,{kind:"fetch",after:"0",limit:"100"},T+2,"fetch-1");
+ assert.equal(page.result.kind,"admitted");
+ const fetched=await call(mainID,"fetch",{grantID:"fetch-1",now:T+2});
+ assert.equal(fetched.status,200);assert.equal(fetched.messages.length,2);
+ assert.equal(fetched.messages[0].sequence,"1");assert.equal(fetched.messages[1].sequence,"2");
+ assert.equal(fetched.hasMore,false);assert.equal(fetched.nextCursor,"2");
+
+ // Wrong operation consumes the one-use grant; it cannot be retargeted.
+ await admit(f,memberA,{kind:"append",messageID:messageID(T+3,24),atHead:"2",payload:bytesToB64(Uint8Array.from([1]))},T+3,"wrong-kind");
+ assert.equal((await call(mainID,"head",{grantID:"wrong-kind",now:T+3})).code,"cda.authentication_failed");
+ assert.equal((await call(mainID,"append",{grantID:"wrong-kind",now:T+3})).code,"cda.authentication_failed");
+
+ // Rollback witness in a separate Circle with available capacity.
+ const rollbackID="rollback-circle";
+ const rollbackOffer={...small,maxRetainedMessages:10,maxRetainedPayloadBytes:1048576};
+ const rf=await seed(rollbackID,rollbackOffer);
+ await call(rollbackID,"inject-head-abort",{sequence:"1",now:T});
+ const thirdID=messageID(T,25),thirdBody=Uint8Array.from([3,3,3]);
+ await admit(rf,memberA,{kind:"append",messageID:thirdID,atHead:"0",payload:bytesToB64(thirdBody)},T,"abort-append");
+ const aborted=await call(rollbackID,"append",{grantID:"abort-append",now:T});
+ assert.equal(aborted.status,500);
+ await call(rollbackID,"remove-head-abort",{now:T});
+ const afterAbort=await call(rollbackID,"inspect",{now:T});
+ assert.equal(afterAbort.meta.head_sequence,"0");assert.equal(afterAbort.meta.retained_message_count,0);
+ assert.equal(afterAbort.windows.find(x=>x.member_id===memberA.memberID).new_appends,0);
+ const proofAfterAbort=proof(rf,memberA,T);
+ const retryAdmission=await call(rollbackID,"admit",{proof:proofAfterAbort,operation:{kind:"append",messageID:thirdID,atHead:"0",payload:bytesToB64(thirdBody)},grantID:"retry-after-abort",now:T});
+ assert.equal(retryAdmission.kind,"admitted");
+ const committed=await call(rollbackID,"append",{grantID:"retry-after-abort",now:T});
+ assert.equal(committed.status,201);
+
+ // Capacity is freed only at the exact first-message expiry boundary.
+ const before=await admit(f,memberA,{kind:"head"},T+2*DAY-1,"before-expiry");
+ const hb=await call(mainID,"head",{grantID:"before-expiry",now:T+2*DAY-1});
+ assert.equal(hb.status,200);assert.equal(hb.retentionFloor,"1");
+ const at=await admit(f,memberA,{kind:"head"},T+2*DAY,"at-expiry");
+ const ha=await call(mainID,"head",{grantID:"at-expiry",now:T+2*DAY});
+ assert.equal(ha.status,200);assert.equal(ha.head,"2");assert.equal(ha.retentionFloor,"2");
+ const gap=await admit(f,memberA,{kind:"fetch",after:"0"},T+2*DAY,"gap");
+ const gapResult=await call(mainID,"fetch",{grantID:"gap",now:T+2*DAY});
+ assert.equal(gapResult.status,410);assert.equal(gapResult.code,"cda.cursor_expired");
+ const suffix=await admit(f,memberB,{kind:"fetch",after:"1"},T+2*DAY,"suffix");
+ const suffixResult=await call(mainID,"fetch",{grantID:"suffix",now:T+2*DAY});
+ assert.equal(suffixResult.status,200);assert.equal(suffixResult.messages.length,1);
+ assert.equal(suffixResult.messages[0].sequence,"2");
+
+ // Exact data-lane limit: a rejected proof does not consume its nonce; after
+ // the UTC minute rolls over, the same still-valid nonce may be admitted.
+ const rateID="rate-circle";
+ const rateOffer={...small,maxRetainedMessages:10,maxRetainedPayloadBytes:1048576,dataRequestsPerMemberPerMinute:1};
+ const rateFormation=await seed(rateID,rateOffer);
+ const rateProof=proof(rateFormation,memberA,T);
+ const firstRate=await call(rateID,"admit",{proof:rateProof,operation:{kind:"head"},grantID:"rate-1",now:T});
+ assert.equal(firstRate.kind,"admitted");
+ await call(rateID,"head",{grantID:"rate-1",now:T});
+ const limited=await call(rateID,"admit",{proof:proof(rateFormation,memberA,T),operation:{kind:"head"},grantID:"rate-2",now:T});
+ assert.equal(limited.status,429);assert.equal(limited.code,"cda.rate_limited");
+ const unspent=await call(rateID,"admit",{proof:rateProof,operation:{kind:"head"},grantID:"rate-3",now:T+60});
+ assert.equal(unspent.kind,"admitted");
+ await call(rateID,"head",{grantID:"rate-3",now:T+60});
+
+ // Per-Member daily new-append budget is separate from row/byte capacity.
+ const dailyID="daily-circle";
+ const dailyOffer={...small,maxRetainedMessages:10,maxRetainedPayloadBytes:1048576,newAppendsPerMemberPerDay:1};
+ const dailyFormation=await seed(dailyID,dailyOffer);
+ const dailyMessage=messageID(T,31);
+ await admit(dailyFormation,memberA,{kind:"append",messageID:dailyMessage,atHead:"0",payload:bytesToB64(Uint8Array.from([1]))},T,"daily-first");
+ assert.equal((await call(dailyID,"append",{grantID:"daily-first",now:T})).status,201);
+ const dailyNext=messageID(T+1,32);
+ await admit(dailyFormation,memberA,{kind:"append",messageID:dailyNext,atHead:"1",payload:bytesToB64(Uint8Array.from([2]))},T+1,"daily-second");
+ const dailyDenied=await call(dailyID,"append",{grantID:"daily-second",now:T+1});
+ assert.equal(dailyDenied.status,429);assert.equal(dailyDenied.code,"cda.rate_limited");
+ assert.equal(dailyDenied.retryAfter,86400-(T+1)%86400);
+
+ const inspected=await call(mainID,"inspect",{now:T+2*DAY});
+ assert.equal(inspected.meta.head_sequence,"2");
+ assert.equal(inspected.meta.retention_floor,"2");
+ return {passed:29,actualConformance:"NOT_RUN",authentication:"SYNTHETIC_VERIFIED_PROOF_INPUT",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
+}

@@ -3,6 +3,12 @@ on:
   pull_request:
     paths:
       - 'providers/cloudflare/research/cr-w02-smoke/**'
+      - 'providers/cloudflare/research/i01-c02/**'
+      - 'providers/cloudflare/src/delivery-store.mjs'
+      - 'providers/cloudflare/src/delivery-store.d.mts'
+      - 'providers/cloudflare/src/circle-object.ts'
+      - 'providers/cloudflare/src/cloudflare-types.d.ts'
+      - 'providers/cloudflare/schema.draft20.sql'
       - '.github/workflows/cr-w02-smoke.yml'
   workflow_dispatch:
 permissions:
@@ -38,6 +44,11 @@ jobs:
         run: |
           set -o pipefail
           CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" node providers/cloudflare/research/cr-w02-smoke/workerd.mjs | tee "$RUNNER_TEMP/cr-w02-evidence/workerd.log"
+      - name: Execute I01-C02 native transactional store on workerd SQLite Durable Objects
+        shell: bash
+        run: |
+          set -o pipefail
+          CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" node providers/cloudflare/research/i01-c02/workerd.mjs | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c02.log"
       - name: Preserve bounded local runtime evidence
         if: always()
         uses: actions/upload-artifact@v4

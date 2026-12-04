@@ -1,23 +1,30 @@
+import { DeliveryStore } from "./delivery-store.mjs";
+
 /**
- * Design scaffold for one SQLite-backed Durable Object per Circle.
- *
- * No private operation is enabled until CDA authentication (OI-01),
- * formation binding (OI-02), and the corresponding conformance tests
- * have been implemented. This class intentionally fails closed.
+ * I01-C02 native SQLite Durable Object.
+ * Schema initialization is atomic and version-pinned. Private HTTP operations
+ * remain deliberately disabled until C03/C04 actual authentication and
+ * execution/clock qualification are admitted.
  */
 export interface CircleObjectEnv {}
 
 export class CircleDurableObject {
-  constructor(
-    private readonly state: DurableObjectState,
-    private readonly _env: CircleObjectEnv,
-  ) {}
+  private readonly store: DeliveryStore;
+  private readonly ready: Promise<void>;
+
+  constructor(state: DurableObjectState, _env: CircleObjectEnv) {
+    this.store = new DeliveryStore(state.storage);
+    this.ready = state.blockConcurrencyWhile(async () => {
+      await this.store.initialize();
+    });
+  }
 
   async fetch(_request: Request): Promise<Response> {
+    await this.ready;
     return new Response(
       JSON.stringify({
         type: "about:blank",
-        title: "Circle Durable Object scaffold is not operational",
+        title: "CDA authenticated operations are not yet enabled",
         status: 501,
         code: "cda.reference_provider_incomplete",
       }),

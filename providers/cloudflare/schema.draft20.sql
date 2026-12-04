@@ -4,6 +4,13 @@
 -- Install in a native atomic initialization cut, not per request.
 -- All private operations still require the authenticated/qualified transaction
 -- policy; structural constraints are not authorization or actual conformance.
+-- Version registry is local implementation metadata, not protocol or authority state.
+-- Never use PRAGMA user_version on SQLite-backed Durable Objects.
+CREATE TABLE cda_schema_migrations (
+  version TEXT PRIMARY KEY,
+  schema_sha256 TEXT NOT NULL CHECK (length(schema_sha256)=64 AND schema_sha256 NOT GLOB '*[^0-9a-f]*')
+);
+
 -- Sequence strings are not lexically sortable unless a separate order key is used;
 -- implementation MUST use exact numeric comparison / an order-preserving key, not raw text order.
 
