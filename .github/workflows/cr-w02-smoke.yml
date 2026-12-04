@@ -1,0 +1,48 @@
+name: CR-W02 isolated local Cloudflare smoke
+on:
+  pull_request:
+    paths:
+      - 'providers/cloudflare/research/cr-w02-smoke/**'
+      - '.github/workflows/cr-w02-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-runtime-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Execute isolated SQLite design smoke
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/cr-w02-evidence"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/cr-w02-evidence/checkout.txt"
+          sha256sum providers/cloudflare/research/cr-w02-smoke/*.mjs > "$RUNNER_TEMP/cr-w02-evidence/source-sha256.txt"
+          node providers/cloudflare/research/cr-w02-smoke/local.mjs | tee "$RUNNER_TEMP/cr-w02-evidence/local.log"
+      - name: Install exact local emulator in temporary directory
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/cr-w02-npm"
+          npm install --prefix "$RUNNER_TEMP/cr-w02-npm" --save-exact --no-audit --no-fund miniflare@4.20260730.0
+          cp "$RUNNER_TEMP/cr-w02-npm/package-lock.json" "$RUNNER_TEMP/cr-w02-evidence/emulator-package-lock.json"
+          npm ls --prefix "$RUNNER_TEMP/cr-w02-npm" --all > "$RUNNER_TEMP/cr-w02-evidence/emulator-versions.txt"
+      - name: Execute same smoke on local workerd SQLite Durable Objects
+        shell: bash
+        run: |
+          set -o pipefail
+          CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" node providers/cloudflare/research/cr-w02-smoke/workerd.mjs | tee "$RUNNER_TEMP/cr-w02-evidence/workerd.log"
+      - name: Preserve bounded local runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cr-w02-local-runtime-smoke
+          path: ${{ runner.temp }}/cr-w02-evidence/
+          if-no-files-found: error
+          retention-days: 30

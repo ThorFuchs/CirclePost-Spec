@@ -1,0 +1,38 @@
+PASS absent state cannot implicitly provision
+PASS explicit synthetic provision
+PASS conditional append persists once
+PASS lost response exact retry after restart
+PASS same ID different bytes rejected
+PASS same ID different predecessor rejected
+PASS transaction abort injects 503
+PASS aborted append leaves head and quota unchanged
+PASS admitted proof remains spent after rollback
+PASS same prepared bytes fresh proof can commit
+PASS capacity denial no early eviction
+PASS stale predecessor rejected
+PASS other member pulls contiguous suffix
+PASS policy mismatch fail closed
+PASS known incident blocks read
+PASS known incident blocks append
+PASS clock regression fails closed
+PASS expiry minus one retained
+PASS exact expiry advances floor atomically
+PASS old cursor explicit gap
+PASS purged future-skew ID cannot be readmitted
+PASS freed capacity available without deleting live record
+PASS synthetic key replacement commits
+PASS old authorization denied after restart
+PASS close persists
+PASS closed circle cannot append after restart
+PASS same circle cannot be provisioned again
+PASS lost namespace explicitly blocks provision
+PASS new independent test namespace and Circle
+PASS new circle has fresh transport head
+PASS new circle accepts new synthetic protected bytes, not old transport state
+PASS competing append test circle provisioned
+PASS competing same-slot appends produce exactly one committed successor
+PASS large configured offer provisioned
+PASS 17 MiB actual payload persisted beyond old 16 MiB cap
+PASS unsafe retention/admission coupling rejected
+OBSERVED LIMIT: flagged historical image blocked; silent whole-domain rollback revives synthetic old key (excluded fault, NOT a security pass)
+{"kind":"LOCAL_SQLITE_DESIGN_SMOKE","node":"v22.16.0","tests":36,"passed":["absent state cannot implicitly provision","explicit synthetic provision","conditional append persists once","lost response exact retry after restart","same ID different bytes rejected","same ID different predecessor rejected","transaction abort injects 503","aborted append leaves head and quota unchanged","admitted proof remains spent after rollback","same prepared bytes fresh proof can commit","capacity denial no early eviction","stale predecessor rejected","other member pulls contiguous suffix","policy mismatch fail closed","known incident blocks read","known incident blocks append","clock regression fails closed","expiry minus one retained","exact expiry advances floor atomically","old cursor explicit gap","purged future-skew ID cannot be readmitted","freed capacity available without deleting live record","synthetic key replacement commits","old authorization denied after restart","close persists","closed circle cannot append after restart","same circle cannot be provisioned again","lost namespace explicitly blocks provision","new independent test namespace and Circle","new circle has fresh transport head","new circle accepts new synthetic protected bytes, not old transport state","competing append test circle provisioned","competing same-slot appends produce exactly one committed successor","large configured offer provisioned","17 MiB actual payload persisted beyond old 16 MiB cap","unsafe retention/admission coupling rejected"],"rollbackBoundary":{"flaggedBlocked":true,"silentRollbackRevivesOldKey":true,"qualification":"OBSERVED_LIMIT_NOT_SECURITY_PASS"},"actualConformance":"NOT_RUN","cloudflareProduction":"NOT_RUN"}
