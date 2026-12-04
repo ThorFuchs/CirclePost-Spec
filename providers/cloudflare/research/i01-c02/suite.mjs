@@ -22,9 +22,9 @@ export async function runSuite(driver,fixtures) {
   await call(circleID,"seed",{formation:f,offer,now:T});
   return f;
  };
- const admit=async(f,member,operation,now,grantID)=>{
+ const admit=async(f,member,operation,now,grantID,mutateAfterAdmit=false)=>{
   const p=proof(f,member,now);
-  const result=await call(f.circleID,"admit",{proof:p,operation,grantID,now});
+  const result=await call(f.circleID,"admit",{proof:p,operation,grantID,now,mutateAfterAdmit});
   return {result,proof:p};
  };
  const mainID=formation.circleID;
@@ -45,7 +45,7 @@ export async function runSuite(driver,fixtures) {
  // Append one; the store owns an immutable copy of the exact payload.
  const body1=Uint8Array.from([1,2,3,4]);
  const id1=messageID(T,21);
- const first=await admit(f,memberA,{kind:"append",messageID:id1,atHead:"0",payload:bytesToB64(body1)},T,"append-1");
+ const first=await admit(f,memberA,{kind:"append",messageID:id1,atHead:"0",payload:bytesToB64(body1)},T,"append-1",true);
  assert.equal(first.result.kind,"admitted");
  const r1=await call(mainID,"append",{grantID:"append-1",now:T});
  assert.equal(r1.status,201,JSON.stringify(r1));assert.equal(r1.sequence,"1");assert.equal(r1.messageID,id1);
@@ -78,6 +78,7 @@ export async function runSuite(driver,fixtures) {
  const fetched=await call(mainID,"fetch",{grantID:"fetch-1",now:T+2});
  assert.equal(fetched.status,200);assert.equal(fetched.messages.length,2);
  assert.equal(fetched.messages[0].sequence,"1");assert.equal(fetched.messages[1].sequence,"2");
+ assert.equal(fetched.messages[0].payload,bytesToB64(Uint8Array.from([1,2,3,4])));
  assert.equal(fetched.hasMore,false);assert.equal(fetched.nextCursor,"2");
 
  // Wrong operation consumes the one-use grant; it cannot be retargeted.
@@ -130,7 +131,7 @@ export async function runSuite(driver,fixtures) {
  await call(rateID,"head",{grantID:"rate-1",now:T});
  const limited=await call(rateID,"admit",{proof:proof(rateFormation,memberA,T),operation:{kind:"head"},grantID:"rate-2",now:T});
  assert.equal(limited.status,429);assert.equal(limited.code,"cda.rate_limited");
- const unspent=await call(rateID,"admit",{proof:rateProof,operation:{kind:"head"},grantID:"rate-3",now:T+60});
+ const unspent=await call(rateID,"admit",{proof:limitedProof,operation:{kind:"head"},grantID:"rate-3",now:T+60});
  assert.equal(unspent.kind,"admitted");
  await call(rateID,"head",{grantID:"rate-3",now:T+60});
 

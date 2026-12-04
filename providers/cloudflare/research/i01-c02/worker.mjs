@@ -60,7 +60,14 @@ export class DeliveryStoreTestObject {
     const operation={...input.operation};
     if(operation.kind==="append")operation.payload=decode(operation.payload);
     const result=this.store.admitVerifiedProof({...input.proof,verified:true},operation);
-    if(result.kind==="admitted")this.grants.set(input.grantID,result.grant);
+    if(result.kind==="admitted") {
+     this.grants.set(input.grantID,result.grant);
+     if(input.mutateAfterAdmit&&operation.kind==="append") {
+      operation.messageID="m1.1800000000.AAAAAAAAAAAAAAAAAAAAAA";
+      operation.atHead="999";
+      operation.payload.fill(0);
+     }
+    }
     return json(result.kind==="admitted"?{kind:"admitted"}:result);
    }
    if(input.op==="head"||input.op==="fetch"||input.op==="append") {
@@ -81,8 +88,9 @@ export class DeliveryStoreTestObject {
     });
    }
    if(input.op==="inject-head-abort") {
+    if(input.sequence!=="1")throw Error("unexpected injected sequence");
     sql.exec("CREATE TRIGGER c02_test_abort_head BEFORE UPDATE OF head_sequence ON circle_meta "+
-      "WHEN NEW.head_sequence=? BEGIN SELECT RAISE(ABORT,'C02 injected rollback'); END",input.sequence);
+      "WHEN NEW.head_sequence='1' BEGIN SELECT RAISE(ABORT,'C02 injected rollback'); END");
     return json({kind:"trigger-installed"});
    }
    if(input.op==="remove-head-abort") {sql.exec("DROP TRIGGER c02_test_abort_head");return json({kind:"trigger-removed"});}
