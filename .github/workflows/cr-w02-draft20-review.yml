@@ -5,6 +5,7 @@ on:
     paths:
       - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/**'
       - '.github/workflows/cr-w02-draft20-review.yml'
+      - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/harness/**'
   workflow_dispatch:
 
 permissions:
@@ -59,5 +60,35 @@ jobs:
         with:
           name: cda-draft20-migration
           path: ${{ runner.temp }}/cda20-migration/
+          if-no-files-found: error
+          retention-days: 30
+
+  successor-design:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install existing design witness dependencies
+        run: |
+          python3 -m pip install jsonschema==4.26.0 cryptography==46.0.4
+          python3 -m pip freeze
+      - name: Stage and run the existing 30-suite harness against draft.20
+        run: |
+          python3 "specification/review/cir-f03b4-q2-challenge/CR-W02-I01/harness/run-b3.py" "$RUNNER_TEMP/cda-b3-stage" "$RUNNER_TEMP/cda-b3-evidence"
+      - name: Preserve exact successor design inputs and execution report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cda-draft20-design-conformance
+          path: ${{ runner.temp }}/cda-b3-evidence/
           if-no-files-found: error
           retention-days: 30

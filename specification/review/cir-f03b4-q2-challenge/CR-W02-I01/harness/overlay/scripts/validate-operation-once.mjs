@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import {requestFlow} from "../protocol/conformance/incident-policy.mjs";
+const spent=new Set();let qualified=true;
+const commitProof=r=>{if(spent.has(r.proof))return false;spent.add(r.proof);return true;};
+const current=()=>qualified;
+const flow=requestFlow(commitProof,current);
+const req={scope:"circle",execution:"live",proof:"one",operation:"operation",requestBinding:"immutable bytes/id/predecessor"};
+let x=flow.admit(req);assert(x);
+assert.equal(flow.admit(req),null);
+assert(!flow.beginOperation({},req));assert(!flow.beginOperation(structuredClone(x),req));
+assert(flow.beginOperation(x,req));assert(!flow.beginOperation(x,req));
+assert(!flow.publish(x)); // before durable commit
+assert(flow.finishOperation(x,{qualified:true,durable:true}));assert(!flow.finishOperation(x,{qualified:true,durable:true}));
+assert(flow.publish(x));assert(!flow.publish(x));
+let next={...req,proof:"two"};x=flow.admit(next);assert(x);assert(!flow.beginOperation(x,{...next,operation:"snapshot"}));assert(!flow.beginOperation(x,next));assert(spent.has(next.proof));
+next={...req,proof:"three"};x=flow.admit(next);assert(flow.beginOperation(x,next));assert(!flow.finishOperation(x,{qualified:true,durable:false}));assert(!flow.publish(x));assert.equal(flow.admit(next),null);
+next={...req,proof:"four"};x=flow.admit(next);assert(flow.beginOperation(x,next));assert(flow.finishOperation(x,{qualified:true,durable:true}));flow.abandon(x);assert(!flow.publish(x));
+const restarted=requestFlow(commitProof,current);assert(!restarted.beginOperation(x,next));assert(!restarted.publish(x));assert.equal(restarted.admit(next),null);
+next={...req,proof:"five",execution:"fresh"};x=restarted.admit(next);assert(restarted.beginOperation(x,next));assert(restarted.finishOperation(x,{qualified:true,durable:true}));qualified=false;assert(!restarted.publish(x));qualified=true;assert(!restarted.publish(x));
+next={...req,proof:"six",execution:"fresh",operation:"snapshot"};x=restarted.admit(next);assert(restarted.beginOperation(x,next));assert(!restarted.finishOperation(x,{qualified:true,durable:true}));assert(!restarted.publish(x));
+next={...next,proof:"seven"};x=restarted.admit(next);assert(restarted.beginOperation(x,next));assert(restarted.finishOperation(x,{qualified:true,snapshotSelected:true}));assert(restarted.publish(x));assert(!restarted.publish(x));
+next={...req,proof:"eight"};x=flow.admit(next);qualified=false;assert(!flow.beginOperation(x,next));qualified=true;assert(!flow.beginOperation(x,next));assert.equal(flow.admit(next),null);
+qualified=false;assert.equal(flow.admit({...req,proof:"nine"}),null);assert(!spent.has("nine"));
+console.log("PASS B3 one-use volatile execution witness: exact admission, duplicate and cloned capability, wrong binding, rollback, abandoned reply, restart, stale output, read snapshot, fresh proof. Synthetic durable admission adapter, not production enforcement.");
