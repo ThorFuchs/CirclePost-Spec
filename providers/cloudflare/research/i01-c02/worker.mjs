@@ -8,7 +8,7 @@ function encode(value) {
  let binary="";for(const b of value)binary+=String.fromCharCode(b);
  return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 }
-const json=value=>Response.json(value);
+const json=(value,status=200)=>Response.json(value,{status});
 export class DeliveryStoreTestObject {
  constructor(ctx) {
   this.ctx=ctx;this.now=0;this.trustworthy=true;this.executionQualified=true;
@@ -96,7 +96,7 @@ export class DeliveryStoreTestObject {
    if(input.op==="remove-head-abort") {sql.exec("DROP TRIGGER c02_test_abort_head");return json({kind:"trigger-removed"});}
    if(input.op==="revoke") {this.store.revokeExecution();return json({kind:"revoked"});}
    return json({error:"unknown test operation"},400);
-  } catch(error) {return json({error:String(error?.message??error)},500);}
+  } catch(error) {return json({status:500,error:String(error?.message??error)});}
  }
 }
 export default {
