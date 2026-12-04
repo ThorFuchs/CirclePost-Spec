@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "review": "Q2-SCR-09",
+  "status": "BOUNDED_PUSH_TOKEN_NATIVE_MODES_REVIEW_CANDIDATE",
+  "baseline": {
+    "commit": "bcc00e276a09f12148e550b5b813a736b47a0a78",
+    "tree": "41080ae6fd4e1a8fd3f75b1b44d9be527301d84b",
+    "scr08PolicySHA256": "0d8be709767ff473cf47d334248d2dd474f231297fdccbfab1453a4ea3cd9ccf",
+    "priorQualificationSHA256": "c7c7f4e6a791413cf4b49261364aa080ab422ebc367a7743b8fa7cbd0e712977",
+    "priorReviewGatesSHA256": "dd61571aa146e11f3d80d745484fe061af6babeba38c4924002b7dea7177ab77"
+  },
+  "profiles": {
+    "PT": {
+      "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+      "sha256": "d474c028669e0a784bfd2d2166e500907c9fd636eebf16030802b8f12aa9715a"
+    },
+    "PM": {
+      "path": "specification/profiles/CDA-PM-001-push-modes.md",
+      "sha256": "359c28ea46b6127c9b81b37ce2bf0cd20e901ccea0989ae8ca912537f5309de8"
+    }
+  },
+  "substantiveLineRationale": {
+    "PT": {
+      "7": "Core authority and no delivery or identity inference; PT owns token custody, PM owns native mapping.",
+      "11": "Positive exact profiles and advertised combinations, canonical scoped ID, exact body and Unicode octet/control predicates; distinguish native target shape and provenance, F016 proposed.",
+      "13": "Current active self-scope, one subscription, same-ID replace, nondisclosing foreign ID, idempotent DELETE and empty success bodies; no read/echo or client-selected audience.",
+      "17": "Separate independent deployment root and monotone version; HKDF/AES-GCM and qualified secret boundary; no compromised runtime protection claim.",
+      "19": "Bind every scoped context component and audience/version/generation to AAD and HKDF info; no member-selected audience.",
+      "21": "Exact ordered compact JSON tuple and domain separator; actual canonical bytes required.",
+      "23": "Independent CSPRNG salt and IV, fresh derived key, bounded collision claim; no deterministic token index; fail closed on RNG or secret uncertainty.",
+      "25": "4098-byte strict padded plaintext and 4159-byte envelope; authenticate context and round-trip token; no plaintext fallback or traffic anonymity claim.",
+      "29": "Current-only write version, at most one decrypt-only predecessor, monotone independent roots; rewrap preserves generation with exact CAS; compromise disables rather than rewrap cures; shared authority and recovery separate.",
+      "33": "Each accepted PUT creates fresh generation; serialized replace/delete/closure/admission, one new Append trigger, no old-generation native retry or durable queue; in-flight delivery not recallable.",
+      "35": "Only token/mode/fixed event cross adapter boundary; pinned endpoint/credentials, aggregate diagnostics only, no identifiers or raw error; volatile custody not guaranteed memory zeroization.",
+      "37": "Exact current generation and qualified invalidation only; no callback resurrection; optional-only failure does not alter Core, shared-cut uncertainty quarantines; committed Append not rolled back.",
+      "41": "Design crypto/mock/SQLite not actual authenticated native operation, isolation, compromise handling or release qualification.",
+      "45": "Narrow native interface, static audience and least privilege; APNs canonical even lowercase hex before path construction and FCM opaque registered FID JSON; F016 registration-cut ambiguity.",
+      "47": "Finalized current admission, one volatile bounded attempt, no redirects or automatic retry; malformed/unknown response transient, no raw identifiers.",
+      "49": "Exact APNs accepted and typed invalidation classifications; comparable trusted clock, registration interval and uncertainty margin; no delete on ambiguous time.",
+      "50": "Exact FCM project and typed UNREGISTERED candidate, no generic 404 or credential/transport deletion.",
+      "51": "Closed normalized result union; coordinator-only compare-and-delete; never user receipt.",
+      "53": "Audience/target migration disables and discards prior rows; fresh audience/registration, no fallback or legacy target conversion; independent monotone root policy and no global index."
+    },
+    "PM": {
+      "7": "Optional feature; advertised platform-by-mode Cartesian product must actually be qualified; no ordering/delivery/display promise.",
+      "11": "One mode per fresh generation and fixed event; exclude all route and identifying data.",
+      "13": "Fixed one-hour platform lifetime from admitted dispatch; native expiration not an exact delivery cutoff and no retention extension.",
+      "15": "Two static deployment-wide groups only.",
+      "16": "Fixed cda-alert name.",
+      "17": "Fixed cda-wakeup name.",
+      "19": "App-wide identifiers and native coalescing; no guaranteed separate offline storage, no provider cross-Circle token deduplication.",
+      "21": "Mandatory independent launch/foreground/manual Pull; generic hint cannot select Circle or imply processing; normal UI launch.",
+      "25": "User-visible generic notification uses local resources only.",
+      "26": "Exact title key and fallback.",
+      "27": "Exact body key and fallback.",
+      "29": "No dynamic content/presentation metadata; fixed keys and optional sole FCM custom event.",
+      "31": "APNs direct visible mapping boundary.",
+      "32": "Exact alert push type.",
+      "33": "Priority 5, no urgency.",
+      "34": "One-hour APNs expiration.",
+      "35": "Fixed alert collapse ID.",
+      "36": "Pinned static topic.",
+      "37": "Exact localized alert and fixed outer event.",
+      "39": "FCM stable HTTP v1 visible mapping boundary.",
+      "40": "Normal priority, TTL and pinned package.",
+      "41": "Exact localized alert/tag/channel/low priority/private visibility; no extra presentation controls.",
+      "42": "Optional sole fixed foreground event, no other common/dynamic data.",
+      "44": "Local low-importance channel and permissions; OS can suppress/change presentation; Core independent.",
+      "48": "Silent mode never creates user-visible notification; bounded opportunistic Pull.",
+      "50": "APNs direct background mapping boundary.",
+      "51": "Background push type.",
+      "52": "Priority 5.",
+      "53": "One-hour expiration.",
+      "54": "Fixed wakeup collapse ID.",
+      "55": "Exact content-available and fixed event only.",
+      "56": "Native background capability and OS scheduling limits, not guaranteed callback.",
+      "58": "FCM stable data-only mapping boundary.",
+      "59": "Normal priority, one-hour TTL, pinned package and static collapse key.",
+      "60": "No notification object or extra data.",
+      "61": "Bound callback and schedule durable work where permitted, no unbounded Pull.",
+      "63": "Doze/Apple throttling; mandatory next foreground/launch reconciliation, no urgency lane.",
+      "67": "Static audience, credentials and endpoint configuration; no Member override.",
+      "69": "Narrow adapter and typed result, no delivery inference; generation handling owns deletion.",
+      "71": "Stable Android config normal priority; future mapping requires review, no preview/urgency bypass.",
+      "73": "Only actual qualified platform/mode Cartesian combinations advertised, 422 unsupported combination versus 501 unsupported feature; no Core effect.",
+      "77": "Native credentials, device/OS/presentation, error classification and real reconciliation remain gates, not fixture proof.",
+      "80": "Historical reviewed platform references; no guaranteed native storage separation or delivery.",
+      "84": "Direct APNs lowercase hex and FCM-registered FID only, pinned SDK/opt-in and callbacks; no conversion/fallback or global account; actual target provenance open.",
+      "86": "Same subscription ID and serialized registration intent, disabled permission stops dependence/new registration, authorized unregister when possible; late arrival harmless.",
+      "88": "App-wide dirty and fair bounded local scheduler, serialized per-Circle integration, durable cursor, cancellation/backoff and retry; 4/4/20s are proposed witness bounds, no OS execution guarantee.",
+      "90": "Historical reviewed references, not new vendor or SDK execution."
+    }
+  },
+  "caseWitnesses": {
+    "CDA-P001": "Actual Core-only discovery false/absent and qualified Pull without native dependencies.",
+    "CDA-P002": "Current active signed Member at both cuts; missing/invalid proof, closure and cross-member negatives.",
+    "CDA-P003": "Cross-Circle scoped subscription ID and proof; no token index or alternate authorization.",
+    "CDA-P004": "Same-ID replacement incl exact PUT retry creates new generation; conflict and fault rollback.",
+    "CDA-P005": "Own/absent DELETE idempotent, foreign ID nondisclosing, closed/retired denial.",
+    "CDA-P006": "Inspect actual mapper/network input and logs across both modes/platforms; no identifiers, data or ciphertext.",
+    "CDA-P007": "Duplicates/reordering/coalescence and absent events; durable cursor and independent Pull.",
+    "CDA-P008": "Durable Append and result unaffected by optional-only failure; shared authority uncertainty quarantines.",
+    "CDA-P009": "Native acceptance/display/processing distinctions in real client/provider UI and evidence.",
+    "CDA-P010": "Actual Pull-only with no native registration, permission or roots.",
+    "CDA-P011": "Typed invalidation, exact generation and comparable APNs time; ambiguous result preserves row.",
+    "CDA-P012": "Actual store/log/backup and secret boundaries; bounded metadata, no deterministic lookup.",
+    "CDA-P013": "Exact Cartesian discovery, both profile IDs, unsupported combination, mode-bound AAD.",
+    "CDA-P014": "Actual alert on each OS, exact localization and prohibited dynamic content, no deep link.",
+    "CDA-P015": "Silent callback and data-only mapping, no local visible notification, OS denied execution.",
+    "CDA-P016": "Actual APNs headers/payload, both modes, topic/audience and TTL; no urgent override.",
+    "CDA-P017": "Actual FCM registered FID and stable normal priority, exact alert/background fields, no message.token.",
+    "CDA-P018": "Static groups and no cross-Circle index; native displacement of either mode tolerated.",
+    "CDA-P019": "Foreground and alert tap normal launch, no Circle inferred from hint.",
+    "CDA-P020": "Permission/channel/background disabled; no positive advertisement beyond qualified product.",
+    "CDA-P021": "Late, stale, coalesced, reordered, lost and duplicate hint; mandatory foreground Pull.",
+    "CDA-P022": "Exact platform TTL/expiry values and late arrival safety, not a hard receipt deadline.",
+    "CDA-P023": "Pinned stable Android mapping, no HIGH or preview AndroidConfigV2; actual SDK/config.",
+    "CDA-P024": "Actual localized resources, low channel and no dynamic sound/badge/category.",
+    "CDA-T001": "Actual strict decoded Unicode octets/controls/ID and route proof, capability, target syntax F016, no echo.",
+    "CDA-T002": "Independent known-vector AES/HKDF, exact 4159 bytes, strict UTF-8/padding and real CSPRNG.",
+    "CDA-T003": "Alter each AAD/info component and envelope length/version/tag; no plaintext fallback.",
+    "CDA-T004": "Equal/unequal tokens and scopes, randomized equal size; actual storage/index inspection.",
+    "CDA-T005": "Root separation, current-only write, predecessor retirement, exact rewrap CAS, restart/compromise.",
+    "CDA-T006": "Concurrent PUT, rewrap, delete/closure and late invalidation; no generation resurrection.",
+    "CDA-T007": "Actual isolated adapter interface, pinned native endpoint, no redirects/logs or raw response.",
+    "CDA-T008": "Both operation/dispatch serializations, finalized admission before network effect; no queue/retry or Append rollback.",
+    "CDA-T009": "Typed invalidation and clock interval bound, disabled root and shared authority failure distinction.",
+    "CDA-T010": "Actual secret, credential, rotation/restore, log, native device and independent security qualification.",
+    "CDA-P025": "Registered FID provenance and canonical APNs target; invalid/malformed registration F016; new audience and no fallback.",
+    "CDA-P026": "Real least privilege, egress/TLS, narrow capability and no identifying diagnostics.",
+    "CDA-P027": "Bounded native parser and exact response type, mismatched project/reason/clock and ambiguous errors.",
+    "CDA-P028": "APNs registration interval plus uncertainty inclusive boundary, current generation, closure and rewrap race.",
+    "CDA-P029": "Native scheduler interruption, hint during pass, serialized durable cursor, monotonic bounds and pending opportunity.",
+    "CDA-P030": "Opt-in/auto-init, pinned SDK registration callbacks, token replacement, unregister/permissions, actual OS/device behavior."
+  },
+  "findings": [
+    {
+      "id": "SCR-F016",
+      "classification": "NATIVE_TARGET_SYNTAX_AT_REGISTRATION_VERSUS_DISPATCH",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "Native adapter-specific token/credential validation remains qualified per platform; token possession does not prove device control."
+        },
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "APNs path token is encoded as the documented canonical lowercase hex device-token representation (nonempty even-length hex; no fixed token length); reject other representations before path construction."
+        },
+        {
+          "path": "specification/profiles/CDA-PM-001-push-modes.md",
+          "excerpt": "APNs direct target is the current device token for the pinned application topic and environment, supplied by the platform and encoded by the client as lowercase hexadecimal bytes."
+        },
+        {
+          "path": "specification/profiles/CDA-PM-001-push-modes.md",
+          "excerpt": "A FID retrieved without FCM registration is not sufficient evidence."
+        }
+      ],
+      "finding": "PT section 1 defines bounded opaque token admission and section 6 requires canonical APNs path encoding before dispatch, while PM section 6 specifies client native target provenance. It is not explicit whether an invalid APNs representation may be committed as a successful subscription then dropped only at dispatch. Clarify syntactic admission versus native provenance and preserve FCM registered-FID-only client obligation without a registration-time native probe.",
+      "proposedText": "After the existing authorization, capability, body and token size/encoding gates, an APNs subscription under cda-native-target-v1 MUST use a nonempty even-length lowercase hexadecimal target; reject a malformed representation with 400 cda.invalid_request before sealing or replacing a subscription, without changing its prior generation or envelope. Retain the same validation before native path construction. FCM targets remain bounded opaque registered FIDs supplied only by a qualified registered client; the Provider MUST NOT infer FCM registration, device control or human identity from syntax, issue a test send to prove registration, reinterpret a legacy token or fall back to another target. Preserve existing status precedence, scoped proof admission and optional-only failure semantics; no new native endpoint or wire field.",
+      "caseIDs": [
+        "CDA-P002",
+        "CDA-P025",
+        "CDA-T001",
+        "CDA-T007"
+      ],
+      "witnesses": [
+        "Authorized APNs PUT with valid canonical even lowercase hex accepted subject to existing gates; odd length, uppercase, nonhex or empty denied before replacement, previous generation unchanged.",
+        "Closure, invalid proof, size and unsupported capability/combination retain prior precedence; no new state or refund of admitted proof.",
+        "FCM registration via actual pinned registered SDK; arbitrary opaque value does not prove registered provenance, no native probe, conversion or fallback."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    }
+  ],
+  "projection": {
+    "operations": [
+      "registerPushSubscription",
+      "unregisterPushSubscription"
+    ],
+    "schemas": [
+      "PushSubscription"
+    ],
+    "leafCount": 223
+  },
+  "gate": {
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
+  }
+}

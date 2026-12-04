@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "decision": "CIR-Q2-SCR08-OWNER-RATIFICATION",
+  "date": "2026-12-04",
+  "ownerStatement": "Lass uns das genauso machen mein lieber Freund! SCR-F015 ist hiermit ratifiziert!",
+  "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
+  "ratifiedCommit": "bcc00e276a09f12148e550b5b813a736b47a0a78",
+  "ratifiedTree": "41080ae6fd4e1a8fd3f75b1b44d9be527301d84b",
+  "reviewPolicySHA256": "0d8be709767ff473cf47d334248d2dd474f231297fdccbfab1453a4ea3cd9ccf",
+  "qualification": {
+    "run": 47200435169,
+    "actualCheckout": "882ea3ec6567bb18dc97bc8d8fe0ca3190820b45",
+    "designSuitesPASS": 30,
+    "ledgerNegativeChecksPASS": 204,
+    "reviewURL": "https://github.com/ThorFuchs/Circle-Delivery-API/pull/2#issuecomment-7391980366"
+  },
+  "acceptedFindings": [
+    {
+      "id": "SCR-F015",
+      "acceptedText": "Quarantine MUST deny ordinary protected service operations and ordinary maintenance execution when current authority or time is unqualified. Logical expiry and cleanup while service remains quarantined MAY be performed only by a separately qualified administrative reconciliation under an independently enforced current recovery fence, a verified exact latest complete committed cut, trustworthy nonregressing time and the existing authoritative operation/finalization contract. Such cleanup MUST preserve original deadlines, terminal facts, outstanding proof and reservation custody and permanent non-reuse; it MUST NOT reopen service, grant protected access, fabricate success or release live capacity before all existing retirement conditions hold. If those prerequisites cannot be established, isolate and escalate without mutating uncertain authoritative state or claiming retention or physical-deletion compliance. An ordinary alarm, timeout or operator override does not establish recovery authority.",
+      "witnesses": [
+        "Quarantined scope with unknown fence/cut or time: route and ordinary alarm cannot select a protected snapshot or mutate uncertain state; isolate/escalate.",
+        "Qualified administrative current recovery fence and exact cut with original expired prefix: reconcile and finalize cleanup only, preserve quarantine and reservation facts; no ordinary service effects.",
+        "Stale administrative session, outstanding unresolved ticket or uncertain finalization cannot publish/reopen/release reservation; original non-reuse remains."
+      ]
+    }
+  ],
+  "migration": {
+    "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+    "oldSHA256": "d753d4f3692b46675cf2fe0d42fb26e478511e118a42316077eb37e887330302",
+    "newSHA256": "d154aaa3eed76d7f44559f7d736a8e882569d97a1e43614f7de6c737c92e7fd5",
+    "edits": [
+      {
+        "findingID": "SCR-F015",
+        "oldText": "no fresh read snapshot, mutation, nonce consumption, provision, dispatch admission or success receipt.",
+        "newText": "no fresh read snapshot, mutation, nonce consumption, provision, dispatch admission or success receipt. The narrowly scoped administrative reconciliation in section 5 is not an ordinary protected service operation."
+      },
+      {
+        "findingID": "SCR-F015",
+        "oldText": "no automatic migration/rejoin.",
+        "newText": "no automatic migration/rejoin. Quarantine MUST deny ordinary protected service operations and ordinary maintenance execution when current authority or time is unqualified. Logical expiry and cleanup while service remains quarantined MAY be performed only by a separately qualified administrative reconciliation under an independently enforced current recovery fence, a verified exact latest complete committed cut, trustworthy nonregressing time and the existing authoritative operation/finalization contract. Such cleanup MUST preserve original deadlines, terminal facts, outstanding proof and reservation custody and permanent non-reuse; it MUST NOT reopen service, grant protected access, fabricate success or release live capacity before all existing retirement conditions hold. If those prerequisites cannot be established, isolate and escalate without mutating uncertain authoritative state or claiming retention or physical-deletion compliance. An ordinary alarm, timeout or operator override does not establish recovery authority."
+      },
+      {
+        "findingID": "SCR-F015",
+        "oldText": "Every protected read, proof-admission transaction, mutation, cleanup/alarm, provision/retire transition and Push admission/result mutation MUST pass the same current authority gate.",
+        "newText": "Every protected read, proof-admission transaction, mutation, cleanup/alarm, provision/retire transition and Push admission/result mutation MUST pass the same current authority gate. The administrative reconciliation exception in section 5 does not waive independent authority, current fencing or authoritative finalization."
+      }
+    ]
+  },
+  "editorialComposition": "Append exact approved wording to BR section 5 and cross-reference narrowly scoped administrative reconciliation in sections 3 and 7.2. Preserve all prior quotes, line numbers and authority/finalization rules. No provider runtime, wire or case changes.",
+  "excluded": [
+    "Independent acceptance or actual case execution",
+    "New recovery route or production restore admission",
+    "Q2 closure, AC-F014, freeze, merge, implementation admission or release"
+  ],
+  "authorizedNext": "Q2-SCR-09 — Push Token Protection & Native Push Modes"
+}
