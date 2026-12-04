@@ -41,6 +41,10 @@ export class DeliveryStoreTestObject {
       o.newAppendsPerMemberPerDay,o.maxLiveCircles,o.maxLifetimeCircleIDs,f.creatorMemberID,
       f.issuedAt,f.expiresAt,f.formationContextCommitment,new Uint8Array([123,125]),
       f.rosterCommitment,String(this.now));
+     if(input.initialHead!==undefined) {
+      const initial=BigInt(input.initialHead);
+      sql.exec("UPDATE circle_meta SET head_sequence=?, retention_floor=?",initial.toString(),(initial+1n).toString());
+     }
      sql.exec("INSERT INTO formation_tombstone(circle_id) VALUES (?)",f.circleID);
      for(const member of f.roster) {
       sql.exec("INSERT INTO members(member_id,initial_key_id,member_state) VALUES (?,?,'active')",member.memberID,member.authorizationKey.keyID);
@@ -78,6 +82,11 @@ export class DeliveryStoreTestObject {
      return json({...result,messages:result.messages?.map(m=>({...m,payload:encode(m.payload)}))});
     }
     return json(await this.store.append(grant));
+   }
+   if(input.op==="set-high-head") {
+    const value=String(input.head);
+    sql.exec("UPDATE circle_meta SET head_sequence=?,retention_floor=?",value,(BigInt(value)+1n).toString());
+    return json({kind:"high-head-set"});
    }
    if(input.op==="inspect") {
     return json({

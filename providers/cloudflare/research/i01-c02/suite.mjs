@@ -136,6 +136,46 @@ export async function runSuite(driver,fixtures) {
  assert.equal(unspent.kind,"admitted");
  await call(rateID,"head",{grantID:"rate-3",now:T+60});
 
+ // Concurrent exact-slot attempts serialize: one commit, one stale predecessor.
+ const raceID="race-circle";
+ const raceFormation=await seed(raceID,{...small,maxRetainedMessages:10,maxRetainedPayloadBytes:1048576});
+ const raceOne=await admit(raceFormation,memberA,{kind:"append",messageID:messageID(T,41),atHead:"0",payload:bytesToB64(Uint8Array.from([4]))},T,"race-one");
+ const raceTwo=await admit(raceFormation,memberB,{kind:"append",messageID:messageID(T,42),atHead:"0",payload:bytesToB64(Uint8Array.from([5]))},T,"race-two");
+ const raceResults=await Promise.all([
+  call(raceID,"append",{grantID:"race-one",now:T}),
+  call(raceID,"append",{grantID:"race-two",now:T})
+ ]);
+ assert.equal(raceResults.filter(x=>x.status===201).length,1);
+ assert.equal(raceResults.filter(x=>x.status===409&&x.code==="cda.head_changed").length,1);
+ const raceState=await call(raceID,"inspect",{now:T});
+ assert.equal(raceState.meta.head_sequence,"1");assert.equal(raceState.meta.retained_message_count,1);
+
+ // Full-width decimal sequences remain exact above JavaScript's safe integer.
+ const highID="wide-sequence-circle";
+ const highFormation=await seed(highID,{...small,maxRetainedMessages:10,maxRetainedPayloadBytes:1048576});
+ const wideHead="9007199254740993";
+ await call(highID,"set-high-head",{head:wideHead,now:T});
+ const wideMessage=messageID(T,43);
+ await admit(highFormation,memberA,{kind:"append",messageID:wideMessage,atHead:wideHead,payload:bytesToB64(Uint8Array.from([6]))},T,"wide-append");
+ const wideResult=await call(highID,"append",{grantID:"wide-append",now:T});
+ assert.equal(wideResult.status,201);assert.equal(wideResult.sequence,"9007199254740994");
+ const widePage=await admit(highFormation,memberA,{kind:"fetch",after:wideHead,limit:"100"},T,"wide-fetch");
+ const wideFetched=await call(highID,"fetch",{grantID:"wide-fetch",now:T});
+ assert.equal(wideFetched.status,200);assert.equal(wideFetched.messages[0].sequence,"9007199254740994");
+
+ // A known execution/clock loss revokes the entire in-memory grant lifetime.
+ const revokeID="revoked-execution-circle";
+ const revokeFormation=await seed(revokeID,{...small,maxRetainedMessages:10,maxRetainedPayloadBytes:1048576});
+ const revokeProof=proof(revokeFormation,memberA,T);
+ const revoked=await call(revokeID,"admit",{proof:revokeProof,operation:{kind:"head"},grantID:"revoked-proof",now:T,trustworthy:false});
+ assert.equal(revoked.status,503);
+ const stillRevoked=await call(revokeID,"admit",{proof:proof(revokeFormation,memberA,T),operation:{kind:"head"},grantID:"after-revocation",now:T});
+ assert.equal(stillRevoked.status,503);
+ await driver.restart();
+ const recovered=await call(revokeID,"admit",{proof:proof(revokeFormation,memberA,T+60),operation:{kind:"head"},grantID:"fresh-execution",now:T+60});
+ assert.equal(recovered.kind,"admitted");
+ assert.equal((await call(revokeID,"head",{grantID:"fresh-execution",now:T+60})).status,200);
+
  // Per-Member daily new-append budget is separate from row/byte capacity.
  const dailyID="daily-circle";
  const dailyOffer={...small,maxRetainedMessages:10,maxRetainedPayloadBytes:1048576,newAppendsPerMemberPerDay:1};
@@ -152,5 +192,5 @@ export async function runSuite(driver,fixtures) {
  const inspected=await call(mainID,"inspect",{now:T+2*DAY});
  assert.equal(inspected.meta.head_sequence,"2");
  assert.equal(inspected.meta.retention_floor,"2");
- return {passed:29,actualConformance:"NOT_RUN",authentication:"SYNTHETIC_VERIFIED_PROOF_INPUT",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
+ return {witnessGroups:12,actualConformance:"NOT_RUN",authentication:"SYNTHETIC_VERIFIED_PROOF_INPUT",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
 }
