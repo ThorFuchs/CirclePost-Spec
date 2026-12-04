@@ -223,7 +223,7 @@ The target URI binds the full authority, path and query string. A reverse proxy 
 - `expires - created` MUST NOT exceed 300 seconds.
 - `expires` MUST NOT be later than `now + 300` seconds.
 
-A signature failing any one condition MUST be rejected with `401 cda.signature_expired` (or `cda.authentication_failed` for malformed timestamp syntax). The 60-second allowance applies only to a future `created` value; it MUST NOT extend `expires`.
+Under the existing bounded ingress and ordered CDA-AP-001 §§15–16 algorithm, only a cryptographically verified exact scoped proof evaluated under trustworthy current time and recovery/namespace authority may receive 401 cda.signature_expired for a failed time predicate. Missing proof and malformed, unknown-scope or unverifiable proofs retain their existing generic authentication outcomes regardless of claimed timestamps; uncertainty in required authority or time remains generic 503 under the applicable gate. Preserve every time predicate, pre-admission no-charge semantics, operation-time recheck and spent-proof conservation. The 60-second allowance applies only to a future `created` value; it MUST NOT extend `expires`.
 
 ### 5.5 Key identifiers, nonces and replay protection
 
@@ -460,7 +460,7 @@ CDA does not claim metadata anonymity. A running Provider, native Push service a
 
 ### 7.8 Unsupported Push
 
-If a client calls a Push operation that the Provider does not support, the Provider MUST return `501 Not Implemented` with `cda.feature_unavailable`.
+For an assigned Push operation, return 501 cda.feature_unavailable only after the existing applicable ingress, scoped proof, current authority, lifecycle eligibility and proof-admission/operation recheck gates under CDA-AP-001 and CDA-CL-001 have been satisfied. A prior applicable denial takes precedence, including generic authentication failure, closed-reader 410 and cutoff/retirement privacy rules; no feature-specific result restores access or waives required proof accounting. Preserve the existing unsupported-combination semantics for supported Push and the independence of Core from optional-only Push failures.
 
 The absence of Push MUST NOT alter the response or behavior of any Core operation.
 

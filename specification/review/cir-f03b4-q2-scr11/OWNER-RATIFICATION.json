@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "decision": "CIR-Q2-SCR11-OWNER-RATIFICATION",
+  "date": "2026-12-04",
+  "ownerStatement": "Das ist großer Fortschritt, mein lieber Freund. Lass uns jetzt SCR F 01 8 und SCR F 01 9 ratifizieren und dann SCR 12 durchführen.",
+  "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
+  "ratifiedCommit": "3feb9034d0d1bfc1a88ff064b8ee14c81baff61e",
+  "ratifiedTree": "d4c3dce67d239cacd265e92e2c4e6bb2ed48c0ff",
+  "reviewPolicySHA256": "f3b6bd3ec721eca8866e126b470bdb41436964d18d99850e0fba61b378101fe0",
+  "qualification": {
+    "run": 47310632563,
+    "actualCheckout": "38afd184bb9fefc69f639f390dcd77acbf1e6ed5",
+    "designSuitesPASS": 30,
+    "ledgerNegativeChecksPASS": 251,
+    "reviewURL": "https://github.com/ThorFuchs/Circle-Delivery-API/pull/2#issuecomment-7407982779"
+  },
+  "acceptedFindings": [
+    {
+      "id": "SCR-F018",
+      "acceptedText": "Under the existing bounded ingress and ordered CDA-AP-001 §§15–16 algorithm, only a cryptographically verified exact scoped proof evaluated under trustworthy current time and recovery/namespace authority may receive 401 cda.signature_expired for a failed time predicate. Missing proof and malformed, unknown-scope or unverifiable proofs retain their existing generic authentication outcomes regardless of claimed timestamps; uncertainty in required authority or time remains generic 503 under the applicable gate. Preserve every time predicate, pre-admission no-charge semantics, operation-time recheck and spent-proof conservation.",
+      "witnesses": [
+        "Invalid/unknown proof with a stale timestamp stays generic authentication_failed; missing proof stays authentication_required.",
+        "Correctly verified proof with a failed predicate under trustworthy current time/authority receives signature_expired; no proof admission.",
+        "Authority/time uncertainty remains 503; expiry between proof admission and operation denies with admitted proof spent."
+      ]
+    },
+    {
+      "id": "SCR-F019",
+      "acceptedText": "For an assigned Push operation, return 501 cda.feature_unavailable only after the existing applicable ingress, scoped proof, current authority, lifecycle eligibility and proof-admission/operation recheck gates under CDA-AP-001 and CDA-CL-001 have been satisfied. A prior applicable denial takes precedence, including generic authentication failure, closed-reader 410 and cutoff/retirement privacy rules; no feature-specific result restores access or waives required proof accounting. Preserve the existing unsupported-combination semantics for supported Push and the independence of Core from optional-only Push failures.",
+      "witnesses": [
+        "Eligible active current proof at an assigned unsupported Push route receives the specified 501 with ordinary proof accounting.",
+        "Missing/invalid/unknown or ineligible proof, closed current reader and cutoff/retired proof receive applicable prior denial rather than 501.",
+        "Qualified supported feature with unsupported platform/mode retains 422; pure optional failure never changes Core."
+      ]
+    }
+  ],
+  "migration": {
+    "path": "specification/CDA-0001-circle-delivery-api.md",
+    "oldSHA256": "5eccf92b5618c067ed1f6b57653a6027823e9e23b1c96ba1da07b4c6264cf9ee",
+    "newSHA256": "ec31abd2662af76cb8aa9195c3392d85c0b2e536142d18b1a225a17b33628341",
+    "edits": [
+      {
+        "findingID": "SCR-F018",
+        "oldText": "A signature failing any one condition MUST be rejected with `401 cda.signature_expired` (or `cda.authentication_failed` for malformed timestamp syntax).",
+        "newText": "Under the existing bounded ingress and ordered CDA-AP-001 §§15–16 algorithm, only a cryptographically verified exact scoped proof evaluated under trustworthy current time and recovery/namespace authority may receive 401 cda.signature_expired for a failed time predicate. Missing proof and malformed, unknown-scope or unverifiable proofs retain their existing generic authentication outcomes regardless of claimed timestamps; uncertainty in required authority or time remains generic 503 under the applicable gate. Preserve every time predicate, pre-admission no-charge semantics, operation-time recheck and spent-proof conservation."
+      },
+      {
+        "findingID": "SCR-F019",
+        "oldText": "If a client calls a Push operation that the Provider does not support, the Provider MUST return `501 Not Implemented` with `cda.feature_unavailable`.",
+        "newText": "For an assigned Push operation, return 501 cda.feature_unavailable only after the existing applicable ingress, scoped proof, current authority, lifecycle eligibility and proof-admission/operation recheck gates under CDA-AP-001 and CDA-CL-001 have been satisfied. A prior applicable denial takes precedence, including generic authentication failure, closed-reader 410 and cutoff/retirement privacy rules; no feature-specific result restores access or waives required proof accounting. Preserve the existing unsupported-combination semantics for supported Push and the independence of Core from optional-only Push failures."
+      }
+    ]
+  },
+  "editorialComposition": "Replace the two misleading Core summary sentences verbatim by the approved clarifications, without changing line count or neighboring time/closure rules. No wire, case or provider runtime change. Historical quotations remain in the prior report views.",
+  "excluded": [
+    "Independent acceptance or actual case execution",
+    "New provider features or changed proof precedence",
+    "Q2 closure, AC-F014, freeze, merge, implementation admission or release"
+  ],
+  "authorizedNext": "Q2-SCR-12 — Formation Schema & Supporting Contract Closure"
+}

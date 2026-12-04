@@ -128,3 +128,7 @@ The owner ratified SCR-F016 in the context of SCR09-R1; [OWNER-RATIFICATION](rev
 ## Q2-SCR-10 owner ratification and SCR-11 Core/cross-profile review
 
 The owner ratified SCR-F017 at exact SCR10 candidate identity; [OWNER-RATIFICATION](review/cir-f03b4-q2-scr10/OWNER-RATIFICATION.json) preserves the complete approved wording and reversible MLS §§4, 6, 9 migration. [SCR11 review](../protocol/conformance/traceability/SCR11-REVIEW.md) covers the remaining Core source inventory and formation admission index, with bounded case-adequacy reviews. Fifteen clarifications owner-ratified cumulatively; F018 and F019 proposed only. Independent review, semantic adequacy, actual execution, Q2 closure, AC-F014 and implementation admission remain open. No normative freeze, merge or release; CR-02/CFW13 blocked.
+
+## Q2-SCR-11 owner ratification and SCR-12 formation schema/supporting contract review
+
+The owner explicitly ratified SCR-F018/F019 at the exact SCR11 commit/tree in [OWNER-RATIFICATION](review/cir-f03b4-q2-scr11/OWNER-RATIFICATION.json). The two approved Core clarifications are integrated with reversible source migrations and preserved historical reports. [SCR12 review](../protocol/conformance/traceability/SCR12-REVIEW.md) documents bounded support-text and formation-schema review. Seventeen findings owner-ratified cumulatively; F020/F021/F022 proposed only. Independent review, semantic adequacy, actual execution, Q2 closure, AC-F014 and implementation admission remain open. No normative freeze, merge or release; CR-02/CFW13 blocked.
