@@ -21,7 +21,7 @@ const sqlFault=(native,match,onSync=async()=>{})=>({
  async sync(){await native.sync();await onSync();}
 });
 export class ProvisionCircleTestObject {
- constructor(ctx){this.ctx=ctx;}
+ constructor(ctx){this.ctx=ctx;this.maintenance=null;this.maintenanceState={};this.maintenanceFault=null;}
  async fetch(request){
   const input=await request.json(),native=this.ctx.storage;
   const state={now:input.now,trustworthy:input.trustworthy??true,executionQualified:input.executionQualified??true};
@@ -29,6 +29,9 @@ export class ProvisionCircleTestObject {
   if(input.op==="inspect"){
    if(!tables(native).length)return json({tables:0});
    return json({tables:tables(native).length,
+    registry:rows(native,"SELECT version FROM cda_schema_migrations"),
+    messages:rows(native,"SELECT sequence,stored_at,length(payload) AS bytes FROM messages ORDER BY length(sequence),sequence"),
+    privateCounts:Object.fromEntries(["messages","request_nonces","push_subscriptions","leave_receipts","formation_confirmations","authorization_key_rotations","member_resource_windows","member_authorization_keys","members","circle_meta"].map(t=>[t,rows(native,"SELECT count(*) AS n FROM "+t)[0].n])),
     meta:rows(native,"SELECT circle_id,circle_state,formation_outcome,head_sequence,retention_floor,formation_issued_at,formation_expires_at,last_retention_second FROM circle_meta"),
     tombstones:rows(native,"SELECT circle_id FROM formation_tombstone"),
     members:rows(native,"SELECT member_id,initial_key_id,member_state FROM members ORDER BY member_id"),
@@ -37,7 +40,23 @@ export class ProvisionCircleTestObject {
     nonces:rows(native,"SELECT member_id,key_id,nonce,expires_at,consumed_at FROM request_nonces ORDER BY member_id,key_id,nonce"),
     windows:rows(native,"SELECT member_id,minute_bucket,data_count,control_count,day_bucket,new_appends FROM member_resource_windows ORDER BY member_id")});
   }
-  if(input.op==="erase-test-only"){await native.deleteAll();return json({kind:"erased-test-only"});}
+  if(input.op==="erase-test-only"){await native.deleteAll();this.maintenance=null;return json({kind:"erased-test-only"});}
+  if(input.op==="bad-seal-test-only"){
+   native.sql.exec("UPDATE cda_schema_migrations SET version='cda-draft20-i01-c034-b2-retired'");
+   this.maintenance=null;return json({kind:"bad-seal-test-only"});
+  }
+  if(input.op==="private-retire"){
+   // Retain the same maintenance instance between bounded batches.
+   // Test-only clock and native-failure injection; not a public API.
+   this.maintenanceState=state;this.maintenanceFault=input.fault??null;
+   if(!this.maintenance){
+    const wrapped=sqlFault(native,q=>this.maintenanceFault==="retire-circle-rollback"&&q.startsWith("UPDATE cda_schema_migrations SET version="),async()=>{
+     if(this.maintenanceFault==="retire-circle-sync-loss")throw Error("injected post-seal sync acknowledgment loss");
+    });
+    this.maintenance=new DeliveryStore(wrapped,()=>this.maintenanceState,{circleID:input.circleID,offer:input.offer});
+   }
+   return json(await this.maintenance.retireCommittedCircle());
+  }
   const storage=sqlFault(native,q=>input.fault==="circle-rollback"&&q.startsWith("INSERT INTO request_nonces"),async()=>{
    if(input.fault==="circle-ack-loss")throw Error("injected Circle sync acknowledgment loss");
   });
@@ -77,7 +96,7 @@ export class NamespaceTestObject {
     custody:t.length?rows(native,"SELECT circle_id AS circleID,phase FROM circle_custody ORDER BY circle_id"):[],
     columns:t.length?rows(native,"PRAGMA table_info(circle_custody)").map(x=>x.name):[]});
   }
-  if(input.op==="inspect-circle"||input.op==="erase-circle-test-only")return json(await send(input.circleID,{op:input.op==="inspect-circle"?"inspect":"erase-test-only"}));
+  if(input.op==="inspect-circle"||input.op==="erase-circle-test-only"||input.op==="bad-seal-test-only")return json(await send(input.circleID,{op:input.op==="inspect-circle"?"inspect":input.op==="erase-circle-test-only"?"erase-test-only":"bad-seal-test-only"}));
   if(input.op==="fixture-retired"){
    // Only an isolated synthetic already-cleaned row; not a retirement API
    // and not evidence that any actual retirement conditions were met.
@@ -107,11 +126,13 @@ export class NamespaceTestObject {
   if(!this.store){
    const storage=sqlFault(native,q=>
     (this.fault==="reserve-rollback"&&q.startsWith("INSERT INTO circle_custody"))||
-    (this.fault==="publish-rollback"&&q.startsWith("UPDATE circle_custody SET phase='committed'")),
+    (this.fault==="publish-rollback"&&q.startsWith("UPDATE circle_custody SET phase='committed'"))||
+    (this.fault==="retire-release-rollback"&&q.startsWith("UPDATE circle_custody SET phase='retired'")),
     async()=>{
      const n=++this.syncs;
      if(this.fault==="reserve-sync-loss"&&n===1)throw Error("injected reservation sync acknowledgment loss");
      if(this.fault==="known-loss-before-output"&&n===2)this.store.revokeExecution();
+     if(this.fault==="retire-release-sync-loss"&&n===1)throw Error("injected release sync acknowledgment loss");
     });
    this.store=new NamespaceAdmission(storage,input.offer,clock,async(circleID,envelope,offer)=>{
     if(this.fault==="before-circle")throw Error("injected failure before Circle dispatch");
@@ -121,6 +142,12 @@ export class NamespaceTestObject {
     if(this.fault==="after-circle")throw Error("injected loss of private Circle acknowledgment");
     if(this.fault==="known-loss-before-publish")this.store.revokeExecution();
     if(this.fault==="mismatched-ack")return {...result,rosterCommitment:"wrong"};
+    return result;
+   },async(circleID,offer)=>{
+    const result=await send(circleID,{op:"private-retire",now:this.current.now,fault:this.fault,offer,trustworthy:this.current.trustworthy,executionQualified:this.current.executionQualified});
+    if(this.fault==="retire-ack-loss")throw Error("injected private retirement acknowledgment loss");
+    if(this.fault==="retire-known-loss")this.store.revokeExecution();
+    if(this.fault==="retire-mismatched-ack")return {...result,circleID:"wrong"};
     return result;
    });
   }
@@ -133,6 +160,11 @@ export class NamespaceTestObject {
   if(opened.kind!=="namespace-open")return json(opened);
   if(input.op==="lookup")return json(this.store.lookup(input.circleID));
   if(input.op==="revoke"){this.store.revokeExecution();return json({kind:"revoked"});}
+  if(input.op==="retire"){
+   const result=await this.store.retire(input.circleID);
+   if(input.fault==="retire-lost-reply"&&result.kind==="retired")return json(deny());
+   return json(result);
+  }
   if(input.op==="new"){
    const result=await this.store.provision(raw(input.raw));
    // Lost HTTP reply simulation only after the actual durable protocol.

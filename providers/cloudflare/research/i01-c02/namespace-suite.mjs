@@ -183,5 +183,158 @@ export async function runNamespaceSuite(transport,fixture){
  await driver.restart();
  assert.equal((await call(audit,"lookup",{circleID:seek})).status,503);
  assert.equal((await call(audit,"lookup",{circleID:seek})).status,503);
+ // C03.4B2: actual committed-Circle retirement via private native binding.
+ const retire=(world,x,now,extra={})=>call(world,"retire",{circleID:x.circleID,now,...extra});
+ const stateOf=(world,x,now)=>call(world,"inspect-circle",{circleID:x.circleID,now});
+ const defer=(r,reason)=>{assert.equal(r.kind,"retirement-deferred",JSON.stringify(r));assert.equal(r.reason,reason);};
+ const released=async(world,x,now,expectedLive=0,expectedLifetime=1)=>{
+  const s=await inspect(world);assert.equal(phase(s,x),"retired");assert.equal(s.counts[0].live,expectedLive);assert.equal(s.counts[0].lifetime,expectedLifetime);
+  const local=await stateOf(world,x,now);
+  assert.deepEqual(local.registry,[{version:"cda-draft20-i01-c034-b2-retired"}]);
+  assert.deepEqual(local.tombstones,[{circle_id:x.circleID}]);
+  assert(Object.values(local.privateCounts).every(n=>n===0),JSON.stringify(local.privateCounts));
+ };
+ const make=async(world,o=offer)=>{
+  await genesis(world,o);const x=f(world);ok(await send(world,x,A,provision(x)),x,201,0);return x;
+ };
+ const activate=async(world,x,t=T)=>{
+  ok(await route(world,x,A,act(x),t),x,202,1);
+  ok(await route(world,x,B,act(x),t),x,202,2);
+  ok(await route(world,x,C,act(x),t),x,200,3,"active");
+ };
+ const abortOp=x=>({kind:"abort",formationID:x.formationID,rosterCommitment:x.rosterCommitment});
+ const ordinary="retirement-ordinary",ox=await make(ordinary,{...offer,maxLiveCircles:1,maxLifetimeCircleIDs:2});
+ defer(await retire(ordinary,ox,T),"pending");
+ await activate(ordinary,ox);
+ // Even a long-idle, empty active Circle never retires.
+ const activeTime=T+3*DAY;
+ defer(await retire(ordinary,ox,activeTime),"active");
+ assert.equal(phase(await inspect(ordinary),ox),"committed");
+ const append={kind:"append",messageID:"m1."+activeTime+"."+nonce(20001),atHead:"0",payload:b64(Uint8Array.from([1,2,3]))};
+ assert.equal((await route(ordinary,ox,A,append,activeTime)).status,201);
+ const closedAt=activeTime+1,cutoff=closedAt+offer.retentionSeconds;
+ assert.equal((await route(ordinary,ox,A,{kind:"leave"},closedAt)).status,200);
+ defer(await retire(ordinary,ox,cutoff-1),"ordinary-access");
+ const later=await route(ordinary,ox,B,{kind:"leave"},cutoff-1);
+ assert.equal(later.status,200);assert.equal(later.departedAt,cutoff-1);
+ const receiptEnd=later.receiptExpiresAt;
+ defer(await retire(ordinary,ox,cutoff),"leave-receipt");
+ assert.equal((await route(ordinary,ox,C,{kind:"head"},cutoff)).code,"cda.resource_not_found");
+ assert.deepEqual(await route(ordinary,ox,B,{kind:"leave"},receiptEnd-1),later);
+ const receiptProofEnd=receiptEnd-1+299;
+ defer(await retire(ordinary,ox,receiptEnd),"nonce-window");
+ const held=await stateOf(ordinary,ox,receiptEnd);assert.equal(held.messages.length,0);
+ assert.equal(held.meta[0].retention_floor,"2");assert(held.nonces.some(n=>n.expires_at===receiptProofEnd));
+ defer(await retire(ordinary,ox,receiptProofEnd),"nonce-window");
+ assert.equal((await retire(ordinary,ox,receiptProofEnd+1)).kind,"retired");
+ await released(ordinary,ox,receiptProofEnd+1);
+ const oldDispatches=(await inspect(ordinary)).dispatches;
+ assert.equal((await retire(ordinary,ox,receiptProofEnd+1)).kind,"retired");
+ assert.equal((await inspect(ordinary)).dispatches,oldDispatches);
+ const oldNow=receiptProofEnd+1;
+ assert.equal((await route(ordinary,ox,A,provision(ox),oldNow)).code,"cda.authentication_failed");
+ assert.equal((await send(ordinary,ox,A,provision(ox),oldNow)).code,"cda.authentication_failed");
+ // Live capacity is freed but old ID and lifetime slot never recycled.
+ const oy=f("retirement-next",oldNow);ok(await send(ordinary,oy,A,provision(oy),oldNow),oy,201,0);
+ await released(ordinary,ox,oldNow,1,2);
+ 
+ // A due pending formation expires without a request; terminal proof
+ // through E+300 and individual nonce expiry remain separate clocks.
+ const expiryLab="retirement-expiry",ex=await make(expiryLab);
+ defer(await retire(expiryLab,ex,ex.expiresAt-1),"pending");
+ defer(await retire(expiryLab,ex,ex.expiresAt),"formation-grace");
+ assert.equal((await stateOf(expiryLab,ex,ex.expiresAt)).meta[0].formation_outcome,"expired");
+ const latest=ex.expiresAt+300;
+ assert.equal((await route(expiryLab,ex,A,act(ex),latest)).code,"cda.formation_expired");
+ defer(await retire(expiryLab,ex,latest),"formation-grace");
+ defer(await retire(expiryLab,ex,latest+299),"nonce-window");
+ assert.equal((await retire(expiryLab,ex,latest+300)).kind,"retired");
+ await released(expiryLab,ex,latest+300);
+
+ // Aborted Circle receipt proof preserves the same E+300 inclusive grace.
+ const abortLab="retirement-abort",ax=await make(abortLab);
+ const aborted=await route(abortLab,ax,B,abortOp(ax),T);assert.equal(aborted.status,200);
+ defer(await retire(abortLab,ax,ax.expiresAt+300),"formation-grace");
+ assert.deepEqual(await route(abortLab,ax,B,abortOp(ax),ax.expiresAt+300),aborted);
+ const ar=await retire(abortLab,ax,ax.expiresAt+599);defer(ar,"nonce-window");
+ assert.equal((await retire(abortLab,ax,ax.expiresAt+600)).kind,"retired");
+ await released(abortLab,ax,ax.expiresAt+600);
+
+ // Native bounded maintenance across >128 actual messages and nonces.
+ const batchLab="retirement-batch",bx=await make(batchLab,{...offer,maxRetainedMessages:300,dataRequestsPerMemberPerMinute:300,newAppendsPerMemberPerDay:300});
+ await activate(batchLab,bx);
+ for(let i=0;i<129;i++){
+  const op={kind:"append",messageID:"m1."+T+"."+nonce(21000+i),atHead:String(i),payload:b64(Uint8Array.of(i))};
+  assert.equal((await route(batchLab,bx,A,op,T)).status,201,"batch append "+i);
+ }
+ assert.equal((await route(batchLab,bx,A,{kind:"leave"},T+1)).status,200);
+ const bt=T+1+offer.retentionSeconds;
+ assert.equal((await stateOf(batchLab,bx,bt)).messages.length,129);
+ defer(await retire(batchLab,bx,bt),"log-audit");
+ assert.equal((await stateOf(batchLab,bx,bt)).messages.length,129);
+ defer(await retire(batchLab,bx,bt),"payload-batch");
+ assert.equal((await stateOf(batchLab,bx,bt)).messages.length,1);
+ defer(await retire(batchLab,bx,bt),"nonce-batch");
+ assert.equal((await stateOf(batchLab,bx,bt)).messages.length,0);
+ assert.equal(phase(await inspect(batchLab),bx),"committed");
+ assert.equal((await retire(batchLab,bx,bt)).kind,"retired");
+ await released(batchLab,bx,bt);
+
+ // Failure cuts: a sealed Circle cannot serve or bootstrap, yet its
+ // exact current retirement seal can be observed on qualified restart.
+ for(const fault of ["retire-circle-rollback","retire-circle-sync-loss","retire-ack-loss","retire-known-loss","retire-mismatched-ack","retire-release-rollback","retire-release-sync-loss","retire-lost-reply"]){
+  const world="fault-"+fault,x=await make(world);
+  assert.equal((await route(world,x,B,abortOp(x),T)).status,200);
+  const now=x.expiresAt+301;
+  const failed=await retire(world,x,now,{fault});
+  assert.equal(failed.status,503,fault+": "+JSON.stringify(failed));
+  const namespace=await inspect(world),local=await stateOf(world,x,now);
+  const wasReleased=["retire-release-sync-loss","retire-lost-reply"].includes(fault);
+  assert.equal(phase(namespace,x),wasReleased?"retired":"committed",fault);
+  assert.equal(namespace.counts[0].live,wasReleased?0:1,fault);
+  assert.equal(namespace.counts[0].lifetime,1);
+  if(fault==="retire-circle-rollback"){
+   assert.equal(local.meta[0].formation_outcome,"aborted");
+   assert.equal(local.members.length,roster.length);
+  }else{
+   assert.equal(local.meta.length,0);assert(Object.values(local.privateCounts).every(n=>n===0),fault);
+   assert.equal(local.registry[0].version,"cda-draft20-i01-c034-b2-retired");
+  }
+  await driver.restart();
+  if(!wasReleased&&fault!=="retire-circle-rollback"){
+   assert.equal((await route(world,x,A,provision(x),now)).status,503,"no service from unacknowledged seal");
+  }
+  assert.equal((await retire(world,x,now)).kind,"retired",fault);
+  await released(world,x,now);
+  await driver.restart();
+  assert.equal((await retire(world,x,now+1)).kind,"retired");
+  await released(world,x,now+1);
+ }
+ // Race at the release cut cannot double-decrement.
+ const raceLab="retirement-race",rx=await make(raceLab);assert.equal((await route(raceLab,rx,B,abortOp(rx),T)).status,200);
+ const rt=rx.expiresAt+301;
+ const concurrent=await Promise.all([retire(raceLab,rx,rt),retire(raceLab,rx,rt)]);
+ assert(concurrent.some(r=>r.kind==="retired"));assert(concurrent.every(r=>["retired","retirement-deferred"].includes(r.kind)),JSON.stringify(concurrent));
+ await released(raceLab,rx,rt);
+
+ // Reserved ambiguity is not retirement authority, even after long delay.
+ for(const fault of ["before-circle","after-circle"]){
+  const world="retirement-reserved-"+fault;await genesis(world);const x=f(world);
+  assert.equal((await send(world,x,A,provision(x),T,{fault})).status,503);
+  await driver.restart();const prev=await inspect(world);
+  defer(await retire(world,x,T+10*DAY),"uncertain-reservation");
+  const next=await inspect(world);assert.equal(next.dispatches,prev.dispatches);assert.deepEqual(next.custody,prev.custody);assert.deepEqual(next.counts,prev.counts);
+  assert.equal(phase(next,x),"reserved");
+ }
+ // Neither physical absence nor a forged marker over live rows is a seal.
+ for(const fault of ["erase-circle-test-only","bad-seal-test-only"]){
+  const world="retirement-corrupt-"+fault,x=await make(world);
+  assert.equal((await route(world,x,B,abortOp(x),T)).status,200);
+  await call(world,fault,{circleID:x.circleID,now:x.expiresAt+301});
+  assert.equal((await retire(world,x,x.expiresAt+301)).status,503);
+  assert.equal(phase(await inspect(world),x),"committed");assert.equal((await inspect(world)).counts[0].live,1);
+ }
+ console.log(JSON.stringify({kind:"C03_4B2_COMMITTED_RETIREMENT_COMPLETE",witnessAreas:["pending-and-active-idle-no-retirement","ordinary-cutoff-and-earned-late-receipt","inclusive-nonce-expiry-independent-of-receipt","terminal-expiry-and-abort-E-plus-grace","bounded-129-payload-and-nonce-batches","atomic-logical-seal-no-live-private-rows","eight-retirement-fault-cuts-and-idempotent-restart","concurrent-release-no-double-decrement","live-capacity-release-permanent-lifetime-nonreuse","reserved-uncertainty-hold-no-dispatch","absent-and-corrupt-seal-fail-closed"],actualRetirement:"LOCAL_COMPONENT_ONLY",actualConformance:"NOT_RUN",actualPhysicalErasure:"NOT_RUN",actualOperationalClock:"NOT_RUN",actualReservedRelease:"NOT_RUN"}));
+
  console.log(JSON.stringify({kind:"C03_4AB1_NATIVE_NAMESPACE_FIRST_PROVISION_COMPLETE",witnessAreas:["unverified-invalid-first-provision-no-dispatch-or-allocation","exact-combined-initial-circle-proof-and-creator-lane","stored-key-only-existing-retry-and-full-activation","same-ID-and-live-ceiling-concurrency","permanent-lifetime-ceiling-and-synthetic-retired-slot","reservation-rollback-no-charge","nine-reserved-fault-boundaries-no-reconstitution","lost-HTTP-success-and-known-loss-output-exact-retry","missing-genesis-no-auto-reset","immutable-origin-offer-and-clock-regression","known-execution-revocation","committed-custody-missing-circle-fail-closed","bounded-restart-audit-and-count-drift","permanent-custody-SQL-backstops"],actualConformance:"NOT_RUN",actualRawTLSIngress:"NOT_RUN",actualCloudflarePhysicalAllocation:"NOT_RUN",actualRetirement:"NOT_RUN",time:"SYNTHETIC_QUALIFIED_SAMPLE",runtime:"LOCAL_TWO_SQLITE_DO_BINDINGS"}));
 }
