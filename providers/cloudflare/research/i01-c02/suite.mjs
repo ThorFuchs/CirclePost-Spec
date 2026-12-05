@@ -536,6 +536,10 @@ export async function runSuite(driver,fixtures) {
  assert.equal((await lifecycle(lhf)).circle.circle_state,"active");
  assert.equal((await lifecycle(lhf)).receipts.length,0);
  console.log(JSON.stringify({kind:"C03_3A_LEAVE_CONTROL_COMPLETE",witnessAreas:["control-lane-independent-of-data","terminal-closure-and-frozen-head","all-departing-keys-and-pending-rotations","push-subscription-removal-fixture","earned-receipt-exact-key-and-replay","receipt-and-ordinary-cutoff-independence","authorization-class-races","append-leave-both-orders","atomic-late-rollback","lost-output-exact-receipt","unrepresentable-horizon"],actualConformance:"NOT_RUN",actualFormation:"NOT_RUN",nativePushDispatch:"NOT_RUN",trustedIngress:"SYNTHETIC",clock:"SYNTHETIC"}));
+ const rotate=(newKeyID,extra={})=>({kind:"rotation-register",newKeyID,...extra});
+ const confirm=newKeyID=>({kind:"rotation-confirm",newKeyID});
+ const asKey=(member,keyID)=>({...member,authorizationKey:{...member.authorizationKey,keyID}});
+ const rotFacts=s=>({members:s.members,keys:s.keys,rotations:s.rotations,receipts:s.receipts,push:s.push,circle:s.circle,confirmations:s.confirmations,tombstones:s.tombstones});
  { // C03.3B: actual two-phase key rotation and owner-ratified W04 ordering.
  const fixture=fixtures.rotationW04;
  assert.equal(fixture.revision,"CR-W04-R1");
@@ -547,10 +551,6 @@ export async function runSuite(driver,fixtures) {
   if(expected.code!==undefined)assert.equal(result.code,expected.code,id);
   seenW04.add(id);return result;
  };
- const rotate=(newKeyID,extra={})=>({kind:"rotation-register",newKeyID,...extra});
- const confirm=newKeyID=>({kind:"rotation-confirm",newKeyID});
- const asKey=(member,keyID)=>({...member,authorizationKey:{...member.authorizationKey,keyID}});
- const rotFacts=s=>({members:s.members,keys:s.keys,rotations:s.rotations,receipts:s.receipts,push:s.push,circle:s.circle,confirmations:s.confirmations,tombstones:s.tombstones});
  const canonicalDate=n=>new Date(n*1000).toISOString().replace(".000Z","Z");
  const invalidPoint=bytesToB64(Uint8Array.from([1,...Array(31).fill(0)])); // Ed25519 identity
  const rid="key-rotation",rft=await seed(rid,{...small,dataRequestsPerMemberPerMinute:100,controlRequestsPerMemberPerMinute:20});
