@@ -331,7 +331,8 @@ export class DeliveryStore {
   const F=int(meta.formationIssuedAt,0,MAX_UTC_SECOND-FORMATION_SECONDS-601),E=int(meta.formationExpiresAt,FORMATION_SECONDS,MAX_UTC_SECOND-601);
   if(!isID(meta.formationID)||!isID(meta.creatorMemberID)||!isCommitment(meta.rosterCommitment)||E!==F+FORMATION_SECONDS||F>now)throw Error("incoherent formation scope/time");
   const rows=this.#rows("SELECT m.member_id AS memberID,m.initial_key_id AS initialKeyID,m.member_state AS memberState,k.key_state AS keyState,k.algorithm,length(k.public_key) AS keyBytes,c.member_id AS confirmedMember,c.initial_key_id AS confirmedKey,c.formation_id AS confirmedFormation,c.roster_commitment AS confirmedCommitment,c.confirmed_at AS confirmedAt FROM members m LEFT JOIN member_authorization_keys k ON k.member_id=m.member_id AND k.key_id=m.initial_key_id LEFT JOIN formation_confirmations c ON c.member_id=m.member_id ORDER BY m.member_id LIMIT 9");
-  if(rows.length<2||rows.length>8||!rows.some(r=>r.memberID===meta.creatorMemberID))throw Error("incoherent immutable roster");
+  if(rows.length<2||rows.length>8||!rows.some(r=>r.memberID===meta.creatorMemberID)||
+     this.#one("SELECT circle_id AS circleID FROM formation_tombstone").circleID!==meta.circleID)throw Error("incoherent immutable roster or tombstone");
   let confirmations=0;
   for(const row of rows){
    if(!isID(row.memberID)||!isID(row.initialKeyID)||row.algorithm!=="ed25519"||row.keyBytes!==32)throw Error("missing initial verification key");
@@ -347,6 +348,7 @@ export class DeliveryStore {
       meta.headSequence!=="0"||meta.retentionFloor!=="1"||meta.retainedMessageCount!==0||meta.retainedPayloadBytes!==0||
       confirmations>=rows.length||rows.some(r=>r.memberState!=="pending"||r.keyState!==expectedKey)||
       this.#one("SELECT count(*) AS n FROM member_authorization_keys").n!==rows.length||
+      this.#rows("SELECT 1 AS found FROM messages LIMIT 1").length||
       this.#rows("SELECT 1 AS found FROM authorization_key_rotations LIMIT 1").length||
       this.#rows("SELECT 1 AS found FROM leave_receipts LIMIT 1").length||
       this.#rows("SELECT 1 AS found FROM push_subscriptions LIMIT 1").length)throw Error("incoherent preactivation state");
@@ -354,7 +356,8 @@ export class DeliveryStore {
     if(!rows.some(r=>r.memberID===meta.formationAbortMemberID))throw Error("missing original aborter");
    }else if(meta.formationAbortMemberID!==null)throw Error("unexpected aborter");
   }else if(meta.formationOutcome==="activated"){
-   if(confirmations!==rows.length||meta.formationAbortMemberID!==null)throw Error("incoherent activated formation");
+   if(confirmations!==rows.length||meta.formationAbortMemberID!==null||
+      (meta.circleState==="active"&&rows.some(r=>r.memberState!=="active"||!["active","retired"].includes(r.keyState))))throw Error("incoherent activated formation");
   }else throw Error("unknown formation outcome");
   return {rows,rosterSize:rows.length,confirmationsReceived:confirmations};
  }

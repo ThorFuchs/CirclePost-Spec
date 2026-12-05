@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {canonicalCircle} from "./signed-driver.mjs";
 const T=1800000000;
 const DAY=86400;
 const bytesToB64=b=>Buffer.from(b).toString("base64url");
@@ -721,8 +723,179 @@ export async function runSuite(driver,fixtures) {
  assert.deepEqual([...seenW04].sort(),[...w04Cases.keys()].sort());
  console.log(JSON.stringify({kind:"C03_3B_ROTATION_W04_R1_COMPLETE",w04FixtureExecuted:[...seenW04].sort(),witnessAreas:["real-two-phase-registration-confirmation","exact-retries-and-restart","pending-key-isolation","strict-json-and-key-validity-first-owner-ratified-W04","shared-member-control-lane","strict-expiry-and-historical-error-proof","authorization-class-change","cross-member-unique-material-race","64-key-budget-and-overlap-order","late-confirmation-rollback-spent-proof","confirmation-leave-both-orders","unrepresentable-deadline"],normativeW04:"OWNER_RATIFIED_W04_R1",actualFormation:"NOT_RUN",actualConformance:"NOT_RUN",trustedIngress:"SYNTHETIC",clock:"SYNTHETIC"}));
  }
+ { // C03.3C.1 existing pending formation; no first-provision authority.
+ // Independent Node fixture construction of ASCII JCS descriptor and R.
+ // The formation context commitment is deliberately synthetic. This is a
+ // test-only already reserved state, NOT local G03 or namespace evidence.
+ const canonical=v=>Array.isArray(v)?"["+v.map(canonical).join(",")+"]":v!==null&&typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}":JSON.stringify(v);
+ const seedPending=async(label,offer=small,F=T)=>{
+  const circleID=canonicalCircle("pending:"+label);
+  const D={formationProfile:formation.formationProfile,circleID,formationID:canonicalCircle("formation:"+label),
+    providerOrigin:formation.providerOrigin,creatorMemberID:formation.creatorMemberID,issuedAt:F,expiresAt:F+DAY,
+    roster:[...formation.roster].sort((a,b)=>a.memberID<b.memberID?-1:a.memberID>b.memberID?1:0)};
+  const C=formation.formationContextCommitment;
+  const R=createHash("sha256").update("CDA/1/roster-commitment\0","ascii").update(canonical({descriptor:D,formationContextCommitment:C}),"utf8").digest("base64url");
+  const f={...D,formationContextCommitment:C,rosterCommitment:R};
+  scopes.set(circleID,{circleID,offer});
+  const result=await call(circleID,"seed",{formation:f,offer,pending:true,descriptorJCS:bytesToB64(Buffer.from(canonical(D),"utf8")),now:F});
+  assert.equal(result.kind,"seeded",JSON.stringify(result));return f;
+ };
+ const act=(f,extra={})=>({kind:"activate",formationID:f.formationID,rosterCommitment:f.rosterCommitment,...extra});
+ const abort=(f,extra={})=>({kind:"abort",formationID:f.formationID,rosterCommitment:f.rosterCommitment,...extra});
+ const formationStatus=(x,f,status,state,outcome,n)=>{
+  assert.equal(x.status,status,JSON.stringify(x));
+  assert.equal(x.state,state);assert.equal(x.formationOutcome,outcome);
+  assert.equal(x.circleID,f.circleID);assert.equal(x.formationID,f.formationID);assert.equal(x.rosterCommitment,f.rosterCommitment);
+  assert.equal(x.rosterSize,f.roster.length);assert.equal(x.confirmationsReceived,n);assert.equal(x.expiresAt,f.expiresAt);
+  assert.deepEqual(Object.keys(x).sort(),["circleID","state","rosterCommitment","rosterSize","confirmationsReceived","formationID","expiresAt","formationOutcome","status","wireHeaders"].sort());
+ };
+ const pending=await seedPending("happy");
+ const id=pending.circleID;
+ const initial=await lifecycle(pending);
+ assert.equal(initial.circle.circle_state,"pending");
+ assert(initial.members.every(x=>x.member_state==="pending")&&initial.keys.every(x=>x.key_state==="pending"));
+ // A pending key has no ordinary operational authority, before proof
+ // admission. Malformed/tampered proof also never charges its Member.
+ for(const operation of [{kind:"head"},{kind:"fetch",after:"0"},leaveOp,rotate(nonce(225)),
+  {kind:"append",messageID:messageID(T,226),atHead:"0",payload:bytesToB64(Uint8Array.from([1]))}]){
+  const result=await invoke(pending,memberA,operation,T);
+  assert.equal(result.code,"cda.authorization_key_inactive");
+ }
+ const tampered=await invoke(pending,memberA,act(pending),T,{tamper:"body"});
+ assert.equal(tampered.code,"cda.authentication_failed");
+ assert.deepEqual(await lifecycle(pending),initial);
+ // JCS bytes must match exactly, not just decoded semantic JSON.
+ const correct={formationID:pending.formationID,rosterCommitment:pending.rosterCommitment};
+ const noncanonical=[
+  JSON.stringify({rosterCommitment:correct.rosterCommitment,formationID:correct.formationID}),
+  JSON.stringify(correct,null,2),
+  '{"formationID":"'+correct.formationID+'","formationID":"'+correct.formationID+'","rosterCommitment":"'+correct.rosterCommitment+'"}',
+  JSON.stringify({...correct,extra:0}),
+  JSON.stringify({...correct,rosterCommitment:"not-a-canonical-commitment"})
+ ];
+ for(const raw of noncanonical)assert.equal((await invoke(pending,memberA,act(pending,{rawBody:bytesToB64(Buffer.from(raw))}),T)).code,"cda.invalid_request");
+ assert.equal((await invoke(pending,memberA,act(pending,{formationID:nonce(227)}),T)).code,"cda.roster_commitment_conflict");
+ assert.equal((await lifecycle(pending)).confirmations.length,0);
+ const aProof=proof(pending,memberA,T);
+ const first=await call(id,"handle",{proof:aProof,operation:act(pending)});
+ formationStatus(first,pending,202,"pending","pending",1);
+ assert.equal((await call(id,"handle",{proof:aProof,operation:act(pending)})).code,"cda.nonce_replayed");
+ assert.deepEqual(await invoke(pending,memberA,act(pending),T+1),first);
+ formationStatus(await invoke(pending,memberB,act(pending),T+1),pending,202,"pending","pending",2);
+ // Final confirmation rolls back completely if the last state write fails.
+ const finalBefore=await lifecycle(pending);
+ const finalGrant=await admit(pending,memberC,act(pending),T+1,"final-activation-abort");
+ assert.equal(finalGrant.result.kind,"admitted");
+ assert.equal((await call(id,"inject-activation-abort",{now:T+1})).kind,"trigger-installed");
+ assert.equal((await call(id,"activate",{grantID:"final-activation-abort",now:T+1})).status,503);
+ assert.deepEqual(rotFacts(await lifecycle(pending)),rotFacts(finalBefore));
+ assert.equal((await lifecycle(pending)).nonces.length,finalBefore.nonces.length+1);
+ assert.equal((await call(id,"remove-activation-abort",{now:T+1})).kind,"trigger-removed");
+ await driver.restart();
+ assert.equal((await call(id,"handle",{proof:finalGrant.proof,operation:act(pending),now:T+1})).code,"cda.nonce_replayed");
+ const final=await invoke(pending,memberC,act(pending),T+2);
+ formationStatus(final,pending,200,"active","activated",3);
+ const active=await lifecycle(pending);
+ assert(active.members.every(x=>x.member_state==="active")&&active.keys.every(x=>x.key_state==="active"));
+ assert.equal(active.circle.head_sequence,"0");assert.equal(active.circle.retained_message_count,0);
+ assert.deepEqual(active.tombstones,initial.tombstones);
+ assert.deepEqual(await invoke(pending,memberA,act(pending),T+3),final);
+ assert.equal((await invoke(pending,memberA,{kind:"head"},T+3)).status,200);
+ // An already-active result does not expire or renew the original E.
+ const E=pending.expiresAt;
+ assert.deepEqual(await invoke(pending,memberB,act(pending),E+1),final);
+ assert.equal((await invoke(pending,memberB,abort(pending),E+1)).code,"cda.formation_already_active");
+ assert.equal((await invoke(pending,memberB,abort(pending,{formationID:nonce(228)}),E+1)).code,"cda.roster_commitment_conflict");
+ // Active replacement key can report active abort error, but cannot pretend
+ // to be the original initial key to retry activation.
+ const replaceID=nonce(229),replacement=asKey(memberA,replaceID);
+ assert.equal((await invoke(pending,memberA,rotate(replaceID),E+1)).status,201);
+ assert.equal((await invoke(pending,replacement,confirm(replaceID),E+1)).status,200);
+ assert.equal((await invoke(pending,memberA,act(pending),E+1)).code,"cda.authorization_key_inactive");
+ assert.equal((await invoke(pending,replacement,act(pending),E+1)).code,"cda.member_not_authorized");
+ assert.equal((await invoke(pending,replacement,abort(pending),E+1)).code,"cda.formation_already_active");
+ assert.equal((await invoke(pending,replacement,leaveOp,E+2)).status,200);
+ assert.equal((await invoke(pending,memberB,act(pending),E+2)).code,"cda.circle_closed");
+
+ // Noncreator may abort pending; only that exact initial historical key
+ // earns matching abort receipt. Other matching requests are error-only.
+ const af=await seedPending("abort");
+ const aid=af.circleID;
+ formationStatus(await invoke(af,memberA,act(af),T),af,202,"pending","pending",1);
+ const abortProof=proof(af,memberB,T);
+ const aborted=await call(aid,"handle",{proof:abortProof,operation:abort(af)});
+ formationStatus(aborted,af,200,"closed","aborted",1);
+ const terminal=await lifecycle(af);
+ assert.equal(terminal.circle.formation_abort_member_id,memberB.memberID);
+ assert(terminal.keys.every(x=>x.key_state==="revoked")&&terminal.members.every(x=>x.member_state==="pending"));
+ assert.equal(terminal.circle.closed_at,null);assert.equal(terminal.circle.final_head,null);
+ assert.equal(terminal.receipts.length,0);assert.equal(terminal.circle.head_sequence,"0");
+ assert.equal((await call(aid,"handle",{proof:abortProof,operation:abort(af)})).code,"cda.nonce_replayed");
+ assert.deepEqual(await invoke(af,memberB,abort(af),T+1),aborted);
+ assert.equal((await invoke(af,memberB,act(af),T+1)).code,"cda.formation_aborted");
+ assert.equal((await invoke(af,memberA,abort(af),T+1)).code,"cda.formation_aborted");
+ const beforeMismatch=await lifecycle(af);
+ assert.equal((await invoke(af,memberB,abort(af,{formationID:nonce(230)}),T+1)).code,"cda.resource_not_found");
+ assert.equal((await invoke(af,memberA,{kind:"head"},T+1)).code,"cda.resource_not_found");
+ assert.deepEqual(await lifecycle(af),beforeMismatch);
+ await driver.restart();
+ assert.deepEqual(await invoke(af,memberB,abort(af),af.expiresAt+300),aborted);
+ assert.equal((await invoke(af,memberB,abort(af),af.expiresAt+301)).code,"cda.resource_not_found");
+
+ // Strict E: pending grant crosses into historical error class at E,
+ // consumes no new confirmation, and requires fresh eligible signature.
+ const ef=await seedPending("expiry");
+ const eid=ef.circleID,expiry=ef.expiresAt;
+ formationStatus(await invoke(ef,memberA,act(ef),expiry-1),ef,202,"pending","pending",1);
+ const eGrant=await admit(ef,memberB,act(ef),expiry-1,"expiry-cross");
+ assert.equal(eGrant.result.kind,"admitted");
+ assert.equal((await call(eid,"activate",{grantID:"expiry-cross",now:expiry})).code,"cda.member_not_authorized");
+ const expired=await lifecycle(ef);
+ assert.equal(expired.circle.circle_state,"closed");assert.equal(expired.circle.formation_outcome,"expired");assert.equal(expired.confirmations.length,1);
+ assert.equal(expired.circle.formation_abort_member_id,null);assert(expired.keys.every(x=>x.key_state==="revoked"));
+ assert.equal((await invoke(ef,memberB,act(ef),expiry)).code,"cda.formation_expired");
+ assert.equal((await invoke(ef,memberC,abort(ef),expiry)).code,"cda.formation_expired");
+ const graceProof=proof(ef,memberC,expiry+300);
+ assert.equal((await call(eid,"handle",{proof:graceProof,operation:act(ef),now:expiry+300})).code,"cda.formation_expired");
+ const graceState=await lifecycle(ef);
+ assert(graceState.nonces.some(n=>n.nonce===graceProof.nonce&&n.expires_at===graceProof.expiresAt));
+ assert.equal((await invoke(ef,memberC,act(ef),expiry+301)).code,"cda.resource_not_found");
+ assert((await lifecycle(ef)).nonces.some(n=>n.nonce===graceProof.nonce),"terminal access cutoff is not nonce-retention cutoff");
+ assert.equal((await lifecycle(ef)).confirmations.length,1);
+
+ // Final activation / abort in both serial orders, and class changes.
+ for(const activationFirst of [true,false]){
+  const rf=await seedPending("activation-abort-"+activationFirst),cid=rf.circleID;
+  formationStatus(await invoke(rf,memberA,act(rf),T),rf,202,"pending","pending",1);
+  formationStatus(await invoke(rf,memberB,act(rf),T),rf,202,"pending","pending",2);
+  assert.equal((await admit(rf,memberC,act(rf),T,"activate-race")).result.kind,"admitted");
+  assert.equal((await admit(rf,memberA,abort(rf),T,"abort-race")).result.kind,"admitted");
+  if(activationFirst){
+   formationStatus(await call(cid,"activate",{grantID:"activate-race"}),rf,200,"active","activated",3);
+   assert.equal((await call(cid,"abort",{grantID:"abort-race"})).code,"cda.member_not_authorized");
+   assert.equal((await invoke(rf,memberA,abort(rf),T)).code,"cda.formation_already_active");
+  }else{
+   formationStatus(await call(cid,"abort",{grantID:"abort-race"}),rf,200,"closed","aborted",2);
+   assert.equal((await call(cid,"activate",{grantID:"activate-race"})).code,"cda.member_not_authorized");
+   assert.equal((await invoke(rf,memberC,act(rf),T)).code,"cda.formation_aborted");
+  }
+  assert.equal((await lifecycle(rf)).confirmations.length,activationFirst?3:2);
+ }
+ // Final success committed but output qualification lost. An independent
+ // fresh admitted exact initial-key retry observes the same active result.
+ const of=await seedPending("output-loss"),oid=of.circleID;
+ await invoke(of,memberA,act(of),T);await invoke(of,memberB,act(of),T);
+ assert.equal((await admit(of,memberC,act(of),T,"final-lost")).result.kind,"admitted");
+ const lost=await call(oid,"activate",{grantID:"final-lost",lossOnSample:2});
+ assert.equal(lost.status,503);assert.equal(lost.formationOutcome,undefined);
+ assert.equal((await lifecycle(of)).circle.formation_outcome,"activated");
+ await driver.restart();
+ formationStatus(await invoke(of,memberC,act(of),T+1),of,200,"active","activated",3);
+
+ console.log(JSON.stringify({kind:"C03_3C1_EXISTING_FORMATION_COMPONENT_COMPLETE",witnessAreas:["pending-initial-key-isolation","actual-proof-and-strict-JCS","immutable-formation-scope","distinct-confirmations-and-exact-retry","final-native-rollback-and-spent-proof","atomic-final-activation","active-initial-key-retry-after-E","rotation-and-ordinary-closure-precedence","noncreator-terminal-abort","exact-historical-terminal-proof-and-grace","expiry-before-operation-class-change","terminal-nonce-custody-independent","activation-abort-both-orders","lost-final-response-exact-retry"],actualFormation:"NOT_RUN",actualConformance:"NOT_RUN",firstProvision:"DISABLED",trustedIngress:"SYNTHETIC",clock:"SYNTHETIC"}));
+ }
  const inspected=await call(mainID,"inspect",{now:T+2*DAY});
  assert.equal(inspected.meta.head_sequence,"2");
  assert.equal(inspected.meta.retention_floor,"2");
- return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift","real-signed-request-replay","forged-and-foreign-token-no-effects","verification-token-expiry-and-restart","key-state-races-at-both-cuts","exact-key-material-recheck-at-both-cuts","authorization-class-change","known-loss-before-operation-and-output","exact-wire-response-projection","C03.3A-native-Leave-control-and-earned-receipt","C03.3B-native-key-rotation-W04-R1"],actualConformance:"NOT_RUN",authentication:"ACTUAL_ED25519_SIGNED_REQUESTS_SYNTHETIC_TRUSTED_INGRESS_AND_LIFECYCLE",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
+ return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift","real-signed-request-replay","forged-and-foreign-token-no-effects","verification-token-expiry-and-restart","key-state-races-at-both-cuts","exact-key-material-recheck-at-both-cuts","authorization-class-change","known-loss-before-operation-and-output","exact-wire-response-projection","C03.3A-native-Leave-control-and-earned-receipt","C03.3B-native-key-rotation-W04-R1","C03.3C1-existing-formation-component"],actualConformance:"NOT_RUN",authentication:"ACTUAL_ED25519_SIGNED_REQUESTS_SYNTHETIC_TRUSTED_INGRESS_AND_LIFECYCLE",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
 }
