@@ -892,10 +892,133 @@ export async function runSuite(driver,fixtures) {
  await driver.restart();
  formationStatus(await invoke(of,memberC,act(of),T+1),of,200,"active","activated",3);
 
+ // C03.3C.2: authenticated existing provision, canonical descriptor and
+ // commitment integrity. No actual first-provision allocation or fallback.
+ const provision=(f,body=canonical(f),extra={})=>({kind:"provision",rawBody:bytesToB64(Buffer.from(body,"utf8")),...extra});
+ const dOf=f=>{const {formationContextCommitment,rosterCommitment,...D}=f;return D;};
+ const refreshR=f=>({...f,rosterCommitment:createHash("sha256").update("CDA/1/roster-commitment\0","ascii").update(canonical({descriptor:dOf(f),formationContextCommitment:f.formationContextCommitment}),"utf8").digest("base64url")});
+ const custody=f=>call(f.circleID,"inspect-custody");
+ const pf=await seedPending("provision-retry"),pid=pf.circleID;
+ const originalPending=await lifecycle(pf),initialCustody=await custody(pf);
+ const pp=proof(pf,memberA,T);
+ const p1=await call(pid,"handle",{proof:pp,operation:provision(pf)});
+ formationStatus(p1,pf,200,"pending","pending",0);
+ assert.equal((await call(pid,"handle",{proof:pp,operation:provision(pf)})).code,"cda.nonce_replayed");
+ assert.deepEqual(await invoke(pf,memberA,provision(pf),T+1),p1);
+ assert.deepEqual(rotFacts(await lifecycle(pf)),rotFacts(originalPending));
+ // Exact immutable body retry survives restart and never counts a member.
+ await driver.restart();
+ assert.deepEqual(await invoke(pf,memberA,provision(pf),T+2),p1);
+ formationStatus(await invoke(pf,memberB,act(pf),T+2),pf,202,"pending","pending",1);
+ const observed=await invoke(pf,memberA,provision(pf),T+2);
+ formationStatus(observed,pf,200,"pending","pending",1);
+ // No role or key fallback, no charge for ineligible proofs.
+ const beforeDenied=await custody(pf);
+ assert.equal((await invoke(pf,memberB,provision(pf),T+2)).code,"cda.member_not_authorized");
+ const forgedKey=nonce(231),unknown=asKey(memberA,forgedKey);
+ assert.equal((await invoke(pf,unknown,provision(pf),T+2)).code,"cda.authentication_failed");
+ const otherSigner=nonce(232);
+ // Generate actual alternate private key in the independent test signer,
+ // then claim the stored initial keyID while signing with the other key.
+ await invoke(pf,asKey(memberA,otherSigner),provision(pf),T+2);
+ assert.equal((await invoke(pf,memberA,provision(pf,canonical(pf),{testSignWithKeyID:otherSigner}),T+2)).code,"cda.authentication_failed");
+ assert.equal((await invoke(pf,memberA,provision(pf),T+2,{tamper:"body"})).code,"cda.authentication_failed");
+ assert.deepEqual(await custody(pf),beforeDenied);
+ // Existing creator's different canonical body is a conflict, not fresh
+ // formation; malformed/noncanonical wire shape remains 400.
+ const wrong=refreshR({...pf,formationID:canonicalCircle("different-formation")});
+ assert.equal((await invoke(pf,memberA,provision(wrong),T+2)).code,"cda.circle_conflict");
+ const wrongR={...pf,rosterCommitment:Buffer.alloc(32,4).toString("base64url")};
+ assert.equal((await invoke(pf,memberA,provision(wrongR),T+2)).code,"cda.circle_conflict");
+ assert.equal((await invoke(pf,memberA,provision(pf,JSON.stringify(pf,null,2)),T+2)).code,"cda.invalid_request");
+ assert.equal((await invoke(pf,memberA,provision(pf,canonical({...pf,label:"forbidden"})),T+2)).code,"cda.invalid_request");
+ assert.equal((await lifecycle(pf)).confirmations.length,1);
+ assert.equal((await lifecycle(pf)).circle.formation_expires_at,pf.expiresAt);
+ // Initial creator proof admitted pending, activation wins before op:
+ // cannot silently switch to active retry; fresh current proof can retry.
+ assert.equal((await admit(pf,memberA,provision(pf),T+3,"provision-class")).result.kind,"admitted");
+ formationStatus(await invoke(pf,memberA,act(pf),T+3),pf,202,"pending","pending",2);
+ formationStatus(await invoke(pf,memberC,act(pf),T+3),pf,200,"active","activated",3);
+ assert.equal((await call(pid,"provision",{grantID:"provision-class",now:T+3})).code,"cda.member_not_authorized");
+ const activeP=await invoke(pf,memberA,provision(pf),pf.expiresAt+1);
+ formationStatus(activeP,pf,200,"active","activated",3);
+ assert.equal((await invoke(pf,memberB,provision(pf),pf.expiresAt+1)).code,"cda.member_not_authorized");
+ const activeCustody=await custody(pf);
+ for(const key of ["circleCount","tombstoneCount","memberCount","keyCount","windowCount"])assert.equal(activeCustody[key],initialCustody[key],key);
+ // Original creator loses retry authority on rotation; new active key is
+ // not an initial key, and ordinary closure takes precedence.
+ const newCreatorKey=nonce(233),newCreator=asKey(memberA,newCreatorKey),late=pf.expiresAt+2;
+ assert.equal((await invoke(pf,memberA,rotate(newCreatorKey),late)).status,201);
+ assert.equal((await invoke(pf,newCreator,confirm(newCreatorKey),late)).status,200);
+ assert.equal((await invoke(pf,memberA,provision(pf),late)).code,"cda.authorization_key_inactive");
+ assert.equal((await invoke(pf,newCreator,provision(pf),late)).code,"cda.member_not_authorized");
+ assert.equal((await invoke(pf,memberB,leaveOp,late)).status,200);
+ assert.equal((await invoke(pf,newCreator,provision(pf),late)).code,"cda.circle_closed");
+
+ for(const outcome of ["aborted","expired"]){
+  const tf=await seedPending("terminal-provision-"+outcome),tid=tf.circleID,E=tf.expiresAt;
+  if(outcome==="aborted")formationStatus(await invoke(tf,memberB,abort(tf),T),tf,200,"closed","aborted",0);
+  else{
+   assert.equal((await admit(tf,memberA,provision(tf),E-1,"pending-provision")).result.kind,"admitted");
+   assert.equal((await call(tid,"provision",{grantID:"pending-provision",now:E})).code,"cda.member_not_authorized");
+  }
+  const time=outcome==="aborted"?T+1:E;
+  const code="cda.formation_"+outcome;
+  assert.equal((await invoke(tf,memberA,provision(tf),time)).code,code);
+  const old=await custody(tf);
+  assert.equal((await invoke(tf,memberB,provision(tf),time)).code,"cda.resource_not_found");
+  assert.equal((await invoke(tf,memberA,provision(tf,canonical({...tf,rosterCommitment:Buffer.alloc(32,8).toString("base64url")})),time)).code,"cda.resource_not_found");
+  assert.deepEqual(await custody(tf),old);
+  const finalProof=proof(tf,memberA,E+300);
+  assert.equal((await call(tid,"handle",{proof:finalProof,operation:provision(tf),now:E+300})).code,code);
+  assert.equal((await invoke(tf,memberA,provision(tf),E+301)).code,"cda.resource_not_found");
+  assert((await lifecycle(tf)).nonces.some(n=>n.nonce===finalProof.nonce));
+  assert.equal((await lifecycle(tf)).confirmations.length,0);
+ }
+ // Unknown scope and empty state do not accept even a fully formed,
+ // correctly signed candidate. Test harness has an empty initialized DB,
+ // so only NO LOGICAL ALLOCATION is witnessed, not actual DO nonallocation.
+ const unknownID=canonicalCircle("never-asserted-authority");
+ const uf=refreshR({...pf,circleID:unknownID,issuedAt:T,expiresAt:T+DAY});
+ scopes.set(unknownID,{circleID:unknownID,offer:small});
+ const empty=await custody(uf);
+ assert.deepEqual(empty,{circleCount:0,tombstoneCount:0,memberCount:0,keyCount:0,confirmationCount:0,nonceCount:0,windowCount:0});
+ assert.equal((await invoke(uf,memberA,provision(uf),T)).code,"cda.authentication_failed");
+ assert.deepEqual(await custody(uf),empty);
+ // Stored D/C/R or an unrelated initial public key may not be changed
+ // after cryptographic validation; both native cuts must fail closed.
+ for(const fault of ["descriptor","other-initial-key"]){
+  for(const phase of ["before-admission","after-admission"]){
+   const f=await seedPending("integrity-"+fault+"-"+phase),cid=f.circleID;
+   const before=await custody(f),grantID="integrity";
+   if(phase==="before-admission"){
+    const v=await call(cid,"verify-only",{proof:proof(f,memberA,T),operation:provision(f),grantID});
+    assert.equal(v.kind,"verified-request");
+   }else assert.equal((await admit(f,memberA,provision(f),T,grantID)).result.kind,"admitted");
+   if(fault==="descriptor"){
+    assert.equal((await call(cid,"damage-descriptor",{descriptorJCS:bytesToB64(Buffer.from(canonical({...dOf(f),formationID:canonicalCircle("damaged")})))})).kind,"damaged-descriptor-fixture");
+   }else{
+    assert.equal((await call(cid,"damage-initial-roster",{memberID:memberB.memberID,keyID:memberB.authorizationKey.keyID,publicKey:bytesToB64(new Uint8Array(32).fill(2))})).kind,"damaged-initial-roster-fixture");
+   }
+   const result=await call(cid,phase==="before-admission"?"admit-token":"provision",{grantID});
+   assert.equal(result.status,503);assert.equal(result.code,"cda.provider_unavailable");
+   assert.equal((await custody(f)).nonceCount,before.nonceCount+(phase==="after-admission"?1:0));
+   assert.equal((await invoke(f,memberC,act(f),T)).status,503);
+  }
+ }
+ // Revocation after admitted retry also suppresses status output.
+ const lf=await seedPending("provision-output-loss"),lid=lf.circleID;
+ assert.equal((await admit(lf,memberA,provision(lf),T,"output-lost-provision")).result.kind,"admitted");
+ const unavailable=await call(lid,"provision",{grantID:"output-lost-provision",lossOnSample:2});
+ assert.equal(unavailable.status,503);assert.equal(unavailable.formationID,undefined);
+ await driver.restart();
+ formationStatus(await invoke(lf,memberA,provision(lf),T+1),lf,200,"pending","pending",0);
+ console.log(JSON.stringify({kind:"C03_3C2_EXISTING_PROVISION_COMPLETE",witnessAreas:["pending-exact-provision-status-and-replay","restart-and-preserved-confirmations","creator-role-and-stored-key-only","changed-canonical-body-conflict","noncanonical-shape-denial","pending-active-class-race","active-retry-after-E","rotation-and-ordinary-closure-precedence","terminal-aborted-and-expired-exact-proof","terminal-grace-and-nonce-custody","absent-state-no-logical-allocation","stored-descriptor-and-other-initial-key-integrity-both-cuts","known-loss-output-exact-retry"],actualFirstProvision:"NOT_RUN",actualNamespace:"NOT_RUN",actualConformance:"NOT_RUN",trustedIngress:"SYNTHETIC",clock:"SYNTHETIC"}));
+
  console.log(JSON.stringify({kind:"C03_3C1_EXISTING_FORMATION_COMPONENT_COMPLETE",witnessAreas:["pending-initial-key-isolation","actual-proof-and-strict-JCS","immutable-formation-scope","distinct-confirmations-and-exact-retry","final-native-rollback-and-spent-proof","atomic-final-activation","active-initial-key-retry-after-E","rotation-and-ordinary-closure-precedence","noncreator-terminal-abort","exact-historical-terminal-proof-and-grace","expiry-before-operation-class-change","terminal-nonce-custody-independent","activation-abort-both-orders","lost-final-response-exact-retry"],actualFormation:"NOT_RUN",actualConformance:"NOT_RUN",firstProvision:"DISABLED",trustedIngress:"SYNTHETIC",clock:"SYNTHETIC"}));
  }
  const inspected=await call(mainID,"inspect",{now:T+2*DAY});
  assert.equal(inspected.meta.head_sequence,"2");
  assert.equal(inspected.meta.retention_floor,"2");
- return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift","real-signed-request-replay","forged-and-foreign-token-no-effects","verification-token-expiry-and-restart","key-state-races-at-both-cuts","exact-key-material-recheck-at-both-cuts","authorization-class-change","known-loss-before-operation-and-output","exact-wire-response-projection","C03.3A-native-Leave-control-and-earned-receipt","C03.3B-native-key-rotation-W04-R1","C03.3C1-existing-formation-component"],actualConformance:"NOT_RUN",authentication:"ACTUAL_ED25519_SIGNED_REQUESTS_SYNTHETIC_TRUSTED_INGRESS_AND_LIFECYCLE",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
+ return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift","real-signed-request-replay","forged-and-foreign-token-no-effects","verification-token-expiry-and-restart","key-state-races-at-both-cuts","exact-key-material-recheck-at-both-cuts","authorization-class-change","known-loss-before-operation-and-output","exact-wire-response-projection","C03.3A-native-Leave-control-and-earned-receipt","C03.3B-native-key-rotation-W04-R1","C03.3C1-existing-formation-component","C03.3C2-existing-provision-and-descriptor"],actualConformance:"NOT_RUN",authentication:"ACTUAL_ED25519_SIGNED_REQUESTS_SYNTHETIC_TRUSTED_INGRESS_AND_LIFECYCLE",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
 }
