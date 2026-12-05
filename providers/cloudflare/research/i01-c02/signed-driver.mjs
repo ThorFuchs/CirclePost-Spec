@@ -9,17 +9,19 @@ export function canonicalCircle(name){
 }
 export function signedDriver(transport,fixture){
  const keys=new Map();
- const roster=fixture.roster.map(m=>{
-  const seed=sha("C03.2 TEST ONLY member "+m.memberID);
+ function testKey(memberID,keyID){
+  const seed=sha("C03.3 TEST ONLY member "+memberID+" key "+keyID);
   const privateKey=createPrivateKey({key:Buffer.concat([Buffer.from("302e020100300506032b657004220420","hex"),seed]),format:"der",type:"pkcs8"});
   const publicKey=createPublicKey(privateKey).export({format:"der",type:"spki"}).subarray(-32).toString("base64url");
-  keys.set(m.memberID,privateKey);return {...m,authorizationKey:{...m.authorizationKey,publicKey}};
- });
+  keys.set(memberID+":"+keyID,privateKey);return publicKey;
+ }
+ const roster=fixture.roster.map(m=>({...m,authorizationKey:{...m.authorizationKey,publicKey:testKey(m.memberID,m.authorizationKey.keyID)}}));
  const formation={...fixture,roster};
  function wire(p,operation,circleID){
   const origin=p.origin,base="/v1/circles/"+circleID;
   let method="GET",target,body=null;
   if(operation.kind==="head")target=base+"/head";
+  else if(operation.kind==="leave"){method="POST";target=base+"/leave";}
   else if(operation.kind==="fetch")target=base+"/messages?after="+operation.after+(operation.limit===undefined?"":"&limit="+operation.limit);
   else if(operation.kind==="append"){method="POST";target=base+"/messages?atHead="+operation.atHead;body=Buffer.from(operation.payload,"base64url");}
   else throw Error("test signer operation not supported");
@@ -34,7 +36,7 @@ export function signedDriver(transport,fixture){
   }
   const params="("+components.join(" ")+");created="+p.createdAt+";expires="+p.expiresAt+';keyid="'+p.keyID+'";nonce="'+p.nonce+'";tag="cda-v1"';
   lines.push('"@signature-params": '+params);
-  const signature=sign(null,Buffer.from(lines.join("\n"),"ascii"),keys.get(p.memberID));
+  const signature=sign(null,Buffer.from(lines.join("\n"),"ascii"),keys.get(p.memberID+":"+p.keyID));
   headers.push(["Signature-Input","cda="+params],["Signature","cda=:"+signature.toString("base64")+":"]);
   return {method,rawTarget:target,externalOrigin:origin,rawTargetPreserved:true,occurrencesPreserved:true,authorityAgrees:true,framingQualified:true,contentIsExact:true,httpVersion:"1.1",authority,headerOccurrences:headers,body:body===null?null:body.toString("base64url")};
  }
@@ -43,6 +45,7 @@ export function signedDriver(transport,fixture){
    const circleID=canonicalCircle(input.circleID),out={...input,circleID};
    if(input.scope)out.scope={...input.scope,circleID:canonicalCircle(input.scope.circleID)};
    if(input.formation)out.formation={...input.formation,circleID};
+   if(input.op==="seed-lifecycle")out.extraKeys=input.extraKeys.map(k=>({...k,publicKey:testKey(k.memberID,k.keyID)}));
    if(["admit","verify-only","handle","foreign-token"].includes(input.op)){
     const raw=wire(input.proof,input.operation,canonicalCircle(input.proof.circleID));
     if(input.tamper==="target")raw.rawTarget=raw.rawTarget.replace("atHead=0","atHead=1");

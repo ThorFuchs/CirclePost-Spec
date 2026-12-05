@@ -2,12 +2,12 @@ import schemaSQL from "./schema-text.mjs";
 import {verifyExistingRequest, takeVerifiedRequest} from "./http-auth.mjs";
 import {validateServiceOffer, requirePinnedOffer, SELECT_CIRCLE_OFFER, MAX_UTC_SECOND, retentionDeadline} from "./service-offer.mjs";
 
-// Internal C03.2 authenticated existing-Circle component. Public ingress,
+// Internal C03.3A authenticated existing-Circle component. Public ingress,
 // formation, namespace custody and real clock/output qualification remain gated.
 // This is a fresh-store successor, not a migration from any historical schema.
 const SCHEMA_VERSION="cda-draft20-i01-c02-r1";
 const MAX_SEQUENCE=18446744073709551614n, MAX_FLOOR=MAX_SEQUENCE+1n;
-const FIRST_ADMISSION_SECONDS=86400, FUTURE_CREATED_SECONDS=60, MAX_SIGNATURE_SECONDS=300;
+const FIRST_ADMISSION_SECONDS=86400, LEAVE_RECEIPT_SECONDS=86400, FUTURE_CREATED_SECONDS=60, MAX_SIGNATURE_SECONDS=300;
 const MAX_PAGE_ROWS=100, MAX_PAGE_BYTES=524288;
 // Engineering work bound, NOT a new advertised offer or qualified capacity.
 // Every partial maintenance/audit cut denies service, without exposing a page.
@@ -50,7 +50,7 @@ function pageLimit(v){
 }
 function cloneOperation(input){
  if(!input||typeof input!=="object")throw Error("invalid operation");
- if(input.kind==="head")return Object.freeze({kind:"head"});
+ if(input.kind==="head"||input.kind==="leave")return Object.freeze({kind:input.kind});
  if(input.kind==="fetch"){seq(input.after,MAX_FLOOR);return Object.freeze({kind:"fetch",after:input.after,pageLimit:pageLimit(input.limit)});}
  if(input.kind==="append"){
   issued(input.messageID);seq(input.atHead);
@@ -107,6 +107,8 @@ function responseFor(r){
    cap=1048576;
    body={messages:r.messages.map(m=>({messageID:m.messageID,senderMemberID:m.senderMemberID,sequence:m.sequence,storedAt:isoSecond(m.storedAt),payload:base64url(m.payload)})),nextCursor:r.nextCursor,headAtRead:r.headAtRead,retentionFloorAtRead:r.retentionFloorAtRead,hasMore:r.hasMore,stateAtRead:r.stateAtRead};
    if(r.stateAtRead==="closed")body.closedAt=r.closedAt;
+  }else if(r.kind==="leave"){
+   body={circleID:r.circleID,memberID:r.memberID,state:"closed",closedAt:r.closedAt,finalHead:r.finalHead,departedAt:r.departedAt,receiptExpiresAt:r.receiptExpiresAt};
   }else if(r.kind==="append"||r.kind==="append-retry"){
    body={messageID:r.messageID,sequence:r.sequence,payloadDigest:r.payloadDigest,storedAt:r.storedAt};
   }else throw Error("unrecognized internal result");
@@ -218,15 +220,34 @@ export class DeliveryStore {
   if(member.algorithm!=="ed25519"||!bytesEqual(asBytes(member.publicKey),proof.publicKey))throw Error("immutable verification key mismatch");
   return member;
  }
- #authorized(meta,proof,op,member,now){
+ // The authorization class is re-derived at each cut. In particular a
+ // first Leave cannot silently become an earned-receipt retry or a later
+ // reader Leave. No receipt exception for another operation or key.
+ #leaveReceipt(meta,memberID){
+  const rows=this.#rows("SELECT authorizing_key_id AS keyID,departed_at AS departedAt,receipt_expires_at AS receiptExpiresAt FROM leave_receipts WHERE member_id=?",memberID);
+  if(!rows.length)return null;
+  if(rows.length!==1||meta.circleState!=="closed"||meta.formationOutcome!=="activated")throw Error("incoherent Leave receipt");
+  const receipt=rows[0],cutoff=retentionDeadline(meta.closedAt,this.#scope.offer);
+  if(!ID.test(receipt.keyID)||receipt.keyID.length!==22||int(receipt.departedAt,meta.closedAt,MAX_UTC_SECOND-LEAVE_RECEIPT_SECONDS)>=cutoff||
+   int(receipt.receiptExpiresAt,0,MAX_UTC_SECOND)!==receipt.departedAt+LEAVE_RECEIPT_SECONDS)throw Error("invalid Leave receipt facts");
+  return receipt;
+ }
+ #classify(meta,proof,op,member,now){
   if(!validProofTime(proof,now))return signatureExpired();
   if(meta.circleState==="closed"){
-   if(meta.formationOutcome!=="activated"||member.memberState==="departed"||now>=retentionDeadline(meta.closedAt,this.#scope.offer))return denied(404,"cda.resource_not_found");
+   if(meta.formationOutcome!=="activated")return denied(404,"cda.resource_not_found");
+   if(member.memberState==="departed"){
+    const receipt=op.kind==="leave"?this.#leaveReceipt(meta,proof.memberID):null;
+    if(receipt&&receipt.departedAt>now)throw Error("future committed departure");
+    return receipt&&member.keyState==="revoked"&&receipt.keyID===proof.keyID&&now<receipt.receiptExpiresAt
+     ?{kind:"eligible",authorizationClass:"leave-receipt",receipt}:denied(404,"cda.resource_not_found");
+   }
+   if(now>=retentionDeadline(meta.closedAt,this.#scope.offer))return denied(404,"cda.resource_not_found");
   }
   if(member.memberState!=="active"||member.keyState!=="active")return denied(403,"cda.authorization_key_inactive");
   if(meta.circleState==="closed"&&op.kind==="append")return denied(410,"cda.circle_closed");
   if(meta.circleState!=="active"&&meta.circleState!=="closed")return denied(403,"cda.member_not_authorized");
-  return null;
+  return {kind:"eligible",authorizationClass:meta.circleState+"-"+op.kind};
  }
  // Pure metadata checks are constant-size. A restart separately reconciles
  // the authoritative suffix in bounded indexed metadata pages before service.
@@ -280,7 +301,7 @@ export class DeliveryStore {
   if(!request)return unauthorized();
   const scope=request.scope;
   if(scope.circleID!==this.#scope.circleID||scope.origin!==this.#scope.offer.origin)return unauthorized();
-  if(!["head","fetch","append"].includes(request.route.kind))return unavailable();
+  if(!["head","fetch","append","leave"].includes(request.route.kind))return unavailable();
   let op;try{op=cloneOperation({...request.route,messageID:request.messageID,payload:request.body});}catch{return denied(400,"cda.invalid_request");}
   const proof=Object.freeze({...scope,nonce:request.nonce,createdAt:request.createdAt,expiresAt:request.expiresAt,publicKey:new Uint8Array(request.publicKey)});
   const result=this.#cut(()=>{
@@ -289,7 +310,7 @@ export class DeliveryStore {
    const now=this.#sampleClock(meta);
    if(now===null)return unavailable();
    this.#advanceTime(now);
-   const denial=this.#authorized(meta,proof,op,member,now);if(denial)return denial;
+   const eligible=this.#classify(meta,proof,op,member,now);if(eligible.kind!=="eligible")return eligible;
    if(!this.#auditStep(meta))return unavailable();
    const w=this.#one("SELECT minute_bucket AS minute,data_count AS data,control_count AS control,day_bucket AS day,new_appends AS appends FROM member_resource_windows WHERE member_id=?",proof.memberID);
    const minute=Math.floor(now/60),day=Math.floor(now/86400);
@@ -300,11 +321,12 @@ export class DeliveryStore {
    this.#exec(STORAGE_QUERIES.pruneNonce,now,STORAGE_BATCH_ROWS);
    if(this.#rows(STORAGE_QUERIES.expiredNonce,now).length)return unavailable();
    if(this.#rows("SELECT 1 AS found FROM request_nonces WHERE member_id=? AND key_id=? AND nonce=?",proof.memberID,proof.keyID,proof.nonce).length)return denied(401,"cda.nonce_replayed");
-   const data=w.minute===minute?w.data:0;
-   if(data>=meta.dataRequestsPerMemberPerMinute)return denied(429,"cda.rate_limited",{retryAfter:60-now%60});
+   const data=w.minute===minute?w.data:0,control=w.minute===minute?w.control:0;
+   const controlLane=op.kind==="leave";
+   if((controlLane?control:data)>=(controlLane?meta.controlRequestsPerMemberPerMinute:meta.dataRequestsPerMemberPerMinute))return denied(429,"cda.rate_limited",{retryAfter:60-now%60});
    this.#exec("INSERT INTO request_nonces(member_id,key_id,nonce,expires_at,consumed_at) VALUES (?,?,?,?,?)",proof.memberID,proof.keyID,proof.nonce,proof.expiresAt,now);
-   this.#exec("UPDATE member_resource_windows SET minute_bucket=?,data_count=?,control_count=? WHERE member_id=?",minute,data+1,w.minute===minute?w.control:0,proof.memberID);
-   return {kind:"admitted",authorizationClass:meta.circleState+"-"+op.kind};
+   this.#exec("UPDATE member_resource_windows SET minute_bucket=?,data_count=?,control_count=? WHERE member_id=?",minute,data+(controlLane?0:1),control+(controlLane?1:0),proof.memberID);
+   return {kind:"admitted",authorizationClass:eligible.authorizationClass};
   });
   if(result.kind!=="admitted")return result;
   if(this.#revoked)return unavailable();
@@ -321,10 +343,14 @@ export class DeliveryStore {
   const now=this.#sampleClock(meta);
   if(now===null)return {denial:unavailable()};
   this.#advanceTime(now);
-  const denial=this.#authorized(meta,record.proof,record.operation,member,now);
-  if(denial)return {denial};
-  if(record.authorizationClass!==meta.circleState+"-"+record.operation.kind)return {denial:denied(403,"cda.member_not_authorized")};
+  const eligible=this.#classify(meta,record.proof,record.operation,member,now);
+  if(eligible.kind!=="eligible")return {denial:eligible};
+  if(record.authorizationClass!==eligible.authorizationClass)return {denial:denied(403,"cda.member_not_authorized")};
   if(!this.#auditStep(meta))return {denial:unavailable()};
+  // Leave and earned receipt do not read payload or expose a live floor.
+  // Never gate urgent terminal closure on draining expired message batches.
+  // Scheduled independent cleanup remains mandatory (C04).
+  if(record.operation.kind==="leave")return {meta,now,receipt:eligible.receipt};
   const refreshed=this.#refreshRetention(meta,now);
   return refreshed?{meta:refreshed,now}:{denial:unavailable()};
  }
@@ -373,6 +399,7 @@ export class DeliveryStore {
     case "head":result=this.#head(grant);break;
     case "fetch":result=this.#fetch(grant);break;
     case "append":result=await this.#append(grant);break;
+    case "leave":result=this.#leave(grant);break;
     default:throw Error("invalid admitted operation");
    }
    if(this.#revoked||this.#sampleClock(null)===null)return responseFor(unavailable());
@@ -385,6 +412,45 @@ export class DeliveryStore {
   const admitted=this.admitVerifiedRequest(verified.token);
   if(admitted.kind!=="admitted")return responseFor(admitted);
   return this.execute(admitted.grant);
+ }
+ #receiptResponse(meta,memberID,receipt){
+  return {kind:"leave",status:200,circleID:meta.circleID,memberID,state:"closed",closedAt:meta.closedAt,finalHead:meta.finalHead,departedAt:receipt.departedAt,receiptExpiresAt:receipt.receiptExpiresAt};
+ }
+ #leave(grant){
+  if(this.#revoked)return unavailable();
+  const r=this.#takeGrant(grant,"leave");if(!r)return unauthorized();
+  return this.#cut(()=>{
+   const c=this.#currentOperation(r);if(c.denial)return c.denial;
+   const m=c.meta,now=c.now,memberID=r.proof.memberID,keyID=r.proof.keyID;
+   if(c.receipt)return this.#receiptResponse(m,memberID,c.receipt);
+   // No new promise past the exact representable horizon. Existing earned
+   // receipts do not require a NEW receipt or retention deadline.
+   if(now>MAX_UTC_SECOND-LEAVE_RECEIPT_SECONDS)return unavailable();
+   if(m.circleState==="active"&&now>MAX_UTC_SECOND-m.retentionSeconds)return unavailable();
+   if(this.#rows("SELECT 1 AS found FROM leave_receipts WHERE member_id=?",memberID).length)throw Error("receipt already exists for current member");
+   if(m.circleState==="active"){
+    // Bounded Circle-local rows only: max 8 Members, 64 keys/member, one
+    // pending rotation and one subscription/member. First Leave is the
+    // terminal serialization point; head is never incremented.
+    this.#exec("UPDATE circle_meta SET circle_state='closed',closed_at=?,final_head=head_sequence WHERE singleton=1",now);
+    this.#exec("UPDATE member_authorization_keys SET key_state='revoked' WHERE (member_id,key_id) IN (SELECT member_id,new_key_id FROM authorization_key_rotations WHERE rotation_state='pending')");
+    this.#exec("UPDATE authorization_key_rotations SET rotation_state='cancelled' WHERE rotation_state='pending'");
+    this.#exec("DELETE FROM push_subscriptions");
+   }
+   this.#exec("UPDATE members SET member_state='departed' WHERE member_id=?",memberID);
+   this.#exec("UPDATE member_authorization_keys SET key_state='revoked' WHERE member_id=?",memberID);
+   this.#exec("INSERT INTO leave_receipts(member_id,authorizing_key_id,departed_at,receipt_expires_at) VALUES (?,?,?,?)",memberID,keyID,now,now+LEAVE_RECEIPT_SECONDS);
+   const updated=this.#readMeta(),receipt=this.#leaveReceipt(updated,memberID);
+   this.#facts(updated);
+   if(updated.circleState!=="closed"||updated.formationOutcome!=="activated"||
+    updated.closedAt!==(m.circleState==="active"?now:m.closedAt)||updated.finalHead!==m.headSequence||
+    marker(updated)!==marker(m)||!receipt||receipt.keyID!==keyID||
+    this.#one("SELECT member_state AS state FROM members WHERE member_id=?",memberID).state!=="departed"||
+    this.#rows("SELECT 1 AS found FROM member_authorization_keys WHERE member_id=? AND key_state<>'revoked' LIMIT 1",memberID).length||
+    this.#rows("SELECT 1 AS found FROM authorization_key_rotations WHERE rotation_state='pending' LIMIT 1").length||
+    this.#rows("SELECT 1 AS found FROM push_subscriptions LIMIT 1").length)throw Error("incoherent terminal closure");
+   return this.#receiptResponse(updated,memberID,receipt);
+  });
  }
  #head(grant){
   if(this.#revoked)return unavailable();

@@ -114,7 +114,7 @@ export class DeliveryStoreTestObject {
     if(result.kind==="admitted")this.grants.set(input.grantID,{grant:result.grant,kind:entry.kind});
     return json(result.kind==="admitted"?{kind:"admitted"}:result);
    }
-   if(input.op==="head"||input.op==="fetch"||input.op==="append"){
+   if(input.op==="head"||input.op==="fetch"||input.op==="append"||input.op==="leave"){
     const entry=this.grants.get(input.grantID);this.grants.delete(input.grantID);
     // Wrong-operation substitution attempts are intentionally rejected by
     // the same sole completion API, not by a test-only authorization shim.
@@ -123,6 +123,42 @@ export class DeliveryStoreTestObject {
      :await this.store.execute(entry?.grant);
     return json(await unpack(result));
    }
+   if(input.op==="seed-lifecycle"){
+    // Isolated fixture only: use independently generated test public keys.
+    // Actual registration/confirmation/Push admission belong to later gates.
+    this.ctx.storage.transactionSync(()=>{
+     for(const k of input.extraKeys){
+      sql.exec("INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) VALUES (?,?,'ed25519',?,?,?)",k.memberID,k.keyID,decode(k.publicKey),k.state,String(this.now));
+      if(k.state==="pending"||k.state==="expired"){
+       sql.exec("INSERT INTO authorization_key_rotations(member_id,new_key_id,old_key_id,rotation_state,created_at,expires_at) VALUES (?,?,?,?,?,?)",k.memberID,k.keyID,k.oldKeyID,k.state==="pending"?"pending":"expired",String(this.now),String(this.now+3600));
+      }
+     }
+     if(input.pushMember){
+      const envelope=new Uint8Array(4159);envelope[0]=1;
+      sql.exec("INSERT INTO push_subscriptions(subscription_id,member_id,platform,token_protected,notification_mode,updated_at,generation,key_version,audience_id) VALUES (?,?,'apns',?,'generic-alert',?,?,1,?)","AAAAAAAAAAAAAAAAAAAAAA",input.pushMember,envelope,String(this.now),"AAAAAAAAAAAAAAAAAAAAAQ","AAAAAAAAAAAAAAAAAAAAAg".slice(0,21)+"Q");
+     }
+    });
+    return json({kind:"seeded-lifecycle"});
+   }
+   if(input.op==="inspect-lifecycle"){
+    return json({
+     circle:sql.exec("SELECT circle_id,circle_state,formation_outcome,closed_at,final_head,head_sequence,retention_floor,retained_message_count FROM circle_meta").toArray()[0],
+     members:sql.exec("SELECT member_id,member_state FROM members ORDER BY member_id").toArray(),
+     keys:sql.exec("SELECT member_id,key_id,key_state FROM member_authorization_keys ORDER BY member_id,key_id").toArray(),
+     rotations:sql.exec("SELECT member_id,new_key_id,rotation_state FROM authorization_key_rotations ORDER BY member_id,new_key_id").toArray(),
+     receipts:sql.exec("SELECT member_id,authorizing_key_id,departed_at,receipt_expires_at FROM leave_receipts ORDER BY member_id").toArray(),
+     push:sql.exec("SELECT subscription_id FROM push_subscriptions").toArray(),
+     nonces:sql.exec("SELECT member_id,key_id,nonce,expires_at FROM request_nonces ORDER BY member_id,key_id,nonce").toArray(),
+     windows:sql.exec("SELECT member_id,minute_bucket,data_count,control_count,day_bucket,new_appends FROM member_resource_windows ORDER BY member_id").toArray(),
+     confirmations:sql.exec("SELECT member_id,initial_key_id,confirmed_at FROM formation_confirmations ORDER BY member_id").toArray(),
+     tombstones:sql.exec("SELECT circle_id FROM formation_tombstone").toArray()
+    });
+   }
+   if(input.op==="inject-leave-abort"){
+    sql.exec("CREATE TRIGGER c03_test_abort_receipt BEFORE INSERT ON leave_receipts BEGIN SELECT RAISE(ABORT,'C03 injected Leave rollback'); END");
+    return json({kind:"trigger-installed"});
+   }
+   if(input.op==="remove-leave-abort"){sql.exec("DROP TRIGGER c03_test_abort_receipt");return json({kind:"trigger-removed"});}
    if(input.op==="retire-key"){
     sql.exec("UPDATE member_authorization_keys SET key_state='retired' WHERE member_id=? AND key_id=?",input.memberID,input.keyID);
     return json({kind:"retired-key-fixture"});

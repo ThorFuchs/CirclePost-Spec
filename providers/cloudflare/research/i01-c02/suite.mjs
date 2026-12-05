@@ -402,8 +402,140 @@ export async function runSuite(driver,fixtures) {
   const recovered=await call(id,"append",{grantID:"fresh-loss-retry",now:T+1});
   assert.equal(recovered.status,lossOnSample===1?201:200);assert.equal(recovered.sequence,"1");
  }
+ // C03.3A: actual signed Leave, Control Lane and earned historical receipts.
+ const leaveOp={kind:"leave"};
+ const memberC=formation.roster[2];
+ const invoke=(f,member,operation,now,extra={})=>call(f.circleID,"handle",{proof:proof(f,member,now),operation,now,...extra});
+ const lifecycle=f=>call(f.circleID,"inspect-lifecycle");
+ const omitAccounting=s=>{const {nonces,windows,...facts}=s;return facts;};
+ const lid="actual-leave",lf=await seed(lid,{...small,maxRetainedMessages:10,dataRequestsPerMemberPerMinute:1,controlRequestsPerMemberPerMinute:2});
+ const historicalID=nonce(193),pendingA=nonce(194),pendingB=nonce(195),expiredA=nonce(196);
+ const extraKeys=[
+  {memberID:memberA.memberID,oldKeyID:memberA.authorizationKey.keyID,keyID:historicalID,state:"retired"},
+  {memberID:memberA.memberID,oldKeyID:memberA.authorizationKey.keyID,keyID:pendingA,state:"pending"},
+  {memberID:memberB.memberID,oldKeyID:memberB.authorizationKey.keyID,keyID:pendingB,state:"pending"},
+  {memberID:memberA.memberID,oldKeyID:memberA.authorizationKey.keyID,keyID:expiredA,state:"expired"}
+ ];
+ assert.equal((await call(lid,"seed-lifecycle",{extraKeys,pushMember:memberB.memberID})).kind,"seeded-lifecycle");
+ const beforeLeave=await lifecycle(lf);
+ assert.equal((await invoke(lf,memberA,{kind:"append",messageID:messageID(T,201),atHead:"0",payload:bytesToB64(Uint8Array.from([1,2]))},T)).status,201);
+ const deniedData=await invoke(lf,memberA,{kind:"head"},T);
+ assert.equal(deniedData.code,"cda.rate_limited");
+ const wrongPending={...memberA,authorizationKey:{...memberA.authorizationKey,keyID:pendingA}};
+ assert.equal((await invoke(lf,wrongPending,leaveOp,T)).code,"cda.authorization_key_inactive");
+ // Exhausted data lane cannot block independently earned control budget.
+ const leaveProof=proof(lf,memberA,T);
+ const firstLeave=await call(lid,"handle",{proof:leaveProof,operation:leaveOp,now:T});
+ assert.equal(firstLeave.status,200);assert.equal(firstLeave.state,"closed");assert.equal(firstLeave.finalHead,"1");
+ assert.equal(firstLeave.closedAt,T);assert.equal(firstLeave.departedAt,T);assert.equal(firstLeave.receiptExpiresAt,T+DAY);
+ assert.equal(firstLeave.memberID,memberA.memberID);
+ assert.deepEqual(Object.keys(firstLeave).sort(),["circleID","memberID","state","closedAt","finalHead","departedAt","receiptExpiresAt","status","wireHeaders"].sort());
+ const closed=await lifecycle(lf);
+ assert.equal(closed.circle.formation_outcome,"activated");assert.equal(closed.circle.head_sequence,"1");
+ assert.equal(closed.circle.retained_message_count,1);assert.equal(closed.receipts.length,1);assert.equal(closed.push.length,0);
+ assert.equal(closed.members.find(x=>x.member_id===memberA.memberID).member_state,"departed");
+ assert(closed.keys.filter(x=>x.member_id===memberA.memberID).every(x=>x.key_state==="revoked"));
+ assert.equal(closed.keys.find(x=>x.key_id===pendingB).key_state,"revoked");
+ assert.equal(closed.keys.find(x=>x.key_id===memberB.authorizationKey.keyID).key_state,"active");
+ assert.equal(closed.rotations.find(x=>x.new_key_id===pendingA).rotation_state,"cancelled");
+ assert.equal(closed.rotations.find(x=>x.new_key_id===pendingB).rotation_state,"cancelled");
+ assert.equal(closed.rotations.find(x=>x.new_key_id===expiredA).rotation_state,"expired");
+ assert.deepEqual(closed.confirmations,beforeLeave.confirmations);assert.deepEqual(closed.tombstones,beforeLeave.tombstones);
+ const ownWindow=closed.windows.find(x=>x.member_id===memberA.memberID);
+ assert.equal(ownWindow.data_count,1);assert.equal(ownWindow.control_count,1);
+ assert.equal((await call(lid,"handle",{proof:leaveProof,operation:leaveOp,now:T})).code,"cda.nonce_replayed");
+ const wrongHistorical={...memberA,authorizationKey:{...memberA.authorizationKey,keyID:historicalID}};
+ const historicalDenied=await invoke(lf,wrongHistorical,leaveOp,T);
+ assert.equal(historicalDenied.code,"cda.resource_not_found");assert.equal(historicalDenied.closedAt,undefined);
+ assert.equal((await invoke(lf,memberA,{kind:"head"},T)).code,"cda.resource_not_found");
+ const sameReceipt=await invoke(lf,memberA,leaveOp,T);
+ assert.deepEqual(sameReceipt,firstLeave);
+ const controlFull=await invoke(lf,memberA,leaveOp,T);
+ assert.equal(controlFull.status,429);assert.equal(controlFull.code,"cda.rate_limited");
+ assert.equal(controlFull.retryAfter,60-T%60);
+ assert.deepEqual(omitAccounting(await lifecycle(lf)),omitAccounting(closed),"receipt retries and denials do not mutate departure facts");
+ // Reader survives closure, but no Append retry or new append may succeed.
+ const read=await invoke(lf,memberB,{kind:"fetch",after:"0"},T);
+ assert.equal(read.status,200);assert.equal(read.stateAtRead,"closed");assert.equal(read.headAtRead,"1");assert.equal(read.messages.length,1);
+ assert.equal(read.messages[0].payload,bytesToB64(Uint8Array.from([1,2])));
+ const noAppend=await invoke(lf,memberB,{kind:"append",messageID:messageID(T,202),atHead:"1",payload:bytesToB64(Uint8Array.from([2]))},T);
+ assert.equal(noAppend.code,"cda.circle_closed");
+ await driver.restart();
+ assert.deepEqual(await invoke(lf,memberA,leaveOp,T+60),firstLeave);
+ // Second departure just before ordinary closed cutoff earns independent
+ // receipt lifetime. It is still recoverable AFTER that cutoff.
+ const C=T+small.retentionSeconds,late=C-1;
+ const secondLeave=await invoke(lf,memberB,leaveOp,late);
+ assert.equal(secondLeave.status,200);assert.equal(secondLeave.closedAt,T);assert.equal(secondLeave.finalHead,"1");
+ assert.equal(secondLeave.departedAt,late);assert.equal(secondLeave.receiptExpiresAt,late+DAY);
+ assert.equal((await invoke(lf,memberC,leaveOp,C)).code,"cda.resource_not_found");
+ assert.deepEqual(await invoke(lf,memberB,leaveOp,C),secondLeave);
+ assert.equal((await invoke(lf,memberA,leaveOp,C)).code,"cda.resource_not_found");
+ assert.deepEqual(await invoke(lf,memberB,leaveOp,late+DAY-1),secondLeave);
+ assert.equal((await invoke(lf,memberB,leaveOp,late+DAY)).code,"cda.resource_not_found");
+ assert.equal((await lifecycle(lf)).receipts.length,2);
+ // Active->closed and operational->receipt class races need fresh admission.
+ const classLeaveID="leave-class-race",clf=await seed(classLeaveID);
+ assert.equal((await admit(clf,memberA,leaveOp,T,"leave-a")).result.kind,"admitted");
+ assert.equal((await admit(clf,memberA,leaveOp,T,"leave-a-duplicate")).result.kind,"admitted");
+ assert.equal((await admit(clf,memberB,leaveOp,T,"leave-b")).result.kind,"admitted");
+ const aLeave=await call(classLeaveID,"leave",{grantID:"leave-a"});
+ assert.equal(aLeave.status,200);
+ assert.equal((await call(classLeaveID,"leave",{grantID:"leave-a-duplicate"})).code,"cda.member_not_authorized");
+ assert.equal((await call(classLeaveID,"leave",{grantID:"leave-b"})).code,"cda.member_not_authorized");
+ assert.equal((await lifecycle(clf)).nonces.length,3);
+ assert.deepEqual(await invoke(clf,memberA,leaveOp,T),aLeave);
+ assert.equal((await invoke(clf,memberB,leaveOp,T)).status,200);
+ assert.equal((await invoke(clf,memberC,leaveOp,T)).status,200);
+ assert((await lifecycle(clf)).keys.every(k=>k.key_state==="revoked"));
+ // Both serialization orders: an earlier Append belongs to immutable final
+ // head; an Append after terminal close cannot create another row.
+ for(const appendFirst of [true,false]){
+  const id="append-leave-order-"+appendFirst,rf=await seed(id);
+  const aop={kind:"append",messageID:messageID(T,appendFirst?203:204),atHead:"0",payload:bytesToB64(Uint8Array.from([9]))};
+  assert.equal((await admit(rf,memberA,aop,T,"append-race")).result.kind,"admitted");
+  assert.equal((await admit(rf,memberB,leaveOp,T,"leave-race")).result.kind,"admitted");
+  const order=appendFirst?["append","leave"]:["leave","append"];
+  const outcomes={};
+  for(const kind of order)outcomes[kind]=await call(id,kind,{grantID:kind+"-race"});
+  assert.equal(outcomes.append.status,appendFirst?201:410);
+  assert.equal(outcomes.leave.status,200);assert.equal(outcomes.leave.finalHead,appendFirst?"1":"0");
+  assert.equal((await lifecycle(rf)).circle.retained_message_count,appendFirst?1:0);
+ }
+ // Inject failure late in the Leave mutation: all closure/departure/key
+ // effects roll back, proof and lane remain spent. New qualified execution
+ // may retry with a fresh signature.
+ const rollbackLeaveID="leave-rollback",rlf=await seed(rollbackLeaveID);
+ assert.equal((await call(rollbackLeaveID,"seed-lifecycle",{extraKeys,pushMember:memberB.memberID})).kind,"seeded-lifecycle");
+ const beforeRollback=await lifecycle(rlf);
+ const failedLeave=await admit(rlf,memberA,leaveOp,T,"abort-leave");
+ assert.equal(failedLeave.result.kind,"admitted");
+ assert.equal((await call(rollbackLeaveID,"inject-leave-abort")).kind,"trigger-installed");
+ assert.equal((await call(rollbackLeaveID,"leave",{grantID:"abort-leave"})).status,503);
+ assert.deepEqual(omitAccounting(await lifecycle(rlf)),omitAccounting(beforeRollback));
+ assert.equal((await lifecycle(rlf)).nonces.length,1);
+ assert.equal((await lifecycle(rlf)).windows.find(x=>x.member_id===memberA.memberID).control_count,1);
+ await call(rollbackLeaveID,"remove-leave-abort");await driver.restart();
+ assert.equal((await call(rollbackLeaveID,"handle",{proof:failedLeave.proof,operation:leaveOp})).code,"cda.nonce_replayed");
+ assert.equal((await invoke(rlf,memberA,leaveOp,T)).status,200);
+ // Post-commit output denial still leaves the exact immutable receipt.
+ const lostLeaveID="leave-output-loss",lof=await seed(lostLeaveID);
+ assert.equal((await admit(lof,memberA,leaveOp,T,"loss-leave")).result.kind,"admitted");
+ const lostLeave=await call(lostLeaveID,"leave",{grantID:"loss-leave",lossOnSample:2});
+ assert.equal(lostLeave.status,503);assert.equal(lostLeave.closedAt,undefined);
+ assert.equal((await lifecycle(lof)).circle.circle_state,"closed");assert.equal((await lifecycle(lof)).receipts.length,1);
+ await driver.restart();
+ const recoveredLeave=await invoke(lof,memberA,leaveOp,T+1);
+ assert.equal(recoveredLeave.status,200);assert.equal(recoveredLeave.departedAt,T);
+ // First Leave cannot promise an unrepresentable closed retention horizon.
+ const lhID="leave-horizon",lhf=await seed(lhID,{...small,retentionSeconds:86461});
+ const horizon=253402300799-86461;
+ assert.equal((await invoke(lhf,memberA,leaveOp,horizon+1)).status,503);
+ assert.equal((await lifecycle(lhf)).circle.circle_state,"active");
+ assert.equal((await lifecycle(lhf)).receipts.length,0);
+ console.log(JSON.stringify({kind:"C03_3A_LEAVE_CONTROL_COMPLETE",witnessAreas:["control-lane-independent-of-data","terminal-closure-and-frozen-head","all-departing-keys-and-pending-rotations","push-subscription-removal-fixture","earned-receipt-exact-key-and-replay","receipt-and-ordinary-cutoff-independence","authorization-class-races","append-leave-both-orders","atomic-late-rollback","lost-output-exact-receipt","unrepresentable-horizon"],actualConformance:"NOT_RUN",actualFormation:"NOT_RUN",nativePushDispatch:"NOT_RUN",trustedIngress:"SYNTHETIC",clock:"SYNTHETIC"}));
  const inspected=await call(mainID,"inspect",{now:T+2*DAY});
  assert.equal(inspected.meta.head_sequence,"2");
  assert.equal(inspected.meta.retention_floor,"2");
- return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift","real-signed-request-replay","forged-and-foreign-token-no-effects","verification-token-expiry-and-restart","key-state-races-at-both-cuts","exact-key-material-recheck-at-both-cuts","authorization-class-change","known-loss-before-operation-and-output","exact-wire-response-projection"],actualConformance:"NOT_RUN",authentication:"ACTUAL_ED25519_SIGNED_REQUESTS_SYNTHETIC_TRUSTED_INGRESS_AND_LIFECYCLE",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
+ return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift","real-signed-request-replay","forged-and-foreign-token-no-effects","verification-token-expiry-and-restart","key-state-races-at-both-cuts","exact-key-material-recheck-at-both-cuts","authorization-class-change","known-loss-before-operation-and-output","exact-wire-response-projection","C03.3A-native-Leave-control-and-earned-receipt"],actualConformance:"NOT_RUN",authentication:"ACTUAL_ED25519_SIGNED_REQUESTS_SYNTHETIC_TRUSTED_INGRESS_AND_LIFECYCLE",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
 }
