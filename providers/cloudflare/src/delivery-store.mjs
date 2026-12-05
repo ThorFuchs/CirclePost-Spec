@@ -1,14 +1,18 @@
 import schemaSQL from "./schema-text.mjs";
-import {verifyExistingRequest, takeVerifiedRequest} from "./http-auth.mjs";
+import {verifyExistingRequest, takeVerifiedRequest, strictlyValidPublicKey} from "./http-auth.mjs";
+import {strictJSON} from "./strict-json.mjs";
 import {validateServiceOffer, requirePinnedOffer, SELECT_CIRCLE_OFFER, MAX_UTC_SECOND, retentionDeadline} from "./service-offer.mjs";
 
-// Internal C03.3A authenticated existing-Circle component. Public ingress,
+// Internal C03.3B authenticated existing-Circle candidate. Public ingress,
 // formation, namespace custody and real clock/output qualification remain gated.
 // This is a fresh-store successor, not a migration from any historical schema.
 const SCHEMA_VERSION="cda-draft20-i01-c02-r1";
 const MAX_SEQUENCE=18446744073709551614n, MAX_FLOOR=MAX_SEQUENCE+1n;
 const FIRST_ADMISSION_SECONDS=86400, LEAVE_RECEIPT_SECONDS=86400, FUTURE_CREATED_SECONDS=60, MAX_SIGNATURE_SECONDS=300;
 const MAX_PAGE_ROWS=100, MAX_PAGE_BYTES=524288;
+const ROTATION_SECONDS=3600, MAX_LIFETIME_KEYS=64;
+const isID=v=>typeof v==="string"&&v.length===22&&ID.test(v);
+const controlOperation=kind=>kind==="leave"||kind==="rotation-register"||kind==="rotation-confirm";
 // Engineering work bound, NOT a new advertised offer or qualified capacity.
 // Every partial maintenance/audit cut denies service, without exposing a page.
 export const STORAGE_BATCH_ROWS=128;
@@ -48,9 +52,39 @@ function pageLimit(v){
  if(typeof v!=="string"||v.length>4096||!/^[1-9][0-9]*$/.test(v)||/[^\d]/.test(v))throw Error("invalid Fetch limit");
  return v.length>3?MAX_PAGE_ROWS:Math.min(Number(v),MAX_PAGE_ROWS);
 }
+// Stored rotation timestamps are canonical decimal UTC seconds in the
+// existing TEXT columns. Wire status projects canonical RFC3339 seconds.
+function storedSecond(v){
+ if(typeof v!=="string"||v.length>12||!DECIMAL.test(v)||DECIMAL.exec(v)?.[0]!==v)throw Error("invalid stored UTC second");
+ return int(Number(v),0,MAX_UTC_SECOND);
+}
+function decodeRotationBody(bytes){
+ let value;
+ try{value=strictJSON(bytes);}catch{return denied(400,"cda.invalid_request");}
+ if(value===null||typeof value!=="object"||Array.isArray(value)||Object.keys(value).length!==2||
+  !Object.hasOwn(value,"algorithm")||!Object.hasOwn(value,"publicKey")||
+  value.algorithm!=="ed25519"||typeof value.publicKey!=="string")return denied(400,"cda.invalid_request");
+ // CR-W04-P02 candidate: a valid representation and strict point precede
+ // identity/material reuse, pending and budget diagnostics. No state leak.
+ const raw=value.publicKey;
+ if(raw.length!==43||!/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(raw))return denied(422,"cda.semantic_error");
+ try{
+  const key=Uint8Array.from(atob(raw.replace(/-/g,"+").replace(/_/g,"/")+"="),c=>c.charCodeAt(0));
+  if(key.length!==32||base64url(key)!==raw||!strictlyValidPublicKey(key))return denied(422,"cda.semantic_error");
+  return {kind:"valid-key",key};
+ }catch{return denied(422,"cda.semantic_error");}
+}
 function cloneOperation(input){
  if(!input||typeof input!=="object")throw Error("invalid operation");
  if(input.kind==="head"||input.kind==="leave")return Object.freeze({kind:input.kind});
+ if(input.kind==="rotation-confirm"){
+  if(!isID(input.keyID))throw Error("invalid rotation target");
+  return Object.freeze({kind:input.kind,newKeyID:input.keyID});
+ }
+ if(input.kind==="rotation-register"){
+  if(!isID(input.keyID)||!(input.payload instanceof Uint8Array)||!input.payload.length||input.payload.length>16384)throw Error("invalid rotation binding");
+  return Object.freeze({kind:input.kind,newKeyID:input.keyID,body:new Uint8Array(input.payload)});
+ }
  if(input.kind==="fetch"){seq(input.after,MAX_FLOOR);return Object.freeze({kind:"fetch",after:input.after,pageLimit:pageLimit(input.limit)});}
  if(input.kind==="append"){
   issued(input.messageID);seq(input.atHead);
@@ -107,6 +141,9 @@ function responseFor(r){
    cap=1048576;
    body={messages:r.messages.map(m=>({messageID:m.messageID,senderMemberID:m.senderMemberID,sequence:m.sequence,storedAt:isoSecond(m.storedAt),payload:base64url(m.payload)})),nextCursor:r.nextCursor,headAtRead:r.headAtRead,retentionFloorAtRead:r.retentionFloorAtRead,hasMore:r.hasMore,stateAtRead:r.stateAtRead};
    if(r.stateAtRead==="closed")body.closedAt=r.closedAt;
+  }else if(r.kind==="rotation"){
+   body={memberID:r.memberID,oldKeyID:r.oldKeyID,newKeyID:r.newKeyID,state:r.state,createdAt:isoSecond(r.createdAt),expiresAt:isoSecond(r.expiresAt)};
+   if(r.state==="confirmed")body.confirmedAt=isoSecond(r.confirmedAt);
   }else if(r.kind==="leave"){
    body={circleID:r.circleID,memberID:r.memberID,state:"closed",closedAt:r.closedAt,finalHead:r.finalHead,departedAt:r.departedAt,receiptExpiresAt:r.receiptExpiresAt};
   }else if(r.kind==="append"||r.kind==="append-retry"){
@@ -232,8 +269,47 @@ export class DeliveryStore {
    int(receipt.receiptExpiresAt,0,MAX_UTC_SECOND)!==receipt.departedAt+LEAVE_RECEIPT_SECONDS)throw Error("invalid Leave receipt facts");
   return receipt;
  }
+ #rotationRow(memberID,keyID){
+  const rows=this.#rows("SELECT r.member_id AS memberID,r.new_key_id AS newKeyID,r.old_key_id AS oldKeyID,r.rotation_state AS state,r.created_at AS createdAt,r.expires_at AS expiresAt,r.confirmed_at AS confirmedAt,n.key_state AS newState,n.public_key AS publicKey,o.key_state AS oldState FROM authorization_key_rotations r JOIN member_authorization_keys n ON n.member_id=r.member_id AND n.key_id=r.new_key_id JOIN member_authorization_keys o ON o.member_id=r.member_id AND o.key_id=r.old_key_id WHERE r.member_id=? AND r.new_key_id=?",memberID,keyID);
+  if(!rows.length)return null;
+  if(rows.length!==1)throw Error("ambiguous rotation");
+  const row=rows[0],createdAt=storedSecond(row.createdAt),expiresAt=storedSecond(row.expiresAt);
+  if(!isID(row.oldKeyID)||!isID(row.newKeyID)||row.oldKeyID===row.newKeyID||expiresAt!==createdAt+ROTATION_SECONDS)throw Error("incoherent rotation interval");
+  const confirmedAt=row.confirmedAt===null?null:storedSecond(row.confirmedAt);
+  if((row.state==="confirmed")!==(confirmedAt!==null)||(confirmedAt!==null&&(confirmedAt<createdAt||confirmedAt>=expiresAt)))throw Error("incoherent confirmation time");
+  return {...row,createdAt,expiresAt,confirmedAt,publicKey:asBytes(row.publicKey)};
+ }
+ #pendingRotations(){
+  // Bounded by immutable roster and one-pending partial unique index.
+  const rows=this.#rows("SELECT member_id AS memberID,new_key_id AS newKeyID FROM authorization_key_rotations WHERE rotation_state='pending' LIMIT 9");
+  if(rows.length>8)throw Error("too many pending rotations");
+  return rows.map(({memberID,newKeyID})=>{
+   const r=this.#rotationRow(memberID,newKeyID);
+   if(!r||r.state!=="pending"||r.newState!=="pending"||r.oldState!=="active")throw Error("incoherent pending rotation");
+   if(this.#one("SELECT member_state AS state FROM members WHERE member_id=?",memberID).state!=="active")throw Error("pending rotation outside active membership");
+   return r;
+  });
+ }
+ #expireDueRotations(now){
+  for(const r of this.#pendingRotations()){
+   if(r.createdAt>now)throw Error("future committed rotation");
+   if(now>=r.expiresAt){
+    this.#exec("UPDATE member_authorization_keys SET key_state='expired' WHERE member_id=? AND key_id=? AND key_state='pending'",r.memberID,r.newKeyID);
+    this.#exec("UPDATE authorization_key_rotations SET rotation_state='expired' WHERE member_id=? AND new_key_id=? AND rotation_state='pending'",r.memberID,r.newKeyID);
+    const after=this.#rotationRow(r.memberID,r.newKeyID);
+    if(after?.state!=="expired"||after.newState!=="expired"||after.oldState!=="active")throw Error("rotation expiry failed");
+   }
+  }
+ }
  #classify(meta,proof,op,member,now){
   if(!validProofTime(proof,now))return signatureExpired();
+  if(meta.circleState==="active"){
+   // Independent due-deadline reconciliation inside the same qualified cut;
+   // never expire or reveal rotation facts from an unverified request.
+   this.#expireDueRotations(now);
+   member=this.#readMatchingKey(meta,proof);
+   if(!member)throw Error("verified key disappeared during reconciliation");
+  }
   if(meta.circleState==="closed"){
    if(meta.formationOutcome!=="activated")return denied(404,"cda.resource_not_found");
    if(member.memberState==="departed"){
@@ -244,8 +320,22 @@ export class DeliveryStore {
    }
    if(now>=retentionDeadline(meta.closedAt,this.#scope.offer))return denied(404,"cda.resource_not_found");
   }
+  // Only the exact matching replacement key can confirm. Pending, expired
+  // error-only and confirmed retry are separate authorization classes.
+  if(meta.circleState==="active"&&op.kind==="rotation-confirm"&&member.memberState==="active"){
+   if(proof.keyID!==op.newKeyID)return unauthorized();
+   const r=this.#rotationRow(proof.memberID,op.newKeyID);
+   if(r&&r.createdAt>now)throw Error("future committed rotation");
+   if(r?.state==="pending"&&member.keyState==="pending"&&r.newState==="pending"&&r.oldState==="active"&&now<r.expiresAt)
+    return {kind:"eligible",authorizationClass:"rotation-confirm-pending",rotation:r};
+   if(r?.state==="expired"&&member.keyState==="expired"&&r.newState==="expired"&&now>=r.expiresAt)
+    return {kind:"eligible",authorizationClass:"rotation-confirm-expired",rotation:r};
+   if(r?.state==="confirmed"&&member.keyState==="active"&&r.newState==="active"&&r.oldState==="retired"&&r.confirmedAt<=now)
+    return {kind:"eligible",authorizationClass:"rotation-confirm-retry",rotation:r};
+   return denied(403,member.keyState==="active"?"cda.member_not_authorized":"cda.authorization_key_inactive");
+  }
   if(member.memberState!=="active"||member.keyState!=="active")return denied(403,"cda.authorization_key_inactive");
-  if(meta.circleState==="closed"&&op.kind==="append")return denied(410,"cda.circle_closed");
+  if(meta.circleState==="closed"&&!["head","fetch","leave"].includes(op.kind))return denied(410,"cda.circle_closed");
   if(meta.circleState!=="active"&&meta.circleState!=="closed")return denied(403,"cda.member_not_authorized");
   return {kind:"eligible",authorizationClass:meta.circleState+"-"+op.kind};
  }
@@ -301,7 +391,7 @@ export class DeliveryStore {
   if(!request)return unauthorized();
   const scope=request.scope;
   if(scope.circleID!==this.#scope.circleID||scope.origin!==this.#scope.offer.origin)return unauthorized();
-  if(!["head","fetch","append","leave"].includes(request.route.kind))return unavailable();
+  if(!["head","fetch","append","leave","rotation-register","rotation-confirm"].includes(request.route.kind))return unavailable();
   let op;try{op=cloneOperation({...request.route,messageID:request.messageID,payload:request.body});}catch{return denied(400,"cda.invalid_request");}
   const proof=Object.freeze({...scope,nonce:request.nonce,createdAt:request.createdAt,expiresAt:request.expiresAt,publicKey:new Uint8Array(request.publicKey)});
   const result=this.#cut(()=>{
@@ -322,7 +412,7 @@ export class DeliveryStore {
    if(this.#rows(STORAGE_QUERIES.expiredNonce,now).length)return unavailable();
    if(this.#rows("SELECT 1 AS found FROM request_nonces WHERE member_id=? AND key_id=? AND nonce=?",proof.memberID,proof.keyID,proof.nonce).length)return denied(401,"cda.nonce_replayed");
    const data=w.minute===minute?w.data:0,control=w.minute===minute?w.control:0;
-   const controlLane=op.kind==="leave";
+   const controlLane=controlOperation(op.kind);
    if((controlLane?control:data)>=(controlLane?meta.controlRequestsPerMemberPerMinute:meta.dataRequestsPerMemberPerMinute))return denied(429,"cda.rate_limited",{retryAfter:60-now%60});
    this.#exec("INSERT INTO request_nonces(member_id,key_id,nonce,expires_at,consumed_at) VALUES (?,?,?,?,?)",proof.memberID,proof.keyID,proof.nonce,proof.expiresAt,now);
    this.#exec("UPDATE member_resource_windows SET minute_bucket=?,data_count=?,control_count=? WHERE member_id=?",minute,data+(controlLane?0:1),control+(controlLane?1:0),proof.memberID);
@@ -350,7 +440,7 @@ export class DeliveryStore {
   // Leave and earned receipt do not read payload or expose a live floor.
   // Never gate urgent terminal closure on draining expired message batches.
   // Scheduled independent cleanup remains mandatory (C04).
-  if(record.operation.kind==="leave")return {meta,now,receipt:eligible.receipt};
+  if(controlOperation(record.operation.kind))return {meta,now,receipt:eligible.receipt,rotation:eligible.rotation};
   const refreshed=this.#refreshRetention(meta,now);
   return refreshed?{meta:refreshed,now}:{denial:unavailable()};
  }
@@ -400,6 +490,8 @@ export class DeliveryStore {
     case "fetch":result=this.#fetch(grant);break;
     case "append":result=await this.#append(grant);break;
     case "leave":result=this.#leave(grant);break;
+    case "rotation-register":result=this.#registerRotation(grant);break;
+    case "rotation-confirm":result=this.#confirmRotation(grant);break;
     default:throw Error("invalid admitted operation");
    }
    if(this.#revoked||this.#sampleClock(null)===null)return responseFor(unavailable());
@@ -412,6 +504,61 @@ export class DeliveryStore {
   const admitted=this.admitVerifiedRequest(verified.token);
   if(admitted.kind!=="admitted")return responseFor(admitted);
   return this.execute(admitted.grant);
+ }
+ #rotationResponse(r,status){
+  if(!r||!["pending","confirmed"].includes(r.state))throw Error("invalid success rotation");
+  return {kind:"rotation",status,memberID:r.memberID,oldKeyID:r.oldKeyID,newKeyID:r.newKeyID,state:r.state,createdAt:r.createdAt,expiresAt:r.expiresAt,confirmedAt:r.confirmedAt};
+ }
+ #registerRotation(grant){
+  if(this.#revoked)return unavailable();
+  const r=this.#takeGrant(grant,"rotation-register");if(!r)return unauthorized();
+  return this.#cut(()=>{
+   const c=this.#currentOperation(r);if(c.denial)return c.denial;
+   const memberID=r.proof.memberID,newKeyID=r.operation.newKeyID,oldKeyID=r.proof.keyID;
+   // All representation/semantic checks are after scoped proof/lane and
+   // operation eligibility. No state-specific response on invalid key bytes.
+   const decoded=decodeRotationBody(r.operation.body);if(decoded.kind!=="valid-key")return decoded;
+   const key=decoded.key,existing=this.#rotationRow(memberID,newKeyID);
+   if(existing?.state==="pending"&&existing.oldKeyID===oldKeyID&&bytesEqual(existing.publicKey,key)){
+    if(existing.newState!=="pending"||existing.oldState!=="active"||c.now>=existing.expiresAt)throw Error("incoherent pending retry");
+    return this.#rotationResponse(existing,200);
+   }
+   if(this.#rows("SELECT 1 AS found FROM member_authorization_keys WHERE member_id=? AND key_id=? LIMIT 1",memberID,newKeyID).length||
+      this.#rows("SELECT 1 AS found FROM member_authorization_keys WHERE public_key=? LIMIT 1",key).length)
+    return denied(409,"cda.authorization_key_rotation_conflict");
+   if(this.#rows("SELECT 1 AS found FROM authorization_key_rotations WHERE member_id=? AND rotation_state='pending' LIMIT 1",memberID).length)
+    return denied(409,"cda.authorization_key_rotation_pending");
+   const used=int(this.#one("SELECT count(*) AS n FROM member_authorization_keys WHERE member_id=?",memberID).n,1,MAX_LIFETIME_KEYS);
+   if(c.now>MAX_UTC_SECOND-ROTATION_SECONDS)return unavailable();
+   if(used===MAX_LIFETIME_KEYS)return denied(409,"cda.key_budget_exhausted");
+   this.#exec("INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) VALUES (?,?,'ed25519',?,'pending',?)",memberID,newKeyID,key,String(c.now));
+   this.#exec("INSERT INTO authorization_key_rotations(member_id,new_key_id,old_key_id,rotation_state,created_at,expires_at) VALUES (?,?,?,'pending',?,?)",memberID,newKeyID,oldKeyID,String(c.now),String(c.now+ROTATION_SECONDS));
+   const next=this.#rotationRow(memberID,newKeyID);
+   if(next?.state!=="pending"||next.oldState!=="active"||next.newState!=="pending"||next.oldKeyID!==oldKeyID||!bytesEqual(next.publicKey,key)||
+    next.createdAt!==c.now||int(this.#one("SELECT count(*) AS n FROM member_authorization_keys WHERE member_id=?",memberID).n,1,MAX_LIFETIME_KEYS)!==used+1)throw Error("rotation registration failed");
+   return this.#rotationResponse(next,201);
+  });
+ }
+ #confirmRotation(grant){
+  if(this.#revoked)return unavailable();
+  const r=this.#takeGrant(grant,"rotation-confirm");if(!r)return unauthorized();
+  return this.#cut(()=>{
+   const c=this.#currentOperation(r);if(c.denial)return c.denial;
+   const row=c.rotation;
+   if(!row||row.newKeyID!==r.proof.keyID||row.memberID!==r.proof.memberID)throw Error("missing rotation confirmation binding");
+   if(r.authorizationClass==="rotation-confirm-expired")return denied(410,"cda.authorization_key_rotation_expired");
+   if(r.authorizationClass==="rotation-confirm-retry")return this.#rotationResponse(row,200);
+   if(r.authorizationClass!=="rotation-confirm-pending"||row.oldState!=="active"||row.newState!=="pending"||c.now>=row.expiresAt)throw Error("incoherent confirmation class");
+   // Unique active-key index forces retirement before activation. Both
+   // changes and the exact confirmation time commit together, or none do.
+   this.#exec("UPDATE member_authorization_keys SET key_state='retired',retired_at=? WHERE member_id=? AND key_id=? AND key_state='active'",String(c.now),row.memberID,row.oldKeyID);
+   this.#exec("UPDATE member_authorization_keys SET key_state='active',activated_at=? WHERE member_id=? AND key_id=? AND key_state='pending'",String(c.now),row.memberID,row.newKeyID);
+   this.#exec("UPDATE authorization_key_rotations SET rotation_state='confirmed',confirmed_at=? WHERE member_id=? AND new_key_id=? AND rotation_state='pending'",String(c.now),row.memberID,row.newKeyID);
+   const next=this.#rotationRow(row.memberID,row.newKeyID);
+   if(next?.state!=="confirmed"||next.newState!=="active"||next.oldState!=="retired"||next.confirmedAt!==c.now||
+    this.#one("SELECT count(*) AS n FROM member_authorization_keys WHERE member_id=? AND key_state='active'",row.memberID).n!==1)throw Error("rotation confirmation failed");
+   return this.#rotationResponse(next,200);
+  });
  }
  #receiptResponse(meta,memberID,receipt){
   return {kind:"leave",status:200,circleID:meta.circleID,memberID,state:"closed",closedAt:meta.closedAt,finalHead:meta.finalHead,departedAt:receipt.departedAt,receiptExpiresAt:receipt.receiptExpiresAt};

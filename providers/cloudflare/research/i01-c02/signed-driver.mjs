@@ -22,6 +22,15 @@ export function signedDriver(transport,fixture){
   let method="GET",target,body=null;
   if(operation.kind==="head")target=base+"/head";
   else if(operation.kind==="leave"){method="POST";target=base+"/leave";}
+  else if(operation.kind==="rotation-register"){
+   method="PUT";target=base+"/members/"+p.memberID+"/authorization-key-rotations/"+operation.newKeyID;
+   const key=testKey(p.memberID,operation.newKeyID);
+   const reuse=operation.reuse?testKey(operation.reuse.memberID,operation.reuse.keyID):key;
+   body=operation.rawBody!==undefined?Buffer.from(operation.rawBody,"base64url"):Buffer.from(JSON.stringify({algorithm:"ed25519",publicKey:operation.publicKey??reuse}),"utf8");
+  }
+  else if(operation.kind==="rotation-confirm"){
+   method="POST";target=base+"/members/"+p.memberID+"/authorization-key-rotations/"+operation.newKeyID+"/confirm";
+  }
   else if(operation.kind==="fetch")target=base+"/messages?after="+operation.after+(operation.limit===undefined?"":"&limit="+operation.limit);
   else if(operation.kind==="append"){method="POST";target=base+"/messages?atHead="+operation.atHead;body=Buffer.from(operation.payload,"base64url");}
   else throw Error("test signer operation not supported");
@@ -30,12 +39,18 @@ export function signedDriver(transport,fixture){
   const authority=new URL(origin).host,headers=[["Host",authority],["CDA-Member-ID",p.memberID]];
   if(body!==null){
    const digest="sha-256=:"+sha(body).toString("base64")+":";
-   headers.push(["Content-Type","application/octet-stream"],["Content-Digest",digest],["Content-Length",String(body.length)],["CDA-Message-ID",operation.messageID]);
-   components.push('"content-digest";sf','"content-type"','"cda-message-id"');
-   lines.push('"content-digest";sf: '+digest,'"content-type": application/octet-stream','"cda-message-id": '+operation.messageID);
+   const media=operation.kind==="rotation-register"?"application/json":"application/octet-stream";
+   headers.push(["Content-Type",media],["Content-Digest",digest],["Content-Length",String(body.length)]);
+   components.push('"content-digest";sf','"content-type"');
+   lines.push('"content-digest";sf: '+digest,'"content-type": '+media);
+   if(operation.kind==="append"){
+    headers.push(["CDA-Message-ID",operation.messageID]);
+    components.push('"cda-message-id"');lines.push('"cda-message-id": '+operation.messageID);
+   }
   }
   const params="("+components.join(" ")+");created="+p.createdAt+";expires="+p.expiresAt+';keyid="'+p.keyID+'";nonce="'+p.nonce+'";tag="cda-v1"';
   lines.push('"@signature-params": '+params);
+  if(!keys.has(p.memberID+":"+p.keyID))testKey(p.memberID,p.keyID);
   const signature=sign(null,Buffer.from(lines.join("\n"),"ascii"),keys.get(p.memberID+":"+p.keyID));
   headers.push(["Signature-Input","cda="+params],["Signature","cda=:"+signature.toString("base64")+":"]);
   return {method,rawTarget:target,externalOrigin:origin,rawTargetPreserved:true,occurrencesPreserved:true,authorityAgrees:true,framingQualified:true,contentIsExact:true,httpVersion:"1.1",authority,headerOccurrences:headers,body:body===null?null:body.toString("base64url")};

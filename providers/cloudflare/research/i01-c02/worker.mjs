@@ -114,7 +114,7 @@ export class DeliveryStoreTestObject {
     if(result.kind==="admitted")this.grants.set(input.grantID,{grant:result.grant,kind:entry.kind});
     return json(result.kind==="admitted"?{kind:"admitted"}:result);
    }
-   if(input.op==="head"||input.op==="fetch"||input.op==="append"||input.op==="leave"){
+   if(["head","fetch","append","leave","rotation-register","rotation-confirm"].includes(input.op)){
     const entry=this.grants.get(input.grantID);this.grants.delete(input.grantID);
     // Wrong-operation substitution attempts are intentionally rejected by
     // the same sole completion API, not by a test-only authorization shim.
@@ -154,6 +154,11 @@ export class DeliveryStoreTestObject {
      tombstones:sql.exec("SELECT circle_id FROM formation_tombstone").toArray()
     });
    }
+   if(input.op==="inject-rotation-abort"){
+    sql.exec("CREATE TRIGGER c03_test_abort_rotation BEFORE UPDATE OF rotation_state ON authorization_key_rotations WHEN NEW.rotation_state='confirmed' BEGIN SELECT RAISE(ABORT,'C03 injected rotation rollback'); END");
+    return json({kind:"trigger-installed"});
+   }
+   if(input.op==="remove-rotation-abort"){sql.exec("DROP TRIGGER c03_test_abort_rotation");return json({kind:"trigger-removed"});}
    if(input.op==="inject-leave-abort"){
     sql.exec("CREATE TRIGGER c03_test_abort_receipt BEFORE INSERT ON leave_receipts BEGIN SELECT RAISE(ABORT,'C03 injected Leave rollback'); END");
     return json({kind:"trigger-installed"});
