@@ -375,8 +375,9 @@ export async function runSuite(driver,fixtures) {
   const replacement=bytesToB64(new Uint8Array(32).fill(17));
   assert.equal((await call(id,"damage-key-material",{memberID:memberA.memberID,keyID:memberA.authorizationKey.keyID,publicKey:replacement})).kind,"damaged-key-fixture");
   const denied=await call(id,stage==="before"?"admit-token":"head",{grantID:"material"});
-  assert.equal(denied.code,"cda.authentication_failed");
+  assert.equal(denied.code,"cda.provider_unavailable");assert.equal(denied.status,503);
   assert.equal((await call(id,"inspect")).nonces.length,stage==="before"?0:1);
+  assert.equal((await call(id,"handle",{proof:proof(kf,memberB,T),operation:{kind:"head"}})).status,503);
  }
  // Active read cannot silently switch to closed reader authorization class.
  const classID="class-change",cc=await seed(classID);

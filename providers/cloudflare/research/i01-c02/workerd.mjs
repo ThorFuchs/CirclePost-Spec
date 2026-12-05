@@ -2,7 +2,7 @@ import {createRequire} from "node:module";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {mkdtempSync,rmSync,readFileSync} from "node:fs";
 import {tmpdir} from "node:os";
-import {join,resolve} from "node:path";
+import {join,resolve,dirname} from "node:path";
 import {runSuite} from "./suite.mjs";
 import {signedDriver} from "./signed-driver.mjs";
 const require=createRequire(resolve(process.env.CDA_SMOKE_NPM_DIR||".","package.json"));
@@ -10,9 +10,11 @@ const {Miniflare}=await import(pathToFileURL(require.resolve("miniflare")).href)
 const dir=mkdtempSync(join(tmpdir(),"cda-i01-c02-"));
 const formation=JSON.parse(readFileSync(new URL("../../../../specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/circle-provision-provider-regression.json",import.meta.url),"utf8"));
 let mf;
+const bundle=resolve(process.env.CDA_SIGNED_STORE_BUNDLE??"missing-signed-store-bundle.mjs");
 const options=()=>({
  modules:true,
- scriptPath:resolve(process.env.CDA_SIGNED_STORE_BUNDLE??"missing-signed-store-bundle.mjs"),
+ modulesRoot:dirname(bundle),
+ scriptPath:bundle,
  compatibilityDate:"2026-07-30",
  durableObjects:{CIRCLES:{className:"DeliveryStoreTestObject",useSQLite:true}},
  durableObjectsPersist:dir,

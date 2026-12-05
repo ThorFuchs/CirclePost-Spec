@@ -212,7 +212,10 @@ export class DeliveryStore {
    "JOIN member_authorization_keys k ON k.member_id=m.member_id WHERE m.member_id=? AND k.key_id=?",proof.memberID,proof.keyID);
   if(members.length!==1)return null;
   const member=members[0];
-  if(member.algorithm!=="ed25519"||!bytesEqual(asBytes(member.publicKey),proof.publicKey))return null;
+  // Same immutable key identity with different material is not a normal
+  // lifecycle denial: it is observed incoherent state. Fail closed and
+  // irreversibly revoke this execution through the enclosing cut.
+  if(member.algorithm!=="ed25519"||!bytesEqual(asBytes(member.publicKey),proof.publicKey))throw Error("immutable verification key mismatch");
   return member;
  }
  #authorized(meta,proof,op,member,now){
