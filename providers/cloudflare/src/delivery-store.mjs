@@ -64,7 +64,7 @@ function decodeRotationBody(bytes){
  if(value===null||typeof value!=="object"||Array.isArray(value)||Object.keys(value).length!==2||
   !Object.hasOwn(value,"algorithm")||!Object.hasOwn(value,"publicKey")||
   value.algorithm!=="ed25519"||typeof value.publicKey!=="string")return denied(400,"cda.invalid_request");
- // CR-W04-P02 candidate: a valid representation and strict point precede
+ // CR-W04-P02 owner-ratified: a valid representation and strict point precede
  // identity/material reuse, pending and budget diagnostics. No state leak.
  const raw=value.publicKey;
  if(raw.length!==43||!/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(raw))return denied(422,"cda.semantic_error");

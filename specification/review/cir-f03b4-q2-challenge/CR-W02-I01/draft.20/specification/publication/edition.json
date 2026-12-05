@@ -3,8 +3,8 @@
   "title": "Circle Delivery API",
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
   "edition": "0.1.0-draft.20",
-  "date": "2026-12-04",
-  "status": "CR-W02-I01 complete successor review candidate — not admitted, frozen or product-qualified",
+  "date": "2026-12-05",
+  "status": "CR-W02-I01 / CR-W04-R1 successor review candidate — not frozen or product-qualified",
   "apiNamespace": "/v1",
   "normativeFreeze": false,
   "certification": "NONE",
@@ -387,5 +387,5 @@
       }
     ]
   },
-  "publicationReview": "Complete successor source candidate, historical draft.19/SCR14 source and results immutable. Successor design harness migration and independent semantic/security/feasibility acceptance open. No certification, freeze, public release or deployment."
+  "publicationReview": "W04-R1 owner-ratified rotation clarifications, exact candidate tree binding; historical draft.19/SCR14 and pre-W04 draft.20 source/evidence preserved by Git identity. Independent semantic/security/feasibility acceptance open. No certification, freeze, public release or deployment."
 }

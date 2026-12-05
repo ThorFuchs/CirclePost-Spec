@@ -4,6 +4,7 @@ on:
     paths:
       - 'providers/cloudflare/research/cr-w02-smoke/**'
       - 'providers/cloudflare/research/i01-c02/**'
+      - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/rotation-w04-ordering.json'
       - 'providers/cloudflare/scripts/build-schema-text.mjs'
       - 'providers/cloudflare/src/schema-text.mjs'
       - 'providers/cloudflare/src/service-offer.mjs'
@@ -80,7 +81,8 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          sha256sum providers/cloudflare/schema.draft20.sql providers/cloudflare/src/schema-text.mjs providers/cloudflare/src/service-offer.mjs providers/cloudflare/src/delivery-store.mjs providers/cloudflare/src/http-auth.mjs providers/cloudflare/src/strict-json.mjs providers/cloudflare/research/i01-c02/*.mjs > "$RUNNER_TEMP/cr-w02-evidence/i01-c02-source-sha256.txt"
+          test "$(git rev-parse HEAD:specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20)" = 5f152fe7ee83fd8ea792842f41aec07d5f9963ad
+          sha256sum specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/rotation-w04-ordering.json providers/cloudflare/schema.draft20.sql providers/cloudflare/src/schema-text.mjs providers/cloudflare/src/service-offer.mjs providers/cloudflare/src/delivery-store.mjs providers/cloudflare/src/http-auth.mjs providers/cloudflare/src/strict-json.mjs providers/cloudflare/research/i01-c02/*.mjs > "$RUNNER_TEMP/cr-w02-evidence/i01-c02-source-sha256.txt"
           CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" CDA_SIGNED_STORE_BUNDLE="$RUNNER_TEMP/cda-signed-store/bundle.mjs" node providers/cloudflare/research/i01-c02/workerd.mjs 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c02.log"
       - name: Preserve bounded local runtime evidence
         if: always()

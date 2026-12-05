@@ -444,7 +444,7 @@
     {
       "id": "CDA-A018",
       "title": "Rotation idempotency",
-      "expected": "Exact still-pending same new keyID/public bytes returns original pending rotation; other reused ID or public bytes returns 409",
+      "expected": "After proof admission and current eligibility, valid canonical key material: exact still-pending same new keyID/public bytes returns original pending rotation; other reused ID or public bytes returns 409. Invalid public-key encoding or point with a reused ID returns 422 before conflict diagnostics",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -480,7 +480,7 @@
     {
       "id": "CDA-A021",
       "title": "Rotation expiry",
-      "expected": "At 3600s pending key expires; old key remains active",
+      "expected": "At 3600s pending key expires; old key remains active. Exact retained expired-key confirmation is a fresh admitted error-only 410; expired ID and material cannot be reused, eligible new rotation requires fresh never-used ID and independent qualified key pair",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2314,7 +2314,7 @@
     {
       "id": "CDA-C006",
       "title": "Rotation material continuity",
-      "expected": "Exact still-pending retry first; used ID or public key conflicts; pending/budget precedence; concurrent claims atomic; immutable material and no early deletion/restore reuse",
+      "expected": "After proof and current eligibility, strict JSON representation then public-key encoding and point validation precede reuse/pending/budget diagnostics; invalid point plus reused ID, pending rotation or exhausted budget returns 422. For valid material exact pending retry first, then reuse conflict, then different pending rotation, then budget; concurrent claims atomic; immutable material and no early deletion/restore reuse",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [

@@ -1581,7 +1581,7 @@
             }
           },
           "422": {
-            "description": "Invalid canonical public key or semantic invariant",
+            "description": "Invalid public-key encoding or strict Ed25519 point after applicable proof and current eligibility; takes precedence over reused ID/material, different pending rotation and lifetime key budget",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1625,7 +1625,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. 409 cda.key_budget_exhausted for a genuinely new registration beyond lifetime cap. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. After proof admission and current eligibility: strict control JSON, then public-key encoding and point validation; invalid key material returns 422 before reuse/pending/budget diagnostics. For valid material exact pending retry first, then reused ID/material conflict, then other pending rotation, then lifetime budget, then representable new expiry. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm": {

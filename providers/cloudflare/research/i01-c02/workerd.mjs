@@ -9,6 +9,7 @@ const require=createRequire(resolve(process.env.CDA_SMOKE_NPM_DIR||".","package.
 const {Miniflare}=await import(pathToFileURL(require.resolve("miniflare")).href);
 const dir=mkdtempSync(join(tmpdir(),"cda-i01-c02-"));
 const formation=JSON.parse(readFileSync(new URL("../../../../specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/circle-provision-provider-regression.json",import.meta.url),"utf8"));
+const rotationW04=JSON.parse(readFileSync(new URL("../../../../specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/rotation-w04-ordering.json",import.meta.url),"utf8"));
 let mf;
 const bundle=resolve(process.env.CDA_SIGNED_STORE_BUNDLE??"missing-signed-store-bundle.mjs");
 const options=()=>({
@@ -39,6 +40,6 @@ const driver={
 try{
  await start();
  const signed=signedDriver(driver,formation);
- const result=await runSuite(signed.driver,{formation:signed.formation});
+ const result=await runSuite(signed.driver,{formation:signed.formation,rotationW04});
  console.log(JSON.stringify({kind:"I01_C02_NATIVE_DURABLE_OBJECT_STORE",miniflare:"4.20260730.0",compatibilityDate:"2026-07-30",node:process.version,...result}));
 }finally{if(mf)await mf.dispose();rmSync(dir,{recursive:true,force:true});}

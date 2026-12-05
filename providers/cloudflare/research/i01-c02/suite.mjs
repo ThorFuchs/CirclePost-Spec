@@ -534,7 +534,17 @@ export async function runSuite(driver,fixtures) {
  assert.equal((await lifecycle(lhf)).circle.circle_state,"active");
  assert.equal((await lifecycle(lhf)).receipts.length,0);
  console.log(JSON.stringify({kind:"C03_3A_LEAVE_CONTROL_COMPLETE",witnessAreas:["control-lane-independent-of-data","terminal-closure-and-frozen-head","all-departing-keys-and-pending-rotations","push-subscription-removal-fixture","earned-receipt-exact-key-and-replay","receipt-and-ordinary-cutoff-independence","authorization-class-races","append-leave-both-orders","atomic-late-rollback","lost-output-exact-receipt","unrepresentable-horizon"],actualConformance:"NOT_RUN",actualFormation:"NOT_RUN",nativePushDispatch:"NOT_RUN",trustedIngress:"SYNTHETIC",clock:"SYNTHETIC"}));
- { // C03.3B: actual two-phase key rotation and proposed W04 ordering.
+ { // C03.3B: actual two-phase key rotation and owner-ratified W04 ordering.
+ const fixture=fixtures.rotationW04;
+ assert.equal(fixture.revision,"CR-W04-R1");
+ const w04Cases=new Map(fixture.cases.map(x=>[x.id,x]));
+ const seenW04=new Set();
+ const expectW04=(id,result)=>{
+  const expected=w04Cases.get(id);assert(expected,id);
+  assert.equal(result.status,expected.status,id);
+  if(expected.code!==undefined)assert.equal(result.code,expected.code,id);
+  seenW04.add(id);return result;
+ };
  const rotate=(newKeyID,extra={})=>({kind:"rotation-register",newKeyID,...extra});
  const confirm=newKeyID=>({kind:"rotation-confirm",newKeyID});
  const asKey=(member,keyID)=>({...member,authorizationKey:{...member.authorizationKey,keyID}});
@@ -551,7 +561,7 @@ export async function runSuite(driver,fixtures) {
  assert.equal(reg.createdAt,canonicalDate(T));assert.equal(reg.expiresAt,canonicalDate(T+3600));
  assert.deepEqual(Object.keys(reg).sort(),["memberID","oldKeyID","newKeyID","state","createdAt","expiresAt","status","wireHeaders"].sort());
  assert.equal((await call(rid,"handle",{proof:regProof,operation:rotate(rk)})).code,"cda.nonce_replayed");
- assert.deepEqual(await invoke(rft,memberA,rotate(rk),T+1),{...reg,status:200});
+ assert.deepEqual(expectW04("valid-exact-pending-retry",await invoke(rft,memberA,rotate(rk),T+1)),{...reg,status:200});
  assert.equal((await invoke(rft,memberA,{kind:"head"},T+1)).status,200);
  assert.equal((await invoke(rft,replacement,{kind:"head"},T+1)).code,"cda.authorization_key_inactive");
  assert.equal((await invoke(rft,memberA,confirm(rk),T+1)).code,"cda.authentication_failed");
@@ -559,10 +569,11 @@ export async function runSuite(driver,fixtures) {
  assert.equal((await invoke(rft,asKey(memberA,rk2),confirm(rk2),T+1)).code,"cda.authentication_failed");
  // Point validation before same-ID, used material, and pending diagnostics.
  assert.equal((await invoke(rft,memberA,rotate(rk,{publicKey:invalidPoint}),T+1)).code,"cda.semantic_error");
- assert.equal((await invoke(rft,memberA,rotate(memberA.authorizationKey.keyID,{publicKey:invalidPoint}),T+1)).code,"cda.semantic_error");
- assert.equal((await invoke(rft,memberA,rotate(rk2,{publicKey:invalidPoint}),T+1)).code,"cda.semantic_error");
- assert.equal((await invoke(rft,memberA,rotate(rk2,{reuse:{memberID:memberB.memberID,keyID:memberB.authorizationKey.keyID}}),T+1)).code,"cda.authorization_key_rotation_conflict");
- assert.equal((await invoke(rft,memberA,rotate(rk2),T+1)).code,"cda.authorization_key_rotation_pending");
+ expectW04("invalid-point-reused-id",await invoke(rft,memberA,rotate(memberA.authorizationKey.keyID,{publicKey:invalidPoint}),T+1));
+ expectW04("invalid-encoding-reused-id",await invoke(rft,memberA,rotate(memberA.authorizationKey.keyID,{publicKey:"not-a-canonical-key"}),T+1));
+ expectW04("invalid-point-pending",await invoke(rft,memberA,rotate(rk2,{publicKey:invalidPoint}),T+1));
+ expectW04("valid-reused-material",await invoke(rft,memberA,rotate(rk2,{reuse:{memberID:memberB.memberID,keyID:memberB.authorizationKey.keyID}}),T+1));
+ expectW04("valid-other-pending",await invoke(rft,memberA,rotate(rk2),T+1));
  const beforeMalformed=await lifecycle(rft);
  // Signed malformed control JSON: duplicate decoded keys, invalid UTF-8,
  // BOM, non-scalar strings, excess depth/count and noncanonical numeric tokens.
@@ -631,12 +642,12 @@ export async function runSuite(driver,fixtures) {
  assert.equal(expState.keys.find(k=>k.key_id===expKey).key_state,"expired");
  assert.equal(expState.keys.find(k=>k.key_id===memberA.authorizationKey.keyID).key_state,"active");
  const expProof=proof(ef,expNew,T+3600);
- assert.equal((await call(expiryID,"handle",{proof:expProof,operation:confirm(expKey),now:T+3600})).code,"cda.authorization_key_rotation_expired");
+ expectW04("exact-expired-confirmation",await call(expiryID,"handle",{proof:expProof,operation:confirm(expKey),now:T+3600}));
  assert.equal((await call(expiryID,"handle",{proof:expProof,operation:confirm(expKey),now:T+3600})).code,"cda.nonce_replayed");
  assert.equal((await invoke(ef,expNew,{kind:"head"},T+3600)).code,"cda.authorization_key_inactive");
  assert.equal((await invoke(ef,memberA,rotate(expKey),T+3600)).code,"cda.authorization_key_rotation_conflict");
- assert.equal((await invoke(ef,memberA,rotate(nextKey,{reuse:{memberID:memberA.memberID,keyID:expKey}}),T+3600)).code,"cda.authorization_key_rotation_conflict");
- assert.equal((await invoke(ef,memberA,rotate(nextKey),T+3600)).status,201);
+ expectW04("fresh-id-expired-material",await invoke(ef,memberA,rotate(nextKey,{reuse:{memberID:memberA.memberID,keyID:expKey}}),T+3600));
+ expectW04("fresh-id-fresh-material",await invoke(ef,memberA,rotate(nextKey),T+3600));
  // One Circle-local public point claim wins across competing Members.
  const dupID="rotation-material-race",dupF=await seed(dupID);
  const dupA=nonce(215),dupB=nonce(216);
@@ -653,9 +664,9 @@ export async function runSuite(driver,fixtures) {
  assert.equal((await call(budgetID,"seed-lifecycle",{extraKeys:retiredKeys})).kind,"seeded-lifecycle");
  const budgetFresh=nonce(217),usedID=retiredKeys[0].keyID;
  assert.equal((await invoke(bf,memberA,rotate(usedID,{publicKey:invalidPoint}),T)).code,"cda.semantic_error");
- assert.equal((await invoke(bf,memberA,rotate(budgetFresh,{publicKey:invalidPoint}),T)).code,"cda.semantic_error");
+ expectW04("invalid-point-budget",await invoke(bf,memberA,rotate(budgetFresh,{publicKey:invalidPoint}),T));
  assert.equal((await invoke(bf,memberA,rotate(usedID),T)).code,"cda.authorization_key_rotation_conflict");
- assert.equal((await invoke(bf,memberA,rotate(budgetFresh),T)).code,"cda.key_budget_exhausted");
+ expectW04("valid-new-budget-exhausted",await invoke(bf,memberA,rotate(budgetFresh),T));
  assert.equal((await lifecycle(bf)).keys.filter(k=>k.member_id===memberA.memberID).length,64);
  assert.equal((await invoke(bf,memberA,{kind:"head"},T)).status,200);
  // At budget with an existing valid pending rotation, exact retry succeeds
@@ -707,10 +718,11 @@ export async function runSuite(driver,fixtures) {
  const rotationHorizonID="rotation-horizon",rhf=await seed(rotationHorizonID);
  assert.equal((await invoke(rhf,memberA,rotate(nonce(224)),253402300799-3599)).status,503);
  assert.equal((await lifecycle(rhf)).rotations.length,0);
- console.log(JSON.stringify({kind:"C03_3B_ROTATION_CANDIDATE_COMPLETE",witnessAreas:["real-two-phase-registration-confirmation","exact-retries-and-restart","pending-key-isolation","strict-json-and-key-validity-first-proposed-W04","shared-member-control-lane","strict-expiry-and-historical-error-proof","authorization-class-change","cross-member-unique-material-race","64-key-budget-and-overlap-order","late-confirmation-rollback-spent-proof","confirmation-leave-both-orders","unrepresentable-deadline"],normativeW04:"PROPOSED_NOT_RATIFIED",actualFormation:"NOT_RUN",actualConformance:"NOT_RUN",trustedIngress:"SYNTHETIC",clock:"SYNTHETIC"}));
+ assert.deepEqual([...seenW04].sort(),[...w04Cases.keys()].sort());
+ console.log(JSON.stringify({kind:"C03_3B_ROTATION_W04_R1_COMPLETE",w04FixtureExecuted:[...seenW04].sort(),witnessAreas:["real-two-phase-registration-confirmation","exact-retries-and-restart","pending-key-isolation","strict-json-and-key-validity-first-owner-ratified-W04","shared-member-control-lane","strict-expiry-and-historical-error-proof","authorization-class-change","cross-member-unique-material-race","64-key-budget-and-overlap-order","late-confirmation-rollback-spent-proof","confirmation-leave-both-orders","unrepresentable-deadline"],normativeW04:"OWNER_RATIFIED_W04_R1",actualFormation:"NOT_RUN",actualConformance:"NOT_RUN",trustedIngress:"SYNTHETIC",clock:"SYNTHETIC"}));
  }
  const inspected=await call(mainID,"inspect",{now:T+2*DAY});
  assert.equal(inspected.meta.head_sequence,"2");
  assert.equal(inspected.meta.retention_floor,"2");
- return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift","real-signed-request-replay","forged-and-foreign-token-no-effects","verification-token-expiry-and-restart","key-state-races-at-both-cuts","exact-key-material-recheck-at-both-cuts","authorization-class-change","known-loss-before-operation-and-output","exact-wire-response-projection","C03.3A-native-Leave-control-and-earned-receipt","C03.3B-native-key-rotation-candidate"],actualConformance:"NOT_RUN",authentication:"ACTUAL_ED25519_SIGNED_REQUESTS_SYNTHETIC_TRUSTED_INGRESS_AND_LIFECYCLE",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
+ return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift","real-signed-request-replay","forged-and-foreign-token-no-effects","verification-token-expiry-and-restart","key-state-races-at-both-cuts","exact-key-material-recheck-at-both-cuts","authorization-class-change","known-loss-before-operation-and-output","exact-wire-response-projection","C03.3A-native-Leave-control-and-earned-receipt","C03.3B-native-key-rotation-W04-R1"],actualConformance:"NOT_RUN",authentication:"ACTUAL_ED25519_SIGNED_REQUESTS_SYNTHETIC_TRUSTED_INGRESS_AND_LIFECYCLE",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
 }

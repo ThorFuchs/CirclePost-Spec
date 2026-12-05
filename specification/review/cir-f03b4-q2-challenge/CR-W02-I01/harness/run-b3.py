@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stage and execute the existing 30-suite design runner on the isolated B2
-source contract. No production/provider mode. The staged Git identity is
+source contract, advanced by owner-ratified W04-R1. No production/provider mode. The staged Git identity is
 synthetic; bind it explicitly to the real checkout and all input blob hashes.
 """
 import hashlib, io, json, os, pathlib, shutil, subprocess, sys, tarfile
@@ -8,7 +8,7 @@ from collections import Counter
 
 ROOT=pathlib.Path(__file__).resolve().parent
 BASE="e25df68cc79bd21aba9b4ee95c71f3366aa18276"
-SOURCE_TREE="d9a0e10e742a61c95f75fd032419871bef768380"
+SOURCE_TREE="5f152fe7ee83fd8ea792842f41aec07d5f9963ad"
 def command(args,cwd,**kw):
     return subprocess.check_output(args,cwd=cwd,**kw)
 def git(*a,cwd=None):
@@ -85,7 +85,7 @@ def main():
     staged_commit=git("rev-parse","HEAD",cwd=stage);staged_tree=git("rev-parse","HEAD^{tree}",cwd=stage)
     assert not git("status","--porcelain","--untracked-files=normal",cwd=stage)
     paths=git("ls-files",cwd=stage).splitlines()
-    final={p:{"path":p,"gitBlob":blob((stage/p).read_bytes()),"sha256":sha((stage/p).read_bytes()),"origin":"B2_SOURCE" if p in source_rows else "B3_OVERLAY" if p in overlay_rows else "BASELINE"} for p in paths}
+    final={p:{"path":p,"gitBlob":blob((stage/p).read_bytes()),"sha256":sha((stage/p).read_bytes()),"origin":"W04_R1_SOURCE" if p in source_rows else "B3_OVERLAY" if p in overlay_rows else "BASELINE"} for p in paths}
     assert set(final)==set(baseline)|set(source_rows)|set(overlay_rows)
     for p,r in final.items():
         assert r["gitBlob"]==(source_rows[p]["gitBlob"] if p in source_rows else overlay_rows[p]["gitBlob"] if p in overlay_rows else baseline[p])
