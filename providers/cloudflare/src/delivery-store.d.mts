@@ -16,6 +16,8 @@ export class DeliveryStore {
   openExisting(): Promise<void>;
   /** Private reservation-delivery binding only, never public dispatch. */
   commitReservedFirstProvision(ownedEnvelope: object): Promise<Record<string,unknown>>;
+  /** Private qualified maintenance for committed custody only. */
+  retireCommittedCircle(): Promise<Record<string,unknown>>;
   revokeExecution(): void;
   verifyRequest(raw: RawIngress): Promise<VerificationResult>;
   admitVerifiedRequest(token: object): Promise<ProofAdmission>;

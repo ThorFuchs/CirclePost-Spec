@@ -46,13 +46,13 @@ export async function initializeFreshNamespace(storage,offer,clock){
 }
 
 export class NamespaceAdmission {
- #storage;#offer;#clock;#deliver;
+ #storage;#offer;#clock;#deliver;#retire;#retirement=null;
  #opened=false;#revoked=false;#last=-1;#audit=null;#checked=null;
  #inflight=new WeakSet();
- constructor(storage,offer,clock,deliverReservedCircle){
-  this.#storage=storage;this.#offer=validateServiceOffer(offer);this.#clock=clock;this.#deliver=deliverReservedCircle;
+ constructor(storage,offer,clock,deliverReservedCircle,retireCommittedCircle){
+  this.#storage=storage;this.#offer=validateServiceOffer(offer);this.#clock=clock;this.#deliver=deliverReservedCircle;this.#retire=retireCommittedCircle;
  }
- revokeExecution(){this.#revoked=true;this.#inflight=new WeakSet();this.#audit=null;this.#checked=null;}
+ revokeExecution(){this.#revoked=true;this.#inflight=new WeakSet();this.#retirement=null;this.#audit=null;this.#checked=null;}
  #rows(q,...a){return rows(this.#storage,q,...a);}
  #one(q,...a){return one(this.#storage,q,...a);}
  #exec(q,...a){this.#storage.sql.exec(q,...a);}
@@ -162,6 +162,42 @@ export class NamespaceAdmission {
    return {kind:"provisioned",status:201,circleID:D.circleID,formationID:D.formationID,rosterCommitment:result.rosterCommitment,
     state:"pending",formationOutcome:"pending",rosterSize:D.roster.length,confirmationsReceived:0,expiresAt:D.expiresAt};
   });
+ }
+ // Private scheduled/administrative maintenance only. Neither request
+ // absence nor an elapsed timeout is a cleanup proof. The private callback
+ // is bound by the deployment to the same committed Circle object.
+ async retire(circleID){
+  if(!isID(circleID)||!this.#opened||this.#revoked||typeof this.#retire!=="function")return firstUnavailable();
+  if(this.#retirement!==null)return {kind:"retirement-deferred",reason:"maintenance-busy"};
+  const start=this.lookup(circleID);
+  if(start.kind!=="namespace-custody")return firstUnavailable();
+  if(start.phase==="retired")return {kind:"retired",circleID};
+  if(start.phase==="reserved")return {kind:"retirement-deferred",reason:"uncertain-reservation"};
+  if(start.phase!=="committed")return firstUnavailable();
+  const continuation=Object.freeze({});this.#retirement=continuation;
+  try{
+   const result=await this.#retire(circleID,this.#offer);
+   if(this.#revoked||this.#retirement!==continuation||this.#sample()===null)return firstUnavailable();
+   if(result?.kind==="retirement-deferred")return result;
+   if(result?.kind!=="retirement-sealed"||result.circleID!==circleID||result.origin!==this.#offer.origin)
+    throw Error("missing or mismatched private retirement seal");
+   const released=this.#cut(()=>{
+    const m=this.#meta(),now=this.#sample(m);
+    if(now===null||this.#retirement!==continuation||!this.#auditStep(m))return firstUnavailable();
+    if(this.#phase(circleID)!=="committed")throw Error("retirement custody mismatch");
+    this.#exec("UPDATE circle_custody SET phase='retired' WHERE circle_id=? AND phase='committed'",circleID);
+    this.#exec("UPDATE namespace_meta SET last_second=? WHERE singleton=1",now);
+    const after=this.#meta();
+    if(this.#phase(circleID)!=="retired"||after.live_count!==m.live_count-1||after.lifetime_count!==m.lifetime_count)throw Error("retirement counter mismatch");
+    this.#checked=tag(after);
+    return {kind:"retired",circleID};
+   });
+   if(released.kind!=="retired")return firstUnavailable();
+   await this.#storage.sync();
+   if(this.#revoked||this.#retirement!==continuation||this.#sample()===null)return firstUnavailable();
+   return released;
+  }catch{this.revokeExecution();return firstUnavailable();}
+  finally{if(this.#retirement===continuation)this.#retirement=null;}
  }
  async provision(raw){
   if(!this.#opened||this.#revoked||typeof this.#deliver!=="function")return firstUnavailable();

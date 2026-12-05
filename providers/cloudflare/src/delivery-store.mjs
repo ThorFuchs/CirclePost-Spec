@@ -9,6 +9,13 @@ import {prepareFirstProvision,checkPreparedFirst,rawFromOwnedEnvelope,validFirst
 // first provision, namespace custody and real clock/output remain gated.
 // This is a fresh-store successor, not a migration from any historical schema.
 const SCHEMA_VERSION="cda-draft20-i01-c02-r1";
+// Explicit logical retirement seal in the existing local registry. It is
+// NOT a schema upgrade, independent authority, timestamp or receipt.
+// All private tables must be empty and the sole ID tombstone survive.
+const RETIRED_VERSION="cda-draft20-i01-c034-b2-retired";
+const RETIRE_PRIVATE_TABLES=Object.freeze(["messages","request_nonces","push_subscriptions","leave_receipts","formation_confirmations","authorization_key_rotations","member_resource_windows","member_authorization_keys","members","circle_meta"]);
+const retireDeferred=reason=>({kind:"retirement-deferred",reason});
+
 const MAX_SEQUENCE=18446744073709551614n, MAX_FLOOR=MAX_SEQUENCE+1n;
 const FIRST_ADMISSION_SECONDS=86400, LEAVE_RECEIPT_SECONDS=86400, FUTURE_CREATED_SECONDS=60, MAX_SIGNATURE_SECONDS=300;
 const MAX_PAGE_ROWS=100, MAX_PAGE_BYTES=524288;
@@ -217,10 +224,23 @@ export class DeliveryStore {
   this.#exec(schemaSQL);
   this.#exec("INSERT INTO cda_schema_migrations(version,schema_sha256,catalog_sql) VALUES (?,?,?)",SCHEMA_VERSION,hash,this.#catalog());
  }
- #validateSchema(hash){
+ #registry(hash){
   if(!this.#tables().includes("cda_schema_migrations"))throw Error("unversioned/legacy Circle schema");
   const v=this.#one("SELECT version,schema_sha256,catalog_sql FROM cda_schema_migrations");
-  if(v.version!==SCHEMA_VERSION||v.schema_sha256!==hash||v.catalog_sql!==this.#catalog())throw Error("schema version or catalog drift");
+  if(v.schema_sha256!==hash||v.catalog_sql!==this.#catalog())throw Error("schema version or catalog drift");
+  return v.version;
+ }
+ #validateSchema(hash){
+  if(this.#registry(hash)!==SCHEMA_VERSION)throw Error("schema version or catalog drift");
+ }
+ #retiredSeal(hash){
+  if(this.#registry(hash)!==RETIRED_VERSION)return false;
+  const expected=["cda_schema_migrations","formation_tombstone",...RETIRE_PRIVATE_TABLES].sort();
+  if(JSON.stringify(this.#tables())!==JSON.stringify(expected)||
+     this.#one("SELECT circle_id AS circleID FROM formation_tombstone").circleID!==this.#scope.circleID)
+   throw Error("invalid retirement seal");
+  for(const name of RETIRE_PRIVATE_TABLES)if(this.#rows("SELECT 1 FROM "+name+" LIMIT 1").length)throw Error("retired Circle retains live rows");
+  return true;
  }
  async initialize(){
   // Historical isolated component fixtures only; public/routed existing
@@ -295,6 +315,106 @@ export class DeliveryStore {
    await this.#storage.sync();
    if(this.#revoked||this.#sampleClock(null)===null)return unavailable();
    return committed;
+  }catch{this.revokeExecution();return unavailable();}
+ }
+ // Private maintenance only; coordinator calls this for a COMMITTED ID.
+ // No public route, user bool, administrative override or restore path.
+ // Run under the same exclusive qualified Circle writer as ordinary cuts.
+ // A sealed logical retirement is idempotent on a fresh qualified current
+ // execution; absence of metadata alone is NEVER a cleanup acknowledgment.
+ async retireCommittedCircle(){
+  if(!this.#scope||this.#revoked)return unavailable();
+  try{
+   const hash=await this.#schemaHash();
+   if(this.#revoked)return unavailable();
+   const preliminary=this.#cut(()=>{
+    if(this.#sampleClock(null)===null)return unavailable();
+    if(this.#retiredSeal(hash))return {kind:"sealed"};
+    this.#validateSchema(hash);
+    const m=this.#readMeta();
+    if(!m)throw Error("committed custody without existing Circle or retirement seal");
+    if(this.#sampleClock(m)===null)return unavailable();
+    if(m.circleState==="active")return retireDeferred("active");
+    if(m.circleState==="pending"&&this.#lastObserved<m.formationExpiresAt)return retireDeferred("pending");
+    return {kind:"inspect-terminal"};
+   });
+   if(preliminary.kind==="denied"||preliminary.kind==="retirement-deferred")return preliminary;
+   let result;
+   if(preliminary.kind==="sealed"){
+    // Re-read the exact current seal in a native cut. No reconstruction
+    // of an old volatile proof or release from an empty/missing database.
+    result=this.#cut(()=>{
+     if(this.#sampleClock(null)===null)return unavailable();
+     if(!this.#retiredSeal(hash))throw Error("retirement seal changed");
+     return {kind:"retirement-sealed",circleID:this.#scope.circleID,origin:this.#scope.offer.origin};
+    });
+   }else{
+    const snapshot=await this.#prepareFormation();
+    if(this.#revoked)return unavailable();
+    result=this.#cut(()=>{
+     const m=this.#readMeta();
+     if(!m)throw Error("missing terminal state");
+     const now=this.#sampleClock(m);if(now===null)return unavailable();
+     this.#validateSchema(hash);this.#assertFormationSnapshot(m,snapshot);
+     this.#advanceTime(now);
+     if(m.circleState==="active")return retireDeferred("active");
+     let current=m;
+     if(current.circleState==="pending"){
+      if(now<current.formationExpiresAt)return retireDeferred("pending");
+      current=this.#terminatePending(current,"expired",null,now);
+     }
+     if(current.circleState!=="closed")throw Error("retirement requires terminal Circle");
+     const facts=this.#formationFacts(current,now);
+     if(current.formationOutcome==="activated"){
+      if(now<retentionDeadline(current.closedAt,this.#scope.offer))return retireDeferred("ordinary-access");
+      // All messages must predate closure; a later stored timestamp is
+      // corruption, not permission to erase that live record.
+      const last=this.#rows("SELECT stored_at AS storedAt FROM messages ORDER BY stored_at DESC LIMIT 1")[0];
+      if(last&&int(last.storedAt,0,MAX_UTC_SECOND)>current.closedAt)throw Error("message after closure");
+      const receipts=this.#rows("SELECT member_id AS memberID FROM leave_receipts ORDER BY member_id LIMIT 9");
+      if(receipts.length>8)throw Error("too many Leave receipts");
+      for(const row of facts.rows){
+       const receipt=this.#leaveReceipt(current,row.memberID);
+       if((row.memberState==="departed")!==!!receipt)throw Error("incoherent departure receipt");
+       if(receipt){
+        if(receipt.departedAt>now||this.#one("SELECT key_state AS state FROM member_authorization_keys WHERE member_id=? AND key_id=?",row.memberID,receipt.keyID).state!=="revoked")throw Error("incoherent receipt key/time");
+        if(now<receipt.receiptExpiresAt)return retireDeferred("leave-receipt");
+       }
+      }
+      if(receipts.some(r=>!facts.rows.some(m=>m.memberID===r.memberID)))throw Error("foreign Leave receipt");
+     }else{
+      // Inclusive historical proof admission; E+300 itself is eligible.
+      if(now<=current.formationExpiresAt+FORMATION_TERMINAL_GRACE)return retireDeferred("formation-grace");
+     }
+     // Reconcile and expire in the existing exact bounded indexed batches.
+     // Partial cuts NEVER release a live slot; C04 schedules retries.
+     if(!this.#auditStep(current))return retireDeferred("log-audit");
+     const refreshed=this.#refreshRetention(current,now);
+     if(!refreshed)return retireDeferred("payload-batch");
+     if(refreshed.retainedMessageCount!==0||refreshed.retainedPayloadBytes!==0||
+        this.#rows("SELECT 1 FROM messages LIMIT 1").length)throw Error("unexpired payload at retirement");
+     this.#exec(STORAGE_QUERIES.pruneNonce,now,STORAGE_BATCH_ROWS);
+     if(this.#rows(STORAGE_QUERIES.expiredNonce,now).length)return retireDeferred("nonce-batch");
+     // Retain every admitted nonce through expires_at INCLUSIVE.
+     if(this.#rows("SELECT 1 FROM request_nonces LIMIT 1").length)return retireDeferred("nonce-window");
+     const bounded=[["push_subscriptions",8],["leave_receipts",8],["formation_confirmations",8],
+      ["authorization_key_rotations",512],["member_resource_windows",8],["member_authorization_keys",512],["members",8],["circle_meta",1]];
+     for(const [table,max] of bounded)if(this.#rows("SELECT 1 FROM "+table+" LIMIT ?",max+1).length>max)throw Error("retirement metadata exceeds bound");
+     // All applicable proof windows closed. Final bounded metadata removal
+     // and explicit seal are ONE native transaction. Keep empty schema,
+     // static implementation registry and only the permanent CircleID.
+     for(const name of RETIRE_PRIVATE_TABLES)this.#exec("DELETE FROM "+name);
+     this.#exec("UPDATE cda_schema_migrations SET version=? WHERE version=?",RETIRED_VERSION,SCHEMA_VERSION);
+     if(!this.#retiredSeal(hash))throw Error("retirement seal not committed");
+     return {kind:"retirement-sealed",circleID:this.#scope.circleID,origin:this.#scope.offer.origin};
+    });
+   }
+   if(result.kind!=="retirement-sealed")return result;
+   // No fresh operation or grant can survive the seal in this execution.
+   this.#initialized=false;this.#grants=new WeakMap();this.#verified=new WeakSet();this.#audit=null;this.#checked=null;
+   await this.#storage.sync();
+   if(this.#revoked||this.#sampleClock(null)===null)return unavailable();
+   return result;
   }catch{this.revokeExecution();return unavailable();}
  }
  revokeExecution(){this.#revoked=true;this.#grants=new WeakMap();this.#verified=new WeakSet();this.#audit=null;this.#checked=null;}
