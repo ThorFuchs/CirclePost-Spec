@@ -15,3 +15,6 @@ export function classifyRawTarget(method:string,target:string):unknown;
 export function takeVerifiedRequest(token:object):unknown;
 /** Internal initial candidate verification only; caller owns namespace eligibility. */
 export function verifyInitialProvisionCandidate(raw:RawIngress,pinnedOrigin:string,resolveCreatorCandidate:(scope:Scope,body:Uint8Array)=>Promise<(Scope&{algorithm:"ed25519";publicKey:Uint8Array})|null>|(Scope&{algorithm:"ed25519";publicKey:Uint8Array})|null):Promise<VerificationResult>;
+
+/** No proof or authority; consumes the input stream. Use independently owned bytes for actual verification. */
+export function preflightRawRequest(raw:RawIngress,pinnedOrigin:string):Promise<unknown>;

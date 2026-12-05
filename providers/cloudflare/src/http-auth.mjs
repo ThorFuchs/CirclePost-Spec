@@ -233,7 +233,14 @@ export async function verifyExistingRequest(raw,pinnedOrigin,resolveExistingKey)
 export async function verifyInitialProvisionCandidate(raw,pinnedOrigin,resolveCreatorCandidate){
  return verifyScopedRequest(raw,pinnedOrigin,resolveCreatorCandidate,true);
 }
-async function verifyScopedRequest(raw,pinnedOrigin,resolveKey,initial){
+// Shared bounded, nondisclosing preflight: no key or namespace lookup,
+// no token, no admission. The private router calls this before custody
+// lookup; the actual scoped verifier repeats the checks on owned bytes.
+export async function preflightRawRequest(raw,pinnedOrigin){
+ const inspected=await inspectScopedRaw(raw,pinnedOrigin,false);
+ return inspected.kind==="inspected"?Object.freeze({kind:"preflight",route:inspected.route}):inspected;
+}
+async function inspectScopedRaw(raw,pinnedOrigin,initial){
  const host=canonicalOrigin(pinnedOrigin);
  if(!host||!raw||raw.externalOrigin!==pinnedOrigin||raw.rawTargetPreserved!==true||raw.occurrencesPreserved!==true||
   raw.authorityAgrees!==true||raw.framingQualified!==true||raw.contentIsExact!==true)return unavailable();
@@ -253,6 +260,12 @@ async function verifyScopedRequest(raw,pinnedOrigin,resolveKey,initial){
   let digest;try{digest=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));}catch{return unavailable();}
   if(!eq(digest,p.digest))return failed();
  }
+ return {kind:"inspected",route,p,bytes};
+}
+async function verifyScopedRequest(raw,pinnedOrigin,resolveKey,initial){
+ const inspected=await inspectScopedRaw(raw,pinnedOrigin,initial);
+ if(inspected.kind!=="inspected")return inspected;
+ const {route,p,bytes}=inspected;
  const scope=Object.freeze({origin:pinnedOrigin,circleID:route.circleID,memberID:p.memberID,keyID:p.keyID});
  if(typeof resolveKey!=="function")return unavailable();
  let record;
