@@ -649,7 +649,7 @@ export async function runSuite(driver,fixtures) {
  // Budget overlap: 64 lifetime records, validity precedes conflict which
  // precedes budget. Fixture records remain scoped and immutable.
  const budgetID="rotation-key-budget",bf=await seed(budgetID,{...small,controlRequestsPerMemberPerMinute:20});
- const retiredKeys=Array.from({length:63},(_,i)=>({memberID:memberA.memberID,oldKeyID:memberA.authorizationKey.keyID,keyID:nonce(80+i),state:"retired"}));
+ const retiredKeys=Array.from({length:63},(_,i)=>({memberID:memberA.memberID,oldKeyID:memberA.authorizationKey.keyID,keyID:nonce(140+i),state:"retired"}));
  assert.equal((await call(budgetID,"seed-lifecycle",{extraKeys:retiredKeys})).kind,"seeded-lifecycle");
  const budgetFresh=nonce(217),usedID=retiredKeys[0].keyID;
  assert.equal((await invoke(bf,memberA,rotate(usedID,{publicKey:invalidPoint}),T)).code,"cda.semantic_error");

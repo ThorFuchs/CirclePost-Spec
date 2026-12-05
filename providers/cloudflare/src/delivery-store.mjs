@@ -529,8 +529,8 @@ export class DeliveryStore {
    if(this.#rows("SELECT 1 AS found FROM authorization_key_rotations WHERE member_id=? AND rotation_state='pending' LIMIT 1",memberID).length)
     return denied(409,"cda.authorization_key_rotation_pending");
    const used=int(this.#one("SELECT count(*) AS n FROM member_authorization_keys WHERE member_id=?",memberID).n,1,MAX_LIFETIME_KEYS);
-   if(c.now>MAX_UTC_SECOND-ROTATION_SECONDS)return unavailable();
    if(used===MAX_LIFETIME_KEYS)return denied(409,"cda.key_budget_exhausted");
+   if(c.now>MAX_UTC_SECOND-ROTATION_SECONDS)return unavailable();
    this.#exec("INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) VALUES (?,?,'ed25519',?,'pending',?)",memberID,newKeyID,key,String(c.now));
    this.#exec("INSERT INTO authorization_key_rotations(member_id,new_key_id,old_key_id,rotation_state,created_at,expires_at) VALUES (?,?,?,'pending',?,?)",memberID,newKeyID,oldKeyID,String(c.now),String(c.now+ROTATION_SECONDS));
    const next=this.#rotationRow(memberID,newKeyID);
