@@ -20,9 +20,16 @@ async function start(){mf=new Miniflare(options());}
 const driver={
  async call(input){
   const response=await mf.dispatchFetch("http://cda-i01-c02.invalid/",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(input)});
-  const body=await response.json();
-  if(!response.ok)throw Error("C02 test worker HTTP "+response.status+" "+JSON.stringify(body));
-  return body;
+  const text=await response.text();
+  // blockConcurrencyWhile rejection aborts/reset the object, and the emulator
+  // may return a plain-text 500 rather than the test worker's JSON. Only the
+  // explicitly damaged-catalog witness may accept this exact failure.
+  if(input.expectCatalogFailure===true&&!response.ok){
+   if(response.status!==500||!text.includes("schema version or catalog drift"))throw Error("unexpected schema rejection: "+response.status+" "+text);
+   return {status:500,error:"schema version or catalog drift"};
+  }
+  if(!response.ok)throw Error("C02 test worker HTTP "+response.status+" "+text);
+  return JSON.parse(text);
  },
  async restart(){await mf.dispose();await start();}
 };

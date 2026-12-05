@@ -93,10 +93,20 @@ export class DeliveryStoreTestObject {
      const member=input.memberID;
      for(let i=1;i<=input.count;i++){
       const n=String(i);
-      sql.exec("INSERT INTO messages(sequence,sender_member_id,message_id,payload,payload_sha256,stored_at) VALUES (?,?,?,?,?,?)",n,member,"seed-"+n,new Uint8Array([i%256]),"synthetic-digest",input.storedAt);
+      const id="m1."+input.storedAt+".AAAAAAAAAAAAAAAAAAAAAA";
+      // Distinct deterministic canonical synthetic MessageIDs, no key material.
+      const suffix=new Uint8Array(16);new DataView(suffix.buffer).setUint32(12,i);
+      const stored=input.storedAt+(input.staggered?i-1:0);
+      const size=input.size??1;
+      sql.exec("INSERT INTO messages(sequence,sender_member_id,message_id,payload,payload_sha256,stored_at) VALUES (?,?,?,?,?,?)",n,member,id.slice(0,id.lastIndexOf(".")+1)+encode(suffix),new Uint8Array(size).fill(i%256),"synthetic-digest",stored);
      }
-     sql.exec("UPDATE circle_meta SET head_sequence=?,last_retention_second=?",String(input.count),input.storedAt);
+     sql.exec("UPDATE circle_meta SET head_sequence=?,last_retention_second=?",String(input.count),input.storedAt+(input.staggered?input.count-1:0));
     });return json({kind:"seeded-many"});
+   }
+   if(input.op==="close-fixture") {
+    // Test-only lifecycle transition; actual Leave transaction belongs to C03.
+    sql.exec("UPDATE circle_meta SET circle_state='closed',closed_at=?,final_head=head_sequence,last_retention_second=?",this.now,this.now);
+    return json({kind:"closed-fixture"});
    }
    if(input.op==="damage-catalog") {
     sql.exec("DROP INDEX message_sequence_order");return json({kind:"damaged"});

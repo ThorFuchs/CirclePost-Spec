@@ -245,14 +245,65 @@ export async function runSuite(driver,fixtures) {
  assert.equal((await call(maxID,"append",{grantID:"overflow",now:T})).status,503);
  assert.equal((await admit(mf,memberA,{kind:"fetch",after:"18446744073709551615"},T,"ahead")).result.kind,"admitted");
  assert.equal((await call(maxID,"fetch",{grantID:"ahead",now:T})).code,"cda.cursor_ahead");
+ // A >128-row capacity prefix still returns the exact normal quota delay.
+ const capID="capacity-prefix",cf=await seed(capID,{...small,maxRetainedMessages:300,maxRetainedPayloadBytes:65536,dataRequestsPerMemberPerMinute:100});
+ assert.equal((await call(capID,"seed-many",{memberID:memberA.memberID,count:257,storedAt:T,staggered:true})).kind,"seeded-many");
+ const capTime=T+256;
+ for(let i=0;i<2;i++)assert.equal((await admit(cf,memberA,{kind:"head"},capTime,"cap-audit-"+i)).result.status,503);
+ const capOp={kind:"append",messageID:messageID(capTime,90),atHead:"257",payload:bytesToB64(new Uint8Array(65536))};
+ assert.equal((await admit(cf,memberA,capOp,capTime,"cap-prefix")).result.kind,"admitted");
+ const exactCapacity=await call(capID,"append",{grantID:"cap-prefix",now:capTime});
+ assert.equal(exactCapacity.status,429);assert.equal(exactCapacity.code,"cda.circle_capacity");assert.equal(exactCapacity.retryAfter,small.retentionSeconds);
+ assert.equal((await call(capID,"inspect")).meta.retained_message_count,257);
+
+ // Fetch returns the longest prefix under both limits, without reading the
+ // ninth 64 KiB BLOB into the returned page; no missing or silently skipped row.
+ const pageID="byte-page",pg=await seed(pageID,{...small,maxRetainedMessages:110,maxRetainedPayloadBytes:1048576});
+ assert.equal((await call(pageID,"seed-many",{memberID:memberA.memberID,count:9,storedAt:T,size:65536})).kind,"seeded-many");
+ assert.equal((await admit(pg,memberA,{kind:"fetch",after:"0",limit:"999999999999999999999"},T,"byte-page")).result.kind,"admitted");
+ const firstPage=await call(pageID,"fetch",{grantID:"byte-page",now:T});
+ assert.equal(firstPage.status,200);assert.equal(firstPage.messages.length,8);assert.equal(firstPage.nextCursor,"8");
+ assert.equal(firstPage.hasMore,true);assert.equal(firstPage.retentionFloorAtRead,"1");
+ assert.equal(firstPage.messages.reduce((n,x)=>n+Buffer.from(x.payload,"base64url").length,0),524288);
+ assert.equal((await admit(pg,memberA,{kind:"fetch",after:"8"},T,"byte-last")).result.kind,"admitted");
+ const lastPage=await call(pageID,"fetch",{grantID:"byte-last",now:T});
+ assert.equal(lastPage.messages.length,1);assert.equal(lastPage.nextCursor,"9");assert.equal(lastPage.hasMore,false);
+ const rowID="row-page",rowf=await seed(rowID,{...small,maxRetainedMessages:110,maxRetainedPayloadBytes:65536});
+ assert.equal((await call(rowID,"seed-many",{memberID:memberA.memberID,count:101,storedAt:T})).kind,"seeded-many");
+ assert.equal((await admit(rowf,memberA,{kind:"fetch",after:"0",limit:"999999999999999999999"},T,"row-page")).result.kind,"admitted");
+ const rowsPage=await call(rowID,"fetch",{grantID:"row-page",now:T});
+ assert.equal(rowsPage.messages.length,100);assert.equal(rowsPage.nextCursor,"100");assert.equal(rowsPage.hasMore,true);
+
+ // Horizon: an already retained exact retry remains admissible even when a
+ // new retention deadline would exceed year 9999.
+ const horizonID="time-horizon",hf=await seed(horizonID,{...small,retentionSeconds:86461});
+ const maxTime=253402300799, lastNew=maxTime-86461;
+ const horizonOp={kind:"append",messageID:messageID(lastNew,91),atHead:"0",payload:bytesToB64(Uint8Array.from([9]))};
+ assert.equal((await admit(hf,memberA,horizonOp,lastNew,"horizon-first")).result.kind,"admitted");
+ const horizonFirst=await call(horizonID,"append",{grantID:"horizon-first",now:lastNew});assert.equal(horizonFirst.status,201);
+ assert.equal((await admit(hf,memberA,horizonOp,lastNew+1,"horizon-retry")).result.kind,"admitted");
+ const horizonRetry=await call(horizonID,"append",{grantID:"horizon-retry",now:lastNew+1});assert.equal(horizonRetry.status,200);
+ assert.equal(horizonRetry.storedAt,horizonFirst.storedAt);
+ assert.equal((await admit(hf,memberA,{...horizonOp,messageID:messageID(lastNew,92),atHead:"1"},lastNew+1,"horizon-new")).result.kind,"admitted");
+ assert.equal((await call(horizonID,"append",{grantID:"horizon-new",now:lastNew+1})).status,503);
+ // Closure precedence and immutable closed head at the operation cut.
+ const closeID="closed-cut",cl=await seed(closeID);
+ const closingOp={kind:"append",messageID:messageID(T,93),atHead:"0",payload:bytesToB64(Uint8Array.from([1]))};
+ assert.equal((await admit(cl,memberA,closingOp,T,"before-close")).result.kind,"admitted");
+ assert.equal((await call(closeID,"close-fixture",{now:T+1})).kind,"closed-fixture");
+ assert.equal((await call(closeID,"append",{grantID:"before-close",now:T+1})).code,"cda.circle_closed");
+ assert.equal((await admit(cl,memberB,{kind:"head"},T+1,"closed-head")).result.kind,"admitted");
+ const closedHead=await call(closeID,"head",{grantID:"closed-head",now:T+1});
+ assert.equal(closedHead.state,"closed");assert.equal(closedHead.head,"0");assert.equal(closedHead.closedAt,T+1);
+ assert.equal((await admit(cl,memberB,{kind:"head"},T+1+small.retentionSeconds,"closed-cutoff")).result.code,"cda.resource_not_found");
  // Restart refuses catalog drift, not just missing version rows.
  const driftID="schema-drift",sf=await seed(driftID);
  assert.equal((await call(driftID,"damage-catalog")).kind,"damaged");
  await driver.restart();
- const drift=await call(driftID,"admit",{proof:proof(sf,memberA,T),operation:{kind:"head"},grantID:"drift"});
+ const drift=await call(driftID,"admit",{proof:proof(sf,memberA,T),operation:{kind:"head"},grantID:"drift",expectCatalogFailure:true});
  assert.equal(drift.status,500);assert.match(drift.error,/schema version or catalog drift/);
  const inspected=await call(mainID,"inspect",{now:T+2*DAY});
  assert.equal(inspected.meta.head_sequence,"2");
  assert.equal(inspected.meta.retention_floor,"2");
- return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","schema-catalog-drift"],actualConformance:"NOT_RUN",authentication:"SYNTHETIC_VERIFIED_PROOF_INPUT",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
+ return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift"],actualConformance:"NOT_RUN",authentication:"SYNTHETIC_VERIFIED_PROOF_INPUT",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
 }

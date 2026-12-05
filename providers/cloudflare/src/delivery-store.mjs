@@ -195,10 +195,11 @@ export class DeliveryStore {
   const result=this.cut(()=>{
    const meta=this.readMeta(),now=this.sampleClock(meta);
    if(now===null)return unavailable();
+   // A correctly scoped, preverified proof may be denied at this observed
+   // time (including signature expiry). Persist the qualified watermark before
+   // a time-dependent denial, without allocating nonce or lane on denial.
+   if(meta)this.advanceTime(now);
    const denial=this.authorized(meta,proof,op,now);if(denial)return denial;
-   // Persist the observation at the proof cut, not only after an operation.
-   // Even a replay/rate denial or abandoned continuation must not roll time back.
-   this.advanceTime(now);
    if(!this.auditStep(meta))return unavailable();
    const w=this.one("SELECT minute_bucket AS minute,data_count AS data,control_count AS control,day_bucket AS day,new_appends AS appends FROM member_resource_windows WHERE member_id=?",proof.memberID);
    const minute=Math.floor(now/60),day=Math.floor(now/86400);
@@ -227,9 +228,9 @@ export class DeliveryStore {
  currentOperation(record){
   const meta=this.readMeta(),now=this.sampleClock(meta);
   if(now===null)return {denial:unavailable()};
+  if(meta)this.advanceTime(now);
   const denial=this.authorized(meta,record.proof,record.operation,now);
   if(denial)return {denial};
-  this.advanceTime(now);
   if(!this.auditStep(meta))return {denial:unavailable()};
   const refreshed=this.refreshRetention(meta,now);
   return refreshed?{meta:refreshed,now}:{denial:unavailable()};
@@ -237,7 +238,7 @@ export class DeliveryStore {
  refreshRetention(m,now){
   const {h,f}=this.facts(m);
   const cutoff=now-m.retentionSeconds;
-  if(cutoff<0)return this.readMeta();
+  if(cutoff<0||!this.rows("SELECT 1 AS found FROM messages WHERE stored_at<=? ORDER BY stored_at LIMIT 1",cutoff).length)return this.readMeta();
   // Walk only the leading rows (indexed order), never load the retained log.
   const cursor=(f-1n).toString(),rows=this.metadataAfter(cursor,STORAGE_BATCH_ROWS);
   let next=f,last=-1,deleted=0,bytes=0;
@@ -282,6 +283,7 @@ export class DeliveryStore {
    if(after+1n<f)return denied(410,"cda.cursor_expired",{requestedCursor:op.after,retentionFloor:m.retentionFloor,head:m.headSequence});
    // First read bounded metadata; fetch BLOBs only for the selected prefix.
    const metadata=this.metadataAfter(op.after,op.pageLimit);
+   if(BigInt(metadata.length)!==(h-after<BigInt(op.pageLimit)?h-after:BigInt(op.pageLimit)))throw Error("missing retained snapshot metadata");
    const messages=[];let total=0,expected=after+1n,last=-1;
    for(const row of metadata){
     const n=seq(row.sequence),size=int(row.bytes,1,65536),stored=int(row.storedAt,0,MAX_UTC_SECOND-m.retentionSeconds);
@@ -289,6 +291,8 @@ export class DeliveryStore {
     if(total+size>MAX_PAGE_BYTES)break;
     const record=this.one("SELECT sender_member_id AS senderMemberID,message_id AS messageID,payload FROM messages WHERE sequence=?",row.sequence);
     const payload=asBytes(record.payload);if(payload.length!==size)throw Error("payload accounting mismatch");
+    issued(record.messageID);
+    if(typeof record.senderMemberID!=="string"||record.senderMemberID.length!==22||!ID.test(record.senderMemberID))throw Error("invalid stored sender");
     messages.push({sequence:row.sequence,senderMemberID:record.senderMemberID,messageID:record.messageID,payload,storedAt:stored});
     expected++;total+=size;last=stored;
    }
@@ -304,20 +308,24 @@ export class DeliveryStore {
   const shortBytes=BigInt(m.retainedPayloadBytes)+BigInt(incoming)-BigInt(m.maxRetainedPayloadBytes);
   const shortRows=m.retainedMessageCount===m.maxRetainedMessages?1:0;
   if(shortBytes<=0n&&!shortRows)return 0;
-  // Each existing row is >=1 byte, and a new record <=65536 bytes:
-  // the required prefix never needs >65536 metadata rows. Bound individual
-  // work cuts further; if the exact delay cannot be derived, return 503.
+  // At most incoming <=65536 missing bytes and one missing row; the
+  // exact sufficient prefix is therefore at most 65536 metadata rows, NOT
+  // the configured suffix length. Compute the earliest sufficient expiry in
+  // native SQL, returning only one row, without loading payload BLOBs into JS.
+  // C04 still qualifies worst-case CPU/I/O for this explicit bound.
   const need=Math.max(shortRows,Number(shortBytes>0n?shortBytes:0n));
-  const rows=this.metadataAfter((seq(m.retentionFloor,MAX_FLOOR)-1n).toString(),Math.min(need,STORAGE_BATCH_ROWS));
-  let freed=0n,count=0,expected=seq(m.retentionFloor,MAX_FLOOR),last=-1;
-  for(const row of rows){
-   if(seq(row.sequence)!==expected++)throw Error("invalid capacity prefix");
-   const stored=int(row.storedAt,0,MAX_UTC_SECOND-m.retentionSeconds);
-   if(stored<last||stored>now||stored+m.retentionSeconds<=now)throw Error("invalid capacity time");
-   last=stored;freed+=BigInt(int(row.bytes,1,65536));count++;
-   if(freed>=shortBytes&&count>=shortRows)return stored+m.retentionSeconds-now;
-  }
-  return null; // bounded transient unavailability; no guessed Retry-After
+  int(need,1,65536);
+  const cursor=(seq(m.retentionFloor,MAX_FLOOR)-1n).toString();
+  const result=this.one("WITH bounded AS (SELECT sequence,stored_at,length(payload) AS bytes FROM messages WHERE "+afterWhere+" "+order+" LIMIT ?), "+
+   "prefix AS (SELECT sequence,stored_at,SUM(bytes) OVER (ORDER BY length(sequence),sequence ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS freed,"+
+   "ROW_NUMBER() OVER (ORDER BY length(sequence),sequence) AS n FROM bounded) "+
+   "SELECT sequence,stored_at AS storedAt,freed,n FROM prefix WHERE freed>=? AND n>=? ORDER BY n LIMIT 1",
+   cursor.length,cursor,need,Number(shortBytes>0n?shortBytes:0n),shortRows);
+  const n=int(result.n,1,need);
+  if(seq(result.sequence)!==seq(m.retentionFloor,MAX_FLOOR)+BigInt(n)-1n||int(result.freed,1,4294967296)<Number(shortBytes))throw Error("invalid capacity prefix");
+  const stored=int(result.storedAt,0,MAX_UTC_SECOND-m.retentionSeconds);
+  if(stored>now||stored+m.retentionSeconds<=now)throw Error("invalid capacity time");
+  return stored+m.retentionSeconds-now;
  }
  async append(grant){
   if(this.#revoked)return unavailable();
@@ -347,7 +355,6 @@ export class DeliveryStore {
    const day=Math.floor(now/86400);int(u.day,0,day);int(u.appends,0,m.newAppendsPerMemberPerDay);
    const used=u.day===day?u.appends:0,dailyDelay=used>=m.newAppendsPerMemberPerDay?86400-now%86400:0;
    const storageDelay=this.capacityDelay(m,now,payload.length);
-   if(storageDelay===null)return unavailable();
    if(storageDelay||dailyDelay)return denied(429,storageDelay?"cda.circle_capacity":"cda.rate_limited",{retryAfter:Math.max(storageDelay,dailyDelay)});
    const next=(head+1n).toString();
    this.exec("UPDATE member_resource_windows SET day_bucket=?,new_appends=? WHERE member_id=?",day,used+1,r.proof.memberID);
