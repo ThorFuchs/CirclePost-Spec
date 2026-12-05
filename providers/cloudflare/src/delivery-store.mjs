@@ -65,8 +65,22 @@ function validProofTime(p,now){
 }
 const isoSecond=s=>new Date(int(s,0,MAX_UTC_SECOND)*1000).toISOString().replace(".000Z","Z");
 const bytesEqual=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
-const order="ORDER BY length(sequence), sequence";
-const afterWhere="(length(sequence), sequence)>(?,?)";
+// Two explicit range seeks are essential: SQLite can plan an expression
+// row-value comparison or equivalent OR as a full index scan despite LIMIT.
+// Keep these exact statements inspectable by the local query-plan witness.
+export const STORAGE_QUERIES=Object.freeze({
+ sameLength:"SELECT sequence,stored_at AS storedAt,length(payload) AS bytes FROM messages WHERE length(sequence)=? AND sequence>? ORDER BY sequence LIMIT ?",
+ longer:"SELECT sequence,stored_at AS storedAt,length(payload) AS bytes FROM messages WHERE length(sequence)>? ORDER BY length(sequence),sequence LIMIT ?",
+ capacityPrefix:"WITH same AS MATERIALIZED (SELECT sequence,stored_at,length(payload) AS bytes FROM messages WHERE length(sequence)=? AND sequence>? ORDER BY sequence LIMIT ?), "+
+  "longer AS (SELECT sequence,stored_at,length(payload) AS bytes FROM messages WHERE length(sequence)>? ORDER BY length(sequence),sequence LIMIT max(0,?-(SELECT count(*) FROM same))), "+
+  "bounded AS (SELECT * FROM same UNION ALL SELECT * FROM longer), "+
+  "prefix AS (SELECT sequence,stored_at,SUM(bytes) OVER (ORDER BY length(sequence),sequence ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS freed,"+
+  "ROW_NUMBER() OVER (ORDER BY length(sequence),sequence) AS n FROM bounded) "+
+  "SELECT sequence,stored_at AS storedAt,freed,n FROM prefix WHERE freed>=? AND n>=? ORDER BY n LIMIT 1",
+ expiredMessage:"SELECT 1 AS found FROM messages WHERE stored_at<=? ORDER BY stored_at LIMIT 1",
+ expiredNonce:"SELECT 1 AS found FROM request_nonces WHERE expires_at<? LIMIT 1",
+ pruneNonce:"DELETE FROM request_nonces WHERE rowid IN (SELECT rowid FROM request_nonces WHERE expires_at<? ORDER BY expires_at LIMIT ?)"
+});
 const marker=m=>JSON.stringify([m.headSequence,m.retentionFloor,m.retainedMessageCount,m.retainedPayloadBytes]);
 
 export class DeliveryStore {
@@ -159,7 +173,10 @@ export class DeliveryStore {
   return {h,f,count,bytes};
  }
  metadataAfter(cursor,limit){
-  return this.rows("SELECT sequence,stored_at AS storedAt,length(payload) AS bytes FROM messages WHERE "+afterWhere+" "+order+" LIMIT ?",cursor.length,cursor,limit);
+  int(limit,1,STORAGE_BATCH_ROWS+1);
+  const same=this.rows(STORAGE_QUERIES.sameLength,cursor.length,cursor,limit);
+  if(same.length===limit)return same;
+  return same.concat(this.rows(STORAGE_QUERIES.longer,cursor.length,limit-same.length));
  }
  // In-memory reconciliation cursor only; never reconstruct an authorization
  // or promote partial audit results. Exclusive native writer is assumed.
@@ -207,8 +224,8 @@ export class DeliveryStore {
    int(w.data,0,meta.dataRequestsPerMemberPerMinute);int(w.control,0,meta.controlRequestsPerMemberPerMinute);int(w.appends,0,meta.newAppendsPerMemberPerDay);
    // Inclusive proof retention: expire < now, never <= now. Bounded cleanup
    // uses the integer expiry index; a backlog is availability denial, not eviction.
-   this.exec("DELETE FROM request_nonces WHERE rowid IN (SELECT rowid FROM request_nonces WHERE expires_at<? ORDER BY expires_at LIMIT ?)",now,STORAGE_BATCH_ROWS);
-   if(this.rows("SELECT 1 AS found FROM request_nonces WHERE expires_at<? LIMIT 1",now).length)return unavailable();
+   this.exec(STORAGE_QUERIES.pruneNonce,now,STORAGE_BATCH_ROWS);
+   if(this.rows(STORAGE_QUERIES.expiredNonce,now).length)return unavailable();
    if(this.rows("SELECT 1 AS found FROM request_nonces WHERE member_id=? AND key_id=? AND nonce=?",proof.memberID,proof.keyID,proof.nonce).length)return denied(401,"cda.nonce_replayed");
    const data=w.minute===minute?w.data:0;
    if(data>=meta.dataRequestsPerMemberPerMinute)return denied(429,"cda.rate_limited",{retryAfter:60-now%60});
@@ -238,7 +255,7 @@ export class DeliveryStore {
  refreshRetention(m,now){
   const {h,f}=this.facts(m);
   const cutoff=now-m.retentionSeconds;
-  if(cutoff<0||!this.rows("SELECT 1 AS found FROM messages WHERE stored_at<=? ORDER BY stored_at LIMIT 1",cutoff).length)return this.readMeta();
+  if(cutoff<0||!this.rows(STORAGE_QUERIES.expiredMessage,cutoff).length)return this.readMeta();
   // Walk only the leading rows (indexed order), never load the retained log.
   const cursor=(f-1n).toString(),rows=this.metadataAfter(cursor,STORAGE_BATCH_ROWS);
   let next=f,last=-1,deleted=0,bytes=0;
@@ -316,11 +333,7 @@ export class DeliveryStore {
   const need=Math.max(shortRows,Number(shortBytes>0n?shortBytes:0n));
   int(need,1,65536);
   const cursor=(seq(m.retentionFloor,MAX_FLOOR)-1n).toString();
-  const result=this.one("WITH bounded AS (SELECT sequence,stored_at,length(payload) AS bytes FROM messages WHERE "+afterWhere+" "+order+" LIMIT ?), "+
-   "prefix AS (SELECT sequence,stored_at,SUM(bytes) OVER (ORDER BY length(sequence),sequence ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS freed,"+
-   "ROW_NUMBER() OVER (ORDER BY length(sequence),sequence) AS n FROM bounded) "+
-   "SELECT sequence,stored_at AS storedAt,freed,n FROM prefix WHERE freed>=? AND n>=? ORDER BY n LIMIT 1",
-   cursor.length,cursor,need,Number(shortBytes>0n?shortBytes:0n),shortRows);
+  const result=this.one(STORAGE_QUERIES.capacityPrefix,cursor.length,cursor,need,cursor.length,need,Number(shortBytes>0n?shortBytes:0n),shortRows);
   const n=int(result.n,1,need);
   if(seq(result.sequence)!==seq(m.retentionFloor,MAX_FLOOR)+BigInt(n)-1n||int(result.freed,1,4294967296)<Number(shortBytes))throw Error("invalid capacity prefix");
   const stored=int(result.storedAt,0,MAX_UTC_SECOND-m.retentionSeconds);

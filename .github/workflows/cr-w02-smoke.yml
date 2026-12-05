@@ -39,6 +39,11 @@ jobs:
           git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/cr-w02-evidence/checkout.txt"
           sha256sum providers/cloudflare/research/cr-w02-smoke/*.mjs > "$RUNNER_TEMP/cr-w02-evidence/source-sha256.txt"
           node providers/cloudflare/research/cr-w02-smoke/local.mjs | tee "$RUNNER_TEMP/cr-w02-evidence/local.log"
+      - name: Verify C02 bounded query access plans on pinned local SQLite
+        shell: bash
+        run: |
+          set -o pipefail
+          node providers/cloudflare/research/i01-c02/query-plan.mjs 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c02-query-plan.log"
       - name: Install exact local emulator in temporary directory
         shell: bash
         run: |

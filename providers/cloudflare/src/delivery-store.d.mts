@@ -1,5 +1,6 @@
 import type {ServiceOffer} from "./service-offer.mjs";
 export const STORAGE_BATCH_ROWS: number;
+export const STORAGE_QUERIES: Readonly<Record<"sameLength"|"longer"|"capacityPrefix"|"expiredMessage"|"expiredNonce"|"pruneNonce",string>>;
 export interface ClockSample {
   now: number;
   trustworthy: boolean;

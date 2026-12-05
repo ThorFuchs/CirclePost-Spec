@@ -169,6 +169,19 @@ export async function runSuite(driver,fixtures) {
  const wideFetched=await call(highID,"fetch",{grantID:"wide-fetch",now:T});
  assert.equal(wideFetched.status,200);assert.equal(wideFetched.messages[0].sequence,"9007199254740994");
 
+ // A decimal width transition must join the two indexed seeks in exact
+ // numeric order. A retained suffix can begin beyond a purged prefix.
+ const widthID="decimal-width",dfw=await seed(widthID,{...small,maxRetainedMessages:10,maxRetainedPayloadBytes:65536});
+ assert.equal((await call(widthID,"set-high-head",{head:"8"})).kind,"high-head-set");
+ for(let i=9;i<=11;i++){
+  const op={kind:"append",messageID:messageID(T,100+i),atHead:String(i-1),payload:bytesToB64(Uint8Array.from([i]))};
+  assert.equal((await admit(dfw,memberA,op,T,"width-"+i)).result.kind,"admitted");
+  assert.equal((await call(widthID,"append",{grantID:"width-"+i,now:T})).sequence,String(i));
+ }
+ assert.equal((await admit(dfw,memberB,{kind:"fetch",after:"8"},T,"width-page")).result.kind,"admitted");
+ const widthPage=await call(widthID,"fetch",{grantID:"width-page",now:T});
+ assert.deepEqual(widthPage.messages.map(m=>m.sequence),["9","10","11"]);
+ assert.equal(widthPage.nextCursor,"11");assert.equal(widthPage.hasMore,false);
  // A known execution/clock loss revokes the entire in-memory grant lifetime.
  const revokeID="revoked-execution-circle";
  const revokeFormation=await seed(revokeID,{...small,maxRetainedMessages:10,maxRetainedPayloadBytes:1048576});
@@ -305,5 +318,5 @@ export async function runSuite(driver,fixtures) {
  const inspected=await call(mainID,"inspect",{now:T+2*DAY});
  assert.equal(inspected.meta.head_sequence,"2");
  assert.equal(inspected.meta.retention_floor,"2");
- return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift"],actualConformance:"NOT_RUN",authentication:"SYNTHETIC_VERIFIED_PROOF_INPUT",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
+ return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift"],actualConformance:"NOT_RUN",authentication:"SYNTHETIC_VERIFIED_PROOF_INPUT",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
 }
