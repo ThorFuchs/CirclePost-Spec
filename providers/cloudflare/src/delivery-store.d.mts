@@ -15,7 +15,7 @@ export class DeliveryStore {
   initialize(): Promise<void>;
   revokeExecution(): void;
   verifyRequest(raw: RawIngress): Promise<VerificationResult>;
-  admitVerifiedRequest(token: object): ProofAdmission;
+  admitVerifiedRequest(token: object): Promise<ProofAdmission>;
   execute(grant: object): Promise<Response>;
   handleExistingRequest(raw: RawIngress): Promise<Response>;
 }

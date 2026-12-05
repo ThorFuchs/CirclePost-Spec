@@ -1,10 +1,11 @@
 import schemaSQL from "./schema-text.mjs";
 import {verifyExistingRequest, takeVerifiedRequest, strictlyValidPublicKey} from "./http-auth.mjs";
 import {strictJSON} from "./strict-json.mjs";
+import {canonicalProvisionShape,validateStoredFormation} from "./formation-descriptor.mjs";
 import {validateServiceOffer, requirePinnedOffer, SELECT_CIRCLE_OFFER, MAX_UTC_SECOND, retentionDeadline} from "./service-offer.mjs";
 
-// Internal C03.3C.1 authenticated existing-Circle candidate. Public ingress,
-// formation, namespace custody and real clock/output qualification remain gated.
+// Internal C03.3C.2 authenticated existing-Circle candidate. Public ingress,
+// first provision, namespace custody and real clock/output remain gated.
 // This is a fresh-store successor, not a migration from any historical schema.
 const SCHEMA_VERSION="cda-draft20-i01-c02-r1";
 const MAX_SEQUENCE=18446744073709551614n, MAX_FLOOR=MAX_SEQUENCE+1n;
@@ -12,7 +13,7 @@ const FIRST_ADMISSION_SECONDS=86400, LEAVE_RECEIPT_SECONDS=86400, FUTURE_CREATED
 const MAX_PAGE_ROWS=100, MAX_PAGE_BYTES=524288;
 const ROTATION_SECONDS=3600, MAX_LIFETIME_KEYS=64;
 const isID=v=>typeof v==="string"&&v.length===22&&ID.test(v);
-const formationOperation=kind=>kind==="activate"||kind==="abort";
+const formationOperation=kind=>kind==="activate"||kind==="abort"||kind==="provision";
 const controlOperation=kind=>kind==="leave"||kind==="rotation-register"||kind==="rotation-confirm"||formationOperation(kind);
 const FORMATION_SECONDS=86400, FORMATION_TERMINAL_GRACE=300;
 const isCommitment=v=>typeof v==="string"&&v.length===43&&/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(v);
@@ -77,8 +78,8 @@ function decodeRotationBody(bytes){
   return {kind:"valid-key",key};
  }catch{return denied(422,"cda.semantic_error");}
 }
-// The two-field formation body is a closed ASCII-only JCS object. There
-// is no general formation descriptor parser or first-provision fallback here.
+// The two-field activation/abort body is a closed ASCII-only JCS object.
+// Full descriptor handling uses the separate pure formation validator.
 function decodeFormationConfirmation(bytes){
  try{
   const v=strictJSON(bytes);
@@ -92,6 +93,11 @@ function decodeFormationConfirmation(bytes){
 function cloneOperation(input){
  if(!input||typeof input!=="object")throw Error("invalid operation");
  if(input.kind==="head"||input.kind==="leave")return Object.freeze({kind:input.kind});
+ if(input.kind==="provision"){
+  if(!(input.payload instanceof Uint8Array)||!input.payload.length||input.payload.length>16384)throw Error("invalid provision binding");
+  const body=new Uint8Array(input.payload);
+  return Object.freeze({kind:"provision",body,canonicalShape:canonicalProvisionShape(body)});
+ }
  if(formationOperation(input.kind)){
   if(!(input.payload instanceof Uint8Array)||!input.payload.length||input.payload.length>16384)throw Error("invalid formation binding");
   // Parse only after the actual signature/digest verifier. Malformed body
@@ -326,7 +332,41 @@ export class DeliveryStore {
    }
   }
  }
- #formationMatches(meta,op){return op.binding!==null&&op.binding?.formationID===meta.formationID&&op.binding.rosterCommitment===meta.rosterCommitment;}
+ // Read a bounded immutable descriptor snapshot after actual proof verification,
+ // hash with WebCrypto outside transactionSync, then compare the exact facts
+ // INSIDE each cut. No async transaction or extra durable authority.
+ #storedFormationBytes(){
+  return this.#one("SELECT formation_descriptor_jcs AS descriptorJCS,formation_context_commitment AS C,roster_commitment AS R FROM circle_meta WHERE singleton=1");
+ }
+ async #prepareFormation(){
+  const raw=this.#storedFormationBytes();
+  const validated=await validateStoredFormation(asBytes(raw.descriptorJCS),raw.C,raw.R);
+  if(validated.kind!=="validated-descriptor")throw Error("stored formation descriptor invalid");
+  return validated;
+ }
+ #assertFormationSnapshot(meta,snapshot){
+  if(!snapshot||snapshot.kind!=="validated-descriptor")throw Error("missing validated formation snapshot");
+  const raw=this.#storedFormationBytes(),D=snapshot.descriptor;
+  if(!bytesEqual(asBytes(raw.descriptorJCS),snapshot.descriptorJCS)||raw.C!==snapshot.formationContextCommitment||
+     raw.R!==snapshot.rosterCommitment||meta.rosterCommitment!==snapshot.rosterCommitment||
+     meta.circleID!==D.circleID||meta.origin!==D.providerOrigin||meta.creatorMemberID!==D.creatorMemberID||
+     meta.formationID!==D.formationID||meta.formationIssuedAt!==D.issuedAt||meta.formationExpiresAt!==D.expiresAt||
+     this.#one("SELECT formation_profile AS profile FROM circle_meta WHERE singleton=1").profile!==D.formationProfile)
+   throw Error("stored immutable formation facts changed");
+  // Cross-check every persisted initial key, not only the signing key.
+  // Never substitute a current replacement key for the descriptor's key.
+  const roster=this.#rows("SELECT m.member_id AS memberID,m.initial_key_id AS keyID,k.algorithm,k.public_key AS publicKey FROM members m LEFT JOIN member_authorization_keys k ON k.member_id=m.member_id AND k.key_id=m.initial_key_id ORDER BY m.member_id LIMIT 9");
+  if(roster.length!==D.roster.length)throw Error("stored roster cardinality mismatch");
+  for(let i=0;i<roster.length;i++){
+   const a=roster[i],b=D.roster[i],k=b.authorizationKey;
+   if(a.memberID!==b.memberID||a.keyID!==k.keyID||a.algorithm!==k.algorithm||base64url(asBytes(a.publicKey))!==k.publicKey)
+    throw Error("stored immutable initial roster/key mismatch");
+  }
+ }
+ #formationMatches(meta,op,snapshot){
+  if(op.kind==="provision")return op.canonicalShape===true&&snapshot&&bytesEqual(op.body,snapshot.fullJCS);
+  return op.binding!==null&&op.binding?.formationID===meta.formationID&&op.binding.rosterCommitment===meta.rosterCommitment;
+ }
  #formationFacts(meta,now){
   const F=int(meta.formationIssuedAt,0,MAX_UTC_SECOND-FORMATION_SECONDS-601),E=int(meta.formationExpiresAt,FORMATION_SECONDS,MAX_UTC_SECOND-601);
   if(!isID(meta.formationID)||!isID(meta.creatorMemberID)||!isCommitment(meta.rosterCommitment)||E!==F+FORMATION_SECONDS||F>now)throw Error("incoherent formation scope/time");
@@ -372,8 +412,9 @@ export class DeliveryStore {
   this.#formationFacts(closed,now);
   return closed;
  }
- #classify(meta,proof,op,member,now){
+ #classify(meta,proof,op,member,now,formationSnapshot){
   if(!validProofTime(proof,now))return signatureExpired();
+  if(formationOperation(op.kind))this.#assertFormationSnapshot(meta,formationSnapshot);
   if(meta.circleState==="pending"){
    this.#formationFacts(meta,now);
    if(now>=meta.formationExpiresAt){
@@ -384,6 +425,7 @@ export class DeliveryStore {
    }else{
     if(!formationOperation(op.kind)||member.memberState!=="pending"||member.keyState!=="pending"||member.initialKeyID!==proof.keyID)
      return denied(403,"cda.authorization_key_inactive");
+    if(op.kind==="provision"&&proof.memberID!==meta.creatorMemberID)return denied(403,"cda.member_not_authorized");
     return {kind:"eligible",authorizationClass:"pending-"+op.kind,meta};
    }
   }
@@ -398,7 +440,8 @@ export class DeliveryStore {
    if(meta.formationOutcome!=="activated"){
     this.#formationFacts(meta,now);
     if(formationOperation(op.kind)&&member.initialKeyID===proof.keyID&&member.keyState==="revoked"&&
-       now<=meta.formationExpiresAt+FORMATION_TERMINAL_GRACE&&this.#formationMatches(meta,op))
+       now<=meta.formationExpiresAt+FORMATION_TERMINAL_GRACE&&(op.kind!=="provision"||proof.memberID===meta.creatorMemberID)&&
+       this.#formationMatches(meta,op,formationSnapshot))
      return {kind:"eligible",authorizationClass:"formation-terminal-"+meta.formationOutcome+"-"+op.kind,meta};
     return denied(404,"cda.resource_not_found");
    }
@@ -429,6 +472,7 @@ export class DeliveryStore {
   if(meta.circleState!=="active"&&meta.circleState!=="closed")return denied(403,"cda.member_not_authorized");
   if(meta.circleState==="active"&&formationOperation(op.kind)){
    if(op.kind==="activate"&&member.initialKeyID!==proof.keyID)return denied(403,"cda.member_not_authorized");
+   if(op.kind==="provision"&&(member.initialKeyID!==proof.keyID||proof.memberID!==meta.creatorMemberID))return denied(403,"cda.member_not_authorized");
    this.#formationFacts(meta,now);
    return {kind:"eligible",authorizationClass:"active-"+op.kind,meta};
   }
@@ -473,7 +517,7 @@ export class DeliveryStore {
   this.#audit=null;this.#checked=tag;return true;
  }
  #advanceTime(now){this.#exec("UPDATE circle_meta SET last_retention_second=? WHERE singleton=1",now);}
- admitVerifiedRequest(token){
+ async admitVerifiedRequest(token){
   if(!this.#initialized||this.#revoked||!this.#scope)return unavailable();
   // Only tokens minted by THIS store instance and execution are eligible.
   // Never accept a verified boolean, caller-chosen operation or copied token.
@@ -486,16 +530,22 @@ export class DeliveryStore {
   if(!request)return unauthorized();
   const scope=request.scope;
   if(scope.circleID!==this.#scope.circleID||scope.origin!==this.#scope.offer.origin)return unauthorized();
-  if(!["head","fetch","append","leave","rotation-register","rotation-confirm","activate","abort"].includes(request.route.kind))return unavailable();
+  if(!["head","fetch","append","leave","rotation-register","rotation-confirm","activate","abort","provision"].includes(request.route.kind))return unavailable();
   let op;try{op=cloneOperation({...request.route,messageID:request.messageID,payload:request.body});}catch{return denied(400,"cda.invalid_request");}
   const proof=Object.freeze({...scope,nonce:request.nonce,createdAt:request.createdAt,expiresAt:request.expiresAt,publicKey:new Uint8Array(request.publicKey)});
+  let formationSnapshot;
+  if(formationOperation(op.kind)){
+   try{formationSnapshot=await this.#prepareFormation();}
+   catch{this.revokeExecution();return unavailable();}
+   if(this.#revoked)return unavailable();
+  }
   const result=this.#cut(()=>{
    const meta=this.#readMeta(),member=this.#readMatchingKey(meta,proof);
    if(!member)return unauthorized();
    const now=this.#sampleClock(meta);
    if(now===null)return unavailable();
    this.#advanceTime(now);
-   const eligible=this.#classify(meta,proof,op,member,now);if(eligible.kind!=="eligible")return eligible;
+   const eligible=this.#classify(meta,proof,op,member,now,formationSnapshot);if(eligible.kind!=="eligible")return eligible;
    if(!this.#auditStep(eligible.meta??meta))return unavailable();
    const w=this.#one("SELECT minute_bucket AS minute,data_count AS data,control_count AS control,day_bucket AS day,new_appends AS appends FROM member_resource_windows WHERE member_id=?",proof.memberID);
    const minute=Math.floor(now/60),day=Math.floor(now/86400);
@@ -515,7 +565,7 @@ export class DeliveryStore {
   });
   if(result.kind!=="admitted")return result;
   if(this.#revoked)return unavailable();
-  const grant=Object.freeze({});this.#grants.set(grant,{proof,operation:op,authorizationClass:result.authorizationClass});return {kind:"admitted",grant};
+  const grant=Object.freeze({});this.#grants.set(grant,{proof,operation:op,authorizationClass:result.authorizationClass,formationSnapshot});return {kind:"admitted",grant};
  }
  #takeGrant(grant,kind){
   if(!grant||typeof grant!=="object")return null;
@@ -528,7 +578,7 @@ export class DeliveryStore {
   const now=this.#sampleClock(meta);
   if(now===null)return {denial:unavailable()};
   this.#advanceTime(now);
-  const eligible=this.#classify(meta,record.proof,record.operation,member,now);
+  const eligible=this.#classify(meta,record.proof,record.operation,member,now,record.formationSnapshot);
   if(eligible.kind!=="eligible")return {denial:eligible};
   if(record.authorizationClass!==eligible.authorizationClass)return {denial:denied(403,"cda.member_not_authorized")};
   const currentMeta=eligible.meta??meta;
@@ -590,6 +640,7 @@ export class DeliveryStore {
     case "rotation-confirm":result=this.#confirmRotation(grant);break;
     case "activate":result=this.#formationCommand(grant,"activate");break;
     case "abort":result=this.#formationCommand(grant,"abort");break;
+    case "provision":result=this.#formationCommand(grant,"provision");break;
     default:throw Error("invalid admitted operation");
    }
    if(this.#revoked||this.#sampleClock(null)===null)return responseFor(unavailable());
@@ -599,7 +650,7 @@ export class DeliveryStore {
  async handleExistingRequest(raw){
   const verified=await this.verifyRequest(raw);
   if(verified.kind!=="verified-request")return responseFor(verified);
-  const admitted=this.admitVerifiedRequest(verified.token);
+  const admitted=await this.admitVerifiedRequest(verified.token);
   if(admitted.kind!=="admitted")return responseFor(admitted);
   return this.execute(admitted.grant);
  }
@@ -615,8 +666,18 @@ export class DeliveryStore {
   return this.#cut(()=>{
    const c=this.#currentOperation(r);if(c.denial)return c.denial;
    const m=c.meta,now=c.now;
-   if(!r.operation.binding)return denied(400,"cda.invalid_request");
-   if(!this.#formationMatches(m,r.operation))return denied(409,"cda.roster_commitment_conflict");
+   if(kind==="provision"){
+    // Never use submitted key material as authority; creator/initial key
+    // and current/terminal class have already been rechecked at both cuts.
+    // Malformed representation is 400. A different canonical closed-shape
+    // body from an authorized live creator is 409, not a fresh admission.
+    if(!r.operation.canonicalShape)return denied(400,"cda.invalid_request");
+    if(!this.#formationMatches(m,r.operation,r.formationSnapshot))return denied(409,"cda.circle_conflict");
+    if(m.circleState!=="closed")return this.#formationResponse(m,now,200);
+   }else{
+    if(!r.operation.binding)return denied(400,"cda.invalid_request");
+    if(!this.#formationMatches(m,r.operation,r.formationSnapshot))return denied(409,"cda.roster_commitment_conflict");
+   }
    if(m.circleState==="closed"){
     if(m.formationOutcome==="aborted"&&kind==="abort"&&m.formationAbortMemberID===r.proof.memberID)
      return this.#formationResponse(m,now,200);

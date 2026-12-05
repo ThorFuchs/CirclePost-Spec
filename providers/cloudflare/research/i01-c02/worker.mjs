@@ -91,7 +91,7 @@ export class DeliveryStoreTestObject {
       return r?{...scope,algorithm:r.algorithm,publicKey:new Uint8Array(r.public_key)}:null;
      });
      if(v.kind!=="verified-request")throw Error("foreign token fixture did not verify");
-     return json(this.store.admitVerifiedRequest(v.token));
+     return json(await this.store.admitVerifiedRequest(v.token));
     }
     const v=await this.store.verifyRequest(raw);
     if(v.kind!=="verified-request")return json(v);
@@ -103,7 +103,7 @@ export class DeliveryStoreTestObject {
      owned?.fill(0);
     }
     if(input.op==="verify-only"){this.tokens.set(input.grantID,{token:v.token,kind:input.signedKind});return json({kind:"verified-request"});}
-    const result=this.store.admitVerifiedRequest(v.token);
+    const result=await this.store.admitVerifiedRequest(v.token);
     if(result.kind==="admitted")this.grants.set(input.grantID,{grant:result.grant,kind:input.signedKind});
     return json(result.kind==="admitted"?{kind:"admitted"}:result);
    }
@@ -111,11 +111,11 @@ export class DeliveryStoreTestObject {
     const entry=this.tokens.get(input.grantID);
     if(input.op==="admit-token")this.tokens.delete(input.grantID);
     const token=input.op==="admit-forged"?{verified:true}:entry?.token;
-    const result=this.store.admitVerifiedRequest(token);
+    const result=await this.store.admitVerifiedRequest(token);
     if(result.kind==="admitted")this.grants.set(input.grantID,{grant:result.grant,kind:entry.kind});
     return json(result.kind==="admitted"?{kind:"admitted"}:result);
    }
-   if(["head","fetch","append","leave","rotation-register","rotation-confirm","activate","abort"].includes(input.op)){
+   if(["head","fetch","append","leave","rotation-register","rotation-confirm","activate","abort","provision"].includes(input.op)){
     const entry=this.grants.get(input.grantID);this.grants.delete(input.grantID);
     // Wrong-operation substitution attempts are intentionally rejected by
     // the same sole completion API, not by a test-only authorization shim.
@@ -123,6 +123,28 @@ export class DeliveryStoreTestObject {
      ?await this.store.execute(entry.grant,input.op)
      :await this.store.execute(entry?.grant);
     return json(await unpack(result));
+   }
+   if(input.op==="inspect-custody"){
+    return json({
+     circleCount:sql.exec("SELECT count(*) AS n FROM circle_meta").toArray()[0].n,
+     tombstoneCount:sql.exec("SELECT count(*) AS n FROM formation_tombstone").toArray()[0].n,
+     memberCount:sql.exec("SELECT count(*) AS n FROM members").toArray()[0].n,
+     keyCount:sql.exec("SELECT count(*) AS n FROM member_authorization_keys").toArray()[0].n,
+     confirmationCount:sql.exec("SELECT count(*) AS n FROM formation_confirmations").toArray()[0].n,
+     nonceCount:sql.exec("SELECT count(*) AS n FROM request_nonces").toArray()[0].n,
+     windowCount:sql.exec("SELECT count(*) AS n FROM member_resource_windows").toArray()[0].n
+    });
+   }
+   if(input.op==="damage-descriptor"){
+    // Isolated fault injection only; no operational mutation API.
+    sql.exec("UPDATE circle_meta SET formation_descriptor_jcs=? WHERE singleton=1",decode(input.descriptorJCS));
+    return json({kind:"damaged-descriptor-fixture"});
+   }
+   if(input.op==="damage-initial-roster"){
+    // Isolate a non-signer initial-key corruption witness.
+    sql.exec("DROP TRIGGER authorization_key_identity_immutable");
+    sql.exec("UPDATE member_authorization_keys SET public_key=? WHERE member_id=? AND key_id=?",decode(input.publicKey),input.memberID,input.keyID);
+    return json({kind:"damaged-initial-roster-fixture"});
    }
    if(input.op==="seed-lifecycle"){
     // Isolated fixture only: use independently generated test public keys.

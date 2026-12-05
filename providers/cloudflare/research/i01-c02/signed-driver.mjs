@@ -22,6 +22,9 @@ export function signedDriver(transport,fixture){
   let method="GET",target,body=null;
   if(operation.kind==="head")target=base+"/head";
   else if(operation.kind==="leave"){method="POST";target=base+"/leave";}
+  else if(operation.kind==="provision"){
+   method="PUT";target=base;body=Buffer.from(operation.rawBody,"base64url");
+  }
   else if(operation.kind==="activate"||operation.kind==="abort"){
    method="POST";target=base+(operation.kind==="activate"?"/activation":"/formation-abort");
    body=operation.rawBody!==undefined?Buffer.from(operation.rawBody,"base64url"):Buffer.from(JSON.stringify({formationID:operation.formationID,rosterCommitment:operation.rosterCommitment}),"utf8");
@@ -55,7 +58,7 @@ export function signedDriver(transport,fixture){
   const params="("+components.join(" ")+");created="+p.createdAt+";expires="+p.expiresAt+';keyid="'+p.keyID+'";nonce="'+p.nonce+'";tag="cda-v1"';
   lines.push('"@signature-params": '+params);
   if(!keys.has(p.memberID+":"+p.keyID))testKey(p.memberID,p.keyID);
-  const signature=sign(null,Buffer.from(lines.join("\n"),"ascii"),keys.get(p.memberID+":"+p.keyID));
+  const signature=sign(null,Buffer.from(lines.join("\n"),"ascii"),keys.get(p.memberID+":"+(operation.testSignWithKeyID??p.keyID)));
   headers.push(["Signature-Input","cda="+params],["Signature","cda=:"+signature.toString("base64")+":"]);
   return {method,rawTarget:target,externalOrigin:origin,rawTargetPreserved:true,occurrencesPreserved:true,authorityAgrees:true,framingQualified:true,contentIsExact:true,httpVersion:"1.1",authority,headerOccurrences:headers,body:body===null?null:body.toString("base64url")};
  }
