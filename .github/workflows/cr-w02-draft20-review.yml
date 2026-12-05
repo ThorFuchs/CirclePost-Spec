@@ -7,6 +7,10 @@ on:
       - '.github/workflows/cr-w02-draft20-review.yml'
       - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/harness/**'
       - 'providers/cloudflare/schema.draft20.sql'
+      - 'providers/cloudflare/src/http-auth.mjs'
+      - 'providers/cloudflare/research/i01-c03/**'
+      - 'providers/cloudflare/package.json'
+      - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/C03-START.md'
       - 'providers/cloudflare/src/service-offer.ts'
       - 'providers/cloudflare/src/service-offer.mjs'
       - 'providers/cloudflare/src/service-offer.d.mts'
@@ -140,5 +144,49 @@ jobs:
         with:
           name: cda-i01-c01-storage
           path: ${{ runner.temp }}/cda-c01-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+  successor-provider-c03-crypto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Install exact local cryptographic dependency and stage source
+        shell: bash
+        run: |
+          set -o pipefail
+          stage="$RUNNER_TEMP/cda-c03-crypto"
+          evidence="$RUNNER_TEMP/cda-c03-evidence"
+          mkdir -p "$stage/src" "$stage/tests" "$stage/fixtures" "$evidence"
+          git rev-parse HEAD HEAD^{tree} > "$evidence/checkout.txt"
+          candidate="specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20"
+          test "$(git rev-parse HEAD:"$candidate")" = d9a0e10e742a61c95f75fd032419871bef768380
+          npm install --prefix "$stage" --save-exact --no-audit --no-fund @noble/curves@2.4.0
+          cp "$stage/package-lock.json" "$evidence/crypto-package-lock.json"
+          npm ls --prefix "$stage" --all > "$evidence/crypto-versions.txt"
+          cp providers/cloudflare/src/http-auth.mjs "$stage/src/"
+          cp providers/cloudflare/research/i01-c03/verify-existing-request.mjs "$stage/tests/"
+          cp "$candidate/protocol/fixtures/http-signature-request.json" "$stage/fixtures/"
+          sha256sum providers/cloudflare/src/http-auth.mjs providers/cloudflare/research/i01-c03/verify-existing-request.mjs "$candidate/protocol/fixtures/http-signature-request.json" > "$evidence/source-sha256.txt"
+          cmp providers/cloudflare/src/http-auth.mjs "$stage/src/http-auth.mjs"
+          cmp providers/cloudflare/research/i01-c03/verify-existing-request.mjs "$stage/tests/verify-existing-request.mjs"
+      - name: Execute real Ed25519 signed-request component witnesses
+        shell: bash
+        run: |
+          set -o pipefail
+          node "$RUNNER_TEMP/cda-c03-crypto/tests/verify-existing-request.mjs" 2>&1 | tee "$RUNNER_TEMP/cda-c03-evidence/crypto.log"
+      - name: Preserve exact C03.1 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cda-i01-c03-crypto
+          path: ${{ runner.temp }}/cda-c03-evidence/
           if-no-files-found: error
           retention-days: 30
