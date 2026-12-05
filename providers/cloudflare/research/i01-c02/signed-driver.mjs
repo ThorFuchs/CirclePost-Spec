@@ -22,6 +22,10 @@ export function signedDriver(transport,fixture){
   let method="GET",target,body=null;
   if(operation.kind==="head")target=base+"/head";
   else if(operation.kind==="leave"){method="POST";target=base+"/leave";}
+  else if(operation.kind==="activate"||operation.kind==="abort"){
+   method="POST";target=base+(operation.kind==="activate"?"/activation":"/formation-abort");
+   body=operation.rawBody!==undefined?Buffer.from(operation.rawBody,"base64url"):Buffer.from(JSON.stringify({formationID:operation.formationID,rosterCommitment:operation.rosterCommitment}),"utf8");
+  }
   else if(operation.kind==="rotation-register"){
    method="PUT";target=base+"/members/"+p.memberID+"/authorization-key-rotations/"+operation.newKeyID;
    const key=testKey(p.memberID,operation.newKeyID);
@@ -39,7 +43,7 @@ export function signedDriver(transport,fixture){
   const authority=new URL(origin).host,headers=[["Host",authority],["CDA-Member-ID",p.memberID]];
   if(body!==null){
    const digest="sha-256=:"+sha(body).toString("base64")+":";
-   const media=operation.kind==="rotation-register"?"application/json":"application/octet-stream";
+   const media=operation.kind==="append"?"application/octet-stream":"application/json";
    headers.push(["Content-Type",media],["Content-Digest",digest],["Content-Length",String(body.length)]);
    components.push('"content-digest";sf','"content-type"');
    lines.push('"content-digest";sf: '+digest,'"content-type": '+media);

@@ -3,7 +3,7 @@ import {verifyExistingRequest, takeVerifiedRequest, strictlyValidPublicKey} from
 import {strictJSON} from "./strict-json.mjs";
 import {validateServiceOffer, requirePinnedOffer, SELECT_CIRCLE_OFFER, MAX_UTC_SECOND, retentionDeadline} from "./service-offer.mjs";
 
-// Internal C03.3B authenticated existing-Circle candidate. Public ingress,
+// Internal C03.3C.1 authenticated existing-Circle candidate. Public ingress,
 // formation, namespace custody and real clock/output qualification remain gated.
 // This is a fresh-store successor, not a migration from any historical schema.
 const SCHEMA_VERSION="cda-draft20-i01-c02-r1";
@@ -12,7 +12,10 @@ const FIRST_ADMISSION_SECONDS=86400, LEAVE_RECEIPT_SECONDS=86400, FUTURE_CREATED
 const MAX_PAGE_ROWS=100, MAX_PAGE_BYTES=524288;
 const ROTATION_SECONDS=3600, MAX_LIFETIME_KEYS=64;
 const isID=v=>typeof v==="string"&&v.length===22&&ID.test(v);
-const controlOperation=kind=>kind==="leave"||kind==="rotation-register"||kind==="rotation-confirm";
+const formationOperation=kind=>kind==="activate"||kind==="abort";
+const controlOperation=kind=>kind==="leave"||kind==="rotation-register"||kind==="rotation-confirm"||formationOperation(kind);
+const FORMATION_SECONDS=86400, FORMATION_TERMINAL_GRACE=300;
+const isCommitment=v=>typeof v==="string"&&v.length===43&&/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(v);
 // Engineering work bound, NOT a new advertised offer or qualified capacity.
 // Every partial maintenance/audit cut denies service, without exposing a page.
 export const STORAGE_BATCH_ROWS=128;
@@ -74,9 +77,28 @@ function decodeRotationBody(bytes){
   return {kind:"valid-key",key};
  }catch{return denied(422,"cda.semantic_error");}
 }
+// The two-field formation body is a closed ASCII-only JCS object. There
+// is no general formation descriptor parser or first-provision fallback here.
+function decodeFormationConfirmation(bytes){
+ try{
+  const v=strictJSON(bytes);
+  if(!v||typeof v!=="object"||Array.isArray(v)||Object.keys(v).length!==2||
+   !Object.hasOwn(v,"formationID")||!Object.hasOwn(v,"rosterCommitment")||
+   !isID(v.formationID)||!isCommitment(v.rosterCommitment))return null;
+  const exact=Object.freeze({formationID:v.formationID,rosterCommitment:v.rosterCommitment});
+  return bytesEqual(new TextEncoder().encode(JSON.stringify(exact)),bytes)?exact:null;
+ }catch{return null;}
+}
 function cloneOperation(input){
  if(!input||typeof input!=="object")throw Error("invalid operation");
  if(input.kind==="head"||input.kind==="leave")return Object.freeze({kind:input.kind});
+ if(formationOperation(input.kind)){
+  if(!(input.payload instanceof Uint8Array)||!input.payload.length||input.payload.length>16384)throw Error("invalid formation binding");
+  // Parse only after the actual signature/digest verifier. Malformed body
+  // is classified after current eligibility; terminal proof requires exact
+  // matching scope and receives no diagnostic for unrelated content.
+  return Object.freeze({kind:input.kind,binding:decodeFormationConfirmation(input.payload)});
+ }
  if(input.kind==="rotation-confirm"){
   if(!isID(input.keyID))throw Error("invalid rotation target");
   return Object.freeze({kind:input.kind,newKeyID:input.keyID});
@@ -141,6 +163,8 @@ function responseFor(r){
    cap=1048576;
    body={messages:r.messages.map(m=>({messageID:m.messageID,senderMemberID:m.senderMemberID,sequence:m.sequence,storedAt:isoSecond(m.storedAt),payload:base64url(m.payload)})),nextCursor:r.nextCursor,headAtRead:r.headAtRead,retentionFloorAtRead:r.retentionFloorAtRead,hasMore:r.hasMore,stateAtRead:r.stateAtRead};
    if(r.stateAtRead==="closed")body.closedAt=r.closedAt;
+  }else if(r.kind==="formation"){
+   body={circleID:r.circleID,state:r.state,rosterCommitment:r.rosterCommitment,rosterSize:r.rosterSize,confirmationsReceived:r.confirmationsReceived,formationID:r.formationID,expiresAt:r.expiresAt,formationOutcome:r.formationOutcome};
   }else if(r.kind==="rotation"){
    body={memberID:r.memberID,oldKeyID:r.oldKeyID,newKeyID:r.newKeyID,state:r.state,createdAt:isoSecond(r.createdAt),expiresAt:isoSecond(r.expiresAt)};
    if(r.state==="confirmed")body.confirmedAt=isoSecond(r.confirmedAt);
@@ -214,6 +238,7 @@ export class DeliveryStore {
  }
  #readMeta(){
   const rows=this.#rows("SELECT circle_id AS circleID,circle_state AS circleState,formation_outcome AS formationOutcome,"+
+   "formation_id AS formationID,creator_member_id AS creatorMemberID,formation_issued_at AS formationIssuedAt,formation_expires_at AS formationExpiresAt,formation_abort_member_id AS formationAbortMemberID,roster_commitment AS rosterCommitment,"+
    "head_sequence AS headSequence,retention_floor AS retentionFloor,closed_at AS closedAt,final_head AS finalHead,"+
    "retained_message_count AS retainedMessageCount,retained_payload_bytes AS retainedPayloadBytes,"+
    "last_retention_second AS lastRetentionSecond FROM circle_meta WHERE singleton=1");
@@ -247,7 +272,7 @@ export class DeliveryStore {
  }
  #readMatchingKey(meta,proof){
   if(!meta||meta.circleID!==proof.circleID||meta.origin!==proof.origin)return null;
-  const members=this.#rows("SELECT m.member_state AS memberState,k.key_state AS keyState,k.algorithm,k.public_key AS publicKey FROM members m "+
+  const members=this.#rows("SELECT m.member_state AS memberState,m.initial_key_id AS initialKeyID,k.key_state AS keyState,k.algorithm,k.public_key AS publicKey FROM members m "+
    "JOIN member_authorization_keys k ON k.member_id=m.member_id WHERE m.member_id=? AND k.key_id=?",proof.memberID,proof.keyID);
   if(members.length!==1)return null;
   const member=members[0];
@@ -301,8 +326,64 @@ export class DeliveryStore {
    }
   }
  }
+ #formationMatches(meta,op){return op.binding!==null&&op.binding?.formationID===meta.formationID&&op.binding.rosterCommitment===meta.rosterCommitment;}
+ #formationFacts(meta,now){
+  const F=int(meta.formationIssuedAt,0,MAX_UTC_SECOND-FORMATION_SECONDS-601),E=int(meta.formationExpiresAt,FORMATION_SECONDS,MAX_UTC_SECOND-601);
+  if(!isID(meta.formationID)||!isID(meta.creatorMemberID)||!isCommitment(meta.rosterCommitment)||E!==F+FORMATION_SECONDS||F>now)throw Error("incoherent formation scope/time");
+  const rows=this.#rows("SELECT m.member_id AS memberID,m.initial_key_id AS initialKeyID,m.member_state AS memberState,k.key_state AS keyState,k.algorithm,length(k.public_key) AS keyBytes,c.member_id AS confirmedMember,c.initial_key_id AS confirmedKey,c.formation_id AS confirmedFormation,c.roster_commitment AS confirmedCommitment,c.confirmed_at AS confirmedAt FROM members m LEFT JOIN member_authorization_keys k ON k.member_id=m.member_id AND k.key_id=m.initial_key_id LEFT JOIN formation_confirmations c ON c.member_id=m.member_id ORDER BY m.member_id LIMIT 9");
+  if(rows.length<2||rows.length>8||!rows.some(r=>r.memberID===meta.creatorMemberID))throw Error("incoherent immutable roster");
+  let confirmations=0;
+  for(const row of rows){
+   if(!isID(row.memberID)||!isID(row.initialKeyID)||row.algorithm!=="ed25519"||row.keyBytes!==32)throw Error("missing initial verification key");
+   if(row.confirmedMember!==null){
+    if(row.confirmedMember!==row.memberID||row.confirmedKey!==row.initialKeyID||row.confirmedFormation!==meta.formationID||row.confirmedCommitment!==meta.rosterCommitment||
+       int(row.confirmedAt,F,E-1)>now)throw Error("incoherent formation confirmation");
+    confirmations++;
+   }
+  }
+  if(meta.formationOutcome==="pending"||meta.formationOutcome==="aborted"||meta.formationOutcome==="expired"){
+   const pending=meta.formationOutcome==="pending",expectedState=pending?"pending":"closed",expectedKey=pending?"pending":"revoked";
+   if(meta.circleState!==expectedState||meta.closedAt!==null||meta.finalHead!==null||
+      meta.headSequence!=="0"||meta.retentionFloor!=="1"||meta.retainedMessageCount!==0||meta.retainedPayloadBytes!==0||
+      confirmations>=rows.length||rows.some(r=>r.memberState!=="pending"||r.keyState!==expectedKey)||
+      this.#one("SELECT count(*) AS n FROM member_authorization_keys").n!==rows.length||
+      this.#rows("SELECT 1 AS found FROM authorization_key_rotations LIMIT 1").length||
+      this.#rows("SELECT 1 AS found FROM leave_receipts LIMIT 1").length||
+      this.#rows("SELECT 1 AS found FROM push_subscriptions LIMIT 1").length)throw Error("incoherent preactivation state");
+   if(meta.formationOutcome==="aborted"){
+    if(!rows.some(r=>r.memberID===meta.formationAbortMemberID))throw Error("missing original aborter");
+   }else if(meta.formationAbortMemberID!==null)throw Error("unexpected aborter");
+  }else if(meta.formationOutcome==="activated"){
+   if(confirmations!==rows.length||meta.formationAbortMemberID!==null)throw Error("incoherent activated formation");
+  }else throw Error("unknown formation outcome");
+  return {rows,rosterSize:rows.length,confirmationsReceived:confirmations};
+ }
+ #terminatePending(meta,outcome,aborter,now){
+  if(meta.circleState!=="pending"||!["aborted","expired"].includes(outcome)||
+   (outcome==="aborted"?(now>=meta.formationExpiresAt||!isID(aborter)):(now<meta.formationExpiresAt||aborter!==null)))throw Error("invalid terminal formation transition");
+  this.#formationFacts(meta,now);
+  this.#exec("UPDATE member_authorization_keys SET key_state='revoked' WHERE key_state='pending'");
+  this.#exec("UPDATE circle_meta SET circle_state='closed',formation_outcome=?,formation_abort_member_id=? WHERE singleton=1 AND circle_state='pending'",outcome,aborter);
+  const closed=this.#readMeta();
+  if(closed?.formationOutcome!==outcome||closed.formationAbortMemberID!==aborter||marker(closed)!==marker(meta))throw Error("terminal formation failed");
+  this.#formationFacts(closed,now);
+  return closed;
+ }
  #classify(meta,proof,op,member,now){
   if(!validProofTime(proof,now))return signatureExpired();
+  if(meta.circleState==="pending"){
+   this.#formationFacts(meta,now);
+   if(now>=meta.formationExpiresAt){
+    // Expiry is independent reconciliation, serialized before proof class.
+    meta=this.#terminatePending(meta,"expired",null,now);
+    member=this.#readMatchingKey(meta,proof);
+    if(!member)throw Error("initial key disappeared at expiry");
+   }else{
+    if(!formationOperation(op.kind)||member.memberState!=="pending"||member.keyState!=="pending"||member.initialKeyID!==proof.keyID)
+     return denied(403,"cda.authorization_key_inactive");
+    return {kind:"eligible",authorizationClass:"pending-"+op.kind,meta};
+   }
+  }
   if(meta.circleState==="active"){
    // Independent due-deadline reconciliation inside the same qualified cut;
    // never expire or reveal rotation facts from an unverified request.
@@ -311,7 +392,13 @@ export class DeliveryStore {
    if(!member)throw Error("verified key disappeared during reconciliation");
   }
   if(meta.circleState==="closed"){
-   if(meta.formationOutcome!=="activated")return denied(404,"cda.resource_not_found");
+   if(meta.formationOutcome!=="activated"){
+    this.#formationFacts(meta,now);
+    if(formationOperation(op.kind)&&member.initialKeyID===proof.keyID&&member.keyState==="revoked"&&
+       now<=meta.formationExpiresAt+FORMATION_TERMINAL_GRACE&&this.#formationMatches(meta,op))
+     return {kind:"eligible",authorizationClass:"formation-terminal-"+meta.formationOutcome+"-"+op.kind,meta};
+    return denied(404,"cda.resource_not_found");
+   }
    if(member.memberState==="departed"){
     const receipt=op.kind==="leave"?this.#leaveReceipt(meta,proof.memberID):null;
     if(receipt&&receipt.departedAt>now)throw Error("future committed departure");
@@ -337,6 +424,11 @@ export class DeliveryStore {
   if(member.memberState!=="active"||member.keyState!=="active")return denied(403,"cda.authorization_key_inactive");
   if(meta.circleState==="closed"&&!["head","fetch","leave"].includes(op.kind))return denied(410,"cda.circle_closed");
   if(meta.circleState!=="active"&&meta.circleState!=="closed")return denied(403,"cda.member_not_authorized");
+  if(meta.circleState==="active"&&formationOperation(op.kind)){
+   if(op.kind==="activate"&&member.initialKeyID!==proof.keyID)return denied(403,"cda.member_not_authorized");
+   this.#formationFacts(meta,now);
+   return {kind:"eligible",authorizationClass:"active-"+op.kind,meta};
+  }
   return {kind:"eligible",authorizationClass:meta.circleState+"-"+op.kind};
  }
  // Pure metadata checks are constant-size. A restart separately reconciles
@@ -391,7 +483,7 @@ export class DeliveryStore {
   if(!request)return unauthorized();
   const scope=request.scope;
   if(scope.circleID!==this.#scope.circleID||scope.origin!==this.#scope.offer.origin)return unauthorized();
-  if(!["head","fetch","append","leave","rotation-register","rotation-confirm"].includes(request.route.kind))return unavailable();
+  if(!["head","fetch","append","leave","rotation-register","rotation-confirm","activate","abort"].includes(request.route.kind))return unavailable();
   let op;try{op=cloneOperation({...request.route,messageID:request.messageID,payload:request.body});}catch{return denied(400,"cda.invalid_request");}
   const proof=Object.freeze({...scope,nonce:request.nonce,createdAt:request.createdAt,expiresAt:request.expiresAt,publicKey:new Uint8Array(request.publicKey)});
   const result=this.#cut(()=>{
@@ -401,7 +493,7 @@ export class DeliveryStore {
    if(now===null)return unavailable();
    this.#advanceTime(now);
    const eligible=this.#classify(meta,proof,op,member,now);if(eligible.kind!=="eligible")return eligible;
-   if(!this.#auditStep(meta))return unavailable();
+   if(!this.#auditStep(eligible.meta??meta))return unavailable();
    const w=this.#one("SELECT minute_bucket AS minute,data_count AS data,control_count AS control,day_bucket AS day,new_appends AS appends FROM member_resource_windows WHERE member_id=?",proof.memberID);
    const minute=Math.floor(now/60),day=Math.floor(now/86400);
    int(w.minute,0,minute);int(w.day,0,day);
@@ -436,12 +528,13 @@ export class DeliveryStore {
   const eligible=this.#classify(meta,record.proof,record.operation,member,now);
   if(eligible.kind!=="eligible")return {denial:eligible};
   if(record.authorizationClass!==eligible.authorizationClass)return {denial:denied(403,"cda.member_not_authorized")};
-  if(!this.#auditStep(meta))return {denial:unavailable()};
+  const currentMeta=eligible.meta??meta;
+  if(!this.#auditStep(currentMeta))return {denial:unavailable()};
   // Leave and earned receipt do not read payload or expose a live floor.
   // Never gate urgent terminal closure on draining expired message batches.
   // Scheduled independent cleanup remains mandatory (C04).
-  if(controlOperation(record.operation.kind))return {meta,now,receipt:eligible.receipt,rotation:eligible.rotation};
-  const refreshed=this.#refreshRetention(meta,now);
+  if(controlOperation(record.operation.kind))return {meta:currentMeta,now,receipt:eligible.receipt,rotation:eligible.rotation};
+  const refreshed=this.#refreshRetention(currentMeta,now);
   return refreshed?{meta:refreshed,now}:{denial:unavailable()};
  }
  #refreshRetention(m,now){
@@ -492,6 +585,8 @@ export class DeliveryStore {
     case "leave":result=this.#leave(grant);break;
     case "rotation-register":result=this.#registerRotation(grant);break;
     case "rotation-confirm":result=this.#confirmRotation(grant);break;
+    case "activate":result=this.#formationCommand(grant,"activate");break;
+    case "abort":result=this.#formationCommand(grant,"abort");break;
     default:throw Error("invalid admitted operation");
    }
    if(this.#revoked||this.#sampleClock(null)===null)return responseFor(unavailable());
@@ -504,6 +599,56 @@ export class DeliveryStore {
   const admitted=this.admitVerifiedRequest(verified.token);
   if(admitted.kind!=="admitted")return responseFor(admitted);
   return this.execute(admitted.grant);
+ }
+ #formationResponse(meta,now,status){
+  const facts=this.#formationFacts(meta,now);
+  return {kind:"formation",status,circleID:meta.circleID,state:meta.circleState,rosterCommitment:meta.rosterCommitment,
+   rosterSize:facts.rosterSize,confirmationsReceived:facts.confirmationsReceived,formationID:meta.formationID,
+   expiresAt:meta.formationExpiresAt,formationOutcome:meta.formationOutcome};
+ }
+ #formationCommand(grant,kind){
+  if(this.#revoked)return unavailable();
+  const r=this.#takeGrant(grant,kind);if(!r)return unauthorized();
+  return this.#cut(()=>{
+   const c=this.#currentOperation(r);if(c.denial)return c.denial;
+   const m=c.meta,now=c.now;
+   if(!r.operation.binding)return denied(400,"cda.invalid_request");
+   if(!this.#formationMatches(m,r.operation))return denied(409,"cda.roster_commitment_conflict");
+   if(m.circleState==="closed"){
+    if(m.formationOutcome==="aborted"&&kind==="abort"&&m.formationAbortMemberID===r.proof.memberID)
+     return this.#formationResponse(m,now,200);
+    if(m.formationOutcome==="aborted")return denied(410,"cda.formation_aborted");
+    if(m.formationOutcome==="expired")return denied(410,"cda.formation_expired");
+    throw Error("unexpected terminal formation class");
+   }
+   if(m.circleState==="active"){
+    if(kind==="abort")return denied(409,"cda.formation_already_active");
+    return this.#formationResponse(m,now,200);
+   }
+   if(m.circleState!=="pending"||now>=m.formationExpiresAt)throw Error("unqualified pending operation");
+   if(kind==="abort")return this.#formationResponse(this.#terminatePending(m,"aborted",r.proof.memberID,now),now,200);
+   const before=this.#formationFacts(m,now);
+   const own=before.rows.find(x=>x.memberID===r.proof.memberID);
+   if(!own||own.initialKeyID!==r.proof.keyID)throw Error("missing own initial membership");
+   if(own.confirmedMember!==null)return this.#formationResponse(m,now,202);
+   this.#exec("INSERT INTO formation_confirmations(member_id,initial_key_id,formation_id,roster_commitment,confirmed_at) VALUES (?,?,?,?,?)",r.proof.memberID,r.proof.keyID,m.formationID,m.rosterCommitment,now);
+   if(before.confirmationsReceived+1===before.rosterSize){
+    // Final confirmation, every initial key and member, and active state
+    // are one native transaction. Never expose a full pending count.
+    this.#exec("UPDATE member_authorization_keys SET key_state='active',activated_at=? WHERE key_state='pending'",String(now));
+    this.#exec("UPDATE members SET member_state='active' WHERE member_state='pending'");
+    this.#exec("UPDATE circle_meta SET circle_state='active',formation_outcome='activated' WHERE singleton=1 AND circle_state='pending'");
+    const active=this.#readMeta();
+    if(active.circleState!=="active"||active.formationOutcome!=="activated"||
+       this.#one("SELECT count(*) AS n FROM members WHERE member_state='active'").n!==before.rosterSize||
+       this.#one("SELECT count(*) AS n FROM member_authorization_keys WHERE key_state='active'").n!==before.rosterSize||
+       marker(active)!==marker(m))throw Error("final activation failed");
+    return this.#formationResponse(active,now,200);
+   }
+   const response=this.#formationResponse(this.#readMeta(),now,202);
+   if(response.confirmationsReceived!==before.confirmationsReceived+1)throw Error("activation count mismatch");
+   return response;
+  });
  }
  #rotationResponse(r,status){
   if(!r||!["pending","confirmed"].includes(r.state))throw Error("invalid success rotation");

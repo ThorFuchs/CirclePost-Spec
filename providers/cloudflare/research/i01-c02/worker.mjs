@@ -35,7 +35,8 @@ export class DeliveryStoreTestObject {
    await this.ready;
    if(input.op==="seed") {
     this.ctx.storage.transactionSync(()=>{
-     const f=input.formation,o=input.offer;
+     const f=input.formation,o=input.offer,pending=input.pending===true;
+     const state=pending?"pending":"active",outcome=pending?"pending":"activated";
      if(sql.exec("SELECT 1 FROM circle_meta WHERE singleton=1").toArray().length)throw Error("already seeded");
      sql.exec("INSERT INTO circle_meta("+
        "singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,"+
@@ -44,11 +45,11 @@ export class DeliveryStoreTestObject {
        "new_appends_per_member_per_day,max_live_circles,max_lifetime_circle_ids,"+
        "creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,"+
        "formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at"+
-       ") VALUES(1,'active',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'activated',?,?,?,?)",
-      f.circleID,f.formationID,f.formationProfile,o.origin,o.retentionSeconds,o.maxRetainedMessages,
+       ") VALUES(1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+      state,f.circleID,f.formationID,f.formationProfile,o.origin,o.retentionSeconds,o.maxRetainedMessages,
       o.maxRetainedPayloadBytes,o.dataRequestsPerMemberPerMinute,o.controlRequestsPerMemberPerMinute,
       o.newAppendsPerMemberPerDay,o.maxLiveCircles,o.maxLifetimeCircleIDs,f.creatorMemberID,
-      f.issuedAt,f.expiresAt,f.formationContextCommitment,new Uint8Array([123,125]),
+      f.issuedAt,f.expiresAt,outcome,f.formationContextCommitment,input.descriptorJCS?decode(input.descriptorJCS):new Uint8Array([123,125]),
       f.rosterCommitment,String(this.now));
      if(input.initialHead!==undefined) {
       const initial=BigInt(input.initialHead);
@@ -56,14 +57,14 @@ export class DeliveryStoreTestObject {
      }
      sql.exec("INSERT INTO formation_tombstone(circle_id) VALUES (?)",f.circleID);
      for(const member of f.roster) {
-      sql.exec("INSERT INTO members(member_id,initial_key_id,member_state) VALUES (?,?,'active')",member.memberID,member.authorizationKey.keyID);
+      sql.exec("INSERT INTO members(member_id,initial_key_id,member_state) VALUES (?,?,?)",member.memberID,member.authorizationKey.keyID,state);
       sql.exec("INSERT INTO member_authorization_keys("+
        "member_id,key_id,algorithm,public_key,key_state,registered_at,activated_at"+
-       ") VALUES (?,?,'ed25519',?,'active',?,?)",
-       member.memberID,member.authorizationKey.keyID,decode(member.authorizationKey.publicKey),String(this.now),String(this.now));
+       ") VALUES (?,?,'ed25519',?,?,?,?)",
+       member.memberID,member.authorizationKey.keyID,decode(member.authorizationKey.publicKey),state,String(this.now),pending?null:String(this.now));
       sql.exec("INSERT INTO member_resource_windows(member_id,minute_bucket,data_count,control_count,day_bucket,new_appends) VALUES (?,?,0,0,?,0)",
        member.memberID,Math.floor(this.now/60),Math.floor(this.now/86400));
-      sql.exec("INSERT INTO formation_confirmations(member_id,initial_key_id,formation_id,roster_commitment,confirmed_at) VALUES (?,?,?,?,?)",
+      if(!pending)sql.exec("INSERT INTO formation_confirmations(member_id,initial_key_id,formation_id,roster_commitment,confirmed_at) VALUES (?,?,?,?,?)",
        member.memberID,member.authorizationKey.keyID,f.formationID,f.rosterCommitment,this.now);
      }
     });
@@ -114,7 +115,7 @@ export class DeliveryStoreTestObject {
     if(result.kind==="admitted")this.grants.set(input.grantID,{grant:result.grant,kind:entry.kind});
     return json(result.kind==="admitted"?{kind:"admitted"}:result);
    }
-   if(["head","fetch","append","leave","rotation-register","rotation-confirm"].includes(input.op)){
+   if(["head","fetch","append","leave","rotation-register","rotation-confirm","activate","abort"].includes(input.op)){
     const entry=this.grants.get(input.grantID);this.grants.delete(input.grantID);
     // Wrong-operation substitution attempts are intentionally rejected by
     // the same sole completion API, not by a test-only authorization shim.
@@ -142,7 +143,7 @@ export class DeliveryStoreTestObject {
    }
    if(input.op==="inspect-lifecycle"){
     return json({
-     circle:sql.exec("SELECT circle_id,circle_state,formation_outcome,closed_at,final_head,head_sequence,retention_floor,retained_message_count FROM circle_meta").toArray()[0],
+     circle:sql.exec("SELECT circle_id,circle_state,formation_outcome,formation_abort_member_id,formation_issued_at,formation_expires_at,closed_at,final_head,head_sequence,retention_floor,retained_message_count FROM circle_meta").toArray()[0],
      members:sql.exec("SELECT member_id,member_state FROM members ORDER BY member_id").toArray(),
      keys:sql.exec("SELECT member_id,key_id,key_state FROM member_authorization_keys ORDER BY member_id,key_id").toArray(),
      rotations:sql.exec("SELECT member_id,new_key_id,rotation_state FROM authorization_key_rotations ORDER BY member_id,new_key_id").toArray(),
@@ -154,6 +155,11 @@ export class DeliveryStoreTestObject {
      tombstones:sql.exec("SELECT circle_id FROM formation_tombstone").toArray()
     });
    }
+   if(input.op==="inject-activation-abort"){
+    sql.exec("CREATE TRIGGER c03_test_abort_activation BEFORE UPDATE OF circle_state ON circle_meta WHEN NEW.circle_state='active' BEGIN SELECT RAISE(ABORT,'C03 injected final activation rollback'); END");
+    return json({kind:"trigger-installed"});
+   }
+   if(input.op==="remove-activation-abort"){sql.exec("DROP TRIGGER c03_test_abort_activation");return json({kind:"trigger-removed"});}
    if(input.op==="inject-rotation-abort"){
     sql.exec("CREATE TRIGGER c03_test_abort_rotation BEFORE UPDATE OF rotation_state ON authorization_key_rotations WHEN NEW.rotation_state='confirmed' BEGIN SELECT RAISE(ABORT,'C03 injected rotation rollback'); END");
     return json({kind:"trigger-installed"});
