@@ -59,7 +59,7 @@ const withContent=new Set(["provision","activate","abort","append","rotation-reg
 export function classifyRawTarget(method,target){
  if(typeof target!=="string")return invalid();
  if(target.length>4096)return deny(414,"invalid_request");
- if(!/^[A-Z]+$/.test(method)||typeof method!=="string")return invalid();
+ if(typeof method!=="string"||!method||/[^!#$%&'*+.^_|~0-9A-Za-z\x60-]/.test(method))return invalid();
  const pieces=target.split("?"),path=pieces[0],query=pieces[1];
  if(pieces.length>2||!path.startsWith("/")||path.includes("//")||/[^A-Za-z0-9_/-]/.test(path)||
   (query!==undefined&&(!query||/[^A-Za-z0-9_=&-]/.test(query))))return invalid();

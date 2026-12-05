@@ -38,14 +38,14 @@ const mutate=(raw,name,value)=>{raw.headerOccurrences=raw.headerOccurrences.map(
 async function denial(name,raw,status,code,lookup=0,res=resolver){
  await asyncCheck(name,async()=>{
   const before=resolves,r=await verifyExistingRequest(raw,origin,res);
-  assert.equal(r.status,status,JSON.stringify(r));assert.equal(r.code,"cda."+code);assert.equal(r.headers["Cache-Control"],"no-store");
+  assert.equal(r.status,status,name+": "+JSON.stringify(r));assert.equal(r.code,"cda."+code);assert.equal(r.headers["Cache-Control"],"no-store");
   assert.equal(r.headers["WWW-Authenticate"],status===401?'CDA-Signature realm="cda-v1"':undefined);
   assert.equal(resolves-before,lookup);
  });
 }
 async function success(name,raw,expect){
  await asyncCheck(name,async()=>{
-  const result=await verifyExistingRequest(raw,origin,resolver);assert.equal(result.kind,"verified-request",JSON.stringify(result));
+  const result=await verifyExistingRequest(raw,origin,resolver);assert.equal(result.kind,"verified-request",name+": "+JSON.stringify(result));
   assert.equal(takeVerifiedRequest(structuredClone(result.token)),null);
   const proof=takeVerifiedRequest(result.token);assert(proof);assert.equal(takeVerifiedRequest(result.token),null);
   assert.equal(proof.scope.circleID,circleID);assert.equal(proof.scope.memberID,memberID);assert.equal(proof.scope.keyID,keyID);
@@ -67,7 +67,7 @@ await success("bodyless Head",signed({method:"GET",rawTarget:base+"/head",body:n
 await success("Fetch full UInt64 cursor and long limit",signed({method:"GET",rawTarget:base+"/messages?after=18446744073709551615&limit=123456789012345678901234567890",body:null}),p=>{assert.equal(p.route.after,"18446744073709551615");assert.equal(p.route.limit,"123456789012345678901234567890");});
 await success("control body exact bytes, not reencoded JSON",signed({method:"POST",rawTarget:base+"/activation",body:Buffer.from('{"x": 1}'),media:"application/json"}),p=>assert.equal(Buffer.from(p.body).toString(),'{"x": 1}'));
 await success("valid SF spacing and true parameter canonicalization",mutate(signed(),"Signature-Input",v=>v.replace('=("','=(  "').replace('" "@target-uri"','"  "@target-uri"').replace(";sf ","; sf=?1 ").replace(");created=", " ); created=")),p=>assert.equal(p.route.kind,"append"));
-await success("valid missing SF byte-sequence padding",mutate(mutate(signed(),"Signature",s=>s.replace(/=+:/,":")),"Content-Digest",s=>s.replace(/=+:/,":")),p=>assert.deepEqual(p.body,bytes));
+await success("valid missing SF byte-sequence padding",mutate(mutate(signed(),"Signature",s=>s.replace(/=+:$/,":")),"Content-Digest",s=>s.replace(/=+:$/,":")),p=>assert.deepEqual(p.body,bytes));
 await success("well-formed expired proof is cryptographic fact only",signed({created:T-600,expires:T-300}),p=>{assert.equal(p.expiresAt,T-300);assert.equal(p.createdAt,T-600);});
 const chunked=signed();chunked.body=stream([bytes.slice(0,1),bytes.slice(1,4),bytes.slice(4)]);
 await success("streamed exact body",chunked,p=>assert.deepEqual(p.body,bytes));
@@ -75,9 +75,11 @@ for(const [n,field] of [["target preservation","rawTargetPreserved"],["header pr
  await denial("unqualified "+n,{...signed(),[field]:false},503,"provider_unavailable");
 }
 await denial("origin mismatch",{...signed(),externalOrigin:"https://other.invalid"},503,"provider_unavailable");
-for(const rawTarget of [base+"/messages?atHead=00",base+"/messages?atHead=18446744073709551615",base+"/messages?atHead=0&atHead=1",base+"/messages?atHead=%30",base+"/../head",base+"//head",base+"/head?x=1"]){
+for(const rawTarget of [base+"/messages?atHead=00",base+"/messages?atHead=18446744073709551615",base+"/messages?atHead=0&atHead=1",base+"/messages?atHead=%30",base+"/../head",base+"//head"]){
  await denial("raw target rejects "+rawTarget,signed({rawTarget}),400,"invalid_request");
 }
+await denial("assigned Head rejects query",signed({method:"GET",rawTarget:base+"/head?x=1",body:null}),400,"invalid_request");
+await denial("unsupported method is unassigned",signed({method:"POST",rawTarget:base+"/head?x=1",body:null}),404,"resource_not_found");
 for(const rawTarget of [base+"/welcomes",base+"/welcomes/?after=0",base+"/receipts",base+"/messages/acks",base+"/unknown"]){
  const raw=signed({rawTarget});const before=reads;
  await denial("unassigned "+rawTarget,raw,404,"resource_not_found");
