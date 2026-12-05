@@ -534,8 +534,183 @@ export async function runSuite(driver,fixtures) {
  assert.equal((await lifecycle(lhf)).circle.circle_state,"active");
  assert.equal((await lifecycle(lhf)).receipts.length,0);
  console.log(JSON.stringify({kind:"C03_3A_LEAVE_CONTROL_COMPLETE",witnessAreas:["control-lane-independent-of-data","terminal-closure-and-frozen-head","all-departing-keys-and-pending-rotations","push-subscription-removal-fixture","earned-receipt-exact-key-and-replay","receipt-and-ordinary-cutoff-independence","authorization-class-races","append-leave-both-orders","atomic-late-rollback","lost-output-exact-receipt","unrepresentable-horizon"],actualConformance:"NOT_RUN",actualFormation:"NOT_RUN",nativePushDispatch:"NOT_RUN",trustedIngress:"SYNTHETIC",clock:"SYNTHETIC"}));
+ { // C03.3B: actual two-phase key rotation and proposed W04 ordering.
+ const rotate=(newKeyID,extra={})=>({kind:"rotation-register",newKeyID,...extra});
+ const confirm=newKeyID=>({kind:"rotation-confirm",newKeyID});
+ const asKey=(member,keyID)=>({...member,authorizationKey:{...member.authorizationKey,keyID}});
+ const rotFacts=s=>({members:s.members,keys:s.keys,rotations:s.rotations,receipts:s.receipts,push:s.push,circle:s.circle,confirmations:s.confirmations,tombstones:s.tombstones});
+ const canonicalDate=n=>new Date(n*1000).toISOString().replace(".000Z","Z");
+ const invalidPoint=bytesToB64(Uint8Array.from([1,...Array(31).fill(0)])); // Ed25519 identity
+ const rid="key-rotation",rft=await seed(rid,{...small,dataRequestsPerMemberPerMinute:100,controlRequestsPerMemberPerMinute:20});
+ const rk=nonce(210),rk2=nonce(211),replacement=asKey(memberA,rk);
+ const beforeRotation=await lifecycle(rft);
+ const regProof=proof(rft,memberA,T);
+ const reg=await call(rid,"handle",{proof:regProof,operation:rotate(rk)});
+ assert.equal(reg.status,201);assert.equal(reg.state,"pending");
+ assert.equal(reg.memberID,memberA.memberID);assert.equal(reg.oldKeyID,memberA.authorizationKey.keyID);assert.equal(reg.newKeyID,rk);
+ assert.equal(reg.createdAt,canonicalDate(T));assert.equal(reg.expiresAt,canonicalDate(T+3600));
+ assert.deepEqual(Object.keys(reg).sort(),["memberID","oldKeyID","newKeyID","state","createdAt","expiresAt","status","wireHeaders"].sort());
+ assert.equal((await call(rid,"handle",{proof:regProof,operation:rotate(rk)})).code,"cda.nonce_replayed");
+ assert.deepEqual(await invoke(rft,memberA,rotate(rk),T+1),{...reg,status:200});
+ assert.equal((await invoke(rft,memberA,{kind:"head"},T+1)).status,200);
+ assert.equal((await invoke(rft,replacement,{kind:"head"},T+1)).code,"cda.authorization_key_inactive");
+ assert.equal((await invoke(rft,memberA,confirm(rk),T+1)).code,"cda.authentication_failed");
+ assert.equal((await invoke(rft,memberA,confirm(memberA.authorizationKey.keyID),T+1)).code,"cda.member_not_authorized");
+ assert.equal((await invoke(rft,asKey(memberA,rk2),confirm(rk2),T+1)).code,"cda.authentication_failed");
+ // Point validation before same-ID, used material, and pending diagnostics.
+ assert.equal((await invoke(rft,memberA,rotate(rk,{publicKey:invalidPoint}),T+1)).code,"cda.semantic_error");
+ assert.equal((await invoke(rft,memberA,rotate(memberA.authorizationKey.keyID,{publicKey:invalidPoint}),T+1)).code,"cda.semantic_error");
+ assert.equal((await invoke(rft,memberA,rotate(rk2,{publicKey:invalidPoint}),T+1)).code,"cda.semantic_error");
+ assert.equal((await invoke(rft,memberA,rotate(rk2,{reuse:{memberID:memberB.memberID,keyID:memberB.authorizationKey.keyID}}),T+1)).code,"cda.authorization_key_rotation_conflict");
+ assert.equal((await invoke(rft,memberA,rotate(rk2),T+1)).code,"cda.authorization_key_rotation_pending");
+ const beforeMalformed=await lifecycle(rft);
+ // Signed malformed control JSON: duplicate decoded keys, invalid UTF-8,
+ // BOM, non-scalar strings, excess depth/count and noncanonical numeric tokens.
+ const malformed=[
+  Buffer.from('{"algorithm":"ed25519","publicKey":"x","public\\u004bey":"y"}'),
+  Buffer.from([0xc3,0x28]),
+  Buffer.concat([Buffer.from([0xef,0xbb,0xbf]),Buffer.from("{}")]),
+  Buffer.from('{"algorithm":"ed25519","publicKey":"\\ud800"}'),
+  Buffer.from("[".repeat(17)+"0"+"]".repeat(17)),
+  Buffer.from("["+Array(129).fill("0").join(",")+"]"),
+  Buffer.from('{"x":1e0}'),
+  Buffer.from('{"x":-0}'),
+  Buffer.from('{"x":9007199254740992}'),
+  Buffer.from('{"algorithm":"ed25519","publicKey":"x","extra":0}')
+ ];
+ // Use distinct qualified minute buckets to avoid masking JSON results with
+ // rate limiting. All malformed attempts leave rotation facts unchanged.
+ for(const [i,raw] of malformed.entries()){
+  const x=await invoke(rft,memberA,rotate(rk,{rawBody:bytesToB64(raw)}),T+60*(i+1));
+  assert.equal(x.status,400,JSON.stringify(x));
+  assert.equal(x.code,"cda.invalid_request");
+ }
+ assert.deepEqual(rotFacts(await lifecycle(rft)),rotFacts(beforeMalformed));
+ const confirmTime=T+660;
+ const oldGrant=await admit(rft,memberA,{kind:"head"},confirmTime,"old-reader");
+ const confirmGrant=await admit(rft,replacement,confirm(rk),confirmTime,"confirm-real");
+ const duplicateConfirm=await admit(rft,replacement,confirm(rk),confirmTime,"confirm-class-race");
+ assert.equal(oldGrant.result.kind,"admitted");assert.equal(confirmGrant.result.kind,"admitted");assert.equal(duplicateConfirm.result.kind,"admitted");
+ const confirmed=await call(rid,"rotation-confirm",{grantID:"confirm-real",now:confirmTime});
+ assert.equal(confirmed.status,200);assert.equal(confirmed.state,"confirmed");
+ assert.equal(confirmed.confirmedAt,canonicalDate(confirmTime));assert.equal(confirmed.expiresAt,reg.expiresAt);
+ assert.equal((await call(rid,"rotation-confirm",{grantID:"confirm-class-race",now:confirmTime})).code,"cda.member_not_authorized");
+ assert.equal((await call(rid,"head",{grantID:"old-reader",now:confirmTime})).code,"cda.authorization_key_inactive");
+ assert.deepEqual(await invoke(rft,replacement,confirm(rk),confirmTime+1),confirmed);
+ assert.equal((await invoke(rft,memberA,{kind:"head"},confirmTime+1)).code,"cda.authorization_key_inactive");
+ assert.equal((await invoke(rft,replacement,{kind:"head"},confirmTime+1)).status,200);
+ assert.equal((await invoke(rft,replacement,rotate(rk,{publicKey:invalidPoint}),confirmTime+1)).code,"cda.semantic_error");
+ assert.equal((await invoke(rft,replacement,rotate(memberA.authorizationKey.keyID),confirmTime+1)).code,"cda.authorization_key_rotation_conflict");
+ const rotated=await lifecycle(rft);
+ assert.equal(rotated.keys.filter(k=>k.member_id===memberA.memberID&&k.key_state==="active").length,1);
+ assert.equal(rotated.keys.find(k=>k.key_id===memberA.authorizationKey.keyID).key_state,"retired");
+ assert.equal(rotated.keys.length,beforeRotation.keys.length+1);
+ assert.deepEqual(rotated.confirmations,beforeRotation.confirmations);assert.deepEqual(rotated.tombstones,beforeRotation.tombstones);
+ await driver.restart();
+ assert.deepEqual(await invoke(rft,replacement,confirm(rk),confirmTime+2),confirmed);
+ // Member-scoped control allowance is shared across old and new key IDs.
+ const laneID="rotation-control-lane",laneF=await seed(laneID,{...small,controlRequestsPerMemberPerMinute:2,dataRequestsPerMemberPerMinute:1});
+ const laneKey=nonce(212),laneNew=asKey(memberA,laneKey);
+ assert.equal((await invoke(laneF,memberA,{kind:"head"},T)).status,200);
+ assert.equal((await invoke(laneF,memberA,rotate(laneKey),T)).status,201);
+ assert.equal((await invoke(laneF,laneNew,confirm(laneKey),T)).status,200);
+ const laneDenied=await invoke(laneF,laneNew,leaveOp,T);
+ assert.equal(laneDenied.code,"cda.rate_limited");
+ assert.equal((await lifecycle(laneF)).windows.find(w=>w.member_id===memberA.memberID).control_count,2);
+ assert.equal((await invoke(laneF,laneNew,{kind:"head"},T)).code,"cda.rate_limited");
+ assert.equal((await invoke(laneF,laneNew,leaveOp,T+60)).status,200);
+ // Inclusive expiry cut and the historical error-only class.
+ const expiryID="rotation-expiry",ef=await seed(expiryID);
+ const expKey=nonce(213),expNew=asKey(memberA,expKey),nextKey=nonce(214);
+ assert.equal((await invoke(ef,memberA,rotate(expKey),T)).status,201);
+ assert.equal((await admit(ef,expNew,confirm(expKey),T+3599,"expiry-race")).result.kind,"admitted");
+ const expiredDuring=await call(expiryID,"rotation-confirm",{grantID:"expiry-race",now:T+3600});
+ assert.equal(expiredDuring.code,"cda.member_not_authorized");
+ const expState=await lifecycle(ef);
+ assert.equal(expState.rotations.find(r=>r.new_key_id===expKey).rotation_state,"expired");
+ assert.equal(expState.keys.find(k=>k.key_id===expKey).key_state,"expired");
+ assert.equal(expState.keys.find(k=>k.key_id===memberA.authorizationKey.keyID).key_state,"active");
+ const expProof=proof(ef,expNew,T+3600);
+ assert.equal((await call(expiryID,"handle",{proof:expProof,operation:confirm(expKey),now:T+3600})).code,"cda.authorization_key_rotation_expired");
+ assert.equal((await call(expiryID,"handle",{proof:expProof,operation:confirm(expKey),now:T+3600})).code,"cda.nonce_replayed");
+ assert.equal((await invoke(ef,expNew,{kind:"head"},T+3600)).code,"cda.authorization_key_inactive");
+ assert.equal((await invoke(ef,memberA,rotate(expKey),T+3600)).code,"cda.authorization_key_rotation_conflict");
+ assert.equal((await invoke(ef,memberA,rotate(nextKey,{reuse:{memberID:memberA.memberID,keyID:expKey}}),T+3600)).code,"cda.authorization_key_rotation_conflict");
+ assert.equal((await invoke(ef,memberA,rotate(nextKey),T+3600)).status,201);
+ // One Circle-local public point claim wins across competing Members.
+ const dupID="rotation-material-race",dupF=await seed(dupID);
+ const dupA=nonce(215),dupB=nonce(216);
+ assert.equal((await admit(dupF,memberA,rotate(dupA),T,"dupa")).result.kind,"admitted");
+ assert.equal((await admit(dupF,memberB,rotate(dupB,{reuse:{memberID:memberA.memberID,keyID:dupA}}),T,"dupb")).result.kind,"admitted");
+ const duplicateOutcomes=await Promise.all([call(dupID,"rotation-register",{grantID:"dupa"}),call(dupID,"rotation-register",{grantID:"dupb"})]);
+ assert.deepEqual(duplicateOutcomes.map(r=>r.status).sort(),[201,409]);
+ assert.equal(duplicateOutcomes.find(r=>r.status===409).code,"cda.authorization_key_rotation_conflict");
+ assert.equal((await lifecycle(dupF)).rotations.length,1);
+ // Budget overlap: 64 lifetime records, validity precedes conflict which
+ // precedes budget. Fixture records remain scoped and immutable.
+ const budgetID="rotation-key-budget",bf=await seed(budgetID,{...small,controlRequestsPerMemberPerMinute:20});
+ const retiredKeys=Array.from({length:63},(_,i)=>({memberID:memberA.memberID,oldKeyID:memberA.authorizationKey.keyID,keyID:nonce(80+i),state:"retired"}));
+ assert.equal((await call(budgetID,"seed-lifecycle",{extraKeys:retiredKeys})).kind,"seeded-lifecycle");
+ const budgetFresh=nonce(217),usedID=retiredKeys[0].keyID;
+ assert.equal((await invoke(bf,memberA,rotate(usedID,{publicKey:invalidPoint}),T)).code,"cda.semantic_error");
+ assert.equal((await invoke(bf,memberA,rotate(budgetFresh,{publicKey:invalidPoint}),T)).code,"cda.semantic_error");
+ assert.equal((await invoke(bf,memberA,rotate(usedID),T)).code,"cda.authorization_key_rotation_conflict");
+ assert.equal((await invoke(bf,memberA,rotate(budgetFresh),T)).code,"cda.key_budget_exhausted");
+ assert.equal((await lifecycle(bf)).keys.filter(k=>k.member_id===memberA.memberID).length,64);
+ assert.equal((await invoke(bf,memberA,{kind:"head"},T)).status,200);
+ // At budget with an existing valid pending rotation, exact retry succeeds
+ // without allocation, fresh different rotation returns pending before budget.
+ const pendBudgetID="rotation-pending-budget",pbf=await seed(pendBudgetID);
+ const finalSlot=nonce(218);
+ assert.equal((await call(pendBudgetID,"seed-lifecycle",{extraKeys:retiredKeys.slice(0,62)})).kind,"seeded-lifecycle");
+ const lastRegistration=await invoke(pbf,memberA,rotate(finalSlot),T);
+ assert.equal(lastRegistration.status,201);
+ assert.deepEqual(await invoke(pbf,memberA,rotate(finalSlot),T+1),{...lastRegistration,status:200});
+ assert.equal((await invoke(pbf,memberA,rotate(nonce(219)),T+1)).code,"cda.authorization_key_rotation_pending");
+ assert.equal((await invoke(pbf,memberA,rotate(finalSlot,{publicKey:invalidPoint}),T+1)).code,"cda.semantic_error");
+ // Late native rollback at confirmation: old/new state and rotation record
+ // unchanged, proof remains spent; restart and fresh new-key proof succeeds.
+ const rollbackRotID="rotation-confirm-rollback",rrf=await seed(rollbackRotID);
+ const rrKey=nonce(220),rrNew=asKey(memberA,rrKey);
+ assert.equal((await invoke(rrf,memberA,rotate(rrKey),T)).status,201);
+ const rrBefore=await lifecycle(rrf);
+ const failedRot=await admit(rrf,rrNew,confirm(rrKey),T,"abort-rotation");
+ assert.equal(failedRot.result.kind,"admitted");
+ assert.equal((await call(rollbackRotID,"inject-rotation-abort")).kind,"trigger-installed");
+ assert.equal((await call(rollbackRotID,"rotation-confirm",{grantID:"abort-rotation"})).status,503);
+ assert.deepEqual(rotFacts(await lifecycle(rrf)),rotFacts(rrBefore));
+ assert.equal((await lifecycle(rrf)).nonces.length,rrBefore.nonces.length+1);
+ await call(rollbackRotID,"remove-rotation-abort");await driver.restart();
+ assert.equal((await call(rollbackRotID,"handle",{proof:failedRot.proof,operation:confirm(rrKey)})).code,"cda.nonce_replayed");
+ assert.equal((await invoke(rrf,rrNew,confirm(rrKey),T+1)).status,200);
+ // Closure/confirmation precedence in both serialization orders.
+ for(const confirmFirst of [true,false]){
+  const id="rotation-leave-race-"+confirmFirst,rf=await seed(id);
+  const k=nonce(confirmFirst?221:222),next=asKey(memberA,k);
+  assert.equal((await invoke(rf,memberA,rotate(k),T)).status,201);
+  assert.equal((await admit(rf,next,confirm(k),T,"confirm-race")).result.kind,"admitted");
+  assert.equal((await admit(rf,memberA,leaveOp,T,"leave-race")).result.kind,"admitted");
+  if(confirmFirst){
+   assert.equal((await call(id,"rotation-confirm",{grantID:"confirm-race"})).status,200);
+   assert.equal((await call(id,"leave",{grantID:"leave-race"})).code,"cda.authorization_key_inactive");
+   assert.equal((await invoke(rf,next,leaveOp,T)).status,200);
+   assert.equal((await lifecycle(rf)).rotations[0].rotation_state,"confirmed");
+  }else{
+   assert.equal((await call(id,"leave",{grantID:"leave-race"})).status,200);
+   assert.equal((await call(id,"rotation-confirm",{grantID:"confirm-race"})).code,"cda.resource_not_found");
+   assert.equal((await lifecycle(rf)).rotations[0].rotation_state,"cancelled");
+  }
+  assert.equal((await invoke(rf,memberB,rotate(nonce(223),{publicKey:invalidPoint}),T)).code,"cda.circle_closed");
+  assert((await lifecycle(rf)).keys.filter(k=>k.member_id===memberA.memberID).every(k=>k.key_state==="revoked"));
+ }
+ // New expiry promise near representable horizon fails without allocation.
+ const rotationHorizonID="rotation-horizon",rhf=await seed(rotationHorizonID);
+ assert.equal((await invoke(rhf,memberA,rotate(nonce(224)),253402300799-3599)).status,503);
+ assert.equal((await lifecycle(rhf)).rotations.length,0);
+ console.log(JSON.stringify({kind:"C03_3B_ROTATION_CANDIDATE_COMPLETE",witnessAreas:["real-two-phase-registration-confirmation","exact-retries-and-restart","pending-key-isolation","strict-json-and-key-validity-first-proposed-W04","shared-member-control-lane","strict-expiry-and-historical-error-proof","authorization-class-change","cross-member-unique-material-race","64-key-budget-and-overlap-order","late-confirmation-rollback-spent-proof","confirmation-leave-both-orders","unrepresentable-deadline"],normativeW04:"PROPOSED_NOT_RATIFIED",actualFormation:"NOT_RUN",actualConformance:"NOT_RUN",trustedIngress:"SYNTHETIC",clock:"SYNTHETIC"}));
+ }
  const inspected=await call(mainID,"inspect",{now:T+2*DAY});
  assert.equal(inspected.meta.head_sequence,"2");
  assert.equal(inspected.meta.retention_floor,"2");
- return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift","real-signed-request-replay","forged-and-foreign-token-no-effects","verification-token-expiry-and-restart","key-state-races-at-both-cuts","exact-key-material-recheck-at-both-cuts","authorization-class-change","known-loss-before-operation-and-output","exact-wire-response-projection","C03.3A-native-Leave-control-and-earned-receipt"],actualConformance:"NOT_RUN",authentication:"ACTUAL_ED25519_SIGNED_REQUESTS_SYNTHETIC_TRUSTED_INGRESS_AND_LIFECYCLE",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
+ return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift","real-signed-request-replay","forged-and-foreign-token-no-effects","verification-token-expiry-and-restart","key-state-races-at-both-cuts","exact-key-material-recheck-at-both-cuts","authorization-class-change","known-loss-before-operation-and-output","exact-wire-response-projection","C03.3A-native-Leave-control-and-earned-receipt","C03.3B-native-key-rotation-candidate"],actualConformance:"NOT_RUN",authentication:"ACTUAL_ED25519_SIGNED_REQUESTS_SYNTHETIC_TRUSTED_INGRESS_AND_LIFECYCLE",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
 }
