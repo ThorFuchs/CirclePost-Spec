@@ -21,7 +21,7 @@ const sqlFault=(native,match,onSync=async()=>{})=>({
  async sync(){await native.sync();await onSync();}
 });
 export class ProvisionCircleTestObject {
- constructor(ctx){this.ctx=ctx;this.maintenance=null;this.maintenanceState={};this.maintenanceFault=null;}
+ constructor(ctx){this.ctx=ctx;this.store=null;this.current={};this.fault=null;}
  async fetch(request){
   const input=await request.json(),native=this.ctx.storage;
   const state={now:input.now,trustworthy:input.trustworthy??true,executionQualified:input.executionQualified??true};
@@ -40,27 +40,26 @@ export class ProvisionCircleTestObject {
     nonces:rows(native,"SELECT member_id,key_id,nonce,expires_at,consumed_at FROM request_nonces ORDER BY member_id,key_id,nonce"),
     windows:rows(native,"SELECT member_id,minute_bucket,data_count,control_count,day_bucket,new_appends FROM member_resource_windows ORDER BY member_id")});
   }
-  if(input.op==="erase-test-only"){await native.deleteAll();this.maintenance=null;return json({kind:"erased-test-only"});}
+  if(input.op==="erase-test-only"){await native.deleteAll();this.store=null;return json({kind:"erased-test-only"});}
   if(input.op==="bad-seal-test-only"){
    native.sql.exec("UPDATE cda_schema_migrations SET version='cda-draft20-i01-c034-b2-retired'");
-   this.maintenance=null;return json({kind:"bad-seal-test-only"});
+   this.store=null;return json({kind:"bad-seal-test-only"});
   }
-  if(input.op==="private-retire"){
-   // Retain the same maintenance instance between bounded batches.
-   // Test-only clock and native-failure injection; not a public API.
-   this.maintenanceState=state;this.maintenanceFault=input.fault??null;
-   if(!this.maintenance){
-    const wrapped=sqlFault(native,q=>this.maintenanceFault==="retire-circle-rollback"&&q.startsWith("UPDATE cda_schema_migrations SET version="),async()=>{
-     if(this.maintenanceFault==="retire-circle-sync-loss")throw Error("injected post-seal sync acknowledgment loss");
-    });
-    this.maintenance=new DeliveryStore(wrapped,()=>this.maintenanceState,{circleID:input.circleID,offer:input.offer});
-   }
-   return json(await this.maintenance.retireCommittedCircle());
+  // One DeliveryStore per native Circle execution, shared by ordinary and
+  // maintenance paths. Reset only on actual object restart or deliberate
+  // isolated corruption fixture. No per-request audit/grant state reset.
+  this.current=state;this.fault=input.fault??null;
+  if(!this.store){
+   const storage=sqlFault(native,q=>
+    (this.fault==="circle-rollback"&&q.startsWith("INSERT INTO request_nonces"))||
+    (this.fault==="retire-circle-rollback"&&q.startsWith("UPDATE cda_schema_migrations SET version=")),async()=>{
+    if(this.fault==="circle-ack-loss")throw Error("injected Circle sync acknowledgment loss");
+    if(this.fault==="retire-circle-sync-loss")throw Error("injected post-seal sync acknowledgment loss");
+   });
+   this.store=new DeliveryStore(storage,()=>this.current,{circleID:input.circleID,offer:input.offer});
   }
-  const storage=sqlFault(native,q=>input.fault==="circle-rollback"&&q.startsWith("INSERT INTO request_nonces"),async()=>{
-   if(input.fault==="circle-ack-loss")throw Error("injected Circle sync acknowledgment loss");
-  });
-  const store=new DeliveryStore(storage,clock,{circleID:input.circleID,offer:input.offer});
+  const store=this.store;
+  if(input.op==="private-retire")return json(await store.retireCommittedCircle());
   if(input.op==="private-reserved"){
    // Only the coordinator test object's private delivery closure calls
    // this binding. No ordinary public test Worker route to this method.

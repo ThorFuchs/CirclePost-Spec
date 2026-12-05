@@ -254,15 +254,29 @@ export class DeliveryStore {
   this.#initialized=true;
  }
  async openExisting(){
+  let sealed;
   try{
    if(this.#revoked||!this.#scope)throw Error("unqualified existing Circle");
    const hash=await this.#schemaHash();
-   this.#storage.transactionSync(()=>{
+   if(this.#revoked)throw Error("unqualified existing Circle");
+   sealed=this.#storage.transactionSync(()=>{
+    if(this.#retiredSeal(hash))return true;
     this.#validateSchema(hash);
     if(!this.#readMeta()||this.#one("SELECT circle_id AS circleID FROM formation_tombstone").circleID!==this.#scope.circleID)throw Error("committed custody without existing Circle");
+    return false;
    });
-   this.#initialized=true;
   }catch(error){this.revokeExecution();throw error;}
+  if(sealed){
+   // A valid final seal denies ordinary service, but is not corruption.
+   // Preserve only the ability of private qualified maintenance to report
+   // the exact current seal for a lost namespace retirement acknowledgment.
+   this.#closeRetiredExecution();
+   throw Error("retired Circle unavailable");
+  }
+  this.#initialized=true;
+ }
+ #closeRetiredExecution(){
+  this.#initialized=false;this.#grants=new WeakMap();this.#verified=new WeakSet();this.#audit=null;this.#checked=null;
  }
  // Only the private namespace reservation delivery binding may invoke this
  // on its reserved target. Not exposed by handleExistingRequest or public
@@ -411,7 +425,7 @@ export class DeliveryStore {
    }
    if(result.kind!=="retirement-sealed")return result;
    // No fresh operation or grant can survive the seal in this execution.
-   this.#initialized=false;this.#grants=new WeakMap();this.#verified=new WeakSet();this.#audit=null;this.#checked=null;
+   this.#closeRetiredExecution();
    await this.#storage.sync();
    if(this.#revoked||this.#sampleClock(null)===null)return unavailable();
    return result;

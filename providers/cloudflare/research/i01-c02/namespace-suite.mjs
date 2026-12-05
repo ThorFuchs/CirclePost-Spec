@@ -270,6 +270,9 @@ export async function runNamespaceSuite(transport,fixture){
  assert.equal((await route(batchLab,bx,A,{kind:"leave"},T+1)).status,200);
  const bt=T+1+offer.retentionSeconds;
  assert.equal((await stateOf(batchLab,bx,bt)).messages.length,129);
+ // Real object restart drops the previously reconciled volatile suffix
+ // marker. Retirement must now complete a bounded fresh audit.
+ await driver.restart();
  defer(await retire(batchLab,bx,bt),"log-audit");
  assert.equal((await stateOf(batchLab,bx,bt)).messages.length,129);
  defer(await retire(batchLab,bx,bt),"payload-batch");
