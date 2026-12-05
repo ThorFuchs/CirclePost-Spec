@@ -68,7 +68,11 @@ export function signedDriver(transport,fixture){
    if(["admit","verify-only","handle","foreign-token"].includes(input.op)){
     const raw=wire(input.proof,input.operation,canonicalCircle(input.proof.circleID));
     if(input.tamper==="target")raw.rawTarget=raw.rawTarget.replace("atHead=0","atHead=1");
-    if(input.tamper==="body")raw.body=Buffer.from([99]).toString("base64url");
+    if(input.tamper==="body"){
+     const changed=Buffer.from(raw.body,"base64url");
+     if(!changed.length)throw Error("body tamper fixture requires content");
+     changed[0]^=1;raw.body=changed.toString("base64url");
+    }
     if(input.tamper==="duplicate")raw.headerOccurrences.push(raw.headerOccurrences.find(h=>h[0]==="Signature"));
     if(input.tamper==="origin")raw.externalOrigin="https://other.invalid";
     out.raw=raw;out.signedKind=input.operation.kind;
