@@ -7,6 +7,8 @@ on:
       - '.github/workflows/cr-w02-draft20-review.yml'
       - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/harness/**'
       - 'providers/cloudflare/schema.draft20.sql'
+      - 'providers/cloudflare/src/first-provision.mjs'
+      - 'providers/cloudflare/src/namespace-admission.mjs'
       - 'providers/cloudflare/src/formation-descriptor.mjs'
       - 'providers/cloudflare/src/strict-json.mjs'
       - 'providers/cloudflare/src/http-auth.mjs'

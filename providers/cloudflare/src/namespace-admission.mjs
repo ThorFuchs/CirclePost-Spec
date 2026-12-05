@@ -2,7 +2,7 @@
 // No MemberID, key, request bytes, roster, payload or per-operation ticket in
 // persistent namespace storage. Private internal first-provision entry only.
 import {validateServiceOffer,MAX_UTC_SECOND} from "./service-offer.mjs";
-import {prepareFirstProvision,checkPreparedFirst,firstUnavailable,firstUnauthorized,rawFromOwnedEnvelope} from "./first-provision.mjs";
+import {prepareFirstProvision,checkPreparedFirst,firstUnavailable,firstUnauthorized} from "./first-provision.mjs";
 const VERSION="cda-draft20-w04-c034-namespace-v1";
 const ID=/^[A-Za-z0-9_-]{21}[AQgw]$/;
 const MAX=Number.MAX_SAFE_INTEGER;
@@ -182,7 +182,7 @@ export class NamespaceAdmission {
   const continuation=Object.freeze({});this.#inflight.add(continuation);
   try{
    await this.#storage.sync();
-   if(this.#revoked||this.#sample()===null||!this.#inflight.has(continuation))return firstUnavailable();
+   if(this.#revoked||!this.#inflight.has(continuation)||checkPreparedFirst(prepared,this.#sample()).kind!=="local-provision-facts")return firstUnavailable();
    // Private trusted binding, not a public HTTP route or user bearer ticket.
    // Reserved Circle re-verifies exact signed envelope, time and local
    // emptiness, and commits first proof + initial state in one native cut.

@@ -3,7 +3,7 @@ import {verifyExistingRequest, takeVerifiedRequest, strictlyValidPublicKey} from
 import {strictJSON} from "./strict-json.mjs";
 import {canonicalProvisionShape,validateStoredFormation} from "./formation-descriptor.mjs";
 import {validateServiceOffer, requirePinnedOffer, SELECT_CIRCLE_OFFER, MAX_UTC_SECOND, retentionDeadline, OFFER_COLUMNS, offerBindings} from "./service-offer.mjs";
-import {prepareFirstProvision,checkPreparedFirst,rawFromOwnedEnvelope} from "./first-provision.mjs";
+import {prepareFirstProvision,checkPreparedFirst,rawFromOwnedEnvelope,validFirstProofTime as validProofTime} from "./first-provision.mjs";
 
 // Internal C03.3C.2 authenticated existing-Circle candidate. Public ingress,
 // first provision, namespace custody and real clock/output remain gated.
@@ -122,11 +122,6 @@ function cloneOperation(input){
  }
  throw Error("unsupported operation");
 }
-function validProofTime(p,now){
- return Number.isSafeInteger(p.createdAt)&&Number.isSafeInteger(p.expiresAt)&&p.createdAt>=0&&p.expiresAt<=MAX_UTC_SECOND&&
- p.createdAt<=now+FUTURE_CREATED_SECONDS&&p.createdAt>=now-MAX_SIGNATURE_SECONDS&&p.expiresAt>now&&
- p.expiresAt>p.createdAt&&p.expiresAt-p.createdAt<=MAX_SIGNATURE_SECONDS&&p.expiresAt-now<=MAX_SIGNATURE_SECONDS;
-}
 const isoSecond=s=>new Date(int(s,0,MAX_UTC_SECOND)*1000).toISOString().replace(".000Z","Z");
 const bytesEqual=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 // Two explicit range seeks are essential: SQLite can plan an expression
@@ -239,13 +234,15 @@ export class DeliveryStore {
   this.#initialized=true;
  }
  async openExisting(){
-  if(this.#revoked||!this.#scope)throw Error("unqualified existing Circle");
-  const hash=await this.#schemaHash();
-  this.#storage.transactionSync(()=>{
-   this.#validateSchema(hash);
-   if(!this.#readMeta()||this.#one("SELECT circle_id AS circleID FROM formation_tombstone").circleID!==this.#scope.circleID)throw Error("committed custody without existing Circle");
-  });
-  this.#initialized=true;
+  try{
+   if(this.#revoked||!this.#scope)throw Error("unqualified existing Circle");
+   const hash=await this.#schemaHash();
+   this.#storage.transactionSync(()=>{
+    this.#validateSchema(hash);
+    if(!this.#readMeta()||this.#one("SELECT circle_id AS circleID FROM formation_tombstone").circleID!==this.#scope.circleID)throw Error("committed custody without existing Circle");
+   });
+   this.#initialized=true;
+  }catch(error){this.revokeExecution();throw error;}
  }
  // Only the private namespace reservation delivery binding may invoke this
  // on its reserved target. Not exposed by handleExistingRequest or public
@@ -291,7 +288,8 @@ export class DeliveryStore {
     return {...status,kind:"committed-first-provision"};
    });
    if(committed.kind!=="committed-first-provision")return committed;
-   this.#initialized=true;
+   // Do NOT open existing-service authority here; only the committed
+   // namespace route may subsequently openExisting() on this store.
    // Native private acknowledgment only after durability, never publish
    // HTTP 201 from this Circle. Namespace must commit custody publication.
    await this.#storage.sync();

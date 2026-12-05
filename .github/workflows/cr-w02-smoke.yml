@@ -4,6 +4,8 @@ on:
     paths:
       - 'providers/cloudflare/research/cr-w02-smoke/**'
       - 'providers/cloudflare/research/i01-c02/**'
+      - 'providers/cloudflare/src/first-provision.mjs'
+      - 'providers/cloudflare/src/namespace-admission.mjs'
       - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/rotation-w04-ordering.json'
       - 'providers/cloudflare/scripts/build-schema-text.mjs'
       - 'providers/cloudflare/src/schema-text.mjs'
@@ -52,21 +54,24 @@ jobs:
           set -o pipefail
           stage="$RUNNER_TEMP/cda-signed-store"
           mkdir -p "$stage/src" "$stage/research/i01-c02"
-          cp providers/cloudflare/src/{delivery-store,service-offer,schema-text,http-auth,strict-json,formation-descriptor}.mjs "$stage/src/"
+          cp providers/cloudflare/src/{delivery-store,service-offer,schema-text,http-auth,strict-json,formation-descriptor,first-provision,namespace-admission}.mjs "$stage/src/"
           cp providers/cloudflare/schema.draft20.sql "$stage/"
-          cp providers/cloudflare/research/i01-c02/{worker,query-plan,descriptor-witness}.mjs "$stage/research/i01-c02/"
+          cp providers/cloudflare/research/i01-c02/{worker,query-plan,descriptor-witness,namespace-worker}.mjs "$stage/research/i01-c02/"
           mkdir -p "$stage/fixtures"
           cp specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/circle-provision.jcs.json "$stage/fixtures/"
           npm install --prefix "$stage" --save-exact --no-audit --no-fund @noble/curves@2.4.0 esbuild@0.25.12
           cp "$stage/package-lock.json" "$RUNNER_TEMP/cr-w02-evidence/signed-store-package-lock.json"
           npm ls --prefix "$stage" --all > "$RUNNER_TEMP/cr-w02-evidence/signed-store-versions.txt"
-          for name in delivery-store service-offer schema-text http-auth strict-json formation-descriptor; do cmp "providers/cloudflare/src/$name.mjs" "$stage/src/$name.mjs"; done
+          for name in delivery-store service-offer schema-text http-auth strict-json formation-descriptor first-provision namespace-admission; do cmp "providers/cloudflare/src/$name.mjs" "$stage/src/$name.mjs"; done
           cmp providers/cloudflare/research/i01-c02/worker.mjs "$stage/research/i01-c02/worker.mjs"
           cmp providers/cloudflare/research/i01-c02/descriptor-witness.mjs "$stage/research/i01-c02/descriptor-witness.mjs"
           cmp specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/circle-provision.jcs.json "$stage/fixtures/circle-provision.jcs.json"
           node "$stage/research/i01-c02/descriptor-witness.mjs" 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c03-3c2-descriptor.log"
           "$stage/node_modules/.bin/esbuild" "$stage/research/i01-c02/worker.mjs" --bundle --platform=browser --format=esm --target=es2022 --outfile="$stage/bundle.mjs" --metafile="$RUNNER_TEMP/cr-w02-evidence/signed-store-bundle-meta.json"
           sha256sum "$stage/bundle.mjs" > "$RUNNER_TEMP/cr-w02-evidence/signed-store-bundle-sha256.txt"
+          cmp providers/cloudflare/research/i01-c02/namespace-worker.mjs "$stage/research/i01-c02/namespace-worker.mjs"
+          "$stage/node_modules/.bin/esbuild" "$stage/research/i01-c02/namespace-worker.mjs" --bundle --platform=browser --format=esm --target=es2022 --outfile="$stage/namespace-bundle.mjs" --metafile="$RUNNER_TEMP/cr-w02-evidence/namespace-bundle-meta.json"
+          sha256sum "$stage/namespace-bundle.mjs" > "$RUNNER_TEMP/cr-w02-evidence/namespace-bundle-sha256.txt"
       - name: Verify C02 bounded query access plans on pinned local SQLite
         shell: bash
         run: |
@@ -91,6 +96,12 @@ jobs:
           test "$(git rev-parse HEAD:specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20)" = 5f152fe7ee83fd8ea792842f41aec07d5f9963ad
           sha256sum specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/rotation-w04-ordering.json providers/cloudflare/schema.draft20.sql providers/cloudflare/src/schema-text.mjs providers/cloudflare/src/service-offer.mjs providers/cloudflare/src/delivery-store.mjs providers/cloudflare/src/http-auth.mjs providers/cloudflare/src/strict-json.mjs providers/cloudflare/src/formation-descriptor.mjs specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/circle-provision.jcs.json providers/cloudflare/research/i01-c02/*.mjs > "$RUNNER_TEMP/cr-w02-evidence/i01-c02-source-sha256.txt"
           CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" CDA_SIGNED_STORE_BUNDLE="$RUNNER_TEMP/cda-signed-store/bundle.mjs" node providers/cloudflare/research/i01-c02/workerd.mjs 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c02.log"
+      - name: Execute C03.4 native namespace and first provision fault matrix
+        shell: bash
+        run: |
+          set -o pipefail
+          sha256sum providers/cloudflare/src/{namespace-admission,first-provision,delivery-store,http-auth,formation-descriptor}.mjs providers/cloudflare/research/i01-c02/namespace-*.mjs > "$RUNNER_TEMP/cr-w02-evidence/c034-source-sha256.txt"
+          CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" CDA_NAMESPACE_BUNDLE="$RUNNER_TEMP/cda-signed-store/namespace-bundle.mjs" node providers/cloudflare/research/i01-c02/namespace-workerd.mjs 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c034.log"
       - name: Preserve bounded local runtime evidence
         if: always()
         uses: actions/upload-artifact@v4

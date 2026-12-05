@@ -17,6 +17,7 @@ interface SqlStorage {
 interface DurableObjectStorage {
   sql: SqlStorage;
   transactionSync<T>(callback: () => T): T;
+  sync(): Promise<void>;
 }
 interface DurableObjectState {
   id: DurableObjectId;
