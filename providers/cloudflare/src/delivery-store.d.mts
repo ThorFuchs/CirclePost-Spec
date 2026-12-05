@@ -13,6 +13,9 @@ export type ProofAdmission =
 export class DeliveryStore {
   constructor(storage: DurableObjectStorage, clock?: () => ClockSample, scope?: Readonly<{circleID:string;offer:ServiceOffer}>);
   initialize(): Promise<void>;
+  openExisting(): Promise<void>;
+  /** Private reservation-delivery binding only, never public dispatch. */
+  commitReservedFirstProvision(ownedEnvelope: object): Promise<Record<string,unknown>>;
   revokeExecution(): void;
   verifyRequest(raw: RawIngress): Promise<VerificationResult>;
   admitVerifiedRequest(token: object): Promise<ProofAdmission>;

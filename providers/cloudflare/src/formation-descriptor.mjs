@@ -46,13 +46,13 @@ function freezeTree(v){
 // Validate representation/closed wire shape independently of semantic
 // current-formation checks. Existing authorized nonidentical canonical
 // bodies are conflicts, not fresh provision attempts.
-function parseShape(bytes,full){
+function parseShape(bytes,full,initialSemanticSize=false){
  let v;
  try{v=strictJSON(bytes);}catch{return null;}
  if(!exactFields(v,full?FULL_FIELDS:D_FIELDS)||
    typeof v.circleID!=="string"||typeof v.creatorMemberID!=="string"||typeof v.formationID!=="string"||
    typeof v.providerOrigin!=="string"||v.formationProfile!=="cda-formation-async-v1"||
-   !isTime(v.issuedAt)||!isTime(v.expiresAt)||!Array.isArray(v.roster)||v.roster.length<2||v.roster.length>8||
+   !isTime(v.issuedAt)||!isTime(v.expiresAt)||!Array.isArray(v.roster)||(!initialSemanticSize&&(v.roster.length<2||v.roster.length>8))||
    (full&&(typeof v.formationContextCommitment!=="string"||typeof v.rosterCommitment!=="string")))return null;
  for(const member of v.roster){
   if(!exactFields(member,["memberID","authorizationKey"])||typeof member.memberID!=="string"||
@@ -67,8 +67,11 @@ export function canonicalProvisionShape(bytes){return parseShape(bytes,true)!==n
 // Complete content validation; pure candidate facts only. No submitted
 // key can be used by the existing-key verifier through this module.
 export async function validateProvisionBody(bytes){
- const full=parseShape(bytes,true);
+ const full=parseShape(bytes,true,true);
  if(!full)return invalid();
+ // RL §2: a validly signed descriptor with an out-of-range roster
+ // receives a semantic 422, not a malformed-representation 400.
+ if(full.roster.length<2||full.roster.length>8)return semantic();
  const D=Object.fromEntries(D_FIELDS.map(k=>[k,full[k]]));
  if(!decodeCanonical(D.circleID,16)||!decodeCanonical(D.formationID,16)||
     !decodeCanonical(D.creatorMemberID,16)||!originValid(D.providerOrigin)||
@@ -117,4 +120,21 @@ export function firstProvisionFacts(validated,scope,now){
  if(D.expiresAt>MAX_UTC_SECOND-601)return unavailable();
  return Object.freeze({kind:"local-provision-facts",authority:"NONE",circleID:D.circleID,formationID:D.formationID,
   creatorMemberID:D.creatorMemberID,issuedAt:D.issuedAt,expiresAt:D.expiresAt});
+}
+
+// Resolve only the candidate creator public key from bounded strict JSON.
+// This deliberately does NOT accept the descriptor or infer non-reservation.
+// Caller must first establish authoritative namespace eligibility for this
+// exact scope. Full canonical/roster/commitment/time checks follow proof.
+export function submittedCreatorCandidate(scope,bytes){
+ let v;
+ try{v=strictJSON(bytes);}catch{return null;}
+ if(!isObject(v)||!Array.isArray(v.roster)||v.circleID!==scope.circleID||
+   v.providerOrigin!==scope.origin||v.creatorMemberID!==scope.memberID)return null;
+ const matches=v.roster.filter(m=>isObject(m)&&m.memberID===scope.memberID);
+ if(matches.length!==1)return null;
+ const k=matches[0].authorizationKey;
+ if(!isObject(k)||k.algorithm!=="ed25519"||k.keyID!==scope.keyID)return null;
+ const key=decodeCanonical(k.publicKey,32);
+ return key?{...scope,algorithm:"ed25519",publicKey:key}:null;
 }

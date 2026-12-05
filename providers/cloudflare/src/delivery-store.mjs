@@ -2,7 +2,8 @@ import schemaSQL from "./schema-text.mjs";
 import {verifyExistingRequest, takeVerifiedRequest, strictlyValidPublicKey} from "./http-auth.mjs";
 import {strictJSON} from "./strict-json.mjs";
 import {canonicalProvisionShape,validateStoredFormation} from "./formation-descriptor.mjs";
-import {validateServiceOffer, requirePinnedOffer, SELECT_CIRCLE_OFFER, MAX_UTC_SECOND, retentionDeadline} from "./service-offer.mjs";
+import {validateServiceOffer, requirePinnedOffer, SELECT_CIRCLE_OFFER, MAX_UTC_SECOND, retentionDeadline, OFFER_COLUMNS, offerBindings} from "./service-offer.mjs";
+import {prepareFirstProvision,checkPreparedFirst,rawFromOwnedEnvelope} from "./first-provision.mjs";
 
 // Internal C03.3C.2 authenticated existing-Circle candidate. Public ingress,
 // first provision, namespace custody and real clock/output remain gated.
@@ -213,22 +214,90 @@ export class DeliveryStore {
   try{return this.#storage.transactionSync(f);}
   catch{this.revokeExecution();return unavailable();}
  }
+ #catalog(){return JSON.stringify(this.#rows("SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type,name"));}
+ #tables(){return this.#rows("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map(r=>r.name);}
+ async #schemaHash(){return hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(schemaSQL))));}
+ #installEmptySchema(hash){
+  if(this.#tables().length!==0)throw Error("reserved bootstrap is not empty");
+  this.#exec(schemaSQL);
+  this.#exec("INSERT INTO cda_schema_migrations(version,schema_sha256,catalog_sql) VALUES (?,?,?)",SCHEMA_VERSION,hash,this.#catalog());
+ }
+ #validateSchema(hash){
+  if(!this.#tables().includes("cda_schema_migrations"))throw Error("unversioned/legacy Circle schema");
+  const v=this.#one("SELECT version,schema_sha256,catalog_sql FROM cda_schema_migrations");
+  if(v.version!==SCHEMA_VERSION||v.schema_sha256!==hash||v.catalog_sql!==this.#catalog())throw Error("schema version or catalog drift");
+ }
  async initialize(){
+  // Historical isolated component fixtures only; public/routed existing
+  // operations must use openExisting(), never create a schema on absence.
   if(this.#initialized)return;
-  const hash=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(schemaSQL))));
+  const hash=await this.#schemaHash();
   this.#storage.transactionSync(()=>{
-   const catalog=()=>JSON.stringify(this.#rows("SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type,name"));
-   const tables=this.#rows("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map(r=>r.name);
-   if(tables.length===0){
-    this.#exec(schemaSQL);
-    this.#exec("INSERT INTO cda_schema_migrations(version,schema_sha256,catalog_sql) VALUES (?,?,?)",SCHEMA_VERSION,hash,catalog());
-   }else{
-    if(!tables.includes("cda_schema_migrations"))throw Error("unversioned/legacy Circle schema");
-    const v=this.#one("SELECT version,schema_sha256,catalog_sql FROM cda_schema_migrations");
-    if(v.version!==SCHEMA_VERSION||v.schema_sha256!==hash||v.catalog_sql!==catalog())throw Error("schema version or catalog drift");
-   }
+   if(this.#tables().length===0)this.#installEmptySchema(hash);
+   else this.#validateSchema(hash);
   });
   this.#initialized=true;
+ }
+ async openExisting(){
+  if(this.#revoked||!this.#scope)throw Error("unqualified existing Circle");
+  const hash=await this.#schemaHash();
+  this.#storage.transactionSync(()=>{
+   this.#validateSchema(hash);
+   if(!this.#readMeta()||this.#one("SELECT circle_id AS circleID FROM formation_tombstone").circleID!==this.#scope.circleID)throw Error("committed custody without existing Circle");
+  });
+  this.#initialized=true;
+ }
+ // Only the private namespace reservation delivery binding may invoke this
+ // on its reserved target. Not exposed by handleExistingRequest or public
+ // Worker. No boolean supplied by a user establishes that binding.
+ async commitReservedFirstProvision(ownedEnvelope){
+  if(this.#initialized||this.#revoked||!this.#scope)return unavailable();
+  try{
+   if(this.#tables().length!==0)return unavailable();
+   const prepared=await prepareFirstProvision(rawFromOwnedEnvelope(ownedEnvelope),this.#scope.offer,scope=>
+    scope.origin===this.#scope.offer.origin&&scope.circleID===this.#scope.circleID&&!this.#revoked&&this.#tables().length===0,
+    ()=>this.#sampleClock(null));
+   if(prepared.kind!=="prepared-first-proof")return prepared;
+   const hash=await this.#schemaHash();
+   if(this.#revoked)return unavailable();
+   const committed=this.#cut(()=>{
+    const now=this.#sampleClock(null),facts=checkPreparedFirst(prepared,now);
+    if(facts.kind!=="local-provision-facts")return facts;
+    if(this.#initialized||this.#tables().length!==0)return unavailable();
+    const D=prepared.validated.descriptor,C=prepared.validated.formationContextCommitment,R=prepared.validated.rosterCommitment;
+    if(D.circleID!==this.#scope.circleID||D.providerOrigin!==this.#scope.offer.origin)return unauthorized();
+    // Fresh schema and the entire immutable state + first creator proof
+    // are one native transaction; rollback leaves no partial Circle.
+    this.#installEmptySchema(hash);
+    const cols=["singleton","circle_state","circle_id","formation_id","formation_profile",...OFFER_COLUMNS,
+     "creator_member_id","formation_issued_at","formation_expires_at","formation_outcome",
+     "formation_context_commitment","formation_descriptor_jcs","roster_commitment","created_at","last_retention_second"];
+    const vals=[1,"pending",D.circleID,D.formationID,D.formationProfile,...offerBindings(this.#scope.offer),
+     D.creatorMemberID,D.issuedAt,D.expiresAt,"pending",C,prepared.validated.descriptorJCS,R,String(now),now];
+    this.#exec("INSERT INTO circle_meta("+cols.join(",")+") VALUES ("+vals.map(()=>"?").join(",")+")",...vals);
+    this.#exec("INSERT INTO formation_tombstone(circle_id) VALUES (?)",D.circleID);
+    for(const member of D.roster){
+     const key=member.authorizationKey,bytes=Uint8Array.from(atob(key.publicKey.replace(/-/g,"+").replace(/_/g,"/")+"="),c=>c.charCodeAt(0));
+     this.#exec("INSERT INTO members(member_id,initial_key_id,member_state) VALUES (?,?,'pending')",member.memberID,key.keyID);
+     this.#exec("INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) VALUES (?,?,'ed25519',?,'pending',?)",member.memberID,key.keyID,bytes,String(now));
+     this.#exec("INSERT INTO member_resource_windows(member_id,minute_bucket,data_count,control_count,day_bucket,new_appends) VALUES (?,?,0,?,?,0)",member.memberID,Math.floor(now/60),member.memberID===D.creatorMemberID?1:0,Math.floor(now/86400));
+    }
+    const proof=prepared.proof;
+    this.#exec("INSERT INTO request_nonces(member_id,key_id,nonce,expires_at,consumed_at) VALUES (?,?,?,?,?)",proof.scope.memberID,proof.scope.keyID,proof.nonce,proof.expiresAt,now);
+    const meta=this.#readMeta();
+    this.#assertFormationSnapshot(meta,prepared.validated);
+    const status=this.#formationResponse(meta,now,201);
+    if(status.state!=="pending"||status.confirmationsReceived!==0||this.#one("SELECT count(*) AS n FROM request_nonces").n!==1)throw Error("initial Circle invariant");
+    return {...status,kind:"committed-first-provision"};
+   });
+   if(committed.kind!=="committed-first-provision")return committed;
+   this.#initialized=true;
+   // Native private acknowledgment only after durability, never publish
+   // HTTP 201 from this Circle. Namespace must commit custody publication.
+   await this.#storage.sync();
+   if(this.#revoked||this.#sampleClock(null)===null)return unavailable();
+   return committed;
+  }catch{this.revokeExecution();return unavailable();}
  }
  revokeExecution(){this.#revoked=true;this.#grants=new WeakMap();this.#verified=new WeakSet();this.#audit=null;this.#checked=null;}
  #sampleClock(meta){
@@ -527,7 +596,7 @@ export class DeliveryStore {
   }
   this.#verified.delete(token);
   const request=takeVerifiedRequest(token);
-  if(!request)return unauthorized();
+  if(!request||request.verificationMode!=="existing")return unauthorized();
   const scope=request.scope;
   if(scope.circleID!==this.#scope.circleID||scope.origin!==this.#scope.offer.origin)return unauthorized();
   if(!["head","fetch","append","leave","rotation-register","rotation-confirm","activate","abort","provision"].includes(request.route.kind))return unavailable();

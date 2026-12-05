@@ -224,6 +224,16 @@ function signatureBase(route,origin,p){
  * No call may treat this result as time-/lifecycle-/execution-qualified.
  */
 export async function verifyExistingRequest(raw,pinnedOrigin,resolveExistingKey){
+ return verifyScopedRequest(raw,pinnedOrigin,resolveExistingKey,false);
+}
+// Internal cryptographic candidate only. The namespace owner supplies
+// the only first-provision resolver, after authoritative non-reservation
+// (or private exact in-flight reservation delivery to its Circle).
+// A valid token here is NOT a durable reservation or proof admission.
+export async function verifyInitialProvisionCandidate(raw,pinnedOrigin,resolveCreatorCandidate){
+ return verifyScopedRequest(raw,pinnedOrigin,resolveCreatorCandidate,true);
+}
+async function verifyScopedRequest(raw,pinnedOrigin,resolveKey,initial){
  const host=canonicalOrigin(pinnedOrigin);
  if(!host||!raw||raw.externalOrigin!==pinnedOrigin||raw.rawTargetPreserved!==true||raw.occurrencesPreserved!==true||
   raw.authorityAgrees!==true||raw.framingQualified!==true||raw.contentIsExact!==true)return unavailable();
@@ -233,6 +243,7 @@ export async function verifyExistingRequest(raw,pinnedOrigin,resolveExistingKey)
  const headers=collectHeaders(raw,host);if(headers.kind!=="headers")return headers;
  if(routed.kind!=="route")return routed;
  const route=routed.route;
+ if(initial&&route.kind!=="provision")return failed();
  const p=proofSyntax(headers.map,route);if(p.kind!=="syntax"&&p.kind!=="public")return p;
  const body=await collectBody(raw.body,p.cap,p.length);if(body.kind!=="body")return body;
  const bytes=body.bytes;
@@ -243,9 +254,12 @@ export async function verifyExistingRequest(raw,pinnedOrigin,resolveExistingKey)
   if(!eq(digest,p.digest))return failed();
  }
  const scope=Object.freeze({origin:pinnedOrigin,circleID:route.circleID,memberID:p.memberID,keyID:p.keyID});
- if(typeof resolveExistingKey!=="function")return unavailable();
+ if(typeof resolveKey!=="function")return unavailable();
  let record;
- try{record=await resolveExistingKey(scope);}catch{return unavailable();}
+ try{
+  // Existing resolver can NEVER see submitted key bytes.
+  record=initial?await resolveKey(scope,new Uint8Array(bytes)):await resolveKey(scope);
+ }catch{return unavailable();}
  if(!record||record.origin!==scope.origin||record.circleID!==scope.circleID||record.memberID!==scope.memberID||
   record.keyID!==scope.keyID||record.algorithm!=="ed25519"||!(record.publicKey instanceof Uint8Array)||record.publicKey.length!==32)return failed();
  const key=new Uint8Array(record.publicKey);
@@ -254,7 +268,7 @@ export async function verifyExistingRequest(raw,pinnedOrigin,resolveExistingKey)
  // Opaque local receipt of cryptographic verification. This is not a
  // persisted ticket or admission grant. The only holder is internal code.
  const token=Object.freeze({});
- records.set(token,{scope,route,createdAt:p.createdAt,expiresAt:p.expiresAt,nonce:p.nonce,messageID:p.messageID,body:bytes,publicKey:key});
+ records.set(token,{scope,route,verificationMode:initial?"initial-candidate":"existing",createdAt:p.createdAt,expiresAt:p.expiresAt,nonce:p.nonce,messageID:p.messageID,body:bytes,publicKey:key});
  return Object.freeze({kind:"verified-request",token});
 }
 /** One-use extraction of the exact signed request, not proof admission.
