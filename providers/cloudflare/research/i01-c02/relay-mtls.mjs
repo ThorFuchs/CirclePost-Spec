@@ -29,6 +29,7 @@ export function createLocalRelayReceiver({key,cert,ca,clientPin,dispatch}){
   metrics.accepted++;
   // No direct access to private control, genesis, metrics or Circle paths.
   if(req.method!=="POST"||req.url!=="/internal/relay"||req.httpVersion!=="1.1"){metrics.invalid++;deny(res,404,"cda.resource_not_found");return;}
+  let started=false;
   try{
    const counts=new Map();
    for(let i=0;i<req.rawHeaders.length;i+=2){
@@ -46,7 +47,7 @@ export function createLocalRelayReceiver({key,cert,ca,clientPin,dispatch}){
    // Strict shape is not the identity check; mTLS was verified above.
    const observed=decodeRelayObservation(bytes,origin);
    if(req.destroyed&&!req.complete)throw Error("request abandoned");
-   metrics.dispatched++;
+   metrics.dispatched++;started=true;
    const response=await dispatch(bytes);
    const cap=observed.operation==="fetchMessages"&&response.status===200?1048576:16384;
    const content=Buffer.from(await boundedBytes(response.body,cap));
@@ -68,7 +69,10 @@ export function createLocalRelayReceiver({key,cert,ca,clientPin,dispatch}){
    metrics.invalid++;
    // Invalid envelope/framing before dispatch is a generic relay error.
    // No internal exception, raw headers, identity or payload diagnostics.
-   deny(res,req.complete?400:503,req.complete?"cda.invalid_request":"cda.provider_unavailable");
+   // After dispatch, failure says nothing about commit/nonacceptance.
+   // Preserve the protocol's unknown outcome, never synthesize 400.
+   const malformedBeforeDispatch=!started&&req.complete;
+   deny(res,malformedBeforeDispatch?400:503,malformedBeforeDispatch?"cda.invalid_request":"cda.provider_unavailable");
   }
  });
  server.on("secureConnection",socket=>{

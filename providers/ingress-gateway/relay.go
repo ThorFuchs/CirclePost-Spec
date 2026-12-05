@@ -17,7 +17,6 @@ import (
  "net/http"
  "net/url"
  "strconv"
- "strings"
  "time"
 )
 const MaxEnvelopeBytes=393216
@@ -61,7 +60,7 @@ func problemResult(d *Rejection) relayResult{
  return relayResult{d.Status,h,body}
 }
 func responseCap(op string,status int)int64{if op=="fetchMessages"&&status==200{return 1048576};return 16384}
-func single(h http.Header,name string)(string,bool){v:=h.Values(name);return func()(string,bool){if len(v)!=1{return "",false};return v[0],true}()}
+func single(h http.Header,name string)(string,bool){v:=h.Values(name);if len(v)!=1{return "",false};return v[0],true}
 func validateRelayResponse(op string,response *http.Response)(relayResult,error){
  bad:=errors.New("invalid relay response")
  rule,ok:=responseRules[op][response.StatusCode]
