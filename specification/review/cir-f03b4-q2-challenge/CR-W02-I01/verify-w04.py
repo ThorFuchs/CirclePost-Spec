@@ -13,7 +13,7 @@ def inv(path):
     rel=path.relative_to(repo).as_posix()
     identity=git(path,"rev-parse","HEAD:"+rel)
     result={}
-    for line in git(path,"ls-tree","-r","HEAD:"+rel).splitlines():
+    for line in git(repo,"ls-tree","-r","HEAD:"+rel).splitlines():
         info,name=line.split("\t",1);mode,kind,digest=info.split()
         assert mode=="100644" and kind=="blob"
         b=(path/name).read_bytes()
@@ -24,7 +24,7 @@ old_id,oi=inv(old);new_id,ni=inv(new)
 assert git(old,"rev-parse","HEAD")==PRE and old_id==OLD and new_id==NEW
 expected={"specification/profiles/CDA-KL-001-authorization-key-lifecycle.md","protocol/ERROR-CODES.md","protocol/PROVIDER-CONFORMANCE.md","protocol/conformance/manifest.json","specification/openapi/cda-v1.json","specification/publication/edition.json","protocol/fixtures/rotation-w04-ordering.json"}
 actual={p for p in set(oi)|set(ni) if oi.get(p)!=ni.get(p)}
-assert actual==expected and set(oi)<=set(ni)
+assert actual==expected and set(oi)<=set(ni), {"actual":sorted(actual),"expected":sorted(expected),"oldCount":len(oi),"newCount":len(ni)}
 def j(p):return json.loads(p.read_bytes())
 def sha(b):return hashlib.sha256(b).hexdigest()
 M="protocol/conformance/manifest.json"
