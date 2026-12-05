@@ -5,6 +5,7 @@ on:
       - 'providers/cloudflare/research/cr-w02-smoke/**'
       - 'providers/cloudflare/research/i01-c02/**'
       - 'providers/ingress-gateway/**'
+      - 'providers/cloudflare/src/relay-envelope.mjs'
       - 'providers/cloudflare/src/first-provision.mjs'
       - 'providers/cloudflare/src/namespace-admission.mjs'
       - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/rotation-w04-ordering.json'
@@ -55,15 +56,15 @@ jobs:
           set -o pipefail
           stage="$RUNNER_TEMP/cda-signed-store"
           mkdir -p "$stage/src" "$stage/research/i01-c02"
-          cp providers/cloudflare/src/{delivery-store,service-offer,schema-text,http-auth,strict-json,formation-descriptor,first-provision,namespace-admission}.mjs "$stage/src/"
+          cp providers/cloudflare/src/{delivery-store,service-offer,schema-text,http-auth,strict-json,formation-descriptor,first-provision,namespace-admission,relay-envelope}.mjs "$stage/src/"
           cp providers/cloudflare/schema.draft20.sql "$stage/"
-          cp providers/cloudflare/research/i01-c02/{worker,query-plan,descriptor-witness,namespace-worker}.mjs "$stage/research/i01-c02/"
+          cp providers/cloudflare/research/i01-c02/{worker,query-plan,descriptor-witness,namespace-worker,relay-worker}.mjs "$stage/research/i01-c02/"
           mkdir -p "$stage/fixtures"
           cp specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/circle-provision.jcs.json "$stage/fixtures/"
           npm install --prefix "$stage" --save-exact --no-audit --no-fund @noble/curves@2.4.0 esbuild@0.25.12
           cp "$stage/package-lock.json" "$RUNNER_TEMP/cr-w02-evidence/signed-store-package-lock.json"
           npm ls --prefix "$stage" --all > "$RUNNER_TEMP/cr-w02-evidence/signed-store-versions.txt"
-          for name in delivery-store service-offer schema-text http-auth strict-json formation-descriptor first-provision namespace-admission; do cmp "providers/cloudflare/src/$name.mjs" "$stage/src/$name.mjs"; done
+          for name in delivery-store service-offer schema-text http-auth strict-json formation-descriptor first-provision namespace-admission relay-envelope; do cmp "providers/cloudflare/src/$name.mjs" "$stage/src/$name.mjs"; done
           cmp providers/cloudflare/research/i01-c02/worker.mjs "$stage/research/i01-c02/worker.mjs"
           cmp providers/cloudflare/research/i01-c02/descriptor-witness.mjs "$stage/research/i01-c02/descriptor-witness.mjs"
           cmp specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/circle-provision.jcs.json "$stage/fixtures/circle-provision.jcs.json"
@@ -73,6 +74,9 @@ jobs:
           cmp providers/cloudflare/research/i01-c02/namespace-worker.mjs "$stage/research/i01-c02/namespace-worker.mjs"
           "$stage/node_modules/.bin/esbuild" "$stage/research/i01-c02/namespace-worker.mjs" --bundle --platform=browser --format=esm --target=es2022 --outfile="$stage/namespace-bundle.mjs" --metafile="$RUNNER_TEMP/cr-w02-evidence/namespace-bundle-meta.json"
           sha256sum "$stage/namespace-bundle.mjs" > "$RUNNER_TEMP/cr-w02-evidence/namespace-bundle-sha256.txt"
+          cmp providers/cloudflare/research/i01-c02/relay-worker.mjs "$stage/research/i01-c02/relay-worker.mjs"
+          "$stage/node_modules/.bin/esbuild" "$stage/research/i01-c02/relay-worker.mjs" --bundle --platform=browser --format=esm --target=es2022 --outfile="$stage/relay-bundle.mjs" --metafile="$RUNNER_TEMP/cr-w02-evidence/relay-bundle-meta.json"
+          sha256sum "$stage/relay-bundle.mjs" > "$RUNNER_TEMP/cr-w02-evidence/relay-bundle-sha256.txt"
       - name: Verify C02 bounded query access plans on pinned local SQLite
         shell: bash
         run: |
@@ -120,6 +124,16 @@ jobs:
           cp providers/cloudflare/research/i01-c02/verify-ingress-observation.mjs "$stage/research/i01-c02/"
           cmp providers/cloudflare/research/i01-c02/verify-ingress-observation.mjs "$stage/research/i01-c02/verify-ingress-observation.mjs"
           node "$stage/research/i01-c02/verify-ingress-observation.mjs" "$RUNNER_TEMP/cr-w02-evidence/ingress-observations.json" 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/ingress-verifier.log"
+      - name: Execute actual mTLS relay and native two-DO provider integration
+        shell: bash
+        run: |
+          set -o pipefail
+          export GOTOOLCHAIN=local
+          stage="$RUNNER_TEMP/cda-signed-store"
+          cp providers/cloudflare/research/i01-c02/{relay-mtls,relay-workerd}.mjs "$stage/research/i01-c02/"
+          for name in relay-mtls relay-workerd; do cmp "providers/cloudflare/research/i01-c02/$name.mjs" "$stage/research/i01-c02/$name.mjs"; done
+          sha256sum providers/ingress-gateway/*.go providers/cloudflare/src/{relay-envelope,http-auth,delivery-store,namespace-admission}.mjs providers/cloudflare/research/i01-c02/relay-*.mjs > "$RUNNER_TEMP/cr-w02-evidence/relay-source-sha256.txt"
+          CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" CDA_RELAY_BUNDLE="$stage/relay-bundle.mjs" CDA_GATEWAY_DIR="$PWD/providers/ingress-gateway" node "$stage/research/i01-c02/relay-workerd.mjs" 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/relay-mtls-native.log"
       - name: Preserve bounded local runtime evidence
         if: always()
         uses: actions/upload-artifact@v4
