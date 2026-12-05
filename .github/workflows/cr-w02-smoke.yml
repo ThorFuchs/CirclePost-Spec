@@ -4,6 +4,7 @@ on:
     paths:
       - 'providers/cloudflare/research/cr-w02-smoke/**'
       - 'providers/cloudflare/research/i01-c02/**'
+      - 'providers/ingress-gateway/**'
       - 'providers/cloudflare/src/first-provision.mjs'
       - 'providers/cloudflare/src/namespace-admission.mjs'
       - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/rotation-w04-ordering.json'
@@ -102,6 +103,23 @@ jobs:
           set -o pipefail
           sha256sum providers/cloudflare/src/{namespace-admission,first-provision,delivery-store,http-auth,formation-descriptor}.mjs providers/cloudflare/research/i01-c02/namespace-*.mjs > "$RUNNER_TEMP/cr-w02-evidence/c034-source-sha256.txt"
           CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" CDA_NAMESPACE_BUNDLE="$RUNNER_TEMP/cda-signed-store/namespace-bundle.mjs" node providers/cloudflare/research/i01-c02/namespace-workerd.mjs 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c034.log"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - name: Execute actual isolated TLS ingress and existing verifier witnesses
+        shell: bash
+        run: |
+          set -o pipefail
+          export GOTOOLCHAIN=local
+          go version | tee "$RUNNER_TEMP/cr-w02-evidence/ingress-go-version.txt"
+          test "$(go env GOVERSION)" = go1.26.11
+          sha256sum providers/ingress-gateway/*.go providers/ingress-gateway/go.mod providers/cloudflare/research/i01-c02/verify-ingress-observation.mjs providers/cloudflare/src/http-auth.mjs > "$RUNNER_TEMP/cr-w02-evidence/ingress-source-sha256.txt"
+          (cd providers/ingress-gateway && CDA_INGRESS_WITNESS_OUT="$RUNNER_TEMP/cr-w02-evidence/ingress-observations.json" go test -count=1 -race -v ./...) 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/ingress-tls.log"
+          stage="$RUNNER_TEMP/cda-signed-store"
+          cp providers/cloudflare/research/i01-c02/verify-ingress-observation.mjs "$stage/research/i01-c02/"
+          cmp providers/cloudflare/research/i01-c02/verify-ingress-observation.mjs "$stage/research/i01-c02/verify-ingress-observation.mjs"
+          node "$stage/research/i01-c02/verify-ingress-observation.mjs" "$RUNNER_TEMP/cr-w02-evidence/ingress-observations.json" 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/ingress-verifier.log"
       - name: Preserve bounded local runtime evidence
         if: always()
         uses: actions/upload-artifact@v4

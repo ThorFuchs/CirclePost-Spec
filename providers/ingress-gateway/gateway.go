@@ -164,16 +164,13 @@ func checkFrame(h rawHead,r route)(frame,*Rejection){
  f:=frame{}
  if r.Media!=""{f.cap=MaxControl;if r.ID=="appendMessage"{f.cap=MaxAppend}}
  for k,values:=range h.fields{
-  switch k{
-  case "signature","signature-input","cda-member-id":if len(values)>1{return f,reject(401,"authentication_failed")}
-  case "content-type","content-digest","content-length","transfer-encoding","cda-message-id":if len(values)>1{return f,invalid()}
-  }
   if k=="authorization"||k=="cookie"||k=="range"||k=="content-encoding"||k=="trailer"||strings.HasPrefix(k,"if-"){return f,invalid()}
   // Candidate narrow HTTP/1.1 transport profile. No upgrade/tunnel or
   // provisional expect flow. Explicit compatibility gate before enablement.
   if k=="upgrade"||k=="expect"||k=="proxy-authorization"||k=="proxy-connection"||k=="te"{return f,invalid()}
   if k=="connection"{for _,v:=range values{if !strings.EqualFold(v,"close")&&!strings.EqualFold(v,"keep-alive"){return f,invalid()}}}
  }
+ for _,k:=range []string{"content-type","content-digest","content-length","transfer-encoding","cda-message-id"}{if len(h.fields[k])>1{return f,invalid()}}
  if r.ID!="appendMessage"&&len(h.fields["cda-message-id"])>0{return f,invalid()}
  lengths,tes:=h.fields["content-length"],h.fields["transfer-encoding"]
  if len(lengths)>0&&len(tes)>0{return f,invalid()}
@@ -195,6 +192,7 @@ func checkFrame(h rawHead,r route)(frame,*Rejection){
   if len(h.fields["content-type"])!=1||h.fields["content-type"][0]!=r.Media{return f,reject(415,"unsupported_media_type")}
   if !f.chunked&&f.length==0{return f,invalid()}
  }
+ for _,k:=range []string{"signature","signature-input","cda-member-id"}{if len(h.fields[k])>1{return f,reject(401,"authentication_failed")}}
  return f,nil
 }
 // Bound bytes consumed by the established transfer decoder, including chunk
@@ -229,7 +227,9 @@ func exactChunkWire(wire,decoded []byte)bool{
 // admission/abuse policy; this local component has no listening API.
 func(b *Boundary) Capture(ctx context.Context,conn net.Conn)(*tls.Conn,*Envelope,*Rejection){
  t:=tls.Server(conn,b.tlsConfig)
- if err:=t.SetDeadline(time.Now().Add(maxConnectionTime));err!=nil{return t,nil,unavailable()}
+ deadline:=time.Now().Add(maxConnectionTime)
+ if d,ok:=ctx.Deadline();ok&&d.Before(deadline){deadline=d}
+ if err:=t.SetDeadline(deadline);err!=nil{return t,nil,unavailable()}
  if err:=t.HandshakeContext(ctx);err!=nil{return t,nil,&Rejection{0,"tls_failed"}}
  state:=t.ConnectionState()
  if !state.HandshakeComplete||state.ServerName!=b.sni||
