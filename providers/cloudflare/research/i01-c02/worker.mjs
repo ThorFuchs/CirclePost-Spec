@@ -12,18 +12,22 @@ const json=(value,status=200)=>Response.json(value,{status});
 export class DeliveryStoreTestObject {
  constructor(ctx) {
   this.ctx=ctx;this.now=0;this.trustworthy=true;this.executionQualified=true;
-  this.store=new DeliveryStore(ctx.storage,()=>({now:this.now,trustworthy:this.trustworthy,executionQualified:this.executionQualified}));
+  this.store=null;
   this.grants=new Map();
-  this.ready=ctx.blockConcurrencyWhile(async()=>this.store.initialize());
+  this.ready=null;
  }
  async fetch(request) {
-  await this.ready;
   const input=await request.json();
   this.now=input.now??this.now;
   this.trustworthy=input.trustworthy??true;
   this.executionQualified=input.executionQualified??true;
   const sql=this.ctx.storage.sql;
   try {
+   if(!this.ready) {
+    this.store=new DeliveryStore(this.ctx.storage,()=>({now:this.now,trustworthy:this.trustworthy,executionQualified:this.executionQualified}),input.scope);
+    this.ready=this.ctx.blockConcurrencyWhile(async()=>this.store.initialize());
+   }
+   await this.ready;
    if(input.op==="seed") {
     this.ctx.storage.transactionSync(()=>{
      const f=input.formation,o=input.offer;
@@ -82,6 +86,20 @@ export class DeliveryStoreTestObject {
      return json({...result,messages:result.messages?.map(m=>({...m,payload:encode(m.payload)}))});
     }
     return json(await this.store.append(grant));
+   }
+   if(input.op==="seed-many") {
+    // Test-only already-accepted contiguous suffix. No public route or proof path.
+    this.ctx.storage.transactionSync(()=>{
+     const member=input.memberID;
+     for(let i=1;i<=input.count;i++){
+      const n=String(i);
+      sql.exec("INSERT INTO messages(sequence,sender_member_id,message_id,payload,payload_sha256,stored_at) VALUES (?,?,?,?,?,?)",n,member,"seed-"+n,new Uint8Array([i%256]),"synthetic-digest",input.storedAt);
+     }
+     sql.exec("UPDATE circle_meta SET head_sequence=?,last_retention_second=?",String(input.count),input.storedAt);
+    });return json({kind:"seeded-many"});
+   }
+   if(input.op==="damage-catalog") {
+    sql.exec("DROP INDEX message_sequence_order");return json({kind:"damaged"});
    }
    if(input.op==="set-high-head") {
     const value=String(input.head);

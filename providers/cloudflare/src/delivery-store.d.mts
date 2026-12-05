@@ -1,3 +1,5 @@
+import type {ServiceOffer} from "./service-offer.mjs";
+export const STORAGE_BATCH_ROWS: number;
 export interface ClockSample {
   now: number;
   trustworthy: boolean;
@@ -6,6 +8,7 @@ export interface ClockSample {
 export interface VerifiedProof {
   verified: true;
   circleID: string;
+  origin: string;
   memberID: string;
   keyID: string;
   nonce: string;
@@ -20,7 +23,7 @@ export type ProofAdmission =
   | { kind: "admitted"; grant: object }
   | { kind: "denied"; status: number; code: string; retryAfter?: number };
 export class DeliveryStore {
-  constructor(storage: DurableObjectStorage, clock?: () => ClockSample);
+  constructor(storage: DurableObjectStorage, clock?: () => ClockSample, scope?: Readonly<{circleID:string;offer:ServiceOffer}>);
   initialize(): Promise<void>;
   revokeExecution(): void;
   admitVerifiedProof(proof: VerifiedProof, operation: OperationBinding): ProofAdmission;

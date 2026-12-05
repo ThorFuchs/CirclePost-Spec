@@ -8,7 +8,8 @@
 -- Never use PRAGMA user_version on SQLite-backed Durable Objects.
 CREATE TABLE cda_schema_migrations (
   version TEXT PRIMARY KEY,
-  schema_sha256 TEXT NOT NULL CHECK (length(schema_sha256)=64 AND schema_sha256 NOT GLOB '*[^0-9a-f]*')
+  schema_sha256 TEXT NOT NULL CHECK (length(schema_sha256)=64 AND schema_sha256 NOT GLOB '*[^0-9a-f]*'),
+  catalog_sql TEXT NOT NULL
 );
 
 -- Sequence strings are not lexically sortable unless a separate order key is used;
@@ -160,8 +161,8 @@ CREATE TABLE request_nonces (
   member_id TEXT NOT NULL,
   key_id TEXT NOT NULL,
   nonce TEXT NOT NULL,
-  expires_at TEXT NOT NULL,
-  consumed_at TEXT NOT NULL,
+  expires_at INTEGER NOT NULL CHECK (typeof(expires_at)='integer' AND expires_at BETWEEN 1 AND 253402300799),
+  consumed_at INTEGER NOT NULL CHECK (typeof(consumed_at)='integer' AND consumed_at BETWEEN 0 AND 253402300799 AND expires_at > consumed_at AND expires_at-consumed_at <= 300),
   PRIMARY KEY (member_id, key_id, nonce),
   FOREIGN KEY (member_id, key_id) REFERENCES member_authorization_keys(member_id, key_id)
 );
@@ -181,6 +182,7 @@ CREATE TABLE messages (
 );
 
 CREATE INDEX message_retention_time ON messages(stored_at);
+CREATE INDEX message_sequence_order ON messages(length(sequence), sequence);
 
 -- CDA-D03 candidate: no bootstrap mailbox, Welcome storage or recipient cursor.
 

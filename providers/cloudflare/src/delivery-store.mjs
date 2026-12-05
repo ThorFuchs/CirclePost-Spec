@@ -1,537 +1,362 @@
 import schemaSQL from "./schema-text.mjs";
+import {validateServiceOffer, requirePinnedOffer, SELECT_CIRCLE_OFFER, MAX_UTC_SECOND, retentionDeadline} from "./service-offer.mjs";
 
-const SCHEMA_VERSION = "cda-draft20-i01-c02";
-const MAX_UTC_SECOND = 253402300799;
-const MAX_SEQUENCE = 18446744073709551614n;
-const MAX_FLOOR = MAX_SEQUENCE + 1n;
-const FIRST_ADMISSION_SECONDS = 86400;
-const FUTURE_CREATED_SECONDS = 60;
-const MAX_SIGNATURE_SECONDS = 300;
-const MAX_PAGE_ROWS = 100;
-const MAX_PAGE_BYTES = 524288;
-const MESSAGE_ID = /^m1\.(0|[1-9][0-9]{0,11})\.([A-Za-z0-9_-]{21}[AQgw])$/;
-const NONCE = /^[A-Za-z0-9_-]{21}[AQgw]$/;
-const DECIMAL = /^(0|[1-9][0-9]*)$/;
-
-const denied = (status, code, extra = {}) => ({ kind: "denied", status, code, ...extra });
-const unavailable = () => denied(503, "cda.provider_unavailable");
-const unauthorized = () => denied(401, "cda.authentication_failed");
-const signatureExpired = () => denied(401, "cda.signature_expired");
-
-function hex(bytes) {
-  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+// Internal C02 component only. No public ingress, proof verifier, formation,
+// deployment qualification or production clock. The trusted adapter is C03/C04.
+// This is a fresh-store successor, not a migration from any historical schema.
+const SCHEMA_VERSION="cda-draft20-i01-c02-r1";
+const MAX_SEQUENCE=18446744073709551614n, MAX_FLOOR=MAX_SEQUENCE+1n;
+const FIRST_ADMISSION_SECONDS=86400, FUTURE_CREATED_SECONDS=60, MAX_SIGNATURE_SECONDS=300;
+const MAX_PAGE_ROWS=100, MAX_PAGE_BYTES=524288;
+// Engineering work bound, NOT a new advertised offer or qualified capacity.
+// Every partial maintenance/audit cut denies service, without exposing a page.
+export const STORAGE_BATCH_ROWS=128;
+const MESSAGE_ID=/^m1\.(0|[1-9][0-9]{0,11})\.([A-Za-z0-9_-]{21}[AQgw])$/;
+const ID=/^[A-Za-z0-9_-]{21}[AQgw]$/;
+const DECIMAL=/^(0|[1-9][0-9]*)$/;
+const denied=(status,code,extra={})=>({kind:"denied",status,code,...extra});
+const unavailable=()=>denied(503,"cda.provider_unavailable");
+const unauthorized=()=>denied(401,"cda.authentication_failed");
+const signatureExpired=()=>denied(401,"cda.signature_expired");
+const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+function base64url(bytes){
+ let binary="";for(const b of bytes)binary+=String.fromCharCode(b);
+ return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 }
-function base64url(bytes) {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+function asBytes(v){
+ if(v instanceof Uint8Array)return new Uint8Array(v);
+ if(v instanceof ArrayBuffer)return new Uint8Array(v.slice(0));
+ if(ArrayBuffer.isView(v))return new Uint8Array(v.buffer.slice(v.byteOffset,v.byteOffset+v.byteLength));
+ throw Error("invalid SQLite BLOB");
 }
-function asBytes(value) {
-  if (value instanceof Uint8Array) return new Uint8Array(value);
-  if (value instanceof ArrayBuffer) return new Uint8Array(value.slice(0));
-  if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength));
-  throw new Error("invalid SQLite BLOB");
+function int(v,lo=0,hi=Number.MAX_SAFE_INTEGER){
+ if(typeof v!=="number"||!Number.isSafeInteger(v)||v<lo||v>hi)throw Error("invalid safe integer");
+ return v;
 }
-function safeInteger(value, minimum = 0, maximum = Number.MAX_SAFE_INTEGER) {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < minimum || value > maximum) {
-    throw new Error("invalid safe integer");
-  }
-  return value;
+function seq(v,limit=MAX_SEQUENCE){
+ if(typeof v!=="string"||v.length>20||!DECIMAL.test(v)||DECIMAL.exec(v)?.[0]!==v)throw Error("invalid sequence");
+ const n=BigInt(v);if(n>limit)throw Error("sequence outside domain");return n;
 }
-function sequence(value, allowZero = true) {
-  if (typeof value !== "string" || value.length > 20 || !DECIMAL.test(value)) throw new Error("invalid sequence");
-  const parsed = BigInt(value);
-  if (parsed > MAX_SEQUENCE || (!allowZero && parsed === 0n)) throw new Error("sequence outside protocol range");
-  return parsed;
+function issued(id){
+ const m=typeof id==="string"?MESSAGE_ID.exec(id):null;
+ if(!m||m[0]!==id)throw Error("invalid MessageID");
+ return int(Number(m[1]),0,MAX_UTC_SECOND-FIRST_ADMISSION_SECONDS);
 }
-function floorSequence(value) {
-  if (typeof value !== "string" || value.length > 20 || !DECIMAL.test(value)) throw new Error("invalid retention floor");
-  const parsed = BigInt(value);
-  if (parsed < 1n || parsed > MAX_FLOOR) throw new Error("retention floor outside protocol range");
-  return parsed;
+function pageLimit(v){
+ if(v===undefined)return MAX_PAGE_ROWS;
+ if(typeof v!=="string"||v.length>4096||!/^[1-9][0-9]*$/.test(v)||/[^\d]/.test(v))throw Error("invalid Fetch limit");
+ return v.length>3?MAX_PAGE_ROWS:Math.min(Number(v),MAX_PAGE_ROWS);
 }
-function messageIssuedAt(id) {
-  const match = typeof id === "string" ? MESSAGE_ID.exec(id) : null;
-  if (!match || match[0] !== id) throw new Error("invalid MessageID");
-  const issued = Number(match[1]);
-  safeInteger(issued, 0, MAX_UTC_SECOND - FIRST_ADMISSION_SECONDS);
-  return issued;
+function cloneOperation(input){
+ if(!input||typeof input!=="object")throw Error("invalid operation");
+ if(input.kind==="head")return Object.freeze({kind:"head"});
+ if(input.kind==="fetch"){seq(input.after,MAX_FLOOR);return Object.freeze({kind:"fetch",after:input.after,pageLimit:pageLimit(input.limit)});}
+ if(input.kind==="append"){
+  issued(input.messageID);seq(input.atHead);
+  if(!(input.payload instanceof Uint8Array)||input.payload.byteLength<1||input.payload.byteLength>65536)throw Error("invalid payload");
+  return Object.freeze({kind:"append",messageID:input.messageID,atHead:input.atHead,payload:new Uint8Array(input.payload)});
+ }
+ throw Error("unsupported operation");
 }
-function canonicalLimit(value) {
-  if (value === undefined) return MAX_PAGE_ROWS;
-  if (typeof value !== "string" || value.length > 4096 || !/^[1-9][0-9]*$/.test(value)) {
-    throw new Error("invalid Fetch limit");
-  }
-  return value.length > 3 ? MAX_PAGE_ROWS : Math.min(Number(value), MAX_PAGE_ROWS);
+function validProofTime(p,now){
+ return Number.isSafeInteger(p.createdAt)&&Number.isSafeInteger(p.expiresAt)&&p.createdAt>=0&&p.expiresAt<=MAX_UTC_SECOND&&
+ p.createdAt<=now+FUTURE_CREATED_SECONDS&&p.createdAt>=now-MAX_SIGNATURE_SECONDS&&p.expiresAt>now&&
+ p.expiresAt>p.createdAt&&p.expiresAt-p.createdAt<=MAX_SIGNATURE_SECONDS&&p.expiresAt-now<=MAX_SIGNATURE_SECONDS;
 }
-function cloneOperation(input) {
-  if (!input || typeof input !== "object") throw new Error("invalid operation binding");
-  if (input.kind === "head") return Object.freeze({ kind: "head" });
-  if (input.kind === "fetch") {
-    sequence(input.after);
-    return Object.freeze({ kind: "fetch", after: input.after, pageLimit: canonicalLimit(input.limit) });
-  }
-  if (input.kind === "append") {
-    messageIssuedAt(input.messageID);
-    sequence(input.atHead);
-    if (!(input.payload instanceof Uint8Array) || input.payload.byteLength < 1 || input.payload.byteLength > 65536) {
-      throw new Error("invalid Append payload");
-    }
-    return Object.freeze({
-      kind: "append",
-      messageID: input.messageID,
-      atHead: input.atHead,
-      payload: new Uint8Array(input.payload),
-    });
-  }
-  throw new Error("unsupported operation binding");
-}
-function validProofTime(proof, now) {
-  const created = proof.createdAt, expires = proof.expiresAt;
-  if (!Number.isSafeInteger(created) || !Number.isSafeInteger(expires) ||
-      created < 0 || expires < 0 || expires > MAX_UTC_SECOND ||
-      created > now + FUTURE_CREATED_SECONDS ||
-      created < now - MAX_SIGNATURE_SECONDS ||
-      expires <= now || expires <= created ||
-      expires - created > MAX_SIGNATURE_SECONDS ||
-      expires - now > MAX_SIGNATURE_SECONDS) return false;
-  return true;
-}
-function isoSecond(seconds) {
-  return new Date(seconds * 1000).toISOString().replace(".000Z", "Z");
-}
-function bytesEqual(a, b) {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
-  return true;
-}
+const isoSecond=s=>new Date(int(s,0,MAX_UTC_SECOND)*1000).toISOString().replace(".000Z","Z");
+const bytesEqual=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const order="ORDER BY length(sequence), sequence";
+const afterWhere="(length(sequence), sequence)>(?,?)";
+const marker=m=>JSON.stringify([m.headSequence,m.retentionFloor,m.retainedMessageCount,m.retainedPayloadBytes]);
 
 export class DeliveryStore {
-  constructor(storage, clock = () => ({ now: 0, trustworthy: false, executionQualified: false })) {
-    this.storage = storage;
-    this.clock = clock;
-    this.grants = new WeakMap();
-    this.executionRevoked = false;
-    this.initialized = false;
+ #grants=new WeakMap();
+ #revoked=false;
+ #initialized=false;
+ #audit=null;
+ #checked=null;
+ #scope;
+ constructor(storage,clock=()=>({now:0,trustworthy:false,executionQualified:false}),scope){
+  this.storage=storage;this.clock=clock;
+  // Scope is independently supplied by the internal caller, never inferred
+  // from the stored offer or from an unauthenticated request.
+  if(scope!==undefined){
+   if(typeof scope.circleID!=="string"||!scope.circleID)throw Error("invalid internal Circle scope");
+   this.#scope=Object.freeze({circleID:scope.circleID,offer:validateServiceOffer(scope.offer)});
   }
-
-  rows(query, ...bindings) {
-    return this.storage.sql.exec(query, ...bindings).toArray();
+ }
+ rows(query,...args){return this.storage.sql.exec(query,...args).toArray();}
+ one(query,...args){const r=this.rows(query,...args);if(r.length!==1)throw Error("invalid row cardinality");return r[0];}
+ exec(query,...args){this.storage.sql.exec(query,...args);}
+ cut(f){
+  try{return this.storage.transactionSync(f);}
+  catch{this.revokeExecution();return unavailable();}
+ }
+ async initialize(){
+  if(this.#initialized)return;
+  const hash=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(schemaSQL))));
+  this.storage.transactionSync(()=>{
+   const catalog=()=>JSON.stringify(this.rows("SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type,name"));
+   const tables=this.rows("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map(r=>r.name);
+   if(tables.length===0){
+    this.exec(schemaSQL);
+    this.exec("INSERT INTO cda_schema_migrations(version,schema_sha256,catalog_sql) VALUES (?,?,?)",SCHEMA_VERSION,hash,catalog());
+   }else{
+    if(!tables.includes("cda_schema_migrations"))throw Error("unversioned/legacy Circle schema");
+    const v=this.one("SELECT version,schema_sha256,catalog_sql FROM cda_schema_migrations");
+    if(v.version!==SCHEMA_VERSION||v.schema_sha256!==hash||v.catalog_sql!==catalog())throw Error("schema version or catalog drift");
+   }
+  });
+  this.#initialized=true;
+ }
+ revokeExecution(){this.#revoked=true;this.#grants=new WeakMap();this.#audit=null;this.#checked=null;}
+ sampleClock(meta){
+  if(this.#revoked)return null;
+  try{
+   const s=this.clock();
+   if(s?.trustworthy!==true||s.executionQualified!==true)throw Error("unqualified time/execution");
+   const now=int(s.now,0,MAX_UTC_SECOND);
+   if(meta&&now<int(meta.lastRetentionSecond,0,MAX_UTC_SECOND))throw Error("clock regression");
+   if(this.#revoked)return null;
+   return now;
+  }catch{this.revokeExecution();return null;}
+ }
+ readMeta(){
+  const rows=this.rows("SELECT circle_id AS circleID,circle_state AS circleState,formation_outcome AS formationOutcome,"+
+   "head_sequence AS headSequence,retention_floor AS retentionFloor,closed_at AS closedAt,final_head AS finalHead,"+
+   "retained_message_count AS retainedMessageCount,retained_payload_bytes AS retainedPayloadBytes,"+
+   "last_retention_second AS lastRetentionSecond FROM circle_meta WHERE singleton=1");
+  if(rows.length===0)return null;
+  if(rows.length!==1)throw Error("invalid Circle state");
+  const m=rows[0];
+  if(!this.#scope||m.circleID!==this.#scope.circleID)throw Error("scope mismatch");
+  const offer=requirePinnedOffer(this.#scope.offer,this.rows(SELECT_CIRCLE_OFFER));
+  return {...m,...offer};
+ }
+ authorized(meta,proof,op,now){
+  if(!meta||meta.circleID!==proof.circleID||meta.origin!==proof.origin)return unauthorized();
+  if(!validProofTime(proof,now))return signatureExpired();
+  const members=this.rows("SELECT m.member_state AS memberState,k.key_state AS keyState FROM members m "+
+   "JOIN member_authorization_keys k ON k.member_id=m.member_id WHERE m.member_id=? AND k.key_id=?",proof.memberID,proof.keyID);
+  if(members.length!==1)return unauthorized();
+  const member=members[0];
+  if(meta.circleState==="closed"){
+   if(meta.formationOutcome!=="activated"||member.memberState==="departed"||now>=retentionDeadline(meta.closedAt,this.#scope.offer))return denied(404,"cda.resource_not_found");
   }
-
-  one(query, ...bindings) {
-    const result = this.rows(query, ...bindings);
-    if (result.length !== 1) throw new Error("incoherent SQLite row cardinality");
-    return result[0];
+  if(member.memberState!=="active"||member.keyState!=="active")return denied(403,"cda.authorization_key_inactive");
+  if(meta.circleState==="closed"&&op.kind==="append")return denied(410,"cda.circle_closed");
+  if(meta.circleState!=="active"&&meta.circleState!=="closed")return denied(403,"cda.member_not_authorized");
+  return null;
+ }
+ // Pure metadata checks are constant-size. A restart separately reconciles
+ // the authoritative suffix in bounded indexed metadata pages before service.
+ facts(m){
+  const h=seq(m.headSequence),f=seq(m.retentionFloor,MAX_FLOOR);
+  const count=int(m.retainedMessageCount,0,m.maxRetainedMessages),bytes=int(m.retainedPayloadBytes,0,m.maxRetainedPayloadBytes);
+  if(f<1n||f>h+1n||BigInt(count)!==h-f+1n||bytes<count||
+    BigInt(bytes)>BigInt(count)*65536n||(!count&&bytes!==0))throw Error("incoherent accounting");
+  if(m.circleState==="closed"&&m.formationOutcome==="activated"&&(m.finalHead!==m.headSequence||int(m.closedAt,0,MAX_UTC_SECOND)>m.lastRetentionSecond))throw Error("incoherent closure");
+  return {h,f,count,bytes};
+ }
+ metadataAfter(cursor,limit){
+  return this.rows("SELECT sequence,stored_at AS storedAt,length(payload) AS bytes FROM messages WHERE "+afterWhere+" "+order+" LIMIT ?",cursor.length,cursor,limit);
+ }
+ // In-memory reconciliation cursor only; never reconstruct an authorization
+ // or promote partial audit results. Exclusive native writer is assumed.
+ auditStep(m){
+  const facts=this.facts(m),tag=marker(m);
+  if(this.#checked!==null){
+   if(this.#checked!==tag)throw Error("unexpected log metadata mutation");
+   return true;
   }
-
-  async initialize() {
-    if (this.initialized) return;
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(schemaSQL)));
-    const schemaHash = hex(digest);
-    this.storage.transactionSync(() => {
-      const tables = this.rows(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
-      ).map(row => row.name);
-      if (tables.length === 0) {
-        this.storage.sql.exec(schemaSQL);
-        this.storage.sql.exec(
-          "INSERT INTO cda_schema_migrations(version, schema_sha256) VALUES (?, ?)",
-          SCHEMA_VERSION, schemaHash
-        );
-      } else {
-        if (!tables.includes("cda_schema_migrations")) throw new Error("unversioned or legacy Circle store");
-        const versions = this.rows(
-          "SELECT version, schema_sha256 AS schemaHash FROM cda_schema_migrations ORDER BY version"
-        );
-        if (versions.length !== 1 || versions[0].version !== SCHEMA_VERSION || versions[0].schemaHash !== schemaHash) {
-          throw new Error("unsupported or drifted Circle schema; fail closed");
-        }
-        const required = [
-          "circle_meta", "members", "member_resource_windows", "member_authorization_keys",
-          "formation_confirmations", "formation_tombstone", "authorization_key_rotations",
-          "leave_receipts", "request_nonces", "messages", "push_subscriptions",
-        ];
-        if (required.some(name => !tables.includes(name))) throw new Error("incomplete Circle schema; fail closed");
-      }
-    });
-    this.initialized = true;
+  if(this.#audit===null)this.#audit={tag,next:facts.f,last:-1,count:0,bytes:0n,cursor:"0"};
+  const a=this.#audit;
+  if(a.tag!==tag)throw Error("state changed during reconciliation");
+  const rows=this.metadataAfter(a.cursor,STORAGE_BATCH_ROWS+1);
+  for(const row of rows.slice(0,STORAGE_BATCH_ROWS)){
+   const n=seq(row.sequence),stored=int(row.storedAt,0,MAX_UTC_SECOND-m.retentionSeconds);
+   if(n!==a.next||stored<a.last||stored>m.lastRetentionSecond)throw Error("invalid retained sequence/time");
+   a.next++;a.cursor=row.sequence;a.last=stored;a.count++;a.bytes+=BigInt(int(row.bytes,1,65536));
+   if(a.count>facts.count||a.bytes>BigInt(facts.bytes))throw Error("retained accounting mismatch");
   }
-
-  revokeExecution() {
-    this.executionRevoked = true;
+  if(rows.length>STORAGE_BATCH_ROWS)return false;
+  if(a.count!==facts.count||a.bytes!==BigInt(facts.bytes)||a.next!==facts.h+1n)throw Error("retained suffix mismatch");
+  this.#audit=null;this.#checked=tag;return true;
+ }
+ advanceTime(now){this.exec("UPDATE circle_meta SET last_retention_second=? WHERE singleton=1",now);}
+ admitVerifiedProof(input,opInput){
+  if(!this.#initialized||this.#revoked||!this.#scope)return unavailable();
+  if(!input||input.verified!==true||input.circleID!==this.#scope.circleID||input.origin!==this.#scope.offer.origin||
+   typeof input.memberID!=="string"||!ID.test(input.memberID)||input.memberID.length!==22||
+   typeof input.keyID!=="string"||!ID.test(input.keyID)||input.keyID.length!==22||
+   typeof input.nonce!=="string"||input.nonce.length!==22||!ID.test(input.nonce))return unauthorized();
+  let op;try{op=cloneOperation(opInput);}catch{return denied(400,"cda.invalid_request");}
+  const proof=Object.freeze({circleID:input.circleID,origin:input.origin,memberID:input.memberID,keyID:input.keyID,nonce:input.nonce,createdAt:input.createdAt,expiresAt:input.expiresAt});
+  const result=this.cut(()=>{
+   const meta=this.readMeta(),now=this.sampleClock(meta);
+   if(now===null)return unavailable();
+   const denial=this.authorized(meta,proof,op,now);if(denial)return denial;
+   // Persist the observation at the proof cut, not only after an operation.
+   // Even a replay/rate denial or abandoned continuation must not roll time back.
+   this.advanceTime(now);
+   if(!this.auditStep(meta))return unavailable();
+   const w=this.one("SELECT minute_bucket AS minute,data_count AS data,control_count AS control,day_bucket AS day,new_appends AS appends FROM member_resource_windows WHERE member_id=?",proof.memberID);
+   const minute=Math.floor(now/60),day=Math.floor(now/86400);
+   int(w.minute,0,minute);int(w.day,0,day);
+   int(w.data,0,meta.dataRequestsPerMemberPerMinute);int(w.control,0,meta.controlRequestsPerMemberPerMinute);int(w.appends,0,meta.newAppendsPerMemberPerDay);
+   // Inclusive proof retention: expire < now, never <= now. Bounded cleanup
+   // uses the integer expiry index; a backlog is availability denial, not eviction.
+   this.exec("DELETE FROM request_nonces WHERE rowid IN (SELECT rowid FROM request_nonces WHERE expires_at<? ORDER BY expires_at LIMIT ?)",now,STORAGE_BATCH_ROWS);
+   if(this.rows("SELECT 1 AS found FROM request_nonces WHERE expires_at<? LIMIT 1",now).length)return unavailable();
+   if(this.rows("SELECT 1 AS found FROM request_nonces WHERE member_id=? AND key_id=? AND nonce=?",proof.memberID,proof.keyID,proof.nonce).length)return denied(401,"cda.nonce_replayed");
+   const data=w.minute===minute?w.data:0;
+   if(data>=meta.dataRequestsPerMemberPerMinute)return denied(429,"cda.rate_limited",{retryAfter:60-now%60});
+   this.exec("INSERT INTO request_nonces(member_id,key_id,nonce,expires_at,consumed_at) VALUES (?,?,?,?,?)",proof.memberID,proof.keyID,proof.nonce,proof.expiresAt,now);
+   this.exec("UPDATE member_resource_windows SET minute_bucket=?,data_count=?,control_count=? WHERE member_id=?",minute,data+1,w.minute===minute?w.control:0,proof.memberID);
+   return {kind:"admitted"};
+  });
+  if(result.kind!=="admitted")return result;
+  if(this.#revoked)return unavailable();
+  const grant=Object.freeze({});this.#grants.set(grant,{proof,operation:op});return {kind:"admitted",grant};
+ }
+ takeGrant(grant,kind){
+  if(!grant||typeof grant!=="object")return null;
+  const r=this.#grants.get(grant);if(!r)return null;
+  this.#grants.delete(grant);return r.operation.kind===kind?r:null;
+ }
+ currentOperation(record){
+  const meta=this.readMeta(),now=this.sampleClock(meta);
+  if(now===null)return {denial:unavailable()};
+  const denial=this.authorized(meta,record.proof,record.operation,now);
+  if(denial)return {denial};
+  this.advanceTime(now);
+  if(!this.auditStep(meta))return {denial:unavailable()};
+  const refreshed=this.refreshRetention(meta,now);
+  return refreshed?{meta:refreshed,now}:{denial:unavailable()};
+ }
+ refreshRetention(m,now){
+  const {h,f}=this.facts(m);
+  const cutoff=now-m.retentionSeconds;
+  if(cutoff<0)return this.readMeta();
+  // Walk only the leading rows (indexed order), never load the retained log.
+  const cursor=(f-1n).toString(),rows=this.metadataAfter(cursor,STORAGE_BATCH_ROWS);
+  let next=f,last=-1,deleted=0,bytes=0;
+  for(const row of rows){
+   const n=seq(row.sequence),stored=int(row.storedAt,0,MAX_UTC_SECOND-m.retentionSeconds);
+   if(n!==next||stored<last||stored>now)throw Error("invalid prefix");
+   if(stored>cutoff)break;
+   this.exec("DELETE FROM messages WHERE sequence=?",row.sequence);
+   next++;deleted++;bytes+=int(row.bytes,1,65536);last=stored;
   }
-
-  sampleClock(meta) {
-    if (this.executionRevoked) return null;
-    const sample = this.clock();
-    if (!sample || sample.trustworthy !== true || sample.executionQualified !== true) {
-      this.revokeExecution();
-      return null;
-    }
-    try {
-      const now = safeInteger(sample.now, 0, MAX_UTC_SECOND);
-      if (meta && now < safeInteger(meta.lastRetentionSecond, 0, MAX_UTC_SECOND)) {
-        this.revokeExecution();
-        return null;
-      }
-      return now;
-    } catch {
-      this.revokeExecution();
-      return null;
-    }
+  if(next>h+1n)throw Error("floor overflow");
+  if(deleted)this.exec("UPDATE circle_meta SET retention_floor=? WHERE singleton=1",next.toString());
+  const refreshed=this.readMeta();
+  if(refreshed.retainedMessageCount!==m.retainedMessageCount-deleted||refreshed.retainedPayloadBytes!==m.retainedPayloadBytes-bytes)throw Error("expiry accounting mismatch");
+  this.facts(refreshed);this.#checked=marker(refreshed);
+  // No read/append result until all expired rows are logically inaccessible.
+  // An expired row after a live row is corruption, not permission to skip it.
+  const left=this.rows("SELECT sequence FROM messages WHERE stored_at<=? ORDER BY stored_at LIMIT 1",cutoff);
+  if(left.length){
+   if(deleted!==STORAGE_BATCH_ROWS)throw Error("expired row outside prefix");
+   return null;
   }
-
-  readMeta() {
-    const rows = this.rows("SELECT " +
-      "circle_id AS circleID, circle_state AS circleState, provider_origin AS providerOrigin, " +
-      "retention_seconds AS retentionSeconds, max_retained_messages AS maxRetainedMessages, " +
-      "max_retained_payload_bytes AS maxRetainedPayloadBytes, " +
-      "data_requests_per_member_per_minute AS dataRequestsPerMemberPerMinute, " +
-      "control_requests_per_member_per_minute AS controlRequestsPerMemberPerMinute, " +
-      "new_appends_per_member_per_day AS newAppendsPerMemberPerDay, " +
-      "head_sequence AS headSequence, retention_floor AS retentionFloor, " +
-      "closed_at AS closedAt, final_head AS finalHead, " +
-      "retained_message_count AS retainedMessageCount, retained_payload_bytes AS retainedPayloadBytes, " +
-      "last_retention_second AS lastRetentionSecond FROM circle_meta WHERE singleton=1");
-    return rows.length === 1 ? rows[0] : null;
+  return refreshed;
+ }
+ head(grant){
+  if(this.#revoked)return unavailable();
+  const r=this.takeGrant(grant,"head");if(!r)return unauthorized();
+  return this.cut(()=>{
+   const c=this.currentOperation(r);if(c.denial)return c.denial;const m=c.meta;
+   const body={state:m.circleState,head:m.headSequence,retentionFloor:m.retentionFloor,minimumRetentionSeconds:m.retentionSeconds};
+   if(m.circleState==="closed")body.closedAt=m.closedAt;
+   return {kind:"head",status:200,...body};
+  });
+ }
+ fetch(grant){
+  if(this.#revoked)return unavailable();
+  const r=this.takeGrant(grant,"fetch");if(!r)return unauthorized();
+  return this.cut(()=>{
+   const c=this.currentOperation(r);if(c.denial)return c.denial;const m=c.meta,op=r.operation;
+   const h=seq(m.headSequence),f=seq(m.retentionFloor,MAX_FLOOR),after=seq(op.after,MAX_FLOOR);
+   if(after>h)return denied(400,"cda.cursor_ahead");
+   if(after+1n<f)return denied(410,"cda.cursor_expired",{requestedCursor:op.after,retentionFloor:m.retentionFloor,head:m.headSequence});
+   // First read bounded metadata; fetch BLOBs only for the selected prefix.
+   const metadata=this.metadataAfter(op.after,op.pageLimit);
+   const messages=[];let total=0,expected=after+1n,last=-1;
+   for(const row of metadata){
+    const n=seq(row.sequence),size=int(row.bytes,1,65536),stored=int(row.storedAt,0,MAX_UTC_SECOND-m.retentionSeconds);
+    if(n!==expected||stored<last||stored>c.now||stored+m.retentionSeconds<=c.now)throw Error("invalid snapshot");
+    if(total+size>MAX_PAGE_BYTES)break;
+    const record=this.one("SELECT sender_member_id AS senderMemberID,message_id AS messageID,payload FROM messages WHERE sequence=?",row.sequence);
+    const payload=asBytes(record.payload);if(payload.length!==size)throw Error("payload accounting mismatch");
+    messages.push({sequence:row.sequence,senderMemberID:record.senderMemberID,messageID:record.messageID,payload,storedAt:stored});
+    expected++;total+=size;last=stored;
+   }
+   if(after<h&&!messages.length)throw Error("missing snapshot row");
+   const nextCursor=(expected-1n).toString();
+   const hasMore=expected-1n<h;
+   const body={kind:"fetch",status:200,stateAtRead:m.circleState,headAtRead:m.headSequence,retentionFloorAtRead:m.retentionFloor,messages,nextCursor,hasMore};
+   if(m.circleState==="closed")body.closedAt=m.closedAt;
+   return body;
+  });
+ }
+ capacityDelay(m,now,incoming){
+  const shortBytes=BigInt(m.retainedPayloadBytes)+BigInt(incoming)-BigInt(m.maxRetainedPayloadBytes);
+  const shortRows=m.retainedMessageCount===m.maxRetainedMessages?1:0;
+  if(shortBytes<=0n&&!shortRows)return 0;
+  // Each existing row is >=1 byte, and a new record <=65536 bytes:
+  // the required prefix never needs >65536 metadata rows. Bound individual
+  // work cuts further; if the exact delay cannot be derived, return 503.
+  const need=Math.max(shortRows,Number(shortBytes>0n?shortBytes:0n));
+  const rows=this.metadataAfter((seq(m.retentionFloor,MAX_FLOOR)-1n).toString(),Math.min(need,STORAGE_BATCH_ROWS));
+  let freed=0n,count=0,expected=seq(m.retentionFloor,MAX_FLOOR),last=-1;
+  for(const row of rows){
+   if(seq(row.sequence)!==expected++)throw Error("invalid capacity prefix");
+   const stored=int(row.storedAt,0,MAX_UTC_SECOND-m.retentionSeconds);
+   if(stored<last||stored>now||stored+m.retentionSeconds<=now)throw Error("invalid capacity time");
+   last=stored;freed+=BigInt(int(row.bytes,1,65536));count++;
+   if(freed>=shortBytes&&count>=shortRows)return stored+m.retentionSeconds-now;
   }
-
-  readMember(memberID, keyID) {
-    const rows = this.rows("SELECT m.member_state AS memberState, k.key_state AS keyState " +
-      "FROM members m JOIN member_authorization_keys k ON k.member_id=m.member_id " +
-      "WHERE m.member_id=? AND k.key_id=?", memberID, keyID);
-    return rows.length === 1 ? rows[0] : null;
-  }
-
-  authorized(meta, proof, operation, now) {
-    if (!meta || meta.circleID !== proof.circleID) return unauthorized();
-    if (!validProofTime(proof, now)) return signatureExpired();
-    const member = this.readMember(proof.memberID, proof.keyID);
-    if (!member || member.memberState !== "active" || member.keyState !== "active") {
-      return denied(403, "cda.authorization_key_inactive");
-    }
-    if (meta.circleState !== "active" && meta.circleState !== "closed") return denied(403, "cda.member_not_authorized");
-    if (meta.circleState === "closed") {
-      const cutoff = safeInteger(meta.closedAt, 0, MAX_UTC_SECOND) + safeInteger(meta.retentionSeconds, 86461, 7776000);
-      if (now >= cutoff) return denied(404, "cda.resource_not_found");
-      if (operation.kind === "append") return denied(410, "cda.circle_closed");
-    }
-    if (operation.kind === "append" && meta.circleState !== "active") return denied(410, "cda.circle_closed");
-    return null;
-  }
-
-  admitVerifiedProof(proofInput, operationInput) {
-    if (!this.initialized || this.executionRevoked) return unavailable();
-    if (!proofInput || proofInput.verified !== true ||
-        typeof proofInput.circleID !== "string" || typeof proofInput.memberID !== "string" ||
-        typeof proofInput.keyID !== "string" || typeof proofInput.nonce !== "string" ||
-        !NONCE.test(proofInput.nonce)) return unauthorized();
-    let operation;
-    try {
-      operation = cloneOperation(operationInput);
-    } catch {
-      return denied(400, "cda.invalid_request");
-    }
-    const proof = Object.freeze({
-      verified: true,
-      circleID: proofInput.circleID,
-      memberID: proofInput.memberID,
-      keyID: proofInput.keyID,
-      nonce: proofInput.nonce,
-      createdAt: proofInput.createdAt,
-      expiresAt: proofInput.expiresAt,
-    });
-
-    const decision = this.storage.transactionSync(() => {
-      const meta = this.readMeta();
-      const now = this.sampleClock(meta);
-      if (now === null) return unavailable();
-      const denial = this.authorized(meta, proof, operation, now);
-      if (denial) return denial;
-
-      const windowRows = this.rows("SELECT minute_bucket AS minuteBucket, data_count AS dataCount, " +
-        "control_count AS controlCount FROM member_resource_windows WHERE member_id=?", proof.memberID);
-      if (windowRows.length !== 1) return unavailable();
-      const window = windowRows[0];
-      const minute = Math.floor(now / 60);
-      if (!Number.isSafeInteger(window.minuteBucket) || window.minuteBucket > minute ||
-          !Number.isSafeInteger(window.dataCount) || !Number.isSafeInteger(window.controlCount) ||
-          window.dataCount < 0 || window.controlCount < 0) {
-        this.revokeExecution();
-        return unavailable();
-      }
-
-      // Only a verified, time-valid proof reaches replay pruning or quota state.
-      this.storage.sql.exec("DELETE FROM request_nonces WHERE CAST(expires_at AS INTEGER) <= ?", now);
-      if (this.rows("SELECT 1 AS found FROM request_nonces WHERE member_id=? AND key_id=? AND nonce=?",
-        proof.memberID, proof.keyID, proof.nonce).length) return denied(401, "cda.nonce_replayed");
-
-      const dataCount = window.minuteBucket === minute ? window.dataCount : 0;
-      const limit = safeInteger(meta.dataRequestsPerMemberPerMinute, 1);
-      if (dataCount >= limit) return denied(429, "cda.rate_limited", { retryAfter: 60 - (now % 60) });
-
-      this.storage.sql.exec(
-        "INSERT INTO request_nonces(member_id,key_id,nonce,expires_at,consumed_at) VALUES (?,?,?,?,?)",
-        proof.memberID, proof.keyID, proof.nonce, String(proof.expiresAt), String(now)
-      );
-      this.storage.sql.exec(
-        "UPDATE member_resource_windows SET minute_bucket=?, data_count=?, control_count=? WHERE member_id=?",
-        minute, dataCount + 1, window.minuteBucket === minute ? window.controlCount : 0, proof.memberID
-      );
-      return { kind: "admitted" };
-    });
-
-    if (decision.kind !== "admitted") return decision;
-    const grant = Object.freeze({});
-    this.grants.set(grant, { proof, operation });
-    return { kind: "admitted", grant };
-  }
-
-  takeGrant(grant, expectedKind) {
-    if (!grant || typeof grant !== "object" || this.executionRevoked) return null;
-    const record = this.grants.get(grant);
-    if (!record) return null;
-    this.grants.delete(grant);
-    if (record.operation.kind !== expectedKind) return null;
-    return record;
-  }
-
-  assertAccounting(meta) {
-    const head = sequence(meta.headSequence);
-    const floor = floorSequence(meta.retentionFloor);
-    if (floor > head + 1n) throw new Error("incoherent retained suffix");
-    const stats = this.rows("SELECT COUNT(*) AS rowCount, COALESCE(SUM(length(payload)),0) AS payloadBytes, " +
-      "MAX(stored_at) AS latestStoredAt FROM messages")[0];
-    const count = safeInteger(stats.rowCount, 0);
-    const bytes = safeInteger(stats.payloadBytes, 0);
-    if (count !== safeInteger(meta.retainedMessageCount, 0, meta.maxRetainedMessages) ||
-        bytes !== safeInteger(meta.retainedPayloadBytes, 0, meta.maxRetainedPayloadBytes) ||
-        BigInt(count) !== head - floor + 1n ||
-        (stats.latestStoredAt !== null && safeInteger(stats.latestStoredAt, 0) > meta.lastRetentionSecond)) {
-      throw new Error("incoherent retained accounting");
-    }
-    return { head, floor, count, bytes };
-  }
-
-  refreshRetention(meta, now) {
-    const before = this.assertAccounting(meta);
-    const cutoff = now - meta.retentionSeconds;
-    const expired = cutoff < 0 ? [] : this.rows(
-      "SELECT sequence, stored_at AS storedAt FROM messages WHERE stored_at <= ? " +
-      "ORDER BY length(sequence), sequence", cutoff
-    );
-    if (expired.length) {
-      let expected = before.floor;
-      let previousStoredAt = -1;
-      for (const row of expired) {
-        if (sequence(row.sequence, false) !== expected) throw new Error("expired rows are not a contiguous prefix");
-        const storedAt = safeInteger(row.storedAt, 0, MAX_UTC_SECOND - meta.retentionSeconds);
-        if (storedAt < previousStoredAt || storedAt > cutoff) throw new Error("expired timestamp order is invalid");
-        previousStoredAt = storedAt;
-        expected++;
-      }
-      this.storage.sql.exec("DELETE FROM messages WHERE stored_at <= ?", cutoff);
-      if (expected > MAX_FLOOR) throw new Error("retention floor overflow");
-      this.storage.sql.exec(
-        "UPDATE circle_meta SET retention_floor=?, last_retention_second=? WHERE singleton=1",
-        expected.toString(), now
-      );
-    } else {
-      this.storage.sql.exec("UPDATE circle_meta SET last_retention_second=? WHERE singleton=1", now);
-    }
-    const refreshed = this.readMeta();
-    this.assertAccounting(refreshed);
-    return refreshed;
-  }
-
-  currentOperation(record, operationKind) {
-    const meta = this.readMeta();
-    const now = this.sampleClock(meta);
-    if (now === null) return { denial: unavailable() };
-    const denial = this.authorized(meta, record.proof, record.operation, now);
-    if (denial) return { denial };
-    if (record.operation.kind !== operationKind) return { denial: unauthorized() };
-    return { meta, now };
-  }
-
-  head(grant) {
-    const record = this.takeGrant(grant, "head");
-    if (!record) return unauthorized();
-    return this.storage.transactionSync(() => {
-      const current = this.currentOperation(record, "head");
-      if (current.denial) return current.denial;
-      const meta = this.refreshRetention(current.meta, current.now);
-      const result = {
-        kind: "head", status: 200, circleID: meta.circleID, state: meta.circleState,
-        head: meta.circleState === "closed" ? meta.finalHead : meta.headSequence,
-        retentionFloor: meta.retentionFloor, minimumRetentionSeconds: meta.retentionSeconds,
-      };
-      if (meta.circleState === "closed") result.closedAt = meta.closedAt;
-      return result;
-    });
-  }
-
-  fetch(grant) {
-    const record = this.takeGrant(grant, "fetch");
-    if (!record) return unauthorized();
-    return this.storage.transactionSync(() => {
-      const current = this.currentOperation(record, "fetch");
-      if (current.denial) return current.denial;
-      const meta = this.refreshRetention(current.meta, current.now);
-      const head = sequence(meta.circleState === "closed" ? meta.finalHead : meta.headSequence);
-      const floor = floorSequence(meta.retentionFloor);
-      const after = sequence(record.operation.after);
-      if (after > head) return denied(400, "cda.cursor_ahead");
-      if (after + 1n < floor) return denied(410, "cda.cursor_expired", {
-        requestedCursor: record.operation.after, retentionFloor: meta.retentionFloor, head: head.toString(),
-      });
-
-      const rows = this.rows(
-        "SELECT sequence, sender_member_id AS senderMemberID, message_id AS messageID, payload, " +
-        "stored_at AS storedAt FROM messages " +
-        "WHERE length(sequence)>? OR (length(sequence)=? AND sequence>?) " +
-        "ORDER BY length(sequence), sequence LIMIT ?",
-        record.operation.after.length, record.operation.after.length,
-        record.operation.after, record.operation.pageLimit
-      );
-      const messages = [];
-      let bytes = 0;
-      let expected = after + 1n;
-      for (const row of rows) {
-        const seq = sequence(row.sequence, false);
-        if (seq !== expected) throw new Error("noncontiguous Fetch snapshot");
-        const payload = asBytes(row.payload);
-        if (messages.length >= record.operation.pageLimit || bytes + payload.byteLength > MAX_PAGE_BYTES) break;
-        messages.push({
-          sequence: row.sequence, senderMemberID: row.senderMemberID, messageID: row.messageID,
-          payload, storedAt: safeInteger(row.storedAt, 0, MAX_UTC_SECOND),
-        });
-        bytes += payload.byteLength;
-        expected++;
-      }
-      const nextCursor = messages.length ? messages[messages.length - 1].sequence : record.operation.after;
-      const more = this.rows(
-        "SELECT sequence FROM messages WHERE length(sequence)>? OR (length(sequence)=? AND sequence>?) " +
-        "ORDER BY length(sequence), sequence LIMIT 1",
-        nextCursor.length, nextCursor.length, nextCursor
-      );
-      if (more.length && sequence(more[0].sequence, false) !== sequence(nextCursor) + 1n) {
-        throw new Error("noncontiguous Fetch continuation");
-      }
-      const result = {
-        kind: "fetch", status: 200, circleID: meta.circleID, stateAtRead: meta.circleState,
-        headAtRead: meta.circleState === "closed" ? meta.finalHead : meta.headSequence,
-        retentionFloor: meta.retentionFloor, messages, nextCursor, hasMore: more.length > 0,
-      };
-      if (meta.circleState === "closed") result.closedAt = meta.closedAt;
-      return result;
-    });
-  }
-
-  capacityDelay(meta, now, payloadBytes) {
-    const rows = this.rows(
-      "SELECT stored_at AS storedAt, length(payload) AS payloadBytes FROM messages " +
-      "ORDER BY length(sequence), sequence"
-    );
-    let freedRows = 0;
-    let freedBytes = 0n;
-    let delay = 0;
-    const totalRows = BigInt(meta.retainedMessageCount);
-    const totalBytes = BigInt(meta.retainedPayloadBytes);
-    const rowLimit = BigInt(meta.maxRetainedMessages);
-    const byteLimit = BigInt(meta.maxRetainedPayloadBytes);
-    const incoming = BigInt(payloadBytes);
-    while (totalRows - BigInt(freedRows) + 1n > rowLimit ||
-           totalBytes - freedBytes + incoming > byteLimit) {
-      const row = rows[freedRows++];
-      if (!row) throw new Error("capacity accounting cannot be satisfied");
-      freedBytes += BigInt(safeInteger(row.payloadBytes, 1, 65536));
-      const expiry = safeInteger(row.storedAt, 0, MAX_UTC_SECOND - meta.retentionSeconds) + meta.retentionSeconds;
-      delay = expiry - now;
-      if (delay <= 0) throw new Error("expired capacity row was not purged");
-    }
-    return delay;
-  }
-
-  async append(grant) {
-    const record = this.takeGrant(grant, "append");
-    if (!record) return unauthorized();
-    const payload = record.operation.payload;
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", payload));
-    const digestValue = base64url(digest);
-    return this.storage.transactionSync(() => {
-      const current = this.currentOperation(record, "append");
-      if (current.denial) return current.denial;
-      const meta = this.refreshRetention(current.meta, current.now);
-      const now = current.now;
-      if (now > MAX_UTC_SECOND - meta.retentionSeconds) return unavailable();
-
-      const existing = this.rows(
-        "SELECT sequence, payload, payload_sha256 AS payloadDigest, stored_at AS storedAt " +
-        "FROM messages WHERE sender_member_id=? AND message_id=?",
-        record.proof.memberID, record.operation.messageID
-      );
-      if (existing.length > 1) throw new Error("duplicate retained MessageID index");
-      if (existing.length === 1) {
-        const row = existing[0];
-        const samePayload = bytesEqual(asBytes(row.payload), payload);
-        const samePredecessor = BigInt(record.operation.atHead) === sequence(row.sequence, false) - 1n;
-        if (!samePayload || !samePredecessor) return denied(409, "cda.message_id_conflict");
-        return {
-          kind: "append-retry", status: 200, messageID: record.operation.messageID,
-          sequence: row.sequence, payloadDigest: { algorithm: "sha-256", value: row.payloadDigest },
-          storedAt: isoSecond(safeInteger(row.storedAt, 0, MAX_UTC_SECOND)),
-        };
-      }
-
-      let issuedAt;
-      try { issuedAt = messageIssuedAt(record.operation.messageID); }
-      catch { return denied(400, "cda.invalid_request"); }
-      if (issuedAt > now + FUTURE_CREATED_SECONDS) return denied(400, "cda.invalid_request");
-      if (now >= issuedAt + FIRST_ADMISSION_SECONDS) return denied(410, "cda.message_id_expired");
-
-      const head = sequence(meta.headSequence);
-      const predecessor = sequence(record.operation.atHead);
-      if (predecessor < head) return denied(409, "cda.head_changed");
-      if (predecessor > head) return denied(400, "cda.invalid_request");
-      if (head >= MAX_SEQUENCE) return unavailable();
-
-      const usage = this.one(
-        "SELECT day_bucket AS dayBucket, new_appends AS newAppends " +
-        "FROM member_resource_windows WHERE member_id=?",
-        record.proof.memberID
-      );
-      const day = Math.floor(now / 86400);
-      if (!Number.isSafeInteger(usage.dayBucket) || usage.dayBucket > day ||
-          !Number.isSafeInteger(usage.newAppends) || usage.newAppends < 0) {
-        this.revokeExecution();
-        return unavailable();
-      }
-      const dailyUsed = usage.dayBucket === day ? usage.newAppends : 0;
-      const dailyDelay = dailyUsed >= meta.newAppendsPerMemberPerDay ? 86400 - (now % 86400) : 0;
-      const storageDelay = this.capacityDelay(meta, now, payload.byteLength);
-      if (dailyDelay || storageDelay) {
-        if (storageDelay) return denied(429, "cda.circle_capacity", { retryAfter: Math.max(storageDelay, dailyDelay) });
-        return denied(429, "cda.rate_limited", { retryAfter: dailyDelay });
-      }
-
-      const next = (head + 1n).toString();
-      this.storage.sql.exec(
-        "UPDATE member_resource_windows SET day_bucket=?, new_appends=? WHERE member_id=?",
-        day, dailyUsed + 1, record.proof.memberID
-      );
-      this.storage.sql.exec(
-        "INSERT INTO messages(sequence,sender_member_id,message_id,payload,payload_sha256,stored_at) VALUES (?,?,?,?,?,?)",
-        next, record.proof.memberID, record.operation.messageID, payload, digestValue, now
-      );
-      this.storage.sql.exec("UPDATE circle_meta SET head_sequence=? WHERE singleton=1", next);
-      const updated = this.readMeta();
-      this.assertAccounting(updated);
-      return {
-        kind: "append", status: 201, messageID: record.operation.messageID, sequence: next,
-        payloadDigest: { algorithm: "sha-256", value: digestValue }, storedAt: isoSecond(now),
-      };
-    });
-  }
+  return null; // bounded transient unavailability; no guessed Retry-After
+ }
+ async append(grant){
+  if(this.#revoked)return unavailable();
+  const r=this.takeGrant(grant,"append");if(!r)return unauthorized();
+  const op=r.operation,payload=op.payload;
+  let digest;try{digest=base64url(new Uint8Array(await crypto.subtle.digest("SHA-256",payload)));}catch{this.revokeExecution();return unavailable();}
+  return this.cut(()=>{
+   const c=this.currentOperation(r);if(c.denial)return c.denial;const m=c.meta,now=c.now;
+   const existing=this.rows("SELECT sequence,payload,payload_sha256 AS digest,stored_at AS storedAt FROM messages WHERE sender_member_id=? AND message_id=?",r.proof.memberID,op.messageID);
+   if(existing.length>1)throw Error("duplicate MessageID");
+   if(existing.length){
+    const row=existing[0];
+    if(!bytesEqual(asBytes(row.payload),payload)||seq(op.atHead)!==seq(row.sequence)-1n)return denied(409,"cda.message_id_conflict");
+    if(row.digest!==digest)throw Error("incoherent retained digest");
+    return {kind:"append-retry",status:200,messageID:op.messageID,sequence:row.sequence,payloadDigest:{algorithm:"sha-256",value:digest},storedAt:isoSecond(row.storedAt)};
+   }
+   const t=issued(op.messageID);
+   if(t>now+FUTURE_CREATED_SECONDS)return denied(400,"cda.invalid_request");
+   if(now>=t+FIRST_ADMISSION_SECONDS)return denied(410,"cda.message_id_expired");
+   const head=seq(m.headSequence),predecessor=seq(op.atHead);
+   if(predecessor<head)return denied(409,"cda.head_changed");
+   if(predecessor>head)return denied(400,"cda.invalid_request");
+   // Retained exact retries are already classified; only new admissions
+   // promise another retention window or assign a new sequence.
+   if(head>=MAX_SEQUENCE||now>MAX_UTC_SECOND-m.retentionSeconds)return unavailable();
+   const u=this.one("SELECT day_bucket AS day,new_appends AS appends FROM member_resource_windows WHERE member_id=?",r.proof.memberID);
+   const day=Math.floor(now/86400);int(u.day,0,day);int(u.appends,0,m.newAppendsPerMemberPerDay);
+   const used=u.day===day?u.appends:0,dailyDelay=used>=m.newAppendsPerMemberPerDay?86400-now%86400:0;
+   const storageDelay=this.capacityDelay(m,now,payload.length);
+   if(storageDelay===null)return unavailable();
+   if(storageDelay||dailyDelay)return denied(429,storageDelay?"cda.circle_capacity":"cda.rate_limited",{retryAfter:Math.max(storageDelay,dailyDelay)});
+   const next=(head+1n).toString();
+   this.exec("UPDATE member_resource_windows SET day_bucket=?,new_appends=? WHERE member_id=?",day,used+1,r.proof.memberID);
+   this.exec("INSERT INTO messages(sequence,sender_member_id,message_id,payload,payload_sha256,stored_at) VALUES (?,?,?,?,?,?)",next,r.proof.memberID,op.messageID,payload,digest,now);
+   this.exec("UPDATE circle_meta SET head_sequence=? WHERE singleton=1",next);
+   const updated=this.readMeta();this.facts(updated);
+   if(updated.headSequence!==next||updated.retentionFloor!==m.retentionFloor||updated.retainedMessageCount!==m.retainedMessageCount+1||updated.retainedPayloadBytes!==m.retainedPayloadBytes+payload.length)throw Error("append accounting mismatch");
+   this.#checked=marker(updated);
+   return {kind:"append",status:201,messageID:op.messageID,sequence:next,payloadDigest:{algorithm:"sha-256",value:digest},storedAt:isoSecond(now)};
+  });
+ }
 }

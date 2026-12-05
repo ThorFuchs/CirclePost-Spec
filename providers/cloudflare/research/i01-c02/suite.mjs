@@ -6,7 +6,7 @@ const nonce=n=>bytesToB64(Buffer.from(Array.from({length:16},(_,i)=>(n+i)&255)))
 const messageID=(issued,n)=>"m1."+issued+"."+nonce(n);
 let counter=0;
 const proof=(f,member,now)=>({
- circleID:f.circleID,memberID:member.memberID,keyID:member.authorizationKey.keyID,
+ circleID:f.circleID,origin:f.providerOrigin,memberID:member.memberID,keyID:member.authorizationKey.keyID,
  nonce:nonce(++counter),createdAt:now-1,expiresAt:now+299
 });
 export async function runSuite(driver,fixtures) {
@@ -16,10 +16,12 @@ export async function runSuite(driver,fixtures) {
   maxRetainedPayloadBytes:131072,dataRequestsPerMemberPerMinute:100,
   controlRequestsPerMemberPerMinute:20,newAppendsPerMemberPerDay:100,
   maxLiveCircles:10,maxLifetimeCircleIDs:100};
- const call=async(circleID,op,extra={})=>driver.call({circleID,op,now:extra.now??T,...extra});
+ const scopes=new Map();
+ const call=async(circleID,op,extra={})=>driver.call({circleID,scope:scopes.get(circleID),op,now:extra.now??T,...extra});
  const seed=async(circleID,offer=small)=>{
   const f={...formation,circleID};
-  await call(circleID,"seed",{formation:f,offer,now:T});
+  scopes.set(circleID,{circleID,offer});
+  assert.equal((await call(circleID,"seed",{formation:f,offer,now:T})).kind,"seeded");
   return f;
  };
  const admit=async(f,member,operation,now,grantID,mutateAfterAdmit=false)=>{
@@ -92,13 +94,17 @@ export async function runSuite(driver,fixtures) {
  const rf=await seed(rollbackID,rollbackOffer);
  await call(rollbackID,"inject-head-abort",{sequence:"1",now:T});
  const thirdID=messageID(T,25),thirdBody=Uint8Array.from([3,3,3]);
- await admit(rf,memberA,{kind:"append",messageID:thirdID,atHead:"0",payload:bytesToB64(thirdBody)},T,"abort-append");
+ const failedProof=await admit(rf,memberA,{kind:"append",messageID:thirdID,atHead:"0",payload:bytesToB64(thirdBody)},T,"abort-append");
+ assert.equal(failedProof.result.kind,"admitted");
  const aborted=await call(rollbackID,"append",{grantID:"abort-append",now:T});
- assert.equal(aborted.status,500);
+ assert.equal(aborted.status,503);assert.equal(aborted.code,"cda.provider_unavailable");
  await call(rollbackID,"remove-head-abort",{now:T});
  const afterAbort=await call(rollbackID,"inspect",{now:T});
  assert.equal(afterAbort.meta.head_sequence,"0");assert.equal(afterAbort.meta.retained_message_count,0);
  assert.equal(afterAbort.windows.find(x=>x.member_id===memberA.memberID).new_appends,0);
+ await driver.restart();
+ const replayAbort=await call(rollbackID,"admit",{proof:failedProof.proof,operation:{kind:"append",messageID:thirdID,atHead:"0",payload:bytesToB64(thirdBody)},grantID:"replayed-abort",now:T});
+ assert.equal(replayAbort.code,"cda.nonce_replayed");
  const proofAfterAbort=proof(rf,memberA,T);
  const retryAdmission=await call(rollbackID,"admit",{proof:proofAfterAbort,operation:{kind:"append",messageID:thirdID,atHead:"0",payload:bytesToB64(thirdBody)},grantID:"retry-after-abort",now:T});
  assert.equal(retryAdmission.kind,"admitted");
@@ -189,8 +195,64 @@ export async function runSuite(driver,fixtures) {
  assert.equal(dailyDenied.status,429);assert.equal(dailyDenied.code,"cda.rate_limited");
  assert.equal(dailyDenied.retryAfter,86400-(T+1)%86400);
 
+ // Proof time is persisted even without executing the operation.
+ const watermarkID="proof-watermark", wf=await seed(watermarkID);
+ const unused=await admit(wf,memberA,{kind:"head"},T+100,"unused");assert.equal(unused.result.kind,"admitted");
+ assert.equal((await call(watermarkID,"inspect")).meta.last_retention_second,T+100);
+ await driver.restart();
+ assert.equal((await admit(wf,memberB,{kind:"head"},T+99,"regressed")).result.status,503);
+ // Inclusive nonce expiry: at expiry the row stays, after expiry it is pruned.
+ const nonceID="nonce-inclusive", nf=await seed(nonceID);
+ const oldNonce=await admit(nf,memberA,{kind:"head"},T,"old-nonce");assert.equal(oldNonce.result.kind,"admitted");
+ const expiry=oldNonce.proof.expiresAt;
+ const expiredOp=await call(nonceID,"head",{grantID:"old-nonce",now:expiry});assert.equal(expiredOp.code,"cda.signature_expired");
+ assert.equal((await admit(nf,memberB,{kind:"head"},expiry,"inclusive")).result.kind,"admitted");
+ assert((await call(nonceID,"inspect")).nonces.some(n=>n.nonce===oldNonce.proof.nonce));
+ assert.equal((await admit(nf,memberB,{kind:"head"},expiry+1,"after-inclusive")).result.kind,"admitted");
+ assert(!(await call(nonceID,"inspect")).nonces.some(n=>n.nonce===oldNonce.proof.nonce));
+ // Stable persisted offer must match an independent runtime pin on reopen.
+ const pinID="offer-mismatch",pf=await seed(pinID);
+ await driver.restart();
+ const mismatch=await call(pinID,"admit",{scope:{circleID:pinID,offer:{...small,retentionSeconds:small.retentionSeconds+1}},proof:proof(pf,memberA,T),operation:{kind:"head"},grantID:"mismatch"});
+ assert.equal(mismatch.status,503);
+ await driver.restart();
+ assert.equal((await admit(pf,memberA,{kind:"head"},T,"correct-pin")).result.kind,"admitted");
+ // Restart reconciliation and physical expiry are bounded. No partial read
+ // is exposed while either backlog remains. 257 rows => three 128-row cuts.
+ const batchID="bounded-expiry",bf=await seed(batchID,{...small,maxRetainedMessages:300,maxRetainedPayloadBytes:65536,dataRequestsPerMemberPerMinute:100});
+ assert.equal((await call(batchID,"seed-many",{memberID:memberA.memberID,count:257,storedAt:T})).kind,"seeded-many");
+ await driver.restart();
+ for(let i=0;i<2;i++)assert.equal((await admit(bf,memberA,{kind:"head"},T,"audit-"+i)).result.status,503);
+ assert.equal((await admit(bf,memberA,{kind:"head"},T,"audit-done")).result.kind,"admitted");
+ assert.equal((await call(batchID,"head",{grantID:"audit-done",now:T})).head,"257");
+ for(const [i,n] of [129,1,0].entries()){
+  const time=T+small.retentionSeconds;
+  assert.equal((await admit(bf,memberA,{kind:"head"},time,"purge-"+i)).result.kind,"admitted");
+  const result=await call(batchID,"head",{grantID:"purge-"+i,now:time});
+  assert.equal(result.status,n?503:200);
+  assert.equal((await call(batchID,"inspect")).meta.retained_message_count,n);
+  if(!n)assert.equal(result.retentionFloor,"258");
+ }
+ // Full UInt64 cursor and terminal sequence: exact retry still works.
+ const maxID="max-sequence",mf=await seed(maxID);
+ assert.equal((await call(maxID,"set-high-head",{head:"18446744073709551613"})).kind,"high-head-set");
+ const maxOp={kind:"append",messageID:messageID(T,81),atHead:"18446744073709551613",payload:bytesToB64(Uint8Array.from([7]))};
+ assert.equal((await admit(mf,memberA,maxOp,T,"last-seq")).result.kind,"admitted");
+ assert.equal((await call(maxID,"append",{grantID:"last-seq",now:T})).sequence,"18446744073709551614");
+ assert.equal((await admit(mf,memberA,maxOp,T,"last-retry")).result.kind,"admitted");
+ assert.equal((await call(maxID,"append",{grantID:"last-retry",now:T})).status,200);
+ await admit(mf,memberA,{...maxOp,messageID:messageID(T,82),atHead:"18446744073709551614"},T,"overflow");
+ assert.equal((await call(maxID,"append",{grantID:"overflow",now:T})).status,503);
+ assert.equal((await admit(mf,memberA,{kind:"fetch",after:"18446744073709551615"},T,"ahead")).result.kind,"admitted");
+ assert.equal((await call(maxID,"fetch",{grantID:"ahead",now:T})).code,"cda.cursor_ahead");
+ // Restart refuses catalog drift, not just missing version rows.
+ const driftID="schema-drift",sf=await seed(driftID);
+ assert.equal((await call(driftID,"damage-catalog")).kind,"damaged");
+ await driver.restart();
+ const drift=await call(driftID,"admit",{proof:proof(sf,memberA,T),operation:{kind:"head"},grantID:"drift"});
+ assert.equal(drift.status,500);assert.match(drift.error,/schema version or catalog drift/);
  const inspected=await call(mainID,"inspect",{now:T+2*DAY});
  assert.equal(inspected.meta.head_sequence,"2");
  assert.equal(inspected.meta.retention_floor,"2");
- return {witnessGroups:12,actualConformance:"NOT_RUN",authentication:"SYNTHETIC_VERIFIED_PROOF_INPUT",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
+ return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","schema-catalog-drift"],actualConformance:"NOT_RUN",authentication:"SYNTHETIC_VERIFIED_PROOF_INPUT",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
 }

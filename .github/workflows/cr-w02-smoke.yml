@@ -6,6 +6,9 @@ on:
       - 'providers/cloudflare/research/i01-c02/**'
       - 'providers/cloudflare/scripts/build-schema-text.mjs'
       - 'providers/cloudflare/src/schema-text.mjs'
+      - 'providers/cloudflare/src/service-offer.mjs'
+      - 'providers/cloudflare/src/service-offer.d.mts'
+      - 'providers/cloudflare/src/service-offer.ts'
       - 'providers/cloudflare/src/delivery-store.mjs'
       - 'providers/cloudflare/src/delivery-store.d.mts'
       - 'providers/cloudflare/src/circle-object.ts'
@@ -52,7 +55,8 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" node providers/cloudflare/research/i01-c02/workerd.mjs | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c02.log"
+          sha256sum providers/cloudflare/schema.draft20.sql providers/cloudflare/src/schema-text.mjs providers/cloudflare/src/service-offer.mjs providers/cloudflare/src/delivery-store.mjs providers/cloudflare/research/i01-c02/*.mjs > "$RUNNER_TEMP/cr-w02-evidence/i01-c02-source-sha256.txt"
+          CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" node providers/cloudflare/research/i01-c02/workerd.mjs 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c02.log"
       - name: Preserve bounded local runtime evidence
         if: always()
         uses: actions/upload-artifact@v4
