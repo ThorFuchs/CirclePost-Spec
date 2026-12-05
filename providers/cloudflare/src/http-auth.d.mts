@@ -1,0 +1,15 @@
+// Internal trusted adapter contract; flags alone do not qualify a real TLS edge.
+export interface RawIngress {
+  method:string; rawTarget:string; externalOrigin:string;
+  rawTargetPreserved:true; occurrencesPreserved:true; authorityAgrees:true;
+  framingQualified:true; contentIsExact:true;
+  httpVersion:"1.1"|"2"|"3"; authority:string;
+  headerOccurrences:readonly (readonly [string,string])[];
+  body:ReadableStream<Uint8Array>|null;
+}
+export interface Scope {origin:string;circleID:string;memberID:string;keyID:string}
+export type VerificationResult=Readonly<{kind:"verified-request";token:object}>|Readonly<{kind:"denied";status:number;code:string;headers:Readonly<Record<string,string>>}>;
+export function verifyExistingRequest(raw:RawIngress,pinnedOrigin:string,resolveExistingKey:(scope:Scope)=>Promise<(Scope&{algorithm:"ed25519";publicKey:Uint8Array})|null>|(Scope&{algorithm:"ed25519";publicKey:Uint8Array})|null):Promise<VerificationResult>;
+export function strictlyValidPublicKey(bytes:Uint8Array):boolean;
+export function classifyRawTarget(method:string,target:string):unknown;
+export function takeVerifiedRequest(token:object):unknown;

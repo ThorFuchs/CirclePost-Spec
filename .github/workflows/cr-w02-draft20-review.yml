@@ -8,6 +8,7 @@ on:
       - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/harness/**'
       - 'providers/cloudflare/schema.draft20.sql'
       - 'providers/cloudflare/src/http-auth.mjs'
+      - 'providers/cloudflare/src/http-auth.d.mts'
       - 'providers/cloudflare/research/i01-c03/**'
       - 'providers/cloudflare/package.json'
       - 'specification/review/cir-f03b4-q2-challenge/CR-W02-I01/C03-START.md'

@@ -1,4 +1,5 @@
 import {DeliveryStore} from "../../src/delivery-store.mjs";
+import {verifyExistingRequest} from "../../src/http-auth.mjs";
 
 function decode(value) {
  const padded=value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4);
@@ -13,7 +14,7 @@ export class DeliveryStoreTestObject {
  constructor(ctx) {
   this.ctx=ctx;this.now=0;this.trustworthy=true;this.executionQualified=true;
   this.store=null;
-  this.grants=new Map();
+  this.grants=new Map();this.tokens=new Map();this.samples=0;this.lossOnSample=null;
   this.ready=null;
  }
  async fetch(request) {
@@ -21,10 +22,14 @@ export class DeliveryStoreTestObject {
   this.now=input.now??this.now;
   this.trustworthy=input.trustworthy??true;
   this.executionQualified=input.executionQualified??true;
+  this.samples=0;this.lossOnSample=input.lossOnSample??null;
   const sql=this.ctx.storage.sql;
   try {
    if(!this.ready) {
-    this.store=new DeliveryStore(this.ctx.storage,()=>({now:this.now,trustworthy:this.trustworthy,executionQualified:this.executionQualified}),input.scope);
+    this.store=new DeliveryStore(this.ctx.storage,()=>({
+     now:this.now,trustworthy:this.trustworthy,
+     executionQualified:this.executionQualified&&(++this.samples!==this.lossOnSample)
+    }),input.scope);
     this.ready=this.ctx.blockConcurrencyWhile(async()=>this.store.initialize());
    }
    await this.ready;
@@ -64,28 +69,69 @@ export class DeliveryStoreTestObject {
     });
     return json({kind:"seeded"});
    }
-   if(input.op==="admit") {
-    const operation={...input.operation};
-    if(operation.kind==="append")operation.payload=decode(operation.payload);
-    const result=this.store.admitVerifiedProof({...input.proof,verified:true},operation);
-    if(result.kind==="admitted") {
-     this.grants.set(input.grantID,result.grant);
-     if(input.mutateAfterAdmit&&operation.kind==="append") {
-      operation.messageID="m1.1800000000.AAAAAAAAAAAAAAAAAAAAAA";
-      operation.atHead="999";
-      operation.payload.fill(0);
-     }
+   // Test-only internal raw occurrence transport. The independently signed
+   // request arrives as exact facts and base64url bytes, not a proof boolean.
+   function rawRequest(wire){
+    const owned=wire.body===null?null:decode(wire.body);
+    const raw={...wire,headerOccurrences:wire.headerOccurrences.map(x=>[...x]),body:owned===null?null:new ReadableStream({start(c){c.enqueue(owned);c.close();}})};
+    return {raw,owned};
+   }
+   async function unpack(response){
+    const body=await response.json();
+    return {status:response.status,...body,wireHeaders:Object.fromEntries(response.headers),...(response.headers.has("retry-after")?{retryAfter:Number(response.headers.get("retry-after"))}:{})};
+   }
+   if(input.op==="admit"||input.op==="verify-only"||input.op==="handle"||input.op==="foreign-token"){
+    const {raw,owned}=rawRequest(input.raw);
+    if(input.op==="handle")return json(await unpack(await this.store.handleExistingRequest(raw)));
+    // A real token from the general verifier is still foreign to this store.
+    if(input.op==="foreign-token"){
+     const v=await verifyExistingRequest(raw,input.scope.offer.origin,scope=>{
+      const r=sql.exec("SELECT algorithm,public_key FROM member_authorization_keys WHERE member_id=? AND key_id=?",scope.memberID,scope.keyID).toArray()[0];
+      return r?{...scope,algorithm:r.algorithm,publicKey:new Uint8Array(r.public_key)}:null;
+     });
+     if(v.kind!=="verified-request")throw Error("foreign token fixture did not verify");
+     return json(this.store.admitVerifiedRequest(v.token));
     }
+    const v=await this.store.verifyRequest(raw);
+    if(v.kind!=="verified-request")return json(v);
+    if(input.mutateAfterAdmit){
+     // Mutate caller-owned raw metadata and BLOB after verification, before
+     // admission. The operation must still use the verified immutable copy.
+     raw.rawTarget="/v1/circles/changed/messages?atHead=999";
+     raw.headerOccurrences.forEach(h=>h[1]="changed");
+     owned?.fill(0);
+    }
+    if(input.op==="verify-only"){this.tokens.set(input.grantID,{token:v.token,kind:input.signedKind});return json({kind:"verified-request"});}
+    const result=this.store.admitVerifiedRequest(v.token);
+    if(result.kind==="admitted")this.grants.set(input.grantID,{grant:result.grant,kind:input.signedKind});
     return json(result.kind==="admitted"?{kind:"admitted"}:result);
    }
-   if(input.op==="head"||input.op==="fetch"||input.op==="append") {
-    const grant=this.grants.get(input.grantID);this.grants.delete(input.grantID);
-    if(input.op==="head")return json(this.store.head(grant));
-    if(input.op==="fetch") {
-     const result=this.store.fetch(grant);
-     return json({...result,messages:result.messages?.map(m=>({...m,payload:encode(m.payload)}))});
-    }
-    return json(await this.store.append(grant));
+   if(input.op==="admit-token"||input.op==="admit-forged"){
+    const entry=this.tokens.get(input.grantID);
+    if(input.op==="admit-token")this.tokens.delete(input.grantID);
+    const token=input.op==="admit-forged"?{verified:true}:entry?.token;
+    const result=this.store.admitVerifiedRequest(token);
+    if(result.kind==="admitted")this.grants.set(input.grantID,{grant:result.grant,kind:entry.kind});
+    return json(result.kind==="admitted"?{kind:"admitted"}:result);
+   }
+   if(input.op==="head"||input.op==="fetch"||input.op==="append"){
+    const entry=this.grants.get(input.grantID);this.grants.delete(input.grantID);
+    // Wrong-operation substitution attempts are intentionally rejected by
+    // the same sole completion API, not by a test-only authorization shim.
+    const result=entry&&entry.kind!==input.op
+     ?await this.store.execute(entry.grant,input.op)
+     :await this.store.execute(entry?.grant);
+    return json(await unpack(result));
+   }
+   if(input.op==="retire-key"){
+    sql.exec("UPDATE member_authorization_keys SET key_state='retired' WHERE member_id=? AND key_id=?",input.memberID,input.keyID);
+    return json({kind:"retired-key-fixture"});
+   }
+   if(input.op==="damage-key-material"){
+    // Deliberate isolated storage-integrity fault. Never a real mutation path.
+    sql.exec("DROP TRIGGER authorization_key_identity_immutable");
+    sql.exec("UPDATE member_authorization_keys SET public_key=? WHERE member_id=? AND key_id=?",decode(input.publicKey),input.memberID,input.keyID);
+    return json({kind:"damaged-key-fixture"});
    }
    if(input.op==="seed-many") {
     // Test-only already-accepted contiguous suffix. No public route or proof path.

@@ -1,0 +1,59 @@
+// Independent Node test signer; private keys remain ONLY in this Node process.
+// Public fixture identities are retained; test-only key material is replaced
+// with unique deterministic Ed25519 keys. This is not a formation witness.
+import {createHash,createPrivateKey,createPublicKey,sign} from "node:crypto";
+const sha=bytes=>createHash("sha256").update(bytes).digest();
+export function canonicalCircle(name){
+ if(typeof name==="string"&&name.length===22&&/^[A-Za-z0-9_-]{21}[AQgw]$/.test(name))return name;
+ return sha("C03.2 TEST ONLY circle "+name).subarray(0,16).toString("base64url");
+}
+export function signedDriver(transport,fixture){
+ const keys=new Map();
+ const roster=fixture.roster.map(m=>{
+  const seed=sha("C03.2 TEST ONLY member "+m.memberID);
+  const privateKey=createPrivateKey({key:Buffer.concat([Buffer.from("302e020100300506032b657004220420","hex"),seed]),format:"der",type:"pkcs8"});
+  const publicKey=createPublicKey(privateKey).export({format:"der",type:"spki"}).subarray(-32).toString("base64url");
+  keys.set(m.memberID,privateKey);return {...m,authorizationKey:{...m.authorizationKey,publicKey}};
+ });
+ const formation={...fixture,roster};
+ function wire(p,operation,circleID){
+  const origin=p.origin,base="/v1/circles/"+circleID;
+  let method="GET",target,body=null;
+  if(operation.kind==="head")target=base+"/head";
+  else if(operation.kind==="fetch")target=base+"/messages?after="+operation.after+(operation.limit===undefined?"":"&limit="+operation.limit);
+  else if(operation.kind==="append"){method="POST";target=base+"/messages?atHead="+operation.atHead;body=Buffer.from(operation.payload,"base64url");}
+  else throw Error("test signer operation not supported");
+  const components=['"@method"','"@target-uri"','"cda-member-id"'];
+  const lines=['"@method": '+method,'"@target-uri": '+origin+target,'"cda-member-id": '+p.memberID];
+  const authority=new URL(origin).host,headers=[["Host",authority],["CDA-Member-ID",p.memberID]];
+  if(body!==null){
+   const digest="sha-256=:"+sha(body).toString("base64")+":";
+   headers.push(["Content-Type","application/octet-stream"],["Content-Digest",digest],["Content-Length",String(body.length)],["CDA-Message-ID",operation.messageID]);
+   components.push('"content-digest";sf','"content-type"','"cda-message-id"');
+   lines.push('"content-digest";sf: '+digest,'"content-type": application/octet-stream','"cda-message-id": '+operation.messageID);
+  }
+  const params="("+components.join(" ")+");created="+p.createdAt+";expires="+p.expiresAt+';keyid="'+p.keyID+'";nonce="'+p.nonce+'";tag="cda-v1"';
+  lines.push('"@signature-params": '+params);
+  const signature=sign(null,Buffer.from(lines.join("\n"),"ascii"),keys.get(p.memberID));
+  headers.push(["Signature-Input","cda="+params],["Signature","cda=:"+signature.toString("base64")+":"]);
+  return {method,rawTarget:target,externalOrigin:origin,rawTargetPreserved:true,occurrencesPreserved:true,authorityAgrees:true,framingQualified:true,contentIsExact:true,httpVersion:"1.1",authority,headerOccurrences:headers,body:body===null?null:body.toString("base64url")};
+ }
+ return {formation,driver:{
+  async call(input){
+   const circleID=canonicalCircle(input.circleID),out={...input,circleID};
+   if(input.scope)out.scope={...input.scope,circleID:canonicalCircle(input.scope.circleID)};
+   if(input.formation)out.formation={...input.formation,circleID};
+   if(["admit","verify-only","handle","foreign-token"].includes(input.op)){
+    const raw=wire(input.proof,input.operation,canonicalCircle(input.proof.circleID));
+    if(input.tamper==="target")raw.rawTarget=raw.rawTarget.replace("atHead=0","atHead=1");
+    if(input.tamper==="body")raw.body=Buffer.from([99]).toString("base64url");
+    if(input.tamper==="duplicate")raw.headerOccurrences.push(raw.headerOccurrences.find(h=>h[0]==="Signature"));
+    if(input.tamper==="origin")raw.externalOrigin="https://other.invalid";
+    out.raw=raw;out.signedKind=input.operation.kind;
+    delete out.proof;delete out.operation;delete out.tamper;
+   }
+   return transport.call(out);
+  },
+  restart:()=>transport.restart()
+ }};
+}

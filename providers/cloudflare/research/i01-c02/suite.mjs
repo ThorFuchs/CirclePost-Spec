@@ -315,8 +315,94 @@ export async function runSuite(driver,fixtures) {
  await driver.restart();
  const drift=await call(driftID,"admit",{proof:proof(sf,memberA,T),operation:{kind:"head"},grantID:"drift",expectCatalogFailure:true});
  assert.equal(drift.status,500);assert.match(drift.error,/schema version or catalog drift/);
+ // C03.2 additional real signed-request and native admission/output witnesses.
+ const secureID="authenticated-store",af=await seed(secureID,{...small,maxRetainedMessages:10,maxRetainedPayloadBytes:65536});
+ const authState=()=>call(secureID,"inspect",{now:T});
+ const pristine=await authState();
+ const req={kind:"append",messageID:messageID(T,117),atHead:"0",payload:bytesToB64(Uint8Array.from([1]))};
+ assert.equal((await call(secureID,"admit-forged",{grantID:"fake"})).code,"cda.authentication_failed");
+ assert.equal((await call(secureID,"foreign-token",{proof:proof(af,memberA,T),operation:req,grantID:"foreign"})).code,"cda.authentication_failed");
+ for(const [tamper,status,code] of [["target",401,"cda.authentication_failed"],["body",401,"cda.authentication_failed"],["duplicate",401,"cda.authentication_failed"],["origin",503,"cda.provider_unavailable"]]){
+  const rejected=await call(secureID,"handle",{proof:proof(af,memberA,T),operation:req,tamper});
+  assert.equal(rejected.status,status);assert.equal(rejected.code,code);
+  assert.equal(rejected.wireHeaders["cache-control"],"no-store");
+  assert.equal(rejected.wireHeaders["www-authenticate"],status===401?'CDA-Signature realm="cda-v1"':undefined);
+ }
+ assert.deepEqual(await authState(),pristine,"unverified/foreign/forged requests must not touch storage");
+ // A cryptographic token expires before admission without a nonce charge.
+ const expired=proof(af,memberA,T);
+ assert.equal((await call(secureID,"verify-only",{proof:expired,operation:req,grantID:"expired-token"})).kind,"verified-request");
+ const expiredAdmission=await call(secureID,"admit-token",{grantID:"expired-token",now:expired.expiresAt});
+ assert.equal(expiredAdmission.code,"cda.signature_expired");
+ assert.equal((await call(secureID,"admit-token",{grantID:"expired-token",now:expired.expiresAt})).code,"cda.authentication_failed");
+ assert.equal((await authState()).nonces.length,0);
+ // A real verification token does not survive replacement execution.
+ const tokenTime=expired.expiresAt+1;
+ assert.equal((await call(secureID,"verify-only",{proof:proof(af,memberA,tokenTime),operation:{kind:"head"},grantID:"restart-token",now:tokenTime})).kind,"verified-request");
+ await driver.restart();
+ assert.equal((await call(secureID,"admit-token",{grantID:"restart-token",now:tokenTime})).code,"cda.authentication_failed");
+ // One-step authenticated dispatch produces exact wire receipt, no internal
+ // fields or raw bytes, and replay uses the same durable nonce state.
+ const dispatchProof=proof(af,memberA,tokenTime);
+ const dispatchOp={...req,messageID:messageID(tokenTime,118)};
+ const dispatched=await call(secureID,"handle",{proof:dispatchProof,operation:dispatchOp,now:tokenTime});
+ assert.equal(dispatched.status,201);assert.equal(dispatched.sequence,"1");
+ assert.equal(dispatched.wireHeaders["content-type"],"application/json");
+ assert.equal(dispatched.wireHeaders["cache-control"],"no-store");
+ assert.deepEqual(Object.keys(dispatched).sort(),["messageID","payloadDigest","sequence","status","storedAt","wireHeaders"].sort());
+ const dup=await call(secureID,"handle",{proof:dispatchProof,operation:dispatchOp,now:tokenTime});
+ assert.equal(dup.code,"cda.nonce_replayed");assert.equal(dup.wireHeaders["www-authenticate"],'CDA-Signature realm="cda-v1"');
+ // Retire a key after verification and before admission; no proof charge.
+ const beforeKeyID="key-before-admission",ka=await seed(beforeKeyID);
+ const kProof=proof(ka,memberA,T);
+ assert.equal((await call(beforeKeyID,"verify-only",{proof:kProof,operation:{kind:"head"},grantID:"before-key"})).kind,"verified-request");
+ assert.equal((await call(beforeKeyID,"retire-key",{memberID:memberA.memberID,keyID:memberA.authorizationKey.keyID})).kind,"retired-key-fixture");
+ assert.equal((await call(beforeKeyID,"admit-token",{grantID:"before-key"})).code,"cda.authorization_key_inactive");
+ assert.equal((await call(beforeKeyID,"inspect")).nonces.length,0);
+ // Retire key after admission; operation denied but proof remains spent.
+ const afterKeyID="key-after-admission",kb=await seed(afterKeyID);
+ assert.equal((await admit(kb,memberA,{kind:"head"},T,"after-key")).result.kind,"admitted");
+ assert.equal((await call(afterKeyID,"retire-key",{memberID:memberA.memberID,keyID:memberA.authorizationKey.keyID})).kind,"retired-key-fixture");
+ assert.equal((await call(afterKeyID,"head",{grantID:"after-key"})).code,"cda.authorization_key_inactive");
+ assert.equal((await call(afterKeyID,"inspect")).nonces.length,1);
+ // Exact key material must be re-read, not just key ID/state. Deliberate
+ // isolated corrupt-row fixture; no supported update path.
+ for(const stage of ["before","after"]){
+  const id="material-"+stage,kf=await seed(id);
+  const phase=stage==="before"?"verify-only":"admit";
+  const first=await call(id,phase,{proof:proof(kf,memberA,T),operation:{kind:"head"},grantID:"material"});
+  assert.equal(first.kind,stage==="before"?"verified-request":"admitted");
+  const replacement=bytesToB64(new Uint8Array(32).fill(17));
+  assert.equal((await call(id,"damage-key-material",{memberID:memberA.memberID,keyID:memberA.authorizationKey.keyID,publicKey:replacement})).kind,"damaged-key-fixture");
+  const denied=await call(id,stage==="before"?"admit-token":"head",{grantID:"material"});
+  assert.equal(denied.code,"cda.authentication_failed");
+  assert.equal((await call(id,"inspect")).nonces.length,stage==="before"?0:1);
+ }
+ // Active read cannot silently switch to closed reader authorization class.
+ const classID="class-change",cc=await seed(classID);
+ assert.equal((await admit(cc,memberB,{kind:"head"},T,"active-class")).result.kind,"admitted");
+ assert.equal((await call(classID,"close-fixture",{now:T+1})).kind,"closed-fixture");
+ assert.equal((await call(classID,"head",{grantID:"active-class",now:T+1})).code,"cda.member_not_authorized");
+ assert.equal((await admit(cc,memberB,{kind:"head"},T+1,"closed-class")).result.kind,"admitted");
+ assert.equal((await call(classID,"head",{grantID:"closed-class",now:T+1})).state,"closed");
+ // Observed loss before operation: no new message; after commit but before
+ // response authorization: generic 503, committed exact retry recoverable.
+ for(const lossOnSample of [1,2]){
+  const id="loss-cut-"+lossOnSample,lf=await seed(id);
+  const op={kind:"append",messageID:messageID(T,120+lossOnSample),atHead:"0",payload:bytesToB64(Uint8Array.from([7,8]))};
+  assert.equal((await admit(lf,memberA,op,T,"loss")).result.kind,"admitted");
+  const lost=await call(id,"append",{grantID:"loss",lossOnSample});
+  assert.equal(lost.status,503);assert.equal(lost.code,"cda.provider_unavailable");assert.equal(lost.sequence,undefined);
+  assert.equal((await call(id,"inspect")).meta.head_sequence,lossOnSample===1?"0":"1");
+  assert.equal((await call(id,"inspect")).nonces.length,1);
+  assert.equal((await admit(lf,memberA,op,T,"same-execution")).result.status,503);
+  await driver.restart();
+  assert.equal((await admit(lf,memberA,op,T+1,"fresh-loss-retry")).result.kind,"admitted");
+  const recovered=await call(id,"append",{grantID:"fresh-loss-retry",now:T+1});
+  assert.equal(recovered.status,lossOnSample===1?201:200);assert.equal(recovered.sequence,"1");
+ }
  const inspected=await call(mainID,"inspect",{now:T+2*DAY});
  assert.equal(inspected.meta.head_sequence,"2");
  assert.equal(inspected.meta.retention_floor,"2");
- return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift"],actualConformance:"NOT_RUN",authentication:"SYNTHETIC_VERIFIED_PROOF_INPUT",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
+ return {kind:"C02_BOUNDED_STORE_SUITE_COMPLETE",additionalWitnesses:["proof-cut-watermark","inclusive-nonce-expiry","independent-offer-pin","bounded-restart-audit-and-prefix-expiry","full-UInt64-limit","decimal-width-index-join","exact-large-capacity-prefix","byte-and-row-page-bounds","retained-retry-at-time-horizon","closed-operation-cut","schema-catalog-drift","real-signed-request-replay","forged-and-foreign-token-no-effects","verification-token-expiry-and-restart","key-state-races-at-both-cuts","exact-key-material-recheck-at-both-cuts","authorization-class-change","known-loss-before-operation-and-output","exact-wire-response-projection"],actualConformance:"NOT_RUN",authentication:"ACTUAL_ED25519_SIGNED_REQUESTS_SYNTHETIC_TRUSTED_INGRESS_AND_LIFECYCLE",clock:"SYNTHETIC_QUALIFIED_SAMPLE",cloudflareProduction:"NOT_RUN"};
 }

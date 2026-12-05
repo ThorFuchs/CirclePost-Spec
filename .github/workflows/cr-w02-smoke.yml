@@ -9,6 +9,9 @@ on:
       - 'providers/cloudflare/src/service-offer.mjs'
       - 'providers/cloudflare/src/service-offer.d.mts'
       - 'providers/cloudflare/src/service-offer.ts'
+      - 'providers/cloudflare/src/http-auth.mjs'
+      - 'providers/cloudflare/src/http-auth.d.mts'
+      - 'providers/cloudflare/package.json'
       - 'providers/cloudflare/src/delivery-store.mjs'
       - 'providers/cloudflare/src/delivery-store.d.mts'
       - 'providers/cloudflare/src/circle-object.ts'
@@ -39,11 +42,27 @@ jobs:
           git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/cr-w02-evidence/checkout.txt"
           sha256sum providers/cloudflare/research/cr-w02-smoke/*.mjs > "$RUNNER_TEMP/cr-w02-evidence/source-sha256.txt"
           node providers/cloudflare/research/cr-w02-smoke/local.mjs | tee "$RUNNER_TEMP/cr-w02-evidence/local.log"
+      - name: Stage exact authenticated store and bundle local test worker
+        shell: bash
+        run: |
+          set -o pipefail
+          stage="$RUNNER_TEMP/cda-signed-store"
+          mkdir -p "$stage/src" "$stage/research/i01-c02"
+          cp providers/cloudflare/src/{delivery-store,service-offer,schema-text,http-auth}.mjs "$stage/src/"
+          cp providers/cloudflare/schema.draft20.sql "$stage/"
+          cp providers/cloudflare/research/i01-c02/{worker,query-plan}.mjs "$stage/research/i01-c02/"
+          npm install --prefix "$stage" --save-exact --no-audit --no-fund @noble/curves@2.4.0 esbuild@0.25.12
+          cp "$stage/package-lock.json" "$RUNNER_TEMP/cr-w02-evidence/signed-store-package-lock.json"
+          npm ls --prefix "$stage" --all > "$RUNNER_TEMP/cr-w02-evidence/signed-store-versions.txt"
+          for name in delivery-store service-offer schema-text http-auth; do cmp "providers/cloudflare/src/$name.mjs" "$stage/src/$name.mjs"; done
+          cmp providers/cloudflare/research/i01-c02/worker.mjs "$stage/research/i01-c02/worker.mjs"
+          "$stage/node_modules/.bin/esbuild" "$stage/research/i01-c02/worker.mjs" --bundle --platform=browser --format=esm --target=es2022 --outfile="$stage/bundle.mjs" --metafile="$RUNNER_TEMP/cr-w02-evidence/signed-store-bundle-meta.json"
+          sha256sum "$stage/bundle.mjs" > "$RUNNER_TEMP/cr-w02-evidence/signed-store-bundle-sha256.txt"
       - name: Verify C02 bounded query access plans on pinned local SQLite
         shell: bash
         run: |
           set -o pipefail
-          node providers/cloudflare/research/i01-c02/query-plan.mjs 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c02-query-plan.log"
+          node "$RUNNER_TEMP/cda-signed-store/research/i01-c02/query-plan.mjs" 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c02-query-plan.log"
       - name: Install exact local emulator in temporary directory
         shell: bash
         run: |
@@ -60,8 +79,8 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          sha256sum providers/cloudflare/schema.draft20.sql providers/cloudflare/src/schema-text.mjs providers/cloudflare/src/service-offer.mjs providers/cloudflare/src/delivery-store.mjs providers/cloudflare/research/i01-c02/*.mjs > "$RUNNER_TEMP/cr-w02-evidence/i01-c02-source-sha256.txt"
-          CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" node providers/cloudflare/research/i01-c02/workerd.mjs 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c02.log"
+          sha256sum providers/cloudflare/schema.draft20.sql providers/cloudflare/src/schema-text.mjs providers/cloudflare/src/service-offer.mjs providers/cloudflare/src/delivery-store.mjs providers/cloudflare/src/http-auth.mjs providers/cloudflare/research/i01-c02/*.mjs > "$RUNNER_TEMP/cr-w02-evidence/i01-c02-source-sha256.txt"
+          CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" CDA_SIGNED_STORE_BUNDLE="$RUNNER_TEMP/cda-signed-store/bundle.mjs" node providers/cloudflare/research/i01-c02/workerd.mjs 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/i01-c02.log"
       - name: Preserve bounded local runtime evidence
         if: always()
         uses: actions/upload-artifact@v4

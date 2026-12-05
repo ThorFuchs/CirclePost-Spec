@@ -4,6 +4,7 @@ import {mkdtempSync,rmSync,readFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {runSuite} from "./suite.mjs";
+import {signedDriver} from "./signed-driver.mjs";
 const require=createRequire(resolve(process.env.CDA_SMOKE_NPM_DIR||".","package.json"));
 const {Miniflare}=await import(pathToFileURL(require.resolve("miniflare")).href);
 const dir=mkdtempSync(join(tmpdir(),"cda-i01-c02-"));
@@ -11,7 +12,7 @@ const formation=JSON.parse(readFileSync(new URL("../../../../specification/revie
 let mf;
 const options=()=>({
  modules:true,
- scriptPath:fileURLToPath(new URL("./worker.mjs",import.meta.url)),
+ scriptPath:resolve(process.env.CDA_SIGNED_STORE_BUNDLE??"missing-signed-store-bundle.mjs"),
  compatibilityDate:"2026-07-30",
  durableObjects:{CIRCLES:{className:"DeliveryStoreTestObject",useSQLite:true}},
  durableObjectsPersist:dir,
@@ -35,6 +36,7 @@ const driver={
 };
 try{
  await start();
- const result=await runSuite(driver,{formation});
+ const signed=signedDriver(driver,formation);
+ const result=await runSuite(signed.driver,{formation:signed.formation});
  console.log(JSON.stringify({kind:"I01_C02_NATIVE_DURABLE_OBJECT_STORE",miniflare:"4.20260730.0",compatibilityDate:"2026-07-30",node:process.version,...result}));
 }finally{if(mf)await mf.dispose();rmSync(dir,{recursive:true,force:true});}

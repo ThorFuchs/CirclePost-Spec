@@ -1,8 +1,9 @@
 import schemaSQL from "./schema-text.mjs";
+import {verifyExistingRequest, takeVerifiedRequest} from "./http-auth.mjs";
 import {validateServiceOffer, requirePinnedOffer, SELECT_CIRCLE_OFFER, MAX_UTC_SECOND, retentionDeadline} from "./service-offer.mjs";
 
-// Internal C02 component only. No public ingress, proof verifier, formation,
-// deployment qualification or production clock. The trusted adapter is C03/C04.
+// Internal C03.2 authenticated existing-Circle component. Public ingress,
+// formation, namespace custody and real clock/output qualification remain gated.
 // This is a fresh-store successor, not a migration from any historical schema.
 const SCHEMA_VERSION="cda-draft20-i01-c02-r1";
 const MAX_SEQUENCE=18446744073709551614n, MAX_FLOOR=MAX_SEQUENCE+1n;
@@ -83,15 +84,52 @@ export const STORAGE_QUERIES=Object.freeze({
 });
 const marker=m=>JSON.stringify([m.headSequence,m.retentionFloor,m.retainedMessageCount,m.retainedPayloadBytes]);
 
+// Explicit wire projection: internal kinds, counters, diagnostic strings and
+// raw buffers never become response fields. All results bypass HTTP caches.
+function responseFor(r){
+ const headers={"Cache-Control":"no-store"};
+ let body,cap=16384;
+ if(r.kind==="denied"){
+  const title=r.status===401?"Authentication failed.":r.status===503?"Provider unavailable.":"Request denied.";
+  body={type:"about:blank",title,status:r.status,code:r.code};
+  if(r.code==="cda.authentication_required")body.title="Authentication required.";
+  if(r.code==="cda.resource_not_found")body.title="Resource not found.";
+  if(r.code==="cda.cursor_expired")Object.assign(body,{requestedCursor:r.requestedCursor,retentionFloor:r.retentionFloor,head:r.head});
+  if(r.status===401)headers["WWW-Authenticate"]='CDA-Signature realm="cda-v1"';
+  if(r.status===429)headers["Retry-After"]=String(int(r.retryAfter,1,7776000));
+  headers["Content-Type"]="application/problem+json";
+ }else{
+  headers["Content-Type"]="application/json";
+  if(r.kind==="head"){
+   body={state:r.state,head:r.head,retentionFloor:r.retentionFloor,minimumRetentionSeconds:r.minimumRetentionSeconds};
+   if(r.state==="closed")body.closedAt=r.closedAt;
+  }else if(r.kind==="fetch"){
+   cap=1048576;
+   body={messages:r.messages.map(m=>({messageID:m.messageID,senderMemberID:m.senderMemberID,sequence:m.sequence,storedAt:isoSecond(m.storedAt),payload:base64url(m.payload)})),nextCursor:r.nextCursor,headAtRead:r.headAtRead,retentionFloorAtRead:r.retentionFloorAtRead,hasMore:r.hasMore,stateAtRead:r.stateAtRead};
+   if(r.stateAtRead==="closed")body.closedAt=r.closedAt;
+  }else if(r.kind==="append"||r.kind==="append-retry"){
+   body={messageID:r.messageID,sequence:r.sequence,payloadDigest:r.payloadDigest,storedAt:r.storedAt};
+  }else throw Error("unrecognized internal result");
+ }
+ const content=new TextEncoder().encode(JSON.stringify(body));
+ if(content.length>cap)throw Error("response content bound");
+ return new Response(content,{status:r.status,headers});
+}
+
+
 export class DeliveryStore {
  #grants=new WeakMap();
+ #verified=new WeakSet();
+ #lastObserved=-1;
+ #storage;
+ #clock;
  #revoked=false;
  #initialized=false;
  #audit=null;
  #checked=null;
  #scope;
  constructor(storage,clock=()=>({now:0,trustworthy:false,executionQualified:false}),scope){
-  this.storage=storage;this.clock=clock;
+  this.#storage=storage;this.#clock=clock;
   // Scope is independently supplied by the internal caller, never inferred
   // from the stored offer or from an unauthenticated request.
   if(scope!==undefined){
@@ -99,44 +137,44 @@ export class DeliveryStore {
    this.#scope=Object.freeze({circleID:scope.circleID,offer:validateServiceOffer(scope.offer)});
   }
  }
- rows(query,...args){return this.storage.sql.exec(query,...args).toArray();}
- one(query,...args){const r=this.rows(query,...args);if(r.length!==1)throw Error("invalid row cardinality");return r[0];}
- exec(query,...args){this.storage.sql.exec(query,...args);}
- cut(f){
-  try{return this.storage.transactionSync(f);}
+ #rows(query,...args){return this.#storage.sql.exec(query,...args).toArray();}
+ #one(query,...args){const r=this.#rows(query,...args);if(r.length!==1)throw Error("invalid row cardinality");return r[0];}
+ #exec(query,...args){this.#storage.sql.exec(query,...args);}
+ #cut(f){
+  try{return this.#storage.transactionSync(f);}
   catch{this.revokeExecution();return unavailable();}
  }
  async initialize(){
   if(this.#initialized)return;
   const hash=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(schemaSQL))));
-  this.storage.transactionSync(()=>{
-   const catalog=()=>JSON.stringify(this.rows("SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type,name"));
-   const tables=this.rows("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map(r=>r.name);
+  this.#storage.transactionSync(()=>{
+   const catalog=()=>JSON.stringify(this.#rows("SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type,name"));
+   const tables=this.#rows("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map(r=>r.name);
    if(tables.length===0){
-    this.exec(schemaSQL);
-    this.exec("INSERT INTO cda_schema_migrations(version,schema_sha256,catalog_sql) VALUES (?,?,?)",SCHEMA_VERSION,hash,catalog());
+    this.#exec(schemaSQL);
+    this.#exec("INSERT INTO cda_schema_migrations(version,schema_sha256,catalog_sql) VALUES (?,?,?)",SCHEMA_VERSION,hash,catalog());
    }else{
     if(!tables.includes("cda_schema_migrations"))throw Error("unversioned/legacy Circle schema");
-    const v=this.one("SELECT version,schema_sha256,catalog_sql FROM cda_schema_migrations");
+    const v=this.#one("SELECT version,schema_sha256,catalog_sql FROM cda_schema_migrations");
     if(v.version!==SCHEMA_VERSION||v.schema_sha256!==hash||v.catalog_sql!==catalog())throw Error("schema version or catalog drift");
    }
   });
   this.#initialized=true;
  }
- revokeExecution(){this.#revoked=true;this.#grants=new WeakMap();this.#audit=null;this.#checked=null;}
- sampleClock(meta){
+ revokeExecution(){this.#revoked=true;this.#grants=new WeakMap();this.#verified=new WeakSet();this.#audit=null;this.#checked=null;}
+ #sampleClock(meta){
   if(this.#revoked)return null;
   try{
-   const s=this.clock();
+   const s=this.#clock();
    if(s?.trustworthy!==true||s.executionQualified!==true)throw Error("unqualified time/execution");
    const now=int(s.now,0,MAX_UTC_SECOND);
-   if(meta&&now<int(meta.lastRetentionSecond,0,MAX_UTC_SECOND))throw Error("clock regression");
+   if(now<this.#lastObserved||(meta&&now<int(meta.lastRetentionSecond,0,MAX_UTC_SECOND)))throw Error("clock regression");
    if(this.#revoked)return null;
-   return now;
+   this.#lastObserved=now;return now;
   }catch{this.revokeExecution();return null;}
  }
- readMeta(){
-  const rows=this.rows("SELECT circle_id AS circleID,circle_state AS circleState,formation_outcome AS formationOutcome,"+
+ #readMeta(){
+  const rows=this.#rows("SELECT circle_id AS circleID,circle_state AS circleState,formation_outcome AS formationOutcome,"+
    "head_sequence AS headSequence,retention_floor AS retentionFloor,closed_at AS closedAt,final_head AS finalHead,"+
    "retained_message_count AS retainedMessageCount,retained_payload_bytes AS retainedPayloadBytes,"+
    "last_retention_second AS lastRetentionSecond FROM circle_meta WHERE singleton=1");
@@ -144,16 +182,41 @@ export class DeliveryStore {
   if(rows.length!==1)throw Error("invalid Circle state");
   const m=rows[0];
   if(!this.#scope||m.circleID!==this.#scope.circleID)throw Error("scope mismatch");
-  const offer=requirePinnedOffer(this.#scope.offer,this.rows(SELECT_CIRCLE_OFFER));
+  const offer=requirePinnedOffer(this.#scope.offer,this.#rows(SELECT_CIRCLE_OFFER));
   return {...m,...offer};
  }
- authorized(meta,proof,op,now){
-  if(!meta||meta.circleID!==proof.circleID||meta.origin!==proof.origin)return unauthorized();
-  if(!validProofTime(proof,now))return signatureExpired();
-  const members=this.rows("SELECT m.member_state AS memberState,k.key_state AS keyState FROM members m "+
+ // Read only exact Circle/member/key scope. No body-key fallback, nonce
+ // write or Circle initialization; caller has already entered an existing
+ // isolated store. Real trusted routing/namespace admission is C03.4.
+ #resolveExistingKey(scope){
+  if(this.#revoked)throw Error("execution revoked");
+  if(!this.#scope||scope.origin!==this.#scope.offer.origin||scope.circleID!==this.#scope.circleID)return null;
+  const rows=this.#rows("SELECT k.algorithm,k.public_key AS publicKey FROM circle_meta c "+
+   "JOIN members m ON m.member_id=? JOIN member_authorization_keys k ON k.member_id=m.member_id AND k.key_id=? "+
+   "WHERE c.singleton=1 AND c.circle_id=? AND c.provider_origin=?",scope.memberID,scope.keyID,scope.circleID,scope.origin);
+  if(rows.length!==1)return null;
+  return {...scope,algorithm:rows[0].algorithm,publicKey:asBytes(rows[0].publicKey)};
+ }
+ async verifyRequest(raw){
+  if(!this.#initialized||this.#revoked||!this.#scope)return unavailable();
+  try{
+   const r=await verifyExistingRequest(raw,this.#scope.offer.origin,s=>this.#resolveExistingKey(s));
+   if(this.#revoked){if(r.kind==="verified-request")takeVerifiedRequest(r.token);return unavailable();}
+   if(r.kind==="verified-request")this.#verified.add(r.token);
+   return r;
+  }catch{this.revokeExecution();return unavailable();}
+ }
+ #readMatchingKey(meta,proof){
+  if(!meta||meta.circleID!==proof.circleID||meta.origin!==proof.origin)return null;
+  const members=this.#rows("SELECT m.member_state AS memberState,k.key_state AS keyState,k.algorithm,k.public_key AS publicKey FROM members m "+
    "JOIN member_authorization_keys k ON k.member_id=m.member_id WHERE m.member_id=? AND k.key_id=?",proof.memberID,proof.keyID);
-  if(members.length!==1)return unauthorized();
+  if(members.length!==1)return null;
   const member=members[0];
+  if(member.algorithm!=="ed25519"||!bytesEqual(asBytes(member.publicKey),proof.publicKey))return null;
+  return member;
+ }
+ #authorized(meta,proof,op,member,now){
+  if(!validProofTime(proof,now))return signatureExpired();
   if(meta.circleState==="closed"){
    if(meta.formationOutcome!=="activated"||member.memberState==="departed"||now>=retentionDeadline(meta.closedAt,this.#scope.offer))return denied(404,"cda.resource_not_found");
   }
@@ -164,7 +227,7 @@ export class DeliveryStore {
  }
  // Pure metadata checks are constant-size. A restart separately reconciles
  // the authoritative suffix in bounded indexed metadata pages before service.
- facts(m){
+ #facts(m){
   const h=seq(m.headSequence),f=seq(m.retentionFloor,MAX_FLOOR);
   const count=int(m.retainedMessageCount,0,m.maxRetainedMessages),bytes=int(m.retainedPayloadBytes,0,m.maxRetainedPayloadBytes);
   if(f<1n||f>h+1n||BigInt(count)!==h-f+1n||bytes<count||
@@ -172,16 +235,16 @@ export class DeliveryStore {
   if(m.circleState==="closed"&&m.formationOutcome==="activated"&&(m.finalHead!==m.headSequence||int(m.closedAt,0,MAX_UTC_SECOND)>m.lastRetentionSecond))throw Error("incoherent closure");
   return {h,f,count,bytes};
  }
- metadataAfter(cursor,limit){
+ #metadataAfter(cursor,limit){
   int(limit,1,STORAGE_BATCH_ROWS+1);
-  const same=this.rows(STORAGE_QUERIES.sameLength,cursor.length,cursor,limit);
+  const same=this.#rows(STORAGE_QUERIES.sameLength,cursor.length,cursor,limit);
   if(same.length===limit)return same;
-  return same.concat(this.rows(STORAGE_QUERIES.longer,cursor.length,limit-same.length));
+  return same.concat(this.#rows(STORAGE_QUERIES.longer,cursor.length,limit-same.length));
  }
  // In-memory reconciliation cursor only; never reconstruct an authorization
  // or promote partial audit results. Exclusive native writer is assumed.
- auditStep(m){
-  const facts=this.facts(m),tag=marker(m);
+ #auditStep(m){
+  const facts=this.#facts(m),tag=marker(m);
   if(this.#checked!==null){
    if(this.#checked!==tag)throw Error("unexpected log metadata mutation");
    return true;
@@ -189,7 +252,7 @@ export class DeliveryStore {
   if(this.#audit===null)this.#audit={tag,next:facts.f,last:-1,count:0,bytes:0n,cursor:"0"};
   const a=this.#audit;
   if(a.tag!==tag)throw Error("state changed during reconciliation");
-  const rows=this.metadataAfter(a.cursor,STORAGE_BATCH_ROWS+1);
+  const rows=this.#metadataAfter(a.cursor,STORAGE_BATCH_ROWS+1);
   for(const row of rows.slice(0,STORAGE_BATCH_ROWS)){
    const n=seq(row.sequence),stored=int(row.storedAt,0,MAX_UTC_SECOND-m.retentionSeconds);
    if(n!==a.next||stored<a.last||stored>m.lastRetentionSecond)throw Error("invalid retained sequence/time");
@@ -200,113 +263,153 @@ export class DeliveryStore {
   if(a.count!==facts.count||a.bytes!==BigInt(facts.bytes)||a.next!==facts.h+1n)throw Error("retained suffix mismatch");
   this.#audit=null;this.#checked=tag;return true;
  }
- advanceTime(now){this.exec("UPDATE circle_meta SET last_retention_second=? WHERE singleton=1",now);}
- admitVerifiedProof(input,opInput){
+ #advanceTime(now){this.#exec("UPDATE circle_meta SET last_retention_second=? WHERE singleton=1",now);}
+ admitVerifiedRequest(token){
   if(!this.#initialized||this.#revoked||!this.#scope)return unavailable();
-  if(!input||input.verified!==true||input.circleID!==this.#scope.circleID||input.origin!==this.#scope.offer.origin||
-   typeof input.memberID!=="string"||!ID.test(input.memberID)||input.memberID.length!==22||
-   typeof input.keyID!=="string"||!ID.test(input.keyID)||input.keyID.length!==22||
-   typeof input.nonce!=="string"||input.nonce.length!==22||!ID.test(input.nonce))return unauthorized();
-  let op;try{op=cloneOperation(opInput);}catch{return denied(400,"cda.invalid_request");}
-  const proof=Object.freeze({circleID:input.circleID,origin:input.origin,memberID:input.memberID,keyID:input.keyID,nonce:input.nonce,createdAt:input.createdAt,expiresAt:input.expiresAt});
-  const result=this.cut(()=>{
-   const meta=this.readMeta(),now=this.sampleClock(meta);
+  // Only tokens minted by THIS store instance and execution are eligible.
+  // Never accept a verified boolean, caller-chosen operation or copied token.
+  if(arguments.length!==1||!token||typeof token!=="object"||!this.#verified.has(token)){
+   if(token&&typeof token==="object"&&this.#verified.delete(token))takeVerifiedRequest(token);
+   return unauthorized();
+  }
+  this.#verified.delete(token);
+  const request=takeVerifiedRequest(token);
+  if(!request)return unauthorized();
+  const scope=request.scope;
+  if(scope.circleID!==this.#scope.circleID||scope.origin!==this.#scope.offer.origin)return unauthorized();
+  if(!["head","fetch","append"].includes(request.route.kind))return unavailable();
+  let op;try{op=cloneOperation({...request.route,messageID:request.messageID,payload:request.body});}catch{return denied(400,"cda.invalid_request");}
+  const proof=Object.freeze({...scope,nonce:request.nonce,createdAt:request.createdAt,expiresAt:request.expiresAt,publicKey:new Uint8Array(request.publicKey)});
+  const result=this.#cut(()=>{
+   const meta=this.#readMeta(),member=this.#readMatchingKey(meta,proof);
+   if(!member)return unauthorized();
+   const now=this.#sampleClock(meta);
    if(now===null)return unavailable();
-   // A correctly scoped, preverified proof may be denied at this observed
-   // time (including signature expiry). Persist the qualified watermark before
-   // a time-dependent denial, without allocating nonce or lane on denial.
-   if(meta)this.advanceTime(now);
-   const denial=this.authorized(meta,proof,op,now);if(denial)return denial;
-   if(!this.auditStep(meta))return unavailable();
-   const w=this.one("SELECT minute_bucket AS minute,data_count AS data,control_count AS control,day_bucket AS day,new_appends AS appends FROM member_resource_windows WHERE member_id=?",proof.memberID);
+   this.#advanceTime(now);
+   const denial=this.#authorized(meta,proof,op,member,now);if(denial)return denial;
+   if(!this.#auditStep(meta))return unavailable();
+   const w=this.#one("SELECT minute_bucket AS minute,data_count AS data,control_count AS control,day_bucket AS day,new_appends AS appends FROM member_resource_windows WHERE member_id=?",proof.memberID);
    const minute=Math.floor(now/60),day=Math.floor(now/86400);
    int(w.minute,0,minute);int(w.day,0,day);
    int(w.data,0,meta.dataRequestsPerMemberPerMinute);int(w.control,0,meta.controlRequestsPerMemberPerMinute);int(w.appends,0,meta.newAppendsPerMemberPerDay);
    // Inclusive proof retention: expire < now, never <= now. Bounded cleanup
    // uses the integer expiry index; a backlog is availability denial, not eviction.
-   this.exec(STORAGE_QUERIES.pruneNonce,now,STORAGE_BATCH_ROWS);
-   if(this.rows(STORAGE_QUERIES.expiredNonce,now).length)return unavailable();
-   if(this.rows("SELECT 1 AS found FROM request_nonces WHERE member_id=? AND key_id=? AND nonce=?",proof.memberID,proof.keyID,proof.nonce).length)return denied(401,"cda.nonce_replayed");
+   this.#exec(STORAGE_QUERIES.pruneNonce,now,STORAGE_BATCH_ROWS);
+   if(this.#rows(STORAGE_QUERIES.expiredNonce,now).length)return unavailable();
+   if(this.#rows("SELECT 1 AS found FROM request_nonces WHERE member_id=? AND key_id=? AND nonce=?",proof.memberID,proof.keyID,proof.nonce).length)return denied(401,"cda.nonce_replayed");
    const data=w.minute===minute?w.data:0;
    if(data>=meta.dataRequestsPerMemberPerMinute)return denied(429,"cda.rate_limited",{retryAfter:60-now%60});
-   this.exec("INSERT INTO request_nonces(member_id,key_id,nonce,expires_at,consumed_at) VALUES (?,?,?,?,?)",proof.memberID,proof.keyID,proof.nonce,proof.expiresAt,now);
-   this.exec("UPDATE member_resource_windows SET minute_bucket=?,data_count=?,control_count=? WHERE member_id=?",minute,data+1,w.minute===minute?w.control:0,proof.memberID);
-   return {kind:"admitted"};
+   this.#exec("INSERT INTO request_nonces(member_id,key_id,nonce,expires_at,consumed_at) VALUES (?,?,?,?,?)",proof.memberID,proof.keyID,proof.nonce,proof.expiresAt,now);
+   this.#exec("UPDATE member_resource_windows SET minute_bucket=?,data_count=?,control_count=? WHERE member_id=?",minute,data+1,w.minute===minute?w.control:0,proof.memberID);
+   return {kind:"admitted",authorizationClass:meta.circleState+"-"+op.kind};
   });
   if(result.kind!=="admitted")return result;
   if(this.#revoked)return unavailable();
-  const grant=Object.freeze({});this.#grants.set(grant,{proof,operation:op});return {kind:"admitted",grant};
+  const grant=Object.freeze({});this.#grants.set(grant,{proof,operation:op,authorizationClass:result.authorizationClass});return {kind:"admitted",grant};
  }
- takeGrant(grant,kind){
+ #takeGrant(grant,kind){
   if(!grant||typeof grant!=="object")return null;
   const r=this.#grants.get(grant);if(!r)return null;
   this.#grants.delete(grant);return r.operation.kind===kind?r:null;
  }
- currentOperation(record){
-  const meta=this.readMeta(),now=this.sampleClock(meta);
+ #currentOperation(record){
+  const meta=this.#readMeta(),member=this.#readMatchingKey(meta,record.proof);
+  if(!member)return {denial:unauthorized()};
+  const now=this.#sampleClock(meta);
   if(now===null)return {denial:unavailable()};
-  if(meta)this.advanceTime(now);
-  const denial=this.authorized(meta,record.proof,record.operation,now);
+  this.#advanceTime(now);
+  const denial=this.#authorized(meta,record.proof,record.operation,member,now);
   if(denial)return {denial};
-  if(!this.auditStep(meta))return {denial:unavailable()};
-  const refreshed=this.refreshRetention(meta,now);
+  if(record.authorizationClass!==meta.circleState+"-"+record.operation.kind)return {denial:denied(403,"cda.member_not_authorized")};
+  if(!this.#auditStep(meta))return {denial:unavailable()};
+  const refreshed=this.#refreshRetention(meta,now);
   return refreshed?{meta:refreshed,now}:{denial:unavailable()};
  }
- refreshRetention(m,now){
-  const {h,f}=this.facts(m);
+ #refreshRetention(m,now){
+  const {h,f}=this.#facts(m);
   const cutoff=now-m.retentionSeconds;
-  if(cutoff<0||!this.rows(STORAGE_QUERIES.expiredMessage,cutoff).length)return this.readMeta();
+  if(cutoff<0||!this.#rows(STORAGE_QUERIES.expiredMessage,cutoff).length)return this.#readMeta();
   // Walk only the leading rows (indexed order), never load the retained log.
-  const cursor=(f-1n).toString(),rows=this.metadataAfter(cursor,STORAGE_BATCH_ROWS);
+  const cursor=(f-1n).toString(),rows=this.#metadataAfter(cursor,STORAGE_BATCH_ROWS);
   let next=f,last=-1,deleted=0,bytes=0;
   for(const row of rows){
    const n=seq(row.sequence),stored=int(row.storedAt,0,MAX_UTC_SECOND-m.retentionSeconds);
    if(n!==next||stored<last||stored>now)throw Error("invalid prefix");
    if(stored>cutoff)break;
-   this.exec("DELETE FROM messages WHERE sequence=?",row.sequence);
+   this.#exec("DELETE FROM messages WHERE sequence=?",row.sequence);
    next++;deleted++;bytes+=int(row.bytes,1,65536);last=stored;
   }
   if(next>h+1n)throw Error("floor overflow");
-  if(deleted)this.exec("UPDATE circle_meta SET retention_floor=? WHERE singleton=1",next.toString());
-  const refreshed=this.readMeta();
+  if(deleted)this.#exec("UPDATE circle_meta SET retention_floor=? WHERE singleton=1",next.toString());
+  const refreshed=this.#readMeta();
   if(refreshed.retainedMessageCount!==m.retainedMessageCount-deleted||refreshed.retainedPayloadBytes!==m.retainedPayloadBytes-bytes)throw Error("expiry accounting mismatch");
-  this.facts(refreshed);this.#checked=marker(refreshed);
+  this.#facts(refreshed);this.#checked=marker(refreshed);
   // No read/append result until all expired rows are logically inaccessible.
   // An expired row after a live row is corruption, not permission to skip it.
-  const left=this.rows("SELECT sequence FROM messages WHERE stored_at<=? ORDER BY stored_at LIMIT 1",cutoff);
+  const left=this.#rows("SELECT sequence FROM messages WHERE stored_at<=? ORDER BY stored_at LIMIT 1",cutoff);
   if(left.length){
    if(deleted!==STORAGE_BATCH_ROWS)throw Error("expired row outside prefix");
    return null;
   }
   return refreshed;
  }
- head(grant){
+ // The sole completion entry point dispatches the admitted operation.
+ // Caller cannot substitute kind, target, ID, bytes or snapshot arguments.
+ // A known-loss/clock event before output suppresses the response even
+ // after a native commit. Lost output is NOT proof that commit failed.
+ async execute(grant){
+  if(this.#revoked)return responseFor(unavailable());
+  const r=grant&&typeof grant==="object"?this.#grants.get(grant):null;
+  if(!r||arguments.length!==1){
+   if(r)this.#grants.delete(grant);
+   return responseFor(unauthorized());
+  }
+  let result;
+  try{
+   switch(r.operation.kind){
+    case "head":result=this.#head(grant);break;
+    case "fetch":result=this.#fetch(grant);break;
+    case "append":result=await this.#append(grant);break;
+    default:throw Error("invalid admitted operation");
+   }
+   if(this.#revoked||this.#sampleClock(null)===null)return responseFor(unavailable());
+   return responseFor(result);
+  }catch{this.revokeExecution();return responseFor(unavailable());}
+ }
+ async handleExistingRequest(raw){
+  const verified=await this.verifyRequest(raw);
+  if(verified.kind!=="verified-request")return responseFor(verified);
+  const admitted=this.admitVerifiedRequest(verified.token);
+  if(admitted.kind!=="admitted")return responseFor(admitted);
+  return this.execute(admitted.grant);
+ }
+ #head(grant){
   if(this.#revoked)return unavailable();
-  const r=this.takeGrant(grant,"head");if(!r)return unauthorized();
-  return this.cut(()=>{
-   const c=this.currentOperation(r);if(c.denial)return c.denial;const m=c.meta;
+  const r=this.#takeGrant(grant,"head");if(!r)return unauthorized();
+  return this.#cut(()=>{
+   const c=this.#currentOperation(r);if(c.denial)return c.denial;const m=c.meta;
    const body={state:m.circleState,head:m.headSequence,retentionFloor:m.retentionFloor,minimumRetentionSeconds:m.retentionSeconds};
    if(m.circleState==="closed")body.closedAt=m.closedAt;
    return {kind:"head",status:200,...body};
   });
  }
- fetch(grant){
+ #fetch(grant){
   if(this.#revoked)return unavailable();
-  const r=this.takeGrant(grant,"fetch");if(!r)return unauthorized();
-  return this.cut(()=>{
-   const c=this.currentOperation(r);if(c.denial)return c.denial;const m=c.meta,op=r.operation;
+  const r=this.#takeGrant(grant,"fetch");if(!r)return unauthorized();
+  return this.#cut(()=>{
+   const c=this.#currentOperation(r);if(c.denial)return c.denial;const m=c.meta,op=r.operation;
    const h=seq(m.headSequence),f=seq(m.retentionFloor,MAX_FLOOR),after=seq(op.after,MAX_FLOOR);
    if(after>h)return denied(400,"cda.cursor_ahead");
    if(after+1n<f)return denied(410,"cda.cursor_expired",{requestedCursor:op.after,retentionFloor:m.retentionFloor,head:m.headSequence});
    // First read bounded metadata; fetch BLOBs only for the selected prefix.
-   const metadata=this.metadataAfter(op.after,op.pageLimit);
+   const metadata=this.#metadataAfter(op.after,op.pageLimit);
    if(BigInt(metadata.length)!==(h-after<BigInt(op.pageLimit)?h-after:BigInt(op.pageLimit)))throw Error("missing retained snapshot metadata");
    const messages=[];let total=0,expected=after+1n,last=-1;
    for(const row of metadata){
     const n=seq(row.sequence),size=int(row.bytes,1,65536),stored=int(row.storedAt,0,MAX_UTC_SECOND-m.retentionSeconds);
     if(n!==expected||stored<last||stored>c.now||stored+m.retentionSeconds<=c.now)throw Error("invalid snapshot");
     if(total+size>MAX_PAGE_BYTES)break;
-    const record=this.one("SELECT sender_member_id AS senderMemberID,message_id AS messageID,payload FROM messages WHERE sequence=?",row.sequence);
+    const record=this.#one("SELECT sender_member_id AS senderMemberID,message_id AS messageID,payload FROM messages WHERE sequence=?",row.sequence);
     const payload=asBytes(record.payload);if(payload.length!==size)throw Error("payload accounting mismatch");
     issued(record.messageID);
     if(typeof record.senderMemberID!=="string"||record.senderMemberID.length!==22||!ID.test(record.senderMemberID))throw Error("invalid stored sender");
@@ -321,7 +424,7 @@ export class DeliveryStore {
    return body;
   });
  }
- capacityDelay(m,now,incoming){
+ #capacityDelay(m,now,incoming){
   const shortBytes=BigInt(m.retainedPayloadBytes)+BigInt(incoming)-BigInt(m.maxRetainedPayloadBytes);
   const shortRows=m.retainedMessageCount===m.maxRetainedMessages?1:0;
   if(shortBytes<=0n&&!shortRows)return 0;
@@ -333,21 +436,21 @@ export class DeliveryStore {
   const need=Math.max(shortRows,Number(shortBytes>0n?shortBytes:0n));
   int(need,1,65536);
   const cursor=(seq(m.retentionFloor,MAX_FLOOR)-1n).toString();
-  const result=this.one(STORAGE_QUERIES.capacityPrefix,cursor.length,cursor,need,cursor.length,need,Number(shortBytes>0n?shortBytes:0n),shortRows);
+  const result=this.#one(STORAGE_QUERIES.capacityPrefix,cursor.length,cursor,need,cursor.length,need,Number(shortBytes>0n?shortBytes:0n),shortRows);
   const n=int(result.n,1,need);
   if(seq(result.sequence)!==seq(m.retentionFloor,MAX_FLOOR)+BigInt(n)-1n||int(result.freed,1,4294967296)<Number(shortBytes))throw Error("invalid capacity prefix");
   const stored=int(result.storedAt,0,MAX_UTC_SECOND-m.retentionSeconds);
   if(stored>now||stored+m.retentionSeconds<=now)throw Error("invalid capacity time");
   return stored+m.retentionSeconds-now;
  }
- async append(grant){
+ async #append(grant){
   if(this.#revoked)return unavailable();
-  const r=this.takeGrant(grant,"append");if(!r)return unauthorized();
+  const r=this.#takeGrant(grant,"append");if(!r)return unauthorized();
   const op=r.operation,payload=op.payload;
   let digest;try{digest=base64url(new Uint8Array(await crypto.subtle.digest("SHA-256",payload)));}catch{this.revokeExecution();return unavailable();}
-  return this.cut(()=>{
-   const c=this.currentOperation(r);if(c.denial)return c.denial;const m=c.meta,now=c.now;
-   const existing=this.rows("SELECT sequence,payload,payload_sha256 AS digest,stored_at AS storedAt FROM messages WHERE sender_member_id=? AND message_id=?",r.proof.memberID,op.messageID);
+  return this.#cut(()=>{
+   const c=this.#currentOperation(r);if(c.denial)return c.denial;const m=c.meta,now=c.now;
+   const existing=this.#rows("SELECT sequence,payload,payload_sha256 AS digest,stored_at AS storedAt FROM messages WHERE sender_member_id=? AND message_id=?",r.proof.memberID,op.messageID);
    if(existing.length>1)throw Error("duplicate MessageID");
    if(existing.length){
     const row=existing[0];
@@ -364,16 +467,16 @@ export class DeliveryStore {
    // Retained exact retries are already classified; only new admissions
    // promise another retention window or assign a new sequence.
    if(head>=MAX_SEQUENCE||now>MAX_UTC_SECOND-m.retentionSeconds)return unavailable();
-   const u=this.one("SELECT day_bucket AS day,new_appends AS appends FROM member_resource_windows WHERE member_id=?",r.proof.memberID);
+   const u=this.#one("SELECT day_bucket AS day,new_appends AS appends FROM member_resource_windows WHERE member_id=?",r.proof.memberID);
    const day=Math.floor(now/86400);int(u.day,0,day);int(u.appends,0,m.newAppendsPerMemberPerDay);
    const used=u.day===day?u.appends:0,dailyDelay=used>=m.newAppendsPerMemberPerDay?86400-now%86400:0;
-   const storageDelay=this.capacityDelay(m,now,payload.length);
+   const storageDelay=this.#capacityDelay(m,now,payload.length);
    if(storageDelay||dailyDelay)return denied(429,storageDelay?"cda.circle_capacity":"cda.rate_limited",{retryAfter:Math.max(storageDelay,dailyDelay)});
    const next=(head+1n).toString();
-   this.exec("UPDATE member_resource_windows SET day_bucket=?,new_appends=? WHERE member_id=?",day,used+1,r.proof.memberID);
-   this.exec("INSERT INTO messages(sequence,sender_member_id,message_id,payload,payload_sha256,stored_at) VALUES (?,?,?,?,?,?)",next,r.proof.memberID,op.messageID,payload,digest,now);
-   this.exec("UPDATE circle_meta SET head_sequence=? WHERE singleton=1",next);
-   const updated=this.readMeta();this.facts(updated);
+   this.#exec("UPDATE member_resource_windows SET day_bucket=?,new_appends=? WHERE member_id=?",day,used+1,r.proof.memberID);
+   this.#exec("INSERT INTO messages(sequence,sender_member_id,message_id,payload,payload_sha256,stored_at) VALUES (?,?,?,?,?,?)",next,r.proof.memberID,op.messageID,payload,digest,now);
+   this.#exec("UPDATE circle_meta SET head_sequence=? WHERE singleton=1",next);
+   const updated=this.#readMeta();this.#facts(updated);
    if(updated.headSequence!==next||updated.retentionFloor!==m.retentionFloor||updated.retainedMessageCount!==m.retainedMessageCount+1||updated.retainedPayloadBytes!==m.retainedPayloadBytes+payload.length)throw Error("append accounting mismatch");
    this.#checked=marker(updated);
    return {kind:"append",status:201,messageID:op.messageID,sequence:next,payloadDigest:{algorithm:"sha-256",value:digest},storedAt:isoSecond(now)};
