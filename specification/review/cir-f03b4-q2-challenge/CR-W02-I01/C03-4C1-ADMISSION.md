@@ -1,0 +1,13 @@
+# C03.4C.1 — Owner admission of local TLS boundary
+
+Date: 2026-12-05.
+Owner authorization: "Alles fantastisch, mein lieber Freund. Lass uns das genauso machen." responding to the proposed bounded C.1 admission and C.2 build.
+
+**Decision:** C03.4C.1 ADMITTED at exact local TLS observation component scope. C03.4C.2 authorized for local authenticated relay and integrated dispatch qualification, not external deployment.
+Candidate 8adc07ead3860946a5b67fe6f27cfccff71d3084, tree d8e9c4fbbd36d5d1c1cf78c90917cc62bc9c0506; CI checkout 71a5cc2657b44727c0af53862d7470db6456d3ec with identical tree and candidate second parent. PR head, W04-R1 source 5f152fe7ee83fd8ea792842f41aec07d5f9963ad and all three CI conclusions verified.
+- [Qualification readback](https://github.com/ThorFuchs/Circle-Delivery-API/pull/2#issuecomment-7441005676), [C.1 review](C03-4C1-REVIEW.md).
+- [Runtime 47539709195](https://github.com/ThorFuchs/Circle-Delivery-API/actions/runs/47539709195), job 145734980408: Go 1.26.11 linux/amd64, go test -count=1 -race -v, 80 actual loopback TLS witnesses, 65 expected edge denials, 13 independent Go Ed25519 signatures verified by existing JS verifier and two expected core proof denials; 31 routing comparisons. Prior native store, namespace and retirement suites pass.
+- [Successor 47539709172](https://github.com/ThorFuchs/Circle-Delivery-API/actions/runs/47539709172) four jobs PASS (30 design suites, 90 crypto checks, C01, source/migration, TS integration); [root 47539709247](https://github.com/ThorFuchs/Circle-Delivery-API/actions/runs/47539709247) PASS.
+- Runtime artifact 15940498913 SHA-256 ac40290451bc70bf3ac6b4f75d405dc070da80f0197a505b1c97c1428ac26f7e; design artifact 15941151643 SHA-256 c8c18e126ce10541084929c042c06697ff63124437a37a5599445a7f189d982d. CI-reported digest/log readback, not independently downloaded archive-byte verification.
+
+P01 retained. Observational Envelope is not authority. No public backend, no relay identity proof in C.1, no actual provider ingress or conformance. Candidate transport restrictions remain compatibility review items. C.2 must verify actual transport-bound service identity, exclusive dispatch path/no bypass, bounded strict envelope, unchanged signed bytes, current scoped provider proof and response, no second durable authority. C.3 actual deployment separately authorized only. Reserved custody, C04, I01-D and independent reviews remain open. All 236 actual cases and 19 external probes NOT_RUN; Q2/Q3/Q4 open; Q5 separate; CR-02/CFW13 blocked. No credentials, external hosts, DNS/certificate changes, costs, deployment, actual capability, merge, root promotion or freeze.
