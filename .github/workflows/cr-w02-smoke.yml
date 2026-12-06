@@ -44,6 +44,8 @@ jobs:
           node-version: '22.16.0'
       - name: Offline C03.4C.3B read-only inventory witness (no Cloudflare credential or network)
         run: node providers/cloudflare/qualification/c034c3/preflight.mjs --self-test
+      - name: Offline C03.4C.3B-R3 orchestrator regression (no live adapters)
+        run: node providers/cloudflare/qualification/c034c3/orchestrator.mjs --self-test
       - name: Verify generated schema text module
         run: node providers/cloudflare/scripts/build-schema-text.mjs --check
       - name: Execute isolated SQLite design smoke
