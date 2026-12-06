@@ -156,10 +156,17 @@ async function collect(get){
   return {status:active<=98?"OBSERVED_COUNT_REVIEW_ENTITLEMENT":"REVIEW_REQUIRED",returned:r.length,active,plannedManagedLeaves:2,defaultStandardZoneQuota:100,defaultQuotaWouldAllowTwo:active<=98};
  });
  await check("managedCAHostnames",async()=>{
-  const v=(await get(zp+"/certificate_authorities/hostname_associations")).result;
-  ensure(Array.isArray(v?.hostnames)&&v.hostnames.every(x=>typeof x==="string"),"association-list-missing");
-  const n=v.hostnames.filter(x=>hostOverlap(x)).length;
-  return status(n,{existingAssociationCount:v.hostnames.length,matchingAssociations:n,preserveAllOtherAssociations:true});
+  const response=await get(zp+"/certificate_authorities/hostname_associations"),v=response.result;
+  ensure(v&&typeof v==="object"&&!Array.isArray(v)&&Object.hasOwn(v,"hostnames"),"association-list-missing");
+  // Cloudflare documents null when there are no associations; confirmed
+  // by the owner-operated C03.4C.3B-R1 live response shape witness.
+  // An absent or malformed field is not evidence of an empty inventory.
+  const hostnames=v.hostnames===null?[]:v.hostnames;
+  ensure(Array.isArray(hostnames)&&hostnames.every(x=>typeof x==="string"),"association-list-missing");
+  const i=response.result_info??{};
+  ensure(typeof i==="object"&&!Array.isArray(i)&&!i.cursors?.after&&!i.cursor&&!i.next_cursor&&(i.page===undefined||i.page===1)&&(i.total_pages===undefined||i.total_pages===0||i.total_pages===1)&&(i.total_count===undefined||i.total_count===hostnames.length),"partial-list");
+  const n=hostnames.filter(x=>hostOverlap(x)).length;
+  return status(n,{existingAssociationCount:hostnames.length,matchingAssociations:n,preserveAllOtherAssociations:true});
  });
  for(const [name,path] of [["zoneRulesetMetadata",zp+"/rulesets"],["accountRulesetMetadata",ap+"/rulesets"]]){
   await check(name,async()=>{
@@ -214,12 +221,39 @@ async function selftest(){
  const x=await collect(partial.get);assert.equal(x.disposition,"PARTIAL_READONLY_PREFLIGHT");assert.equal(x.checks.workers.reason,"partial-list");
  const forbidden=fake({["/zones/"+z+"/client_certificates"]:Error("HTTP-403")});
  assert.equal((await collect(forbidden.get)).checks.managedCertificateInventory.reason,"HTTP-403");
+ const associationPath="/zones/"+z+"/certificate_authorities/hostname_associations";
+ const privateHostname="private-association-fixture.invalid";
+ for(const [result,count,matches] of [
+  [{hostnames:null},0,0],
+  [{hostnames:[]},0,0],
+  [{hostnames:[privateHostname,HOST,"*."+ZONE]},3,2]
+ ]){
+  const q=await collect(fake({[associationPath]:response(result)}).get);
+  assert.deepEqual(q.checks.managedCAHostnames,status(matches,{existingAssociationCount:count,matchingAssociations:matches,preserveAllOtherAssociations:true}));
+  assert.equal(q.disposition,"INVENTORY_COLLECTED_REVIEW_REQUIRED");
+  assert.equal(q.externalExecutionAuthorized,false);
+  assert(!JSON.stringify(q).includes(privateHostname));
+ }
+ for(const result of [{},null,[],{hostnames:""},{hostnames:{}},{hostnames:[null]},{hostnames:[42]}]){
+  const q=await collect(fake({[associationPath]:response(result)}).get);
+  assert.deepEqual(q.checks.managedCAHostnames,{status:"BLOCKED",reason:"association-list-missing"});
+  assert.equal(q.disposition,"PARTIAL_READONLY_PREFLIGHT");
+  assert.equal(q.externalExecutionAuthorized,false);
+ }
+ for(const result_info of [{total_count:1},{total_pages:2},{page:2},{cursors:{after:"next"}}]){
+  const q=await collect(fake({[associationPath]:{...response({hostnames:null}),result_info}}).get);
+  assert.deepEqual(q.checks.managedCAHostnames,{status:"BLOCKED",reason:"partial-list"});
+  assert.equal(q.disposition,"PARTIAL_READONLY_PREFLIGHT");
+ }
+ const caForbidden=await collect(fake({[associationPath]:Error("HTTP-403")}).get);
+ assert.deepEqual(caForbidden.checks.managedCAHostnames,{status:"BLOCKED",reason:"HTTP-403"});
+ assert.equal(caForbidden.disposition,"PARTIAL_READONLY_PREFLIGHT");
  const missing=fake({"/zones":response([])}),m=await collect(missing.get);
  assert.equal(m.disposition,"BLOCKED_ZONE_IDENTITY");assert.equal(missing.paths.length,1);
  assert.equal(routeOverlap("https://*."+ZONE+"/anything"),true);assert.equal(routeOverlap("other."+ZONE+"/*"),false);
  assert.equal(allowedPath(apUnsafe()),false);
  assert.equal(allowedPath("/zones/"+z+"/dns_records/anything"),false);
- console.log(JSON.stringify({kind:"C034C3B_PREFLIGHT_OFFLINE_WITNESS",status:"PASS",checks:["fixed-zone-and-account","minimal-redacted-output","zone-vs-worker-plan","host-worker-wildcard-preview-collision","partial-list-fail-closed","permission-failure-preserved","missing-zone-stops","allowlist-no-mutation-endpoints"],actualCloudflareReads:"NOT_RUN"}));
+ console.log(JSON.stringify({kind:"C034C3B_PREFLIGHT_OFFLINE_WITNESS",status:"PASS",checks:["fixed-zone-and-account","minimal-redacted-output","zone-vs-worker-plan","host-worker-wildcard-preview-collision","partial-list-fail-closed","permission-failure-preserved","managed-ca-association-response-shapes","managed-ca-association-partial-and-error","missing-zone-stops","allowlist-no-mutation-endpoints"],actualCloudflareReads:"NOT_RUN"}));
  function apUnsafe(){return "/accounts/"+a+"/workers/scripts/"+WORKER;}
 }
 if(process.argv.length===3&&process.argv[2]==="--self-test"){await selftest();}
