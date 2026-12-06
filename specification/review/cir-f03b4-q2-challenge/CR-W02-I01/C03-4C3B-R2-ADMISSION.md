@@ -80,3 +80,31 @@ Owner's follow-up dashboard observation, not an independently authenticated expo
 - **G01:** unchanged. The read-only token is not elevated and remains unsuitable for mutation.
 
 **R2 assessment:** G02 dashboard rule-configuration subcheck is OWNER-CONFIRMED FAVORABLE; full isolation gate remains OPEN. G04 dashboard action-availability subcheck is OWNER-CONFIRMED; actual issuance, effective mTLS and exact TLS pin remain OPEN. G03 current-period cleanliness is OWNER-CONFIRMED alongside the earlier metering figures; independently bounded spend and execution stop remain OPEN. No deployment, DNS/rules/certificate mutation, new credentials, paid upgrade, external request or teardown was authorized or performed. All 18 C.3B cases remain NOT_RUN.
+
+## Owner dashboard walkthrough A1–A4 — 2026-12-06
+
+Owner-reported observations, not an authenticated export. No settings were changed.
+
+- **A1 – Cloudflare Managed Ruleset:** Security Settings → Web application exploits reports the Cloudflare Managed Ruleset enabled. Cloudflare's current documentation says enabling the zone Managed Ruleset creates a zone-level Execute rule; the default deployment enables only a subset of rules, and not every rule is enabled by default. [Official deployment instructions](https://developers.cloudflare.com/waf/get-started/) and [managed rules reference](https://developers.cloudflare.com/waf/managed-rules/reference/cloudflare-managed-ruleset/).
+- **A2 – Response protection:** Response Rules page displays "Cloudflare default protection applied" and says origin responses are protected by Cloudflare default rules. Record this as vendor-default response protection, not a user-created response custom rule.
+- **A3 – DDoS overrides:** Owner reports no overrides. This is favorable for the DDoS override subcheck; it does not mean managed WAF rules have no rule-level or ruleset-level overrides.
+- **A4 – dashboard navigation:** Owner reports there is no separate WAF dashboard in the current UI. Current Cloudflare documentation confirms that the new Security rules tab incorporates functionality previously found in WAF, API Shield and client-side security; managed rules are enabled/deployed from Security Settings and their Execute/Skip entries can be inspected from Security rules. Account-level managed-ruleset deployment dashboard is an Enterprise feature. [Security rules dashboard](https://developers.cloudflare.com/security/rules/), [managed-rules deployment](https://developers.cloudflare.com/waf/managed-rules/deploy-zone-dashboard/), [account-level deployment (Enterprise)](https://developers.cloudflare.com/waf/account/managed-rulesets/deploy-dashboard/).
+- **Important reconciliation still required:** The prior API metadata showed five zone-level rulesets and one account-level ruleset. Cloudflare's Rulesets API documentation states that zone-level listing includes account-level rulesets that may be deployed to the zone, and list results include definitions across phases; a list is not proof of an effective entrypoint deployment. [Rulesets API view](https://developers.cloudflare.com/ruleset-engine/rulesets-api/view/). Also, enabling the Cloudflare Managed Ruleset should create an Execute rule. The earlier generic "Security Rules: no rules configured yet" observation therefore needs one focused clarification: in the current Security rules page, select/filter **Managed rules** and look specifically for the Cloudflare Managed Ruleset Execute entry and any Skip/exception entries. Do not edit them. If unavailable, return "not visible" and leave the reconciliation open. No account WAF dashboard or new permission should be pursued.
+- G02 status: dashboard observations favorable; managed-rules effective deployment/entrypoint and API list reconciliation remain OPEN. No WAF, DDoS, cache, transform, response or managed rule was changed.
+
+## C.3A original runtime artifact — independent reviewer-side verification
+
+The original GitHub Actions artifact 15987212211 was downloaded from run 47648060638 and independently inspected in the reviewer environment:
+- Archive size: 68,516 bytes; 40 files.
+- Archive SHA-256: `d8d0429f575e0c40f4e8b4ef37645b6918c25f8a4611abc71327c2be1a3bbf28` (matches GitHub artifact metadata).
+- Checkout identity: commit `503de2b97043195ba04e02a1d8920323e97c368e`, tree `e2380bb5300938a2deede537ea70370e54393afc`.
+- Import isolation: `PROBE_IMPORT_ISOLATION_PASS`.
+- Wrangler: `4.171.0`.
+- Exact bundle/config/fixture/index SHA-256:
+  - `probe-bundle.mjs`: `8bcc220d04e0c359b17fce18432e3e100a5e6eed2ff47428b2a778ddd91af4d9`
+  - `wrangler.probe.json`: `c009f57c45a783b8fb9fbad11931b6a4a9ac450d08052692fce193a1a3d88686`
+  - `synthetic-observation.json`: `6cad9bbbbecfd2cbbcdb41c5501fb38f702bf24f31437e618a43785e48ecdd8e`
+  - `qualification-index.json`: `d21efd72316eb6ebb1aebe11445c617d68e25b3d20b7c87db7d79d8703439b5f`
+- The archived qualification index explicitly identifies itself as `C034C3_OFFLINE_PACKAGE_NOT_DEPLOYMENT_AUTHORIZATION` and contains CI-only `.invalid` placeholders and a synthetic run ID. It is not a deployable live candidate. This verification does not substitute for the owner's Studio-side copy/hash check if Studio custody is required.
+
+**R2 status:** A1–A4 owner observations recorded; effective Managed Rules Execute/Skip reconciliation remains the next G02 action. Original C.3A artifact bytes and internal identities independently verified in reviewer environment; Studio-side custody confirmation remains optional additional evidence. No external authority, deployment, rule or certificate mutation.
