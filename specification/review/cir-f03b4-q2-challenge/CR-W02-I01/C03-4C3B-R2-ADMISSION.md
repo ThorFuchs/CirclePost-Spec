@@ -1,0 +1,57 @@
+# C03.4C.3B-R1 closure and R2 — External Qualification Admission review
+
+Date: 2026-12-06. **R1.1–R1.4 ADMITTED / R2 REVIEW OPEN / EXTERNAL EXECUTION NOT AUTHORIZED.**
+Owner: "Ah, das ist super. Lass uns genau in diese nächste Powerwave starten." in response to the explicit proposed R1.1–R1.4 admission and five-gate R2 review. This admits only the read-only inventory evidence on the exact R1 candidate, not any live mutation, spend, probe invocation, C.3B pass, merge or deployment. Earlier narrowly scoped GET-only preflight permission remains unchanged.
+
+## R1 evidence closure (exact scope)
+
+- R1 candidate `8ea00bab0677b96123fde8c1124a4e6acbdaf148`, tree `5cc886b1ab8e0370be5725cee82e0c09a742c181`, collector blob `8afb5e69f1847446643e758f601ae45d748e5fa5`; SHA-256 `ccb7826ec28a51992b72ae9f591f82a899787626b872a24f9f562977ec5e66d3` independently recomputed from exact GitHub source and matching owner R1 return. Parent `8175e1db7c658d92b4bc204be1b48e67e2f26c59`; original source SHA-256 `0f6ad04d72f1ca46b6ae70aa9d30b9f11eec3670f6d0debeed03cf6339388f4d` independently matched original report. Single-file correction, 39 additions / 5 deletions. Explicit null -> empty list; absent/malformed, incomplete-list and API errors remain blocked. No scope/allowlist or production code change.
+- Owner-operated live response-shape witness: NULL, count 0, PASS, exit 0, same hashed zone, no raw hostnames or response, mutations NONE. Owner R1 report `PREFLIGHT(2).json`, createdUTC `2026-12-06T18:45:15.940Z`: 11/11 metadata groups returned, no BLOCKED, disposition INVENTORY_COLLECTED_REVIEW_REQUIRED, authorization READ_ONLY_PREFLIGHT_ONLY, externalExecutionAuthorized false. Evidence reviewed from uploaded redacted content; original archive/report byte digest and independent Cloudflare attestation not supplied.
+- Zone digest `b0509615d98749ddd4665c772839c05c55d98a41c4d50451a391b9ba601a5561`; account digest `7f67d3076cf9ffaeb85f3f499241789b7a11730df4404d86fa1157d8a1e75fb2`; same as original inventory. Active full zone Free; account Workers Paid, state Paid. No matching DNS metadata, no matching Worker (6 returned), domain (2), route (0) or namespace (3). One active managed client cert, zero managed-CA host associations. These are bounded observations, not proof of complete bypass exclusion or actual quota. Zone ruleset metadata now 5 vs 4 (http_response_firewall_custom 2 vs 1), account metadata 1; cause and effective behavior unknown. Rule expressions not read. No statement that a rule was actually created or deployed.
+- Exact-head GitHub Actions all SUCCESS: [runtime 47686885223](https://github.com/ThorFuchs/Circle-Delivery-API/actions/runs/47686885223), [successor 47686885233](https://github.com/ThorFuchs/Circle-Delivery-API/actions/runs/47686885233), [root 47686885222](https://github.com/ThorFuchs/Circle-Delivery-API/actions/runs/47686885222). Runtime offline collector self-test step succeeded. Ten named synthetic groups, no credential/network in that step. All 18 actual external C.3B cases NOT_RUN. R1 is inventory closure only.
+
+## R2 gate register (minimal delta to existing runbook)
+
+Keep [runbook](C03-4C3-RUNBOOK.md), [environment packet](C03-4C3B-ENVIRONMENT-PACKET.md), [G01 preflight](C03-4C3B-G01-STUDIO-PREFLIGHT.md) and [18-case matrix](C03-4C3-QUALIFICATION-MATRIX.json) authoritative. No new framework, collector, provider code, API permission or configuration change is needed for this review. Read-only owner/dashboard inspection and offline artifact review only; never return token, account/zone IDs, private key, raw production responses, unrelated names or user data.
+
+| Gate | Accepted evidence | Still required before applicable authority |
+|---|---|---|
+| R2-G01 Authority | Selected account/zone digests and Paid subscription; existing read-only preflight worked | Owner confirms selected account control and exact existing token policy, scope and expiry from dashboard; no broader token. A future short-lived mutation credential/session requires explicit separate scope and authority. |
+| R2-G02 Isolation | No matching resources in inventory | Effective zone/account rules and referenced ruleset versions, priority/skip/overrides, DNS/wildcard/custom-domain previews, account-wide service bindings, cache and transform/log settings relevant to lab host; explain phase-count delta or preserve unresolved. Check one available hostname-scoped request custom rule and all required field/operator entitlements on actual Free zone. No deletion/edit of unrelated rules. |
+| R2-G03 Cost | Existing Workers Paid; max incremental USD 10 for separately approved test | Current subscription billing-period usage/headroom for Workers requests and CPU; DO requests, GB-seconds, SQLite row reads/writes and storage. Confirm no paid extras. Evaluate independent bounded exposure, CPU/rate/time/stop and cleanup; absent defensible budget bound STOP. No account-wide spend limit changes. |
+| R2-G04 TLS | One active managed client cert; no host associations; first-level proposed backend | Actual client-cert entitlement (two additional leaves), active edge certificate coverage/SAN/validity and actual mTLS/WAF controls on exact host. Independently validate TLS chain/hostname and approve exact server leaf SHA-256 before sending any probe. Pin drift -> STOP, no automatic learning. |
+| R2-G05 Execution | Admitted C.3A offline probe, fixed run/host, existing closed offline packager and 18-case matrix | Independent artifact bytes/digests, no-auth dry run, exact bundle/config/fixture and credential identities, explicit UTC window and separately scoped owner setup/execution/teardown authority. Preserve all unrelated resources. |
+
+## Fixed proposal and constraints
+
+Run ID `a4e2c91f8b703c3b20261206`; backend `https://cda-relay-lab-a4e2c91f8b70.equivetica.app`; worker `cda-c034c3-probe-a4e2c91f8b703c3b20261206`; external synthetic origin `https://provider.example.invalid`. One isolated SQLite QualificationProbeObject / PROBE binding, no production data, no additional binding, no public CDA gateway. Studio outbound only. <=2h UTC, <=50 planned attempts, <=32 successful receipts, no automatic retries. Existing prepared config explicitly disables workers.dev, preview URLs, custom-domain previews, observability and logpush; actual account/deployed state still needs readback. 32 is a successful receipt limit, not a platform request or invoice cap. USD 10 is owner maximum, not a Cloudflare-enforced budget. Do not silently relax the budget or change account-wide settings. No existing resource modification.
+
+Cloudflare Free zone and Workers Paid are distinct. Vendor documentation lists five request custom rules on Free zones; ruleset count is not custom-rule count or proof of a spare slot. A Rulesets list includes non-effective definitions and referenced versions require review. Universal SSL can cover first-level proxied names in full setup; actual coverage/leaf unknown. Workers and DO spending limits are separately metered and account-wide; billing delay and excluded storage mean neither guarantees an invoice cap. Do not rely on account limits or counter alone. Public pricing is not current account usage.
+
+## Owner-operated evidence collection (one consolidated return)
+
+1. Token summary for existing credential: only read permissions, specific selected account, specific equivetica.app zone, expiry, no secret or ID. Confirm account control. No token change.
+2. Dashboard **Security > Security rules** / relevant zone and account rule views: relevant enabled rule predicates/actions/order/skip and managed-rule overrides, free custom-rule slots; DNS/Workers Domains and bindings/Ruleset/Cache/Transform/Logging settings relevant to the candidate host; summarize whether existing rule or alternate route could match it, and the basis. Redact unrelated names/data; unresolved or uninspectable -> UNKNOWN. Do not modify anything. Include reason/version evidence for the 5-vs-4 ruleset observation if available.
+3. **Billing > Billable usage**: current subscription-period dates; Workers and DO usage and included/remaining allowances for the dimensions above; report existing limit/alert status without changing it. Check cost and exposure separately.
+4. **SSL/TLS > Edge Certificates**: active certificate covers proposed first-level host, status/validity; **SSL/TLS > Client Certificates**: actual entitlement/available slots, existing association count, relevant mTLS controls; no certificate creation or private data. Return only relevant summary.
+5. On Studio, independently download and SHA-256 check the original admitted C.3A artifact [15987212211](https://github.com/ThorFuchs/Circle-Delivery-API/actions/runs/47648060638/artifacts/15987212211), runtime run 47648060638. Metadata rechecked: 68,516 bytes, not expired, archive digest `d8d0429f575e0c40f4e8b4ef37645b6918c25f8a4611abc71327c2be1a3bbf28`, exact original head `10fff765d2816227fbcbdef9e19de15930cb8517` / tree `e2380bb5300938a2deede537ea70370e54393afc`. Do not substitute current-branch build. Use existing runbook to verify bundle/metafile, checkout/tree, tools and generated package digests. Archive bytes not independently downloaded/rehashed in this chat; no actual new deployment manifest, certificate or window yet.
+
+## Staging decision required; no grant of authority
+
+If G01–G05 pre-setup evidence is satisfactory, return a concrete immutable setup proposal. The actual newly provisioned version, hostname route, leaf certificate and mTLS settings can only be checked after separately authorized isolated provisioning. Do not invent these facts or preapprove a leaf. Propose explicit stage boundary: offline review -> separately authorized closed disposable setup and exact readback -> independent server leaf approval and distinct activation/probe authorization -> 18-case run -> authorized teardown. This is a proposed ordering, not a relaxation of the runbook, not permission to create anything. Do not make a reachable unprotected probe or alter shared settings; if safe ordering unavailable, STOP. C3B-15 alternate caller needs separate isolated scope (otherwise unresolved), C3B-17 pin change needs separate leaf/config approval (otherwise NOT_RUN). All 18 cases remain NOT_RUN; no C.3B, C.3C, C04, I01-D or production admission.
+
+## Vendor documentation checked 2026-12-06
+- https://developers.cloudflare.com/ruleset-engine/rulesets-api/view/
+- https://developers.cloudflare.com/ruleset-engine/about/rulesets/
+- https://developers.cloudflare.com/waf/custom-rules/
+- https://developers.cloudflare.com/workers/configuration/routing/workers-dev/
+- https://developers.cloudflare.com/workers/previews/custom-domains/
+- https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/
+- https://developers.cloudflare.com/billing/manage/billable-usage/
+- https://developers.cloudflare.com/billing/manage/spend-management/
+- https://developers.cloudflare.com/workers/platform/spend-management/
+- https://developers.cloudflare.com/durable-objects/platform/spend-management/
+- https://developers.cloudflare.com/ssl/client-certificates/enable-mtls/
+- https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/
+
+**Exit now:** R1 inventory admitted at exact candidate; R2 PREPARATION / OWNER EVIDENCE REQUIRED. Existing draft PR stays unmerged. No Cloudflare access or mutation by reviewer, no new token, no spend, no change to any executable or normative file.
