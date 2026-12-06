@@ -6,7 +6,6 @@ on:
       - '.github/workflows/circlecloudflare-export.yml'
 permissions:
   contents: read
-  actions: read
 jobs:
   standalone-bootstrap:
     if: github.event.pull_request.head.repo.full_name == github.repository
@@ -21,20 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
-      - name: Recover byte-pinned Wrangler lock from admitted historical artifact
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify durable canonical Wrangler lock
         shell: bash
         run: |
           set -euo pipefail
-          archive="$RUNNER_TEMP/cda-admitted-runtime.zip"
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15987212211/zip" > "$archive"
-          echo "d8d0429f575e0c40f4e8b4ef37645b6918c25f8a4611abc71327c2be1a3bbf28  $archive" | sha256sum -c -
-          unzip -p "$archive" probe-wrangler-package-lock.json > "$RUNNER_TEMP/wrangler-origin-lock.json"
-          echo "7e4d6e0e43b3721445c9a5a8127a0e69380c4d546b3693f673a7abe8e8140c96  $RUNNER_TEMP/wrangler-origin-lock.json" | sha256sum -c -
-      - name: One-time original dependency lock custody readback
-        run: |
-          node --input-type=module -e 'import {readFileSync} from "node:fs";import {createHash} from "node:crypto";import assert from "node:assert/strict";const b=readFileSync(process.env.RUNNER_TEMP+"/wrangler-origin-lock.json");assert.equal(createHash("sha256").update(b).digest("hex"),"7e4d6e0e43b3721445c9a5a8127a0e69380c4d546b3693f673a7abe8e8140c96");const s=b.toString("base64");for(let i=0;i<s.length;i+=1600)console.log("CDA_P1_LOCK_CHUNK "+(i/1600)+" "+s.slice(i,i+1600));console.log("CDA_P1_LOCK_END "+Math.ceil(s.length/1600));'
+          echo "7e4d6e0e43b3721445c9a5a8127a0e69380c4d546b3693f673a7abe8e8140c96  providers/cloudflare/distribution/wrangler-origin-lock.json" | sha256sum -c -
+          cp providers/cloudflare/distribution/wrangler-origin-lock.json "$RUNNER_TEMP/wrangler-origin-lock.json"
       - name: Verify two independent projections and negative export regressions
         shell: bash
         run: |
