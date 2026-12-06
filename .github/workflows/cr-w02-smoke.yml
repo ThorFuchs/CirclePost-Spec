@@ -150,7 +150,23 @@ jobs:
           "$stage/node_modules/.bin/esbuild" "$stage/qualification/c034c3/worker.mjs" --bundle --platform=browser --format=esm --target=es2022 --outfile="$evidence/probe-bundle.mjs" --metafile="$evidence/probe-bundle-meta.json"
           node --input-type=module -e 'import {readFileSync} from "node:fs";const m=JSON.parse(readFileSync(process.argv[1],"utf8"));if(Object.keys(m.inputs).some(p=>/(delivery-store|namespace-admission|first-provision|circle-object|schema-text|relay-worker|namespace-worker)\./.test(p)))throw Error("probe has live provider dependency");console.log("PROBE_IMPORT_ISOLATION_PASS")' "$evidence/probe-bundle-meta.json" | tee "$evidence/probe-import-isolation.log"
           sha256sum providers/cloudflare/qualification/c034c3/* providers/cloudflare/src/{cloudflare-probe-gate,relay-envelope,http-auth,strict-json}.mjs "$evidence/probe-bundle.mjs" > "$evidence/probe-source-sha256.txt"
-          CDA_PROBE_SOURCE_COMMIT="$(git rev-parse HEAD)" CDA_PROBE_SOURCE_TREE="$(git rev-parse HEAD^{tree})" CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" CDA_PROBE_BUNDLE="$evidence/probe-bundle.mjs" node "$stage/qualification/c034c3/probe-workerd.mjs" 2>&1 | tee "$evidence/probe-workerd.log"
+          CDA_PROBE_SOURCE_COMMIT="$(git rev-parse HEAD)" CDA_PROBE_SOURCE_TREE="$(git rev-parse HEAD^{tree})" CDA_SMOKE_NPM_DIR="$RUNNER_TEMP/cr-w02-npm" CDA_PROBE_BUNDLE="$evidence/probe-bundle.mjs" CDA_PROBE_OFFLINE_PACKAGE_DIR="$evidence/probe-offline-candidate" node "$stage/qualification/c034c3/probe-workerd.mjs" 2>&1 | tee "$evidence/probe-workerd.log"
+      - name: Verify exact probe configuration with pinned Wrangler dry run only
+        shell: bash
+        run: |
+          set -o pipefail
+          evidence="$RUNNER_TEMP/cr-w02-evidence"
+          tool="$RUNNER_TEMP/cda-probe-wrangler"
+          npm install --prefix "$tool" --save-exact --no-audit --no-fund wrangler@4.171.0
+          cp "$tool/package-lock.json" "$evidence/probe-wrangler-package-lock.json"
+          mkdir -p "$RUNNER_TEMP/probe-no-auth-home"
+          export WRANGLER_SEND_METRICS=false
+          "$tool/node_modules/.bin/wrangler" --version | tee "$evidence/probe-wrangler-version.txt"
+          # Empty auth environment, synthetic .invalid domain, no deployment.
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP/probe-no-auth-home" CI=true WRANGLER_SEND_METRICS=false "$tool/node_modules/.bin/wrangler" deploy --dry-run --config "$evidence/probe-offline-candidate/wrangler.probe.json" --outdir "$RUNNER_TEMP/probe-wrangler-dry-run" 2>&1 | tee "$evidence/probe-wrangler-dry-run.log"
+          if grep -Ei 'unexpected fields|unknown (field|property)|unrecognized (field|property)' "$evidence/probe-wrangler-dry-run.log"; then exit 1; fi
+          cmp "$evidence/probe-bundle.mjs" "$RUNNER_TEMP/probe-wrangler-dry-run/probe-bundle.mjs"
+          sha256sum "$RUNNER_TEMP/probe-wrangler-dry-run/probe-bundle.mjs" > "$evidence/probe-wrangler-dry-run-sha256.txt"
       - name: Preserve bounded local runtime evidence
         if: always()
         uses: actions/upload-artifact@v4

@@ -21,7 +21,7 @@ export function prepareProbe(m,bundle){
  // Manifest is NOT authority: real owner decision and external resource
  // inventory are checked separately before any operator deploy action.
  const body=syntheticBytes(m.externalOrigin),bodyHash=hash(body);
- const config={name:m.workerName,main:"probe-bundle.mjs",no_bundle:true,compatibility_date:"2026-07-30",
+ const config={name:m.workerName,main:"probe-bundle.mjs",no_bundle:true,find_additional_modules:false,compatibility_date:"2026-07-30",
   workers_dev:false,preview_urls:false,observability:{enabled:false},logpush:false,
   routes:[{pattern:new URL(m.backendOrigin).hostname,custom_domain:true,previews_enabled:false}],
   vars:{CDA_QUALIFICATION_MODE:"C034C3_PROBE_ONLY",CDA_PROBE_BACKEND_ORIGIN:m.backendOrigin,CDA_PROBE_EXTERNAL_ORIGIN:m.externalOrigin,

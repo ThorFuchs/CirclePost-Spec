@@ -11,6 +11,8 @@ import {join,resolve,dirname} from "node:path";
 import {spawnSync} from "node:child_process";
 import worker from "./worker.mjs";
 import {prepareProbe} from "./prepare.mjs";
+import {decodeRelayObservation} from "../../src/relay-envelope.mjs";
+import {PROBE_TARGET,syntheticBytes} from "./fixture.mjs";
 import {readProbePolicy,admitProbeTransport,probeFraming,canonicalDNSOrigin,PROBE_PATH,PROBE_LIMIT,probeWindow,withinProbeWindow} from "../../src/cloudflare-probe-gate.mjs";
 const require=createRequire(resolve(process.env.CDA_SMOKE_NPM_DIR||".","package.json"));
 const {Miniflare}=await import(pathToFileURL(require.resolve("miniflare")).href);
@@ -31,7 +33,7 @@ const validCf={tlsVersion:"TLSv1.3",httpProtocol:"HTTP/1.1",tlsClientAuth:{certP
 const url=prepared.index.probeURL,body=prepared.body,headers={"content-type":"application/json","cache-control":"no-store"};
 check("exact-offline-config-only-probe-binding",()=>{
  const c=prepared.config;
- assert.equal(c.workers_dev,false);assert.equal(c.preview_urls,false);assert.equal(c.observability.enabled,false);assert.equal(c.logpush,false);assert.equal(c.no_bundle,true);
+ assert.equal(c.workers_dev,false);assert.equal(c.preview_urls,false);assert.equal(c.observability.enabled,false);assert.equal(c.logpush,false);assert.equal(c.no_bundle,true);assert.equal(c.find_additional_modules,false);
  assert.deepEqual(c.routes,[{pattern:"relay.example.invalid",custom_domain:true,previews_enabled:false}]);
  assert.deepEqual(c.durable_objects,{bindings:[{name:"PROBE",class_name:"QualificationProbeObject"}]});
  assert.deepEqual(c.migrations,[{tag:"v1",new_sqlite_classes:["QualificationProbeObject"]}]);
@@ -54,6 +56,19 @@ check("offline-exact-CLI-package-and-no-overwrite",()=>{
  for(const [name,digest] of Object.entries(prepared.index.files))assert.equal(hash(readFileSync(join(out,name))),digest);
  assert.deepEqual(JSON.parse(readFileSync(join(out,"qualification-index.json"),"utf8")),prepared.index);
  assert.notEqual(run().status,0);
+});
+check("exact-synthetic-observation-parser",()=>{
+ assert.deepEqual(body,syntheticBytes(manifest.externalOrigin));
+ const v=decodeRelayObservation(body,manifest.externalOrigin);
+ assert.equal(v.operation,"appendMessage");assert.equal(v.route.target,PROBE_TARGET);
+});
+await asyncCheck("direct-candidate-valid-fixed-length-to-private-binding",async()=>{
+ const expected={kind:"cda-c034c3-probe-receipt-v1",runID:manifest.runID,sourceTree:manifest.sourceTree,envelopeSHA256:hash(body),count:1};
+ let dispatch=0;
+ const e={...env,PROBE:{idFromName(name){assert.equal(name,"c034c3-disposable-probe-v1");return name;},get(){return {async fetch(target,init){dispatch++;assert.equal(target,"http://cda-private-probe.invalid/increment");assert.equal(init.body,hash(body));return Response.json(expected);}};}}};
+ const req=new Request(url,{method:"POST",headers:{...headers,"content-length":String(body.length)},body});
+ Object.defineProperty(req,"cf",{value:validCf});
+ const result=await worker.fetch(req,e);assert.equal(result.status,200,await result.clone().text());assert.deepEqual(await result.json(),expected);assert.equal(dispatch,1);
 });
 check("origin-domain-no-repair",()=>{
  assert(canonicalDNSOrigin(manifest.backendOrigin));
@@ -81,11 +96,37 @@ async function start(bindings=env,persist=join(dir,"state")){
  mf=new Miniflare({modules:true,modulesRoot:dirname(bundle),scriptPath:bundle,compatibilityDate:"2026-07-30",bindings,
   durableObjects:{PROBE:{className:"QualificationProbeObject",useSQLite:true}},durableObjectsPersist:persist});
 }
-async function request({target=url,method="POST",cf=validCf,data=body,h=headers}={}){
- const init={method,headers:h,cf};
- if(method!=="GET"&&method!=="HEAD")init.body=data;
- return mf.dispatchFetch(target,init);
+function fixedLengthInit(method,cf,data,h){
+ const init={method,headers:{...h},cf};
+ if(method!=="GET"&&method!=="HEAD"){
+  // Exact bytes plus explicit length for the isolated Node-to-workerd
+  // transport. This is a fixed-length witness, NOT relaxation of the
+  // deployed outer framing contract or inference from a normalized header.
+  init.body=Buffer.from(data);
+  init.headers["content-length"]=String(data.byteLength);
+ }
+ return init;
 }
+async function request({target=url,method="POST",cf=validCf,data=body,h=headers}={}){
+ return mf.dispatchFetch(target,fixedLengthInit(method,cf,data,h));
+}
+await asyncCheck("local-fixed-length-emulator-boundary-diagnostic",async()=>{
+ const diagnostic=new Miniflare({modules:true,compatibilityDate:"2026-07-30",script:`export default {async fetch(r){
+ const b=new Uint8Array(await r.arrayBuffer());
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",b)),x=>x.toString(16).padStart(2,"0")).join("");
+ return Response.json({length:r.headers.get("content-length"),transferEncoding:r.headers.get("transfer-encoding"),type:r.headers.get("content-type"),cache:r.headers.get("cache-control"),bytes:b.length,hash});
+ }}`});
+ try{
+  // Preserve the actual emulator behavior of the predecessor input; its
+  // failure is not inferred to be a platform defect.
+  const before=await (await diagnostic.dispatchFetch(url,{method:"POST",headers,cf:validCf,body})).json();
+  const after=await (await diagnostic.dispatchFetch(url,fixedLengthInit("POST",validCf,body,headers))).json();
+  console.log(JSON.stringify({kind:"C034C3_LOCAL_EMULATOR_FRAMING_DIAGNOSTIC",predecessor:before,fixedLength:after,syntheticOnly:true}));
+  assert.equal(after.bytes,body.length);assert.equal(after.hash,hash(body));
+  assert.equal(after.type,"application/json");assert.equal(after.cache,"no-store");
+  assert.equal(after.transferEncoding,null);assert.equal(after.length,String(body.length));
+ }finally{await diagnostic.dispose();}
+});
 async function denial(name,status,options){
  await asyncCheck(name,async()=>{
   const r=await request(options),b=await r.json();assert.equal(r.status,status,name+": "+JSON.stringify(b));
@@ -152,5 +193,10 @@ try{
  await mf.dispose();mf=null;
  await start({...env,CDA_PROBE_BODY_SHA256:"00".repeat(32)},join(dir,"wrong-body-pin"));
  await denial("configured-body-pin-mismatch",400,{});
+ if(process.env.CDA_PROBE_OFFLINE_PACKAGE_DIR){
+  const out=process.env.CDA_PROBE_OFFLINE_PACKAGE_DIR;
+  mkdirSync(out,{mode:0o700});
+  for(const [name,bytes] of [["wrangler.probe.json",prepared.configBytes],["probe-bundle.mjs",code],["synthetic-observation.json",prepared.body],["qualification-index.json",Buffer.from(JSON.stringify(prepared.index,null,2)+"\n")]])writeFileSync(join(out,name),bytes,{mode:0o600,flag:"wx"});
+ }
  console.log(JSON.stringify({kind:"C03_4C3A_OFFLINE_PROBE_QUALIFICATION_COMPLETE",checks:checked.length,passed:checked,positiveCounterCap:PROBE_LIMIT,localRuntime:"WORKERD_SQLITE",metadata:"PRIVILEGED_SYNTHETIC_CF",actualCloudflareMTLS:"NOT_RUN",actualDeployment:"NOT_RUN",actualPlatformBindingIsolation:"NOT_RUN",actualConformance:"NOT_RUN"}));
 }finally{if(mf)await mf.dispose();rmSync(dir,{recursive:true,force:true});}
