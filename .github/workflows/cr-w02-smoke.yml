@@ -126,6 +126,16 @@ jobs:
           test "$(go env GOVERSION)" = go1.26.11
           sha256sum providers/ingress-gateway/*.go providers/ingress-gateway/go.mod providers/cloudflare/research/i01-c02/verify-ingress-observation.mjs providers/cloudflare/src/http-auth.mjs > "$RUNNER_TEMP/cr-w02-evidence/ingress-source-sha256.txt"
           (cd providers/ingress-gateway && CDA_INGRESS_WITNESS_OUT="$RUNNER_TEMP/cr-w02-evidence/ingress-observations.json" go test -count=1 -race -v ./...) 2>&1 | tee "$RUNNER_TEMP/cr-w02-evidence/ingress-tls.log"
+           (cd providers/ingress-gateway && CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w -buildid=" -o "$RUNNER_TEMP/cda-gateway" ./cmd/cda-gateway)
+           test -x "$RUNNER_TEMP/cda-gateway"
+           docker build --pull --tag cda-ingress-gateway:ci providers/ingress-gateway
+           test "$(docker image inspect --format '{{.Config.User}}' cda-ingress-gateway:ci)" = "65532:65532"
+           set +e
+           docker run --rm cda-ingress-gateway:ci > "$RUNNER_TEMP/cda-gateway-no-config.log" 2>&1
+           gateway_status=$?
+           set -e
+           test "$gateway_status" -eq 1
+           grep -q "missing required environment variable CDA_GATEWAY_PUBLIC_ORIGIN" "$RUNNER_TEMP/cda-gateway-no-config.log"
           stage="$RUNNER_TEMP/cda-signed-store"
           cp providers/cloudflare/research/i01-c02/verify-ingress-observation.mjs "$stage/research/i01-c02/"
           cmp providers/cloudflare/research/i01-c02/verify-ingress-observation.mjs "$stage/research/i01-c02/verify-ingress-observation.mjs"
