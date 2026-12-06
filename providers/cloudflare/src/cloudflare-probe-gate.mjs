@@ -18,18 +18,33 @@ export function canonicalDNSOrigin(s){
    !/^[0-9.]+$/.test(u.hostname)&&u.hostname.length<=253&&u.hostname.split(".").every(l=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(l));
  }catch{return false;}
 }
-const probeFields=["CDA_PROBE_BACKEND_ORIGIN","CDA_PROBE_EXTERNAL_ORIGIN","CDA_PROBE_GATEWAY_CERT_SHA256","CDA_PROBE_BODY_SHA256","CDA_PROBE_SOURCE_TREE","CDA_PROBE_RUN_ID"];
+// Wall-clock stop guard for the disposable probe ONLY. Not CDA trusted time.
+// An operator must independently remove/disable the route at window end.
+function second(s){
+ if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(s))return null;
+ const n=Date.parse(s);return Number.isFinite(n)&&new Date(n).toISOString().replace(".000Z","Z")===s?n:null;
+}
+export function probeWindow(start,end){
+ const a=second(start),b=second(end);
+ return a!==null&&b!==null&&b>a&&b-a<=7200000?Object.freeze({start:a,end:b}):null;
+}
+export function withinProbeWindow(p,now=Date.now()){return !!p&&Number.isFinite(now)&&now>=p.window.start&&now<p.window.end;}
+const probeFields=["CDA_PROBE_BACKEND_ORIGIN","CDA_PROBE_EXTERNAL_ORIGIN","CDA_PROBE_GATEWAY_CERT_SHA256","CDA_PROBE_BODY_SHA256","CDA_PROBE_SOURCE_TREE","CDA_PROBE_RUN_ID","CDA_PROBE_NOT_BEFORE","CDA_PROBE_NOT_AFTER"];
 export function readProbePolicy(env){
  if(env?.CDA_QUALIFICATION_MODE!=="C034C3_PROBE_ONLY")return null;
  const v=Object.fromEntries(probeFields.map(k=>[k,env[k]]));
  if(!canonicalDNSOrigin(v.CDA_PROBE_BACKEND_ORIGIN)||!canonicalDNSOrigin(v.CDA_PROBE_EXTERNAL_ORIGIN)||
   v.CDA_PROBE_BACKEND_ORIGIN===v.CDA_PROBE_EXTERNAL_ORIGIN||!hex64(v.CDA_PROBE_GATEWAY_CERT_SHA256)||
   !hex64(v.CDA_PROBE_BODY_SHA256)||!hex40(v.CDA_PROBE_SOURCE_TREE)||!runID(v.CDA_PROBE_RUN_ID))return null;
- // Reject accidental production resource attachment in this probe entry.
- // Actual external binding inventory must also be verified by the operator.
- for(const k of ["CIRCLES","NAMESPACES","RELAY_CIRCLES","RELAY_NS","SERVICES","ADMIN","CLOCK"])if(Object.hasOwn(env,k))return null;
+ const window=probeWindow(v.CDA_PROBE_NOT_BEFORE,v.CDA_PROBE_NOT_AFTER);
+ if(!window)return null;
+ // Fail closed on ANY unexpected binding, not merely known production names.
+ // Do not access the private binding here. External binding inventory
+ // and alternate invocation paths still require actual platform evidence.
+ const allowed=new Set([...probeFields,"CDA_QUALIFICATION_MODE","PROBE"]);
+ if(Object.keys(env).some(k=>!allowed.has(k)))return null;
  return Object.freeze({backend:v.CDA_PROBE_BACKEND_ORIGIN,external:v.CDA_PROBE_EXTERNAL_ORIGIN,
-  gatewayPin:v.CDA_PROBE_GATEWAY_CERT_SHA256,bodyPin:v.CDA_PROBE_BODY_SHA256,sourceTree:v.CDA_PROBE_SOURCE_TREE,runID:v.CDA_PROBE_RUN_ID});
+  gatewayPin:v.CDA_PROBE_GATEWAY_CERT_SHA256,bodyPin:v.CDA_PROBE_BODY_SHA256,sourceTree:v.CDA_PROBE_SOURCE_TREE,runID:v.CDA_PROBE_RUN_ID,window});
 }
 export function admitProbeTransport(request,policy){
  if(!policy)return false;

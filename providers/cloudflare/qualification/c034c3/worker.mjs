@@ -1,7 +1,7 @@
 // Separate disposable qualification build. Never wire this into the
 // reference Worker, a production service binding, or a Circle namespace.
 // Even a successful probe is NOT CDA authentication or Circle allocation.
-import {readProbePolicy,admitProbeTransport,probeFraming,sha256hex,PROBE_MAX_BYTES,PROBE_LIMIT} from "../../src/cloudflare-probe-gate.mjs";
+import {readProbePolicy,admitProbeTransport,probeFraming,sha256hex,PROBE_MAX_BYTES,PROBE_LIMIT,withinProbeWindow} from "../../src/cloudflare-probe-gate.mjs";
 import {decodeRelayObservation,boundedBytes,relayProblem} from "../../src/relay-envelope.mjs";
 import {syntheticBytes,PROBE_TARGET} from "./fixture.mjs";
 const PRIVATE_URL="http://cda-private-probe.invalid/increment";
@@ -18,11 +18,13 @@ export class QualificationProbeObject {
   try{
    if(this.revoked)return unavailable();
    const p=readProbePolicy(this.env);
-   if(!p||request.method!=="POST"||request.url!==PRIVATE_URL)return closed();
+   if(!p||!withinProbeWindow(p))return unavailable();
+   if(request.method!=="POST"||request.url!==PRIVATE_URL)return closed();
    const bytes=await boundedBytes(request.body,64);
    const pin=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
    if(pin!==p.bodyPin||await sha256hex(syntheticBytes(p.external))!==p.bodyPin)return closed();
    const count=this.storage.transactionSync(()=>{
+    if(!withinProbeWindow(p))return null;
     // This is a throwaway test counter, not a namespace, a proof or a
     // durability/anti-rollback certificate. No Circle/member data persisted.
     this.storage.sql.exec("CREATE TABLE IF NOT EXISTS probe_counter(singleton INTEGER PRIMARY KEY CHECK(singleton=1),run_id TEXT NOT NULL,source_tree TEXT NOT NULL,body_pin TEXT NOT NULL,n INTEGER NOT NULL CHECK(n BETWEEN 1 AND "+PROBE_LIMIT+"))");
@@ -37,14 +39,14 @@ export class QualificationProbeObject {
    });
    if(count===null)return unavailable();
    await this.storage.sync();
-   return this.revoked?unavailable():json(receipt(p,count));
+   return this.revoked||!withinProbeWindow(p)?unavailable():json(receipt(p,count));
   }catch{this.revoked=true;return unavailable();}
  }
 }
 export default {async fetch(request,env){
  let p;
  try{p=readProbePolicy(env);}catch{return unavailable();}
- if(!p)return unavailable();
+ if(!p||!withinProbeWindow(p))return unavailable();
  if(!admitProbeTransport(request,p))return closed(); // before body or env.PROBE
  const framing=probeFraming(request);if(!framing)return malformed();
  let bytes;
@@ -59,6 +61,7 @@ export default {async fetch(request,env){
   // Deliberately never call v.raw(), preflight, a Member verifier or a store.
  }catch{return malformed();}
  try{
+  if(!withinProbeWindow(p))return unavailable();
   const stub=env.PROBE.get(env.PROBE.idFromName(NAME));
   const result=await stub.fetch(PRIVATE_URL,{method:"POST",body:p.bodyPin});
   if(result.status!==200)return unavailable();
@@ -66,6 +69,6 @@ export default {async fetch(request,env){
   const r=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(out));
   if(!Number.isSafeInteger(r?.count)||r.count<1||r.count>PROBE_LIMIT||
    JSON.stringify(r)!==JSON.stringify(receipt(p,r.count)))return unavailable();
-  return json(receipt(p,r.count));
+  return withinProbeWindow(p)?json(receipt(p,r.count)):unavailable();
  }catch{return unavailable();}
 }};

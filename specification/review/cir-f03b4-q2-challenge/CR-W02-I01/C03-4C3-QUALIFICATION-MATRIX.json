@@ -1,0 +1,134 @@
+{
+  "kind": "C034C3B_EXTERNAL_QUALIFICATION_MATRIX",
+  "status": "NOT_RUN",
+  "scope": "PROBE_ONLY_NO_CIRCLE_AUTHORITY",
+  "maxPositiveReceipts": 32,
+  "checks": [
+    {
+      "id": "C3B-01",
+      "group": "Precondition",
+      "witness": "Inspect actual account/zone/plan and approved window/budget, exact candidate commit/tree/bundle/config hashes",
+      "acceptance": "No existing service/binding/DNS collision; owner authorizes exact isolated scope",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-02",
+      "group": "Deployment",
+      "witness": "Separate probe-only Worker and new SQLite namespace; read back actual routes/migrations/bindings/version",
+      "acceptance": "Only PROBE binding, no production or Circle resources; exact build/version/config",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-03",
+      "group": "Routing",
+      "witness": "Inventory and try every enabled/previous workers.dev, version/deployment/preview/custom-domain and service-binding path",
+      "acceptance": "No probe receipt through alternate/unqualified path; close all alternate paths",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-04",
+      "group": "Edge config",
+      "witness": "Hostname-scoped Cloudflare-managed CA mTLS + WAF verified/not revoked/exact fingerprint; cache bypass",
+      "acceptance": "Read back actual rules, scope, certificate ID/fingerprint; no trusted identity headers",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-05",
+      "group": "Positive",
+      "witness": "Pinned server identity + exact enrolled gateway cert + exact synthetic observation",
+      "acceptance": "Authenticated 200 closed probe receipt with exact digest/run/tree and count 1",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-06",
+      "group": "Negative",
+      "witness": "No client cert with spoofed Forwarded/Client-Cert/identity metadata",
+      "acceptance": "TLS/WAF/Worker refusal; no receipt or increment",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-07",
+      "group": "Negative",
+      "witness": "Untrusted client cert/chain",
+      "acceptance": "Refusal before dispatch",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-08",
+      "group": "Negative",
+      "witness": "Different enrolled certificate issued by same trusted CA",
+      "acceptance": "Refusal before dispatch",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-09",
+      "group": "Negative",
+      "witness": "Wrong backend server leaf pin/hostname on local probe client",
+      "acceptance": "Client aborts before request; no receipt",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-10",
+      "group": "Negative",
+      "witness": "Correct gateway cert at wrong host or direct alternate URL",
+      "acceptance": "No receipt; correct host pinned",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-11",
+      "group": "Negative",
+      "witness": "Correct cert on /internal/relay, /v1/capabilities, /genesis, /increment, wrong method/query",
+      "acceptance": "No positive CDA response or private control path",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-12",
+      "group": "Negative",
+      "witness": "Correct cert, changed body/duplicate key/claimed trust flag/wrong origin or oversize",
+      "acceptance": "No receipt or increment; no body interpretation as authority",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-13",
+      "group": "Negative",
+      "witness": "Wrong outer framing/encoding/media/cache headers",
+      "acceptance": "No receipt or increment",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-14",
+      "group": "Evidence",
+      "witness": "Fresh exact positive bookend after negative group",
+      "acceptance": "Counter advances exactly one, independent digest match; retain every attempted status",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-15",
+      "group": "Boundary",
+      "witness": "Same-zone Worker/service binding attempt if a separately admitted isolated path exists",
+      "acceptance": "No inherited/spoofed cf metadata authorization; otherwise explicit unresolved gate, never claim pass",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-16",
+      "group": "Revocation",
+      "witness": "Revoke a dedicated test gateway certificate (no unrelated cert); attempt old exact identity",
+      "acceptance": "Old identity refused, actual propagation interval measured, no receipt",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-17",
+      "group": "Pin change",
+      "witness": "If separately authorized, fresh distinct enrolled certificate and exact reviewed config; no automatic pin update",
+      "acceptance": "Old cert denied; new approved pin accepts only exact fixture; new run/storage identity if changed",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C3B-18",
+      "group": "Stop",
+      "witness": "Expired window/disabled route, teardown all disposable resources and revoke test credentials",
+      "acceptance": "No further receipt; actual billing and cleanup readback; logical cleanup not physical erasure",
+      "status": "NOT_RUN"
+    }
+  ]
+}

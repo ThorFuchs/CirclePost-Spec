@@ -4,7 +4,7 @@
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from "node:fs";
 import {resolve,join} from "node:path";
 import {createHash} from "node:crypto";
-import {canonicalDNSOrigin,PROBE_PATH,PROBE_LIMIT} from "../../src/cloudflare-probe-gate.mjs";
+import {canonicalDNSOrigin,PROBE_PATH,PROBE_LIMIT,probeWindow} from "../../src/cloudflare-probe-gate.mjs";
 import {syntheticBytes} from "./fixture.mjs";
 const hash=bytes=>createHash("sha256").update(bytes).digest("hex");
 const fields=["kind","workerName","backendOrigin","externalOrigin","gatewayCertSHA256","sourceCommit","sourceTree","bundleSHA256","runID","approvalReference","windowUTC","maximumSpendUSD"];
@@ -15,7 +15,7 @@ export function prepareProbe(m,bundle){
   !canonicalDNSOrigin(m.backendOrigin)||!canonicalDNSOrigin(m.externalOrigin)||m.backendOrigin===m.externalOrigin||
   !hex(m.gatewayCertSHA256,64)||!hex(m.sourceCommit,40)||!hex(m.sourceTree,40)||!hex(m.bundleSHA256,64)||!hex(m.runID,24)||
   typeof m.approvalReference!=="string"||!m.approvalReference.trim()||m.approvalReference.length>256||
-  typeof m.windowUTC!=="string"||m.windowUTC.length===0||m.windowUTC.length>100||
+  !m.windowUTC||typeof m.windowUTC!=="object"||Object.keys(m.windowUTC).length!==2||!probeWindow(m.windowUTC.start,m.windowUTC.end)||
   !Number.isSafeInteger(m.maximumSpendUSD)||m.maximumSpendUSD<0||m.maximumSpendUSD>1000||
   !(bundle instanceof Uint8Array)||bundle.length<1||bundle.length>5*1024*1024||hash(bundle)!==m.bundleSHA256)throw Error("incomplete or inconsistent candidate manifest");
  // Manifest is NOT authority: real owner decision and external resource
@@ -25,7 +25,8 @@ export function prepareProbe(m,bundle){
   workers_dev:false,preview_urls:false,observability:{enabled:false},logpush:false,
   routes:[{pattern:new URL(m.backendOrigin).hostname,custom_domain:true,previews_enabled:false}],
   vars:{CDA_QUALIFICATION_MODE:"C034C3_PROBE_ONLY",CDA_PROBE_BACKEND_ORIGIN:m.backendOrigin,CDA_PROBE_EXTERNAL_ORIGIN:m.externalOrigin,
-   CDA_PROBE_GATEWAY_CERT_SHA256:m.gatewayCertSHA256,CDA_PROBE_BODY_SHA256:bodyHash,CDA_PROBE_SOURCE_TREE:m.sourceTree,CDA_PROBE_RUN_ID:m.runID},
+   CDA_PROBE_GATEWAY_CERT_SHA256:m.gatewayCertSHA256,CDA_PROBE_BODY_SHA256:bodyHash,CDA_PROBE_SOURCE_TREE:m.sourceTree,CDA_PROBE_RUN_ID:m.runID,
+   CDA_PROBE_NOT_BEFORE:m.windowUTC.start,CDA_PROBE_NOT_AFTER:m.windowUTC.end},
   durable_objects:{bindings:[{name:"PROBE",class_name:"QualificationProbeObject"}]},
   migrations:[{tag:"v1",new_sqlite_classes:["QualificationProbeObject"]}]};
  const configBytes=Buffer.from(JSON.stringify(config,null,2)+"\n");
