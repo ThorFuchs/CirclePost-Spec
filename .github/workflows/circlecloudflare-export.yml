@@ -1,0 +1,75 @@
+name: CircleCloudflare deterministic bootstrap export
+on:
+  pull_request:
+    paths:
+      - 'providers/cloudflare/distribution/**'
+      - '.github/workflows/circlecloudflare-export.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  standalone-bootstrap:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Recover byte-pinned Wrangler lock from admitted historical artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/cda-admitted-runtime.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15987212211/zip" > "$archive"
+          echo "d8d0429f575e0c40f4e8b4ef37645b6918c25f8a4611abc71327c2be1a3bbf28  $archive" | sha256sum -c -
+          unzip -p "$archive" probe-wrangler-package-lock.json > "$RUNNER_TEMP/wrangler-origin-lock.json"
+          echo "7e4d6e0e43b3721445c9a5a8127a0e69380c4d546b3693f673a7abe8e8140c96  $RUNNER_TEMP/wrangler-origin-lock.json" | sha256sum -c -
+      - name: Verify two independent projections and negative export regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          export P1_COMMIT="$(git rev-parse HEAD)"
+          export P1_TREE="$(git rev-parse HEAD^{tree})"
+          export P1_LOCK="$RUNNER_TEMP/wrangler-origin-lock.json"
+          node --test providers/cloudflare/distribution/export.test.mjs
+          node providers/cloudflare/distribution/export.mjs "$P1_COMMIT" "$P1_TREE" "$P1_LOCK" "$RUNNER_TEMP/circlecloudflare-a"
+          node providers/cloudflare/distribution/export.mjs "$P1_COMMIT" "$P1_TREE" "$P1_LOCK" "$RUNNER_TEMP/circlecloudflare-b"
+          diff -qr "$RUNNER_TEMP/circlecloudflare-a" "$RUNNER_TEMP/circlecloudflare-b"
+          (cd "$RUNNER_TEMP/circlecloudflare-a" && node scripts/verify.mjs --strict && sha256sum -c SHA256SUMS)
+      - name: Standalone installation and credential-free runtime and Wrangler build
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/circlecloudflare-b"
+          test "$(node --version)" = "v22.16.0"
+          test "$(npm --version)" = "10.9.2"
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+          cat dist/build-evidence.json
+          sha256sum -c SHA256SUMS
+      - name: Preserve exact standalone source projection
+        uses: actions/upload-artifact@v4
+        with:
+          name: circlecloudflare-bootstrap-source
+          path: ${{ runner.temp }}/circlecloudflare-a/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve original tool lock and local build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: circlecloudflare-bootstrap-build-evidence
+          path: |
+            ${{ runner.temp }}/wrangler-origin-lock.json
+            ${{ runner.temp }}/circlecloudflare-b/dist/build-evidence.json
+          if-no-files-found: error
+          retention-days: 30
