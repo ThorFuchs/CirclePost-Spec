@@ -43,32 +43,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Install hash-pinned publication renderer
         run: |
           python3 -m venv "$RUNNER_TEMP/cda-pub-venv"
           "$RUNNER_TEMP/cda-pub-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r specification/publication/requirements.txt
-      - name: Build and verify independent specification
+          "$RUNNER_TEMP/cda-pub-venv/bin/python" -m pip install jsonschema==4.26.0
+      - name: Build root draft.20 specification deterministically
         run: |
           py="$RUNNER_TEMP/cda-pub-venv/bin/python"
           "$py" scripts/build-specification.py --out "$RUNNER_TEMP/cda-specification"
-          "$py" scripts/validate-specification-publication.py "$RUNNER_TEMP/cda-specification"
           "$py" scripts/build-specification.py --out "$RUNNER_TEMP/cda-specification-repeat"
-          "$py" scripts/validate-specification-publication.py "$RUNNER_TEMP/cda-specification-repeat"
           diff -qr "$RUNNER_TEMP/cda-specification" "$RUNNER_TEMP/cda-specification-repeat"
-          sha256sum "$RUNNER_TEMP/cda-specification/index.html" "$RUNNER_TEMP/cda-specification/publication-evidence.json"
-      - name: Build and verify Q2-T1 traceability inventory
+          sha256sum "$RUNNER_TEMP/cda-specification/index.html"
+      - name: Validate root edition against the draft.19 baseline and obligation ledger
         run: |
           py="$RUNNER_TEMP/cda-pub-venv/bin/python"
-          "$py" scripts/build-obligation-ledger.py "$RUNNER_TEMP/cda-specification" --out "$RUNNER_TEMP/cda-traceability"
-          "$py" scripts/build-obligation-ledger.py "$RUNNER_TEMP/cda-specification-repeat" --out "$RUNNER_TEMP/cda-traceability-repeat"
-          diff -qr "$RUNNER_TEMP/cda-traceability" "$RUNNER_TEMP/cda-traceability-repeat"
-          "$py" scripts/build-obligation-ledger.py "$RUNNER_TEMP/cda-specification" --out "$RUNNER_TEMP/cda-traceability" --verify
-          (cd "$RUNNER_TEMP/cda-traceability" && sha256sum -c SHA256SUMS)
-      - name: Preserve traceability inventory
+          git worktree add --detach "$RUNNER_TEMP/cda19-checkout" e25df68cc79bd21aba9b4ee95c71f3366aa18276
+          "$py" "$RUNNER_TEMP/cda19-checkout/scripts/build-specification.py" --out "$RUNNER_TEMP/cda19"
+          "$py" "$RUNNER_TEMP/cda19-checkout/scripts/validate-specification-publication.py" "$RUNNER_TEMP/cda19"
+          "$py" "$RUNNER_TEMP/cda19-checkout/scripts/build-obligation-ledger.py" "$RUNNER_TEMP/cda19" --out "$RUNNER_TEMP/cda19-ledger"
+          "$py" scripts/validate-successor.py --baseline "$RUNNER_TEMP/cda19/source" --ledger "$RUNNER_TEMP/cda19-ledger/ledger.json" --publication "$RUNNER_TEMP/cda-specification" --out "$RUNNER_TEMP/cda-migration"
+      - name: Preserve migration evidence
         uses: actions/upload-artifact@v4
         with:
-          name: cda-obligation-traceability
-          path: ${{ runner.temp }}/cda-traceability/
+          name: cda-draft20-migration
+          path: ${{ runner.temp }}/cda-migration/
           if-no-files-found: error
           retention-days: 30
       - name: Preserve private specification bundle
@@ -76,7 +77,6 @@ jobs:
         with:
           name: cda-independent-specification
           path: ${{ runner.temp }}/cda-specification/
-          # The validated publication inventory explicitly includes the tracked workflow.
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
