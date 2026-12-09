@@ -1,5 +1,5 @@
 {
-  "status": "SUCCESSOR_REVIEW_CANDIDATE",
+  "status": "FROZEN_BASELINE_F1",
   "edition": "0.1.0-draft.20",
   "profile": "cda-formation-async-v1",
   "baseline": {
@@ -1207,12 +1207,12 @@
     "status": "NOT_RUN"
   },
   "independentAcceptance": "OPEN",
-  "normativeFreeze": false,
+  "normativeFreeze": true,
   "certification": "NONE",
   "cr02cfw13": "BLOCKED",
   "q1": "OPEN_SUCCESSOR_HARNESS",
   "q2": "OPEN",
   "q3": "OPEN",
   "q4": "OPEN",
-  "q5": "GATED"
+  "q5": "FROZEN_F1"
 }

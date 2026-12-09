@@ -14,7 +14,7 @@ checks=[]
 def check(name,condition):
  if not condition:raise AssertionError(name)
  checks.append(name)
-check('exact successor edition and open gates',E['edition']==M['protocolVersion']==A['info']['version']==W['edition']==Q['edition']=='0.1.0-draft.20' and not E['normativeFreeze'] and E['certification']=='NONE' and not Q['normativeFreeze'] and Q['independentAcceptance']=='OPEN')
+check('exact frozen F1 edition and open independent gates',E['edition']==M['protocolVersion']==A['info']['version']==W['edition']==Q['edition']=='0.1.0-draft.20' and E['normativeFreeze'] is True and E['certification']=='NONE' and Q['normativeFreeze'] is True and Q['q5']=='FROZEN_F1' and Q['independentAcceptance']=='OPEN')
 check('21 exact document identities and 12 profiles',E['documents']==oldE['documents'] and len(E['documents'])==21 and sum('/profiles/' in d['path'] for d in E['documents'])==12)
 check('informative prior art; normative references unchanged',E['references']==oldE['references'] and {'GROOVE-2007','GROOVE-PROTOCOLS','NOTES-REPLICATION','NOTES-CONFLICTS','LOCAL-FIRST-2019'} <= {x['id'] for x in E['references']['informative']} and all(s in r('specification/CDA-0001-circle-delivery-api.md').decode() for s in ['Lotus Notes','Microsoft Office Groove','Architectural context (informative)']))
 check('all 236 case identities and 5 retired IDs',len(M['cases'])==236 and [x['id'] for x in M['cases']]==[x['id'] for x in old['cases']] and M['retiredIDs']==old['retiredIDs'] and len(M['retiredIDs'])==5)
@@ -92,7 +92,7 @@ fixtures={'append-receipt.json':'AppendReceipt','circle-provision.json':'CircleP
 # Rotation lifecycle fixtures are synthetic state-model records, not wire instances. Preserve, do not misclassify.
 for fn,s in fixtures.items():val(s,j('protocol/fixtures/'+fn));checks.append('schema fixture '+fn)
 # Publication exact custody and internal link/anchor consistency.
-pe=J(PUB/'publication-evidence.json');html=(PUB/'index.html').read_text();check('publication text conservation and hash',pe['edition']==E['edition'] and pe['textConservation']=='PASS' and pe['indexSHA256']==sha(html.encode()) and pe['renderedDocuments']==21 and pe['openReviewFindings']==14 and not pe['normativeFreeze'] and pe['certification']=='NONE')
+pe=J(PUB/'publication-evidence.json');html=(PUB/'index.html').read_text();check('publication text conservation and hash',pe['edition']==E['edition'] and pe['textConservation']=='PASS' and pe['indexSHA256']==sha(html.encode()) and pe['renderedDocuments']==21 and pe['openReviewFindings']==14 and pe['normativeFreeze'] is True and pe['certification']=='NONE')
 for x in pe['sources']:
  b=r(x['path']);assert len(b)==x['bytes'] and sha(b)==x['sha256'] and (PUB/'source'/x['path']).read_bytes()==b
 checks.append('all published source snapshots exact')
@@ -127,5 +127,5 @@ def out(name,obj):(args.out/name).write_text(json.dumps(obj,ensure_ascii=False,i
 out('obligation-migration-queue.json',{'records':queue,'summary':dict(Counter(x['disposition'] for x in queue)),'semanticAcceptance':'OPEN'})
 out('case-migrations.json',{'changed':changes,'unchangedCount':236-len(changes),'actualEvidence':'NOT_RUN'})
 out('source-comparison.json',{'documents':metrics,'oldWords':sum(x['oldWords'] for x in metrics),'newWords':sum(x['newWords'] for x in metrics)})
-out('validation-report.json',{'edition':E['edition'],'status':'PASS_BOUNDED_SOURCE_SCHEMA_MIGRATION_CHECKS','checks':checks,'checkCount':len(checks),'changedCaseExpectations':len(changes),'obligationRouting':dict(Counter(x['disposition'] for x in queue)),'actualConformance':'NOT_RUN','independentReview':'OPEN','designSuiteMigration':'OPEN','normativeFreeze':False,'historicalRotationFixtures':'PRESERVED_MODEL_INPUTS_NOT_WIRE_SCHEMA_INSTANCES','publicationIndexSHA256':pe['indexSHA256']})
+out('validation-report.json',{'edition':E['edition'],'status':'PASS_BOUNDED_SOURCE_SCHEMA_MIGRATION_CHECKS','checks':checks,'checkCount':len(checks),'changedCaseExpectations':len(changes),'obligationRouting':dict(Counter(x['disposition'] for x in queue)),'actualConformance':'NOT_RUN','independentReview':'OPEN','designSuiteMigration':'OPEN','normativeFreeze':True,'historicalRotationFixtures':'PRESERVED_MODEL_INPUTS_NOT_WIRE_SCHEMA_INSTANCES','publicationIndexSHA256':pe['indexSHA256']})
 print(json.dumps({'checks':len(checks),'changedCases':len(changes),'obligationRouting':dict(Counter(x['disposition'] for x in queue)),'sourceWords':[sum(x['oldWords'] for x in metrics),sum(x['newWords'] for x in metrics)]},indent=2))

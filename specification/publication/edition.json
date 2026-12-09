@@ -3,10 +3,10 @@
   "title": "Circle Delivery API",
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
   "edition": "0.1.0-draft.20",
-  "date": "2026-12-05",
-  "status": "CR-W02-I01 / CR-W04-R1 successor review candidate — not frozen or product-qualified",
+  "date": "2026-12-09",
+  "status": "CDA V1 Frozen Baseline F1 — owner freeze 2026-12-09; normative content fixed, changes only via numbered errata (CDA-E); not certified",
   "apiNamespace": "/v1",
-  "normativeFreeze": false,
+  "normativeFreeze": true,
   "certification": "NONE",
   "documents": [
     {

@@ -6,14 +6,14 @@
 |---|---|
 | Document | CDA-0001 |
 | Version | 0.1.0-draft.20 |
-| Status | Integrated successor review candidate — CR-W02-I01 |
-| Date | 2026-12-04 |
+| Status | **Frozen Baseline F1** (owner freeze 2026-12-09); changes only via numbered errata |
+| Date | 2026-12-09 |
 | API namespace | `/v1` |
 | Optional module | CDA-PUSH |
 | Reference provider | CircleCloudflare |
 | Intended audience | SDK authors, Delivery Provider implementers, security reviewers |
 
-> This document is a working specification, not an approved IETF RFC or W3C Recommendation. Open decisions are listed in [OPEN-ISSUES.md](OPEN-ISSUES.md). A provider MUST NOT claim CDA V1 conformance while mandatory profile decisions or conformance requirements remain unimplemented.
+> This edition is frozen as Baseline F1 ([freeze record](decisions/CDA-F1-baseline-freeze.md)); it is not an approved IETF RFC or W3C Recommendation. Open decisions are listed in [OPEN-ISSUES.md](OPEN-ISSUES.md). A provider MUST NOT claim CDA V1 conformance while mandatory profile decisions or conformance requirements remain unimplemented.
 
 This is the complete CR-W02-I01 successor source candidate, not an admitted replacement for the root draft.19 contract. The exact draft.19/SCR14 review baseline and its case and source evidence remain historical. No implicit compatibility, implementation qualification, freeze or publication authorization follows from this draft.
 

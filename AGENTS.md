@@ -15,6 +15,10 @@ Maintain the Circle Delivery API (CDA): a small, interoperable REST Delivery Ser
 
 When documents disagree, do not silently infer precedence. Record the inconsistency and update the normative specification, OpenAPI and fixtures together.
 
+## Frozen Baseline F1
+
+The root edition 0.1.0-draft.20 is frozen as F1 (owner decision 2026-12-09, specification/decisions/CDA-F1-baseline-freeze.md). Do not edit normative sources, OpenAPI, catalogue, manifest or fixtures except through a numbered, owner-approved erratum in specification/errata/ that changes all affected artifacts together. Review findings, implementation discoveries and interop evidence become erratum proposals, never silent edits. The freeze is not certification; never promote design evidence to actual PASS.
+
 ## Non-negotiable boundaries
 
 1. The provider is an MLS Delivery Service, not an MLS endpoint.
