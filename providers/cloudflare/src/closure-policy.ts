@@ -56,7 +56,7 @@ export function validBodylessLeaveShape(request: Request, circleID: string): boo
     !["content-type","content-digest","content-encoding"].some(h => request.headers.has(h));
 }
 
-export function decideClosure(scope: ClosureScope, proof: VerifiedProof, op: ClosureOperation, now: number): Decision {
+export function decideClosure(scope: ClosureScope, proof: VerifiedProof, op: ClosureOperation, now: number, retentionSeconds?:number): Decision {
   if (proof.circleID!==scope.circleID || proof.memberID!==scope.memberID) return missing();
   if (!Number.isSafeInteger(now) || now<0 || now>MAX_UTC_SECOND) return deny(503,"cda.provider_unavailable");
   const current = scope.memberState==="active" && proof.keyState==="active" && scope.currentKeyID===proof.keyID;
@@ -66,11 +66,11 @@ export function decideClosure(scope: ClosureScope, proof: VerifiedProof, op: Clo
   if (scope.state==="active") {
     if (op!=="leave") return {kind:"defer"};
     if(!current)return inactive();
-    try{closedAccessDeadline(now);}catch{return deny(503,"cda.provider_unavailable");}
+    try{closedAccessDeadline(now,retentionSeconds);}catch{return deny(503,"cda.provider_unavailable");}
     return {kind:"depart"};
   }
   let cutoff: number;
-  try { cutoff=closedAccessDeadline(scope.closedAt ?? -1); }
+  try { cutoff=closedAccessDeadline(scope.closedAt ?? -1,retentionSeconds); }
   catch { return deny(503,"cda.provider_unavailable"); }
   if (now < (scope.closedAt ?? -1)) return deny(503,"cda.provider_unavailable");
   if (scope.memberState==="departed") {

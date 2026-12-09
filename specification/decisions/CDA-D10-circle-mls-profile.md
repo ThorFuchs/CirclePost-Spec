@@ -1,5 +1,7 @@
 # CDA-D10 — Circle MLS interoperability profile
 
+**Historical decision record:** preserved verbatim from [draft.19 custody](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/decisions/CDA-D10-circle-mls-profile.md); current draft.20 profiles control explicitly migrated CR-W02 behavior. No new ratification.
+
 **Status:** Proposed decision for review, not sealed  
 **Date:** 2026-12-02  
 **Contract:** [CDA-MLS-001](../profiles/CDA-MLS-001-circle-mls-profile.md)

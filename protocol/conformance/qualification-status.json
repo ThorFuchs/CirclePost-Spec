@@ -1,1225 +1,1194 @@
 {
-  "status": "INTEGRATED_REVIEW_ONLY",
-  "edition": "0.1.0-draft.19",
+  "status": "SUCCESSOR_REVIEW_CANDIDATE",
+  "edition": "0.1.0-draft.20",
   "profile": "cda-formation-async-v1",
   "baseline": {
-    "commit": "48fbd1985b72363482c49d00e0ec1860c587e50c",
-    "manifestBlob": "30347fc727197653da246fd614c70847674ef23d"
+    "predecessorCommit": "e25df68cc79bd21aba9b4ee95c71f3366aa18276",
+    "predecessorTree": "59ecfefd4a9c6ef6d51863ea79bf784701278d6c",
+    "historicalQualification": "https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/protocol/conformance/qualification-status.json",
+    "scr14ReviewCommit": "7347b56936b9cdb1ce659cc2d55d05d6521e6974"
   },
   "actualCaseResults": [
     {
       "id": "CDA-G001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A011",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A012",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A013",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A014",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A015",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A016",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A017",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A018",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A019",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A020",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A021",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A022",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A023",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A024",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-A025",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G011",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G012",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G013",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G014",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G015",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G016",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G017",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G018",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G019",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G020",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G021",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G022",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G023",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G024",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G025",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G026",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G027",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G028",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G029",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G030",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G031",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G032",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G033",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G034",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-R001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-R002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-R003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-R004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-R005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-R006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-R007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-R008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-R009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-R010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-R011",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-W006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-W007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-W008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-W009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-W010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-Q001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-Q002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-Q003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-Q004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-Q005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-Q006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-Q007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-Q008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-Q009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-Q010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-Q011",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-Q012",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G035",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G036",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G037",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G038",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-G039",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-L001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-L002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-L003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-L004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-L005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-L006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-L007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-L008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-L009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-L010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-L011",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-L012",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P011",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P012",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P013",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P014",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P015",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P016",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P017",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P018",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P019",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P020",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P021",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P022",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P023",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P024",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-T001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-T002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-T003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-T004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-T005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-T006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-T007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-T008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-T009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-T010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F011",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F012",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F101",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F102",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F103",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F104",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F105",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F106",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-F107",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M011",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M012",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M013",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B011",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B012",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-E001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-E002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-E003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-E004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-E005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-E006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-H001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-H002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-H003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-H004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-H005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-H006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-H007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-H008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-H009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-H010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-H011",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-H012",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-C001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-C002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-C003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-C004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-C005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-C006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M014",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M015",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M016",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M017",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M018",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M019",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B013",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B014",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B015",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B016",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-B017",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M020",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P025",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P026",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P027",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P028",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P029",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-P030",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-V001",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-V002",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-V003",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-V004",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-V005",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-V006",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-V007",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-V008",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-V009",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-V010",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M021",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     },
     {
       "id": "CDA-M022",
       "status": "NOT_RUN",
-      "reason": "No actual successor-edition case executed; historical design evidence not promoted."
+      "reason": "No actual draft.20 execution or accepted evidence."
     }
-  ],
-  "revisedCases": [
-    "CDA-G001",
-    "CDA-Q001",
-    "CDA-Q009",
-    "CDA-Q010",
-    "CDA-Q012",
-    "CDA-F001",
-    "CDA-F002",
-    "CDA-F011",
-    "CDA-F012",
-    "CDA-F101",
-    "CDA-F102",
-    "CDA-F105",
-    "CDA-F107",
-    "CDA-M002",
-    "CDA-M003",
-    "CDA-M013",
-    "CDA-M019",
-    "CDA-V006",
-    "CDA-V007",
-    "CDA-F103",
-    "CDA-F104",
-    "CDA-F004",
-    "CDA-F005",
-    "CDA-F006",
-    "CDA-F007",
-    "CDA-F009",
-    "CDA-F010",
-    "CDA-F106",
-    "CDA-A023",
-    "CDA-M020",
-    "CDA-M022"
   ],
   "retiredIDs": [
     "CDA-W001",
@@ -1230,559 +1199,20 @@
   ],
   "designSuiteInventory": {
     "count": 30,
-    "status": "Q1_BASELINE_QUALIFIED_DESIGN_ONLY",
-    "note": "Successor runner switched at F03B-4. All 30 design suites PASS on the owner-ratified Q1 tree only; rerun each successor. No product PASS.",
-    "evidenceCommit": "92d6b9ce9272d32b47acaba267c03af9f63638a9",
-    "evidenceTree": "c8810eb60f2ebf7b2cf2775e1702a53b98d0bf84",
-    "run": 47091446070
+    "status": "PREDECESSOR_ONLY_SUCCESSOR_HARNESS_MIGRATION_OPEN",
+    "actualCaseStatus": "NOT_RUN"
   },
-  "f03b1": {
-    "revisedCaseIDs": [
-      "CDA-F001",
-      "CDA-F011",
-      "CDA-F101",
-      "CDA-F102",
-      "CDA-F103",
-      "CDA-F104",
-      "CDA-F105",
-      "CDA-M002",
-      "CDA-M003",
-      "CDA-Q009"
-    ],
-    "status": "CORRECTION_CANDIDATE_REVIEW_READY_NO_PRODUCT_PASS",
-    "note": "77 local review/primitive/model witness observations are not actual CDA or CFW case evidence. Real native/MLS/HPKE/provider, independent review and successor harness remain open.",
-    "historyScope": "Status at original correction candidate creation; later owner ratification preserved in the separate record."
+  "externalProbes": {
+    "count": 19,
+    "status": "NOT_RUN"
   },
-  "f03b2": {
-    "revisedCaseIDs": [
-      "CDA-F004",
-      "CDA-F005",
-      "CDA-F006",
-      "CDA-F007",
-      "CDA-F009",
-      "CDA-F010",
-      "CDA-F012",
-      "CDA-F102",
-      "CDA-F103",
-      "CDA-F106",
-      "CDA-F107",
-      "CDA-M003"
-    ],
-    "status": "CORRECTION_CANDIDATE_REVIEW_READY_NO_PRODUCT_PASS",
-    "modelObservations": 134,
-    "note": "Review model only; actual provider/native/MLS/HPKE/storage/CI remain NOT_RUN.",
-    "historyScope": "Status at original correction candidate creation; later owner ratification preserved in the separate record."
-  },
-  "f03b3": {
-    "status": "CORRECTION_CANDIDATE_REVIEW_READY_NO_PRODUCT_PASS",
-    "caseExpectationChanges": [
-      "CDA-A023",
-      "CDA-F105",
-      "CDA-F107",
-      "CDA-M013",
-      "CDA-M019",
-      "CDA-M020",
-      "CDA-M022"
-    ],
-    "unionRevisedCases": 31,
-    "reviewWitness": "99 local cases: 84 readiness with real Ed25519 signatures and synthetic HMAC epoch, 8 journey arithmetic, 7 recovery statuses; NO actual MLS exporter/native/provider tests",
-    "ownerRatificationPrior": "CIR-F03B-2 OWNER-RATIFICATION.json at ratified commit 1cd366489bbffaab5be5b3033941b514b9f27d6d",
-    "currentOwnerRatification": "OWNER_RATIFIED_DESIGN_INDEPENDENT_QUALIFICATION_OPEN",
-    "cfw13": "NOT_RUN_BLOCKED_BY_CR02",
-    "securityReview": "OPEN",
-    "nativeUX": "NOT_RUN",
-    "ownerRatification": {
-      "status": "OWNER_RATIFIED_DESIGN_INDEPENDENT_QUALIFICATION_OPEN",
-      "commit": "f5ca40e8a6d0847acdd8f37d71f9fa0b4847d902",
-      "recordBlob": "94ba267ce3678db160083a6e3896f49722f17f52"
-    },
-    "candidateCreationRatificationStatus": "NOT_RATIFIED_BY_F03B3_WAVE",
-    "historyScope": "Original correction-candidate witness status; separate owner ratification below."
-  },
-  "f03b4": {
-    "status": "Q1_TECHNICAL_INTEGRATION_AND_CUSTODY_OWNER_RATIFIED",
-    "manifestHarnessVersion": "0.1.7",
-    "suiteIDsConserved": 30,
-    "actualCaseStatus": "NOT_RUN",
-    "newEvidence": "Exact Q1 CI and downloaded artifacts are owner-ratified at the recorded tree. Subsequent Q2 candidate needs separate qualification; actual native/MLS/HPKE/provider, independent security and freeze remain open.",
-    "cfw13": "NOT_RUN_BLOCKED_BY_CR02",
-    "initialStatus": "SOURCE_INTEGRATION_CANDIDATE_CI_EVIDENCE_PENDING"
-  },
-  "q1": {
-    "status": "OWNER_RATIFIED_TECHNICAL_INTEGRATION_AND_EVIDENCE_CUSTODY",
-    "record": "specification/review/cir-f03b4-q1/OWNER-RATIFICATION.json",
-    "commit": "92d6b9ce9272d32b47acaba267c03af9f63638a9",
-    "tree": "c8810eb60f2ebf7b2cf2775e1702a53b98d0bf84",
-    "run": 47091446070,
-    "designPASS": 30,
-    "actualCaseStatus": "NOT_RUN",
-    "certification": "NONE"
-  },
-  "q2": {
-    "status": "EDITORIAL_REVIEW_CANDIDATE",
-    "review": "specification/review/cir-f03b4-q2/README.md",
-    "scope": "Source authority, status, cross-profile editorial corrections and structural traceability; full obligation-level mapping and independent review remain open.",
-    "normativeFreeze": false
-  },
-  "q2t1": {
-    "status": "SOURCE_INVENTORY_AND_CURATED_TRACEABILITY_SEED_CANDIDATE",
-    "inputCommit": "65438dc2cf8ed699915e8299467ae8091c9f2efd",
-    "inputTree": "5540c3989c79619c8f9590c0f908c0a0fdce4753",
-    "review": "protocol/conformance/traceability/README.md",
-    "seed": "protocol/conformance/traceability/obligations.json",
-    "generator": "scripts/build-obligation-ledger.py",
-    "semanticCoverageComplete": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2t2": {
-    "status": "CURATED_IDENTITY_AUTHENTICATION_FORMATION_MAPPING_CANDIDATE",
-    "inputCommit": "59331d710739f81d7029e157637b3009b213440c",
-    "inputTree": "5a71188f7c260ca22b86589e62b14f1e4bc110e4",
-    "review": "protocol/conformance/traceability/T2-REVIEW.md",
-    "shards": [
-      "protocol/conformance/traceability/obligations-t2-auth.json",
-      "protocol/conformance/traceability/obligations-t2-formation.json"
-    ],
-    "addedCandidates": 210,
-    "semanticCoverageComplete": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2t3": {
-    "status": "CURATED_DELIVERY_PERSISTENCE_LIFECYCLE_MAPPING_CANDIDATE",
-    "inputCommit": "8046b8de9f774860c3656b25f52bf4f5dcc42571",
-    "inputTree": "6e36b16436f271937b80d63d1009f6438171d777",
-    "review": "protocol/conformance/traceability/T3-REVIEW.md",
-    "shards": [
-      "protocol/conformance/traceability/obligations-t3-delivery.json",
-      "protocol/conformance/traceability/obligations-t3-continuity.json"
-    ],
-    "priorShardsConserved": true,
-    "semanticCoverageComplete": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2t4": {
-    "status": "CURATED_RESOURCES_PUSH_CONFORMANCE_MAPPING_CANDIDATE",
-    "inputCommit": "32f6fd0c0b0767c799ddd2ef3159884d6d421945",
-    "inputTree": "1c32e41d300e20d0d46d57d99aae5c04efa3922a",
-    "review": "protocol/conformance/traceability/T4-REVIEW.md",
-    "shards": [
-      "protocol/conformance/traceability/obligations-t4-resources-wire.json",
-      "protocol/conformance/traceability/obligations-t4-push.json",
-      "protocol/conformance/traceability/obligations-t4-evidence.json"
-    ],
-    "addedCandidates": 372,
-    "priorShardsConserved": true,
-    "semanticCoverageComplete": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2t5": {
-    "status": "GLOBAL_TRACEABILITY_CONSOLIDATION_CANDIDATE_OPEN",
-    "inputCommit": "da76dd18ff12ee973bb3be4155ae237caad8416c",
-    "inputTree": "fcc47ca9554f01231b1df076dd28521f9d6b6f14",
-    "review": "protocol/conformance/traceability/T5-REVIEW.md",
-    "policy": "protocol/conformance/traceability/t5-consolidation.json",
-    "residualShard": "protocol/conformance/traceability/obligations-t5-residual.json",
-    "priorCandidates": 934,
-    "addedResidualCandidates": 15,
-    "priorUnlinkedCaseReviews": 21,
-    "knownGapPlans": 4,
-    "semanticCoverageComplete": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2scr01": {
-    "status": "FOCUSED_AUTHOR_REVIEW_CANDIDATE",
-    "inputCommit": "e51f78e43cf72ef207cdc236338216ddfec6edcc",
-    "inputTree": "b8f55308c1e482ec5f46b0c05efe538bb83f7194",
-    "review": "protocol/conformance/traceability/SCR01-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr01-dispositions.json",
-    "groupReviews": 14,
-    "relationReviews": 40,
-    "previouslyUnlinkedCaseReviews": 21,
-    "gapReviews": 4,
-    "correctionReviews": 4,
-    "proposedClarifications": 3,
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE",
-    "ratification": {
-      "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
-      "record": "specification/review/cir-f03b4-q2-scr01/OWNER-RATIFICATION.json",
-      "commit": "88c426c0b82aca6892f168c93cc062433663d7fb",
-      "tree": "68dbe2bb724dcb760f37e3cc5096a1a69893fc20",
-      "findings": [
-        "SCR-F001",
-        "SCR-F002",
-        "SCR-F003"
-      ],
-      "scope": "Exact three accepted texts, no other mapping/semantic or product admission; successor integration independently gated."
-    }
-  },
-  "q2scr02": {
-    "status": "FOCUSED_AUTHOR_REVIEW_AND_RATIFIED_SOURCE_MIGRATION_CANDIDATE",
-    "inputCommit": "88c426c0b82aca6892f168c93cc062433663d7fb",
-    "inputTree": "68dbe2bb724dcb760f37e3cc5096a1a69893fc20",
-    "review": "protocol/conformance/traceability/SCR02-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr02-dispositions.json",
-    "ratifiedClarifications": 3,
-    "AP16Rows": 17,
-    "FPTableRows": 52,
-    "scenarioPlans": 46,
-    "sourceConsistentFindings": [
-      "SCR-F004",
-      "SCR-F005"
-    ],
-    "ownerReviewFindings": [
-      "SCR-F006",
-      "SCR-F007"
-    ],
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE",
-    "ratification": {
-      "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
-      "record": "specification/review/cir-f03b4-q2-scr02/OWNER-RATIFICATION.json",
-      "commit": "236ee8874c87f76983a3513fe5c88090e1b89b95",
-      "tree": "7935362b726035e01e1bfcc853e68b03e8b89736",
-      "findings": [
-        "SCR-F006",
-        "SCR-F007"
-      ],
-      "scope": "Exact accepted texts and explicit editorial integration; no other semantic or product admission; successor qualification separately required."
-    }
-  },
-  "q2scr03": {
-    "status": "FOCUSED_AUTHOR_REVIEW_AND_RATIFIED_SOURCE_MIGRATION_CANDIDATE",
-    "inputCommit": "236ee8874c87f76983a3513fe5c88090e1b89b95",
-    "inputTree": "7935362b726035e01e1bfcc853e68b03e8b89736",
-    "review": "protocol/conformance/traceability/SCR03-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr03-dispositions.json",
-    "ratifiedClarificationsThisWave": 2,
-    "ratifiedClarificationsCumulative": 5,
-    "compositionRows": 35,
-    "structuredValueChecks": 9,
-    "outcomePlans": 22,
-    "ownerReviewFindings": [
-      "SCR-F008",
-      "SCR-F009",
-      "SCR-F010"
-    ],
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE",
-    "ratification": {
-      "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
-      "record": "specification/review/cir-f03b4-q2-scr03/OWNER-RATIFICATION.json",
-      "commit": "87ec64c81f591cb67d93826932f7acbef2d67e27",
-      "tree": "72d96dbe318243ef9dc3a25ed81e29b308a8ec36",
-      "findings": [
-        "SCR-F008",
-        "SCR-F009",
-        "SCR-F010"
-      ],
-      "scope": "Exact approved texts; independent qualification and other semantic decisions separate."
-    }
-  },
-  "q2scr04": {
-    "status": "BOUNDED_AUTHOR_SEMANTIC_DISPOSITION_AND_RATIFIED_SOURCE_MIGRATION_CANDIDATE",
-    "inputCommit": "87ec64c81f591cb67d93826932f7acbef2d67e27",
-    "inputTree": "72d96dbe318243ef9dc3a25ed81e29b308a8ec36",
-    "review": "protocol/conformance/traceability/SCR04-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr04-dispositions.json",
-    "ratifiedClarificationsThisWave": 3,
-    "ratifiedClarificationsCumulative": 8,
-    "profile": "cda-dr-001",
-    "profileTextUnitsAuthorDisposed": 13,
-    "fixtureLeafUnitsAuthorDisposed": 86,
-    "originalCandidateReviews": 16,
-    "additionalAtomicReviewCandidates": 18,
-    "caseAdequacyReviews": 6,
-    "relationReviews": 12,
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2scr05": {
-    "status": "BOUNDED_AUTHOR_AND_PROJECTION_REVIEW_CANDIDATE",
-    "inputCommit": "ac6b53525bc6ce845072cead8ad79e991666a5c5",
-    "inputTree": "f1a10f3cdede106d36335d15cc37ca7b528d136c",
-    "review": "protocol/conformance/traceability/SCR05-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr05-dispositions.json",
-    "publishedTextUnitsAuthorReviewed": 53,
-    "supplementalEvidenceTextUnitsAuthorReviewed": 17,
-    "originalCandidateReviews": 76,
-    "additionalReviewCandidates": 47,
-    "caseAdequacyReviews": 6,
-    "relationReviews": 12,
-    "projectionLeafUnits": 2981,
-    "newOwnerReviewFindings": [
-      "SCR-F011",
-      "SCR-F012"
-    ],
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2scr06": {
-    "status": "BOUNDED_RESOURCE_RETENTION_REVIEW_CANDIDATE",
-    "inputCommit": "ec888e75965745922799eaf65b9926b70b989fd6",
-    "inputTree": "439f9c5d76eb0d36d33665caed5761c17719198d",
-    "review": "protocol/conformance/traceability/SCR06-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr06-dispositions.json",
-    "ownerRatification": "specification/review/cir-f03b4-q2-scr05/OWNER-RATIFICATION.json",
-    "ratifiedFindings": [
-      "SCR-F011",
-      "SCR-F012"
-    ],
-    "ratifiedClarificationsCumulative": 10,
-    "profileTextUnitsReviewed": 74,
-    "originalCandidateReviews": 141,
-    "additionalReviewCandidates": 24,
-    "caseAdequacyReviews": 23,
-    "relationReviews": 12,
-    "projectionLeafUnits": 445,
-    "newOwnerReviewFindings": [
-      "SCR-F013"
-    ],
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2scr07": {
-    "status": "BOUNDED_AUTHORIZATION_TERMINAL_LIFECYCLE_REVIEW_CANDIDATE",
-    "inputCommit": "7917a83029087f02bf7924f8a88414a30320eddd",
-    "inputTree": "4808c85247cc493f5641c27a224fe960e95076ef",
-    "review": "protocol/conformance/traceability/SCR07-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr07-dispositions.json",
-    "ownerRatification": "specification/review/cir-f03b4-q2-scr06/OWNER-RATIFICATION.json",
-    "ratifiedFindings": [
-      "SCR-F013"
-    ],
-    "ratifiedClarificationsCumulative": 11,
-    "profileTextUnitsReviewed": 241,
-    "originalCandidateReviews": 150,
-    "caseAdequacyReviews": 62,
-    "newOwnerReviewFindings": [
-      "SCR-F014"
-    ],
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2scr08": {
-    "status": "BOUNDED_RECOVERY_MONOTONIC_AUTHORITY_REVIEW_CANDIDATE",
-    "inputCommit": "b13d14a8537b5c5ae47819fb050ad0d15db67e17",
-    "inputTree": "9190839c7a22227cbba60b0075e13ef0338fe87c",
-    "review": "protocol/conformance/traceability/SCR08-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr08-dispositions.json",
-    "ownerRatification": "specification/review/cir-f03b4-q2-scr07/OWNER-RATIFICATION.json",
-    "ratifiedFindings": [
-      "SCR-F014"
-    ],
-    "ratifiedClarificationsCumulative": 12,
-    "profileTextUnitsReviewed": 36,
-    "originalCandidateReviews": 86,
-    "caseAdequacyReviews": 17,
-    "newOwnerReviewFindings": [
-      "SCR-F015"
-    ],
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2scr09": {
-    "status": "BOUNDED_PUSH_TOKEN_NATIVE_MODES_REVIEW_CANDIDATE",
-    "inputCommit": "bcc00e276a09f12148e550b5b813a736b47a0a78",
-    "inputTree": "41080ae6fd4e1a8fd3f75b1b44d9be527301d84b",
-    "review": "protocol/conformance/traceability/SCR09-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr09-dispositions.json",
-    "ownerRatification": "specification/review/cir-f03b4-q2-scr08/OWNER-RATIFICATION.json",
-    "ratifiedFindings": [
-      "SCR-F015"
-    ],
-    "ratifiedClarificationsCumulative": 13,
-    "profileTextUnitsReviewed": 86,
-    "originalCandidateReviews": 186,
-    "caseAdequacyReviews": 40,
-    "projectionLeafUnits": 223,
-    "newOwnerReviewFindings": [
-      "SCR-F016"
-    ],
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2scr10": {
-    "status": "BOUNDED_FORMATION_TRUST_MLS_REVIEW_CANDIDATE",
-    "inputCommit": "e0f6f02cc430f38fc81a5c31cfdaee9a7584e09e",
-    "inputTree": "b5d6c83d475c67e8530910602482d86b3da86b0b",
-    "review": "protocol/conformance/traceability/SCR10-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr10-dispositions.json",
-    "ownerRatification": "specification/review/cir-f03b4-q2-scr09/OWNER-RATIFICATION.json",
-    "ratifiedFindings": [
-      "SCR-F016"
-    ],
-    "ratifiedClarificationsCumulative": 14,
-    "profileTextUnitsReviewed": 305,
-    "originalCandidateReviews": 217,
-    "caseAdequacyReviews": 52,
-    "projectionLeafUnits": 444,
-    "newOwnerReviewFindings": [
-      "SCR-F017"
-    ],
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2scr11": {
-    "status": "BOUNDED_CORE_CROSS_PROFILE_REVIEW_CANDIDATE",
-    "inputCommit": "7f9aaeb31cc8e36e950095f4d18d276f1f9e687b",
-    "inputTree": "ba03470dca495023570855c6c059fcb8993058d9",
-    "review": "protocol/conformance/traceability/SCR11-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr11-dispositions.json",
-    "ownerRatification": "specification/review/cir-f03b4-q2-scr10/OWNER-RATIFICATION.json",
-    "ratifiedFindings": [
-      "SCR-F017"
-    ],
-    "ratifiedClarificationsCumulative": 15,
-    "coreTextUnitsReviewed": 374,
-    "structuredIndexUnitsReviewed": 224,
-    "originalCandidateReviews": 77,
-    "caseAdequacyReviews": 22,
-    "newOwnerReviewFindings": [
-      "SCR-F018",
-      "SCR-F019"
-    ],
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2scr12": {
-    "status": "BOUNDED_FORMATION_SCHEMA_SUPPORTING_CONTRACT_REVIEW_CANDIDATE",
-    "inputCommit": "3feb9034d0d1bfc1a88ff064b8ee14c81baff61e",
-    "inputTree": "d4c3dce67d239cacd265e92e2c4e6bb2ed48c0ff",
-    "review": "protocol/conformance/traceability/SCR12-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr12-dispositions.json",
-    "ownerRatification": "specification/review/cir-f03b4-q2-scr11/OWNER-RATIFICATION.json",
-    "ratifiedFindings": [
-      "SCR-F018",
-      "SCR-F019"
-    ],
-    "ratifiedClarificationsCumulative": 17,
-    "supportingTextUnitsReviewed": 492,
-    "caseAdequacyReviews": 17,
-    "schemaProjectionLeafUnits": 803,
-    "newOwnerReviewFindings": [
-      "SCR-F020",
-      "SCR-F021",
-      "SCR-F022"
-    ],
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2scr13": {
-    "status": "BOUNDED_RESIDUAL_INVENTORY_GOVERNANCE_REVIEW_CANDIDATE",
-    "inputCommit": "f2b73d38090840af09d705abfde9bc3305c87a3e",
-    "inputTree": "f3526715ed96539798675c544d6fd4d3ae361d18",
-    "review": "protocol/conformance/traceability/SCR13-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr13-dispositions.json",
-    "ownerRatification": "specification/review/cir-f03b4-q2-scr12/OWNER-RATIFICATION.json",
-    "ratifiedFindings": [
-      "SCR-F020",
-      "SCR-F021",
-      "SCR-F022"
-    ],
-    "ratifiedClarificationsCumulative": 20,
-    "predecessorResidualUnits": 830,
-    "inventoryDispositionTarget": "ALL_CURRENT_UNITS_ROUTED_AND_BOUNDED_REVIEWED",
-    "newOwnerReviewFindings": [
-      "SCR-F023",
-      "SCR-F024"
-    ],
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  },
-  "q2scr14": {
-    "status": "FINAL_INTEGRATION_INDEPENDENT_REVIEW_PREPARATION_CANDIDATE",
-    "inputCommit": "2a4be19384bece7ee0beb8298cb50093c1fb984a",
-    "inputTree": "3d7eab3e1f9cdead7c25c7db44da36bdc29ef856",
-    "review": "protocol/conformance/traceability/SCR14-REVIEW.md",
-    "policy": "protocol/conformance/traceability/scr14-dispositions.json",
-    "ownerRatification": "specification/review/cir-f03b4-q2-scr13/OWNER-RATIFICATION.json",
-    "ratifiedFindings": [
-      "SCR-F023",
-      "SCR-F024"
-    ],
-    "ratifiedClarificationsCumulative": 22,
-    "inventoryDisposition": "COMPLETE_BOUNDED_REVIEW",
-    "reviewPreparation": "STATIC_SOURCE_SEMANTIC_PACKAGES_PENDING_INDEPENDENT_ACCEPTANCE",
-    "reviewProcedure": "protocol/conformance/traceability/SCR14-INDEPENDENT-REVIEW.md",
-    "newOwnerReviewFindings": [],
-    "semanticClosure": false,
-    "independentReviewComplete": false,
-    "actualCaseStatus": "NOT_RUN",
-    "ACF014": "OPEN",
-    "normativeFreeze": false,
-    "certification": "NONE"
-  }
+  "independentAcceptance": "OPEN",
+  "normativeFreeze": false,
+  "certification": "NONE",
+  "cr02cfw13": "BLOCKED",
+  "q1": "OPEN_SUCCESSOR_HARNESS",
+  "q2": "OPEN",
+  "q3": "OPEN",
+  "q4": "OPEN",
+  "q5": "GATED"
 }

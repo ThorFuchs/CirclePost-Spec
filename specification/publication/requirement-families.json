@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "Stable requirement-family crosswalk; not individual normative obligation coverage or passed evidence. Full obligation-level mapping remains AC-F014. All 14 stable families are retained; Q1 validated the successor publication anchors. Revalidate each successor.",
+  "scope": "Stable requirement-family crosswalk for successor draft.20; not individual normative obligation coverage or passed evidence. AC-F014 remains open. Changed BR anchors explicitly rebound; full semantic review remains open.",
   "groups": [
     {
       "id": "REQ-DISCOVERY",
@@ -398,7 +398,7 @@
       "title": "No security rollback",
       "anchors": [
         "cda-br-001",
-        "cda-br-001--7"
+        "cda-br-001--2"
       ],
       "caseIDs": [
         "CDA-B001",

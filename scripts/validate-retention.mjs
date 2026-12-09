@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { RETENTION_SECONDS as R, FIRST_ADMISSION_SECONDS as A, FUTURE_ISSUED_SECONDS as S,
-  parseMessageID, decideAppendID, planRetention, cursorDecision, trustedSecond, closedAccessDeadline, canRetireClosed } from "../providers/cloudflare/src/retention-policy.ts";
+  configuredRetention, parseMessageID, decideAppendID, planRetention, cursorDecision, trustedSecond, closedAccessDeadline, canRetireClosed } from "../providers/cloudflare/src/retention-policy.ts";
 import { decideClosure, createLeaveReceipt } from "../providers/cloudflare/src/closure-policy.ts";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
 const fixture=n=>read("protocol/fixtures/"+n+".json");
@@ -12,8 +12,8 @@ for(const name of ["capabilities-core","capabilities-push"]){
   const c=await fixture(name);
   assert.deepEqual(c.retention,expected); assert.equal(c.limits.minimumRetentionSeconds,R);
 }
-for(const [k,v] of Object.entries(expected))assert.equal(schemas.Capabilities.properties.retention.properties[k].const,v);
-assert.equal(schemas.LogHead.properties.minimumRetentionSeconds.const,R);
+for(const [k,v] of Object.entries(expected)){const p=schemas.Capabilities.properties.retention.properties[k];if(k==="minimumSeconds"||k==="maximumSeconds"){assert.equal(p.minimum,86461);assert.equal(p.maximum,7776000);}else assert.equal(p.const,v);}
+assert.equal(schemas.LogHead.properties.minimumRetentionSeconds.minimum,86461);assert.equal(schemas.LogHead.properties.minimumRetentionSeconds.maximum,R);
 assert.equal((await fixture("log-head-closed")).minimumRetentionSeconds,R);
 const post=api.paths["/v1/circles/{circleID}/messages"].post;
 assert(post.responses["400"]); assert(post.responses["410"].description.includes("cda.message_id_expired"));
@@ -96,5 +96,22 @@ assert(!canRetireClosed(receipt.receiptExpiresAt+300,cutoff,false,[],[receipt.re
 assert(canRetireClosed(receipt.receiptExpiresAt+301,cutoff,false,[],[receipt.receiptExpiresAt+300]));
 assert(!canRetireClosed(time+300,time,false,[],[],time+300));
 assert(canRetireClosed(time+301,time,false,[],[],time+300));
-console.log("PASS CDA-RT-001: fixed 90-day discovery, "+idCases+" MessageID admission/retry cases, strict expiry/prefix and cursor boundaries beyond 2^53, invalid storage/clock negatives, closed-reader cutoff, earned receipt/nonce and formation grace.");
+console.log("PASS CDA-RT-001: 90-day configured example, "+idCases+" MessageID admission/retry cases, strict expiry/prefix and cursor boundaries beyond 2^53, invalid storage/clock negatives, closed-reader cutoff, earned receipt/nonce and formation grace.");
 console.log("NOT_RUN actual Provider clock, maintenance alarms, authenticated dispatch, client durable MLS integration, backup/physical erasure and deployment qualification.");
+
+// Each selected stable offer uses the same expiry and idempotency contract.
+for(const r of [86461,172800,604800,2592000,7776000]){
+ assert.equal(configuredRetention(r),r);
+ assert.equal(planRetention("1","1",[{sequence:"1",storedAt:time}],time+r-1,time,true,r).retentionFloor,"1");
+ assert.equal(planRetention("1","1",[{sequence:"1",storedAt:time}],time+r,time,true,r).retentionFloor,"2");
+ decision(make(time+S),time+r,undefined,"deny",410);
+ const cut=closedAccessDeadline(time,r);
+ assert.equal(decideClosure(scope,proof,"head",cut-1,r).kind,"read");
+ assert.equal(decideClosure(scope,proof,"head",cut,r).status,404);
+ const rr=createLeaveReceipt(p.circleID,member,time,String(d),cut-1);
+ const ss={...scope,memberState:"departed",currentKeyID:null,receipt:{authorizingKeyID:key,value:rr}};
+ assert.deepEqual(decideClosure(ss,{...proof,keyState:"revoked"},"leave",cut,r).value,rr);
+ assert.equal(decideClosure(ss,{...proof,keyState:"revoked"},"leave",rr.receiptExpiresAt,r).status,404);
+}
+for(const r of [0,86460,86461.5,7776001,Number.MAX_SAFE_INTEGER+1])assert.throws(()=>configuredRetention(r));
+console.log("PASS configured R boundaries, prefix expiry, tombstone-free MessageID non-reuse and independently earned LeaveReceipt grace (five offers).");

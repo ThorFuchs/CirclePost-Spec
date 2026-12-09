@@ -1,5 +1,7 @@
 # CDA-D07 — Native Push token protection and adapter isolation
 
+**Historical decision record:** preserved verbatim from [draft.19 custody](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/decisions/CDA-D07-push-token-protection.md); current draft.20 profiles control explicitly migrated CR-W02 behavior. No new ratification.
+
 **Status:** Proposed decision for review, not sealed.  
 **Date:** 2026-12-01  
 **Contract:** [CDA-PT-001](../profiles/CDA-PT-001-push-token-protection.md)

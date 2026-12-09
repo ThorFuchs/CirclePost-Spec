@@ -1,9 +1,5 @@
-# CDA-D12 — Disaster recovery without security rollback
+# CDA-D12 — Current successor decision
 
-**Status:** Proposed decision for review, not sealed  
-**Date:** 2026-12-02  
-**Contract:** [CDA-BR-001](../profiles/CDA-BR-001-backup-and-recovery.md)
+**Status:** CR-W02-I01 successor application of owner-ratified P01/P02, not actual qualification. [Historical decision](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/decisions/CDA-D12-backup-and-recovery.md); [owner decision](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/review/cir-f03b4-q2-challenge/CR-W02-OWNER-DECISION.md).
 
-Prefer loss of availability to revival of an older authorization, closure, log or retention state. No application-managed historical backups or production PITR in the initial reference deployment; platform-managed residual copies are disclosed, not asserted physically erased. Cloudflare's documented 30-day PITR window does not prove a deletion deadline.
-
-A future destructive recovery path requires an independent current continuity authority, exact latest committed cut, exclusive fencing and complete cleanup/validation before access. Unknown or missing authority is quarantine, not closure or nonexistence; preserve lifetime reservations and fail provisioning on uncertain namespace ledger. Discard optional Push subscriptions after destructive recovery and require fresh registration. These are engineering choices for review, not actual operational qualification. No current recovery mechanism or cloud configuration is changed. No RPO/RTO or physical-erasure warranty.
+CR-W02-P01 ratifies controlled best-effort incident handling and a qualified trusted-platform native current-state contract. No custom independent per-operation Authority, historical production PITR, automatic failover or same-Circle reconstruction; known uncertainty fail closed; undetected entire trusted-domain rollback excluded and explicitly disclosed. New Circle after irrecoverable loss, new distinct origin if namespace lost; application-level selected resync only after new formation. Actual platform/permissions/clock/execution qualification remains open. See CDA-BR-001.

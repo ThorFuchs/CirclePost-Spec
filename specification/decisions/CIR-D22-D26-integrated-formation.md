@@ -1,5 +1,7 @@
 # CIR-D22–D26 — Integrated formation decision record
 
+**Historical decision record:** preserved verbatim from [draft.19 custody](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/decisions/CIR-D22-D26-integrated-formation.md); current draft.20 profiles control explicitly migrated CR-W02 behavior. No new ratification.
+
 **Status:** Owner-directed architecture and technical review candidate; no effective freeze.  
 **Provenance:** [F01A decision register](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e56160a2f8097473f04df454cb40900a56d9a272/specification/review/CIR-F01A-profile-reconciliation.md), CIR-FORM-R1 and F01B/F02A/B.
 

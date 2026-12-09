@@ -1,5 +1,7 @@
 # CDA-D01 — Circle-scoped Ed25519 HTTP Authentication
 
+**Historical decision record:** preserved verbatim from [draft.19 custody](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/decisions/CDA-D01-http-endpoint-authentication.md); current draft.20 profiles control explicitly migrated CR-W02 behavior. No new ratification.
+
 **Status:** Accepted architecture and finalized CDA V1 HTTP authentication profile  
 **Date:** 2026-11-30  
 **Scope:** CDA-0001 OI-01 direction  

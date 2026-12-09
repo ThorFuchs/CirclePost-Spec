@@ -1,6 +1,6 @@
 # AC-05 — Independently reviewed evidence package
 
-**Status:** Candidate procedure; no actual independent review or certification performed.  
+**Status:** Candidate procedure, preserved from AC-05. W03 applicability and joint-client binding remain unresolved; the historical verifier and runner must be migrated and qualified against draft.20 before accepting evidence. No actual independent review or certification performed.  
 **Schema version:** 1.
 
 ## Trust and scope
@@ -19,7 +19,7 @@ Both detached signatures are exact 64-byte Ed25519 encoded canonical unpadded ba
 
 The executable verifier only verifies structure, signature custody, explicit scope, hashes and accepted reviewer assertions. It returns counts of accepted reviewed PASS, FAIL, NOT_RUN and NOT_SELECTED for required cells; FAIL precedes NOT_RUN. NOT_SELECTED is never a success. Missing required cells reject the package. A valid package with all required cells accepted PASS returns a review-evidence gate of PASS, certification NONE, never a provider certificate, proof of independence or automatic release decision. A validated FAIL or NOT_RUN blocks the selected scope. No automatic promotion back into the design report, no external evidence execution and no new provider route. The initial local witnesses use generated synthetic test keys and byte artifacts to exercise rejection paths only. Actual third-party review, full real provider/client case execution, target binding and safe custody remain NOT_RUN.
 
-Run the optional offline verifier with an independently obtained trusted context:
+The predecessor procedure used the following optional offline verifier with an independently obtained trusted context. This command is historical pending successor harness migration:
 ```sh
 node scripts/verify-review-evidence.mjs /path/to/extracted-bundle /path/to/trusted-context.json
 ```

@@ -1,5 +1,7 @@
 # CDA-D04 — Terminal fixed-roster Circle Leave and Closure
 
+**Historical decision record:** preserved verbatim from [draft.19 custody](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/decisions/CDA-D04-circle-leave-and-closure.md); current draft.20 profiles control explicitly migrated CR-W02 behavior. No new ratification.
+
 **Status:** Product principle approved by owner 2026-11-30; detailed CDA-CL-001 candidate for review, not sealed.  
 **Contract:** [CDA-CL-001](../profiles/CDA-CL-001-circle-closure.md)
 

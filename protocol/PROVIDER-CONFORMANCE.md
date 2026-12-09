@@ -1,6 +1,8 @@
 # CDA Provider Conformance Catalogue
 
-**Integrated review candidate 0.1.0-draft.19 — every actual case NOT_RUN for this edition.**
+**Successor evidence note:** case IDs and method labels are conserved. Changed expectations implement CR-W02; all predecessor design-suite pointers are historical navigation until harness migration. Actual cases remain NOT_RUN; no case is certified by this catalogue. W03 applicability remains open.
+
+**Integrated review candidate 0.1.0-draft.20 — every actual case NOT_RUN for this edition.**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -39,10 +41,10 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-A015 | Bootstrap proof of possession | Initial provision request verifies against the creator public key included in its submitted roster |
 | CDA-A016 | Pending initial key scope | Initial pending key can authenticate only its CDA-FP-001 permitted provisioning/retry, activation or abort |
 | CDA-A017 | Rotation registration | Current active key registers a new public key; old key remains active and new key is pending |
-| CDA-A018 | Rotation idempotency | Exact still-pending same new keyID/public bytes returns original pending rotation; other reused ID or public bytes returns 409 |
+| CDA-A018 | Rotation idempotency | After proof admission and current eligibility, valid canonical key material: exact still-pending same new keyID/public bytes returns original pending rotation; other reused ID or public bytes returns 409. Invalid public-key encoding or point with a reused ID returns 422 before conflict diagnostics |
 | CDA-A019 | Pending-key restriction | Pending replacement key can sign only its own rotation confirmation |
 | CDA-A020 | Rotation confirmation | New key proves possession; provider atomically activates new and retires old |
-| CDA-A021 | Rotation expiry | At 3600s pending key expires; old key remains active |
+| CDA-A021 | Rotation expiry | At 3600s pending key expires; old key remains active. Exact retained expired-key confirmation is a fresh admitted error-only 410; expired ID and material cannot be reused, eligible new rotation requires fresh never-used ID and independent qualified key pair |
 | CDA-A022 | Old-key retirement | Old key is rejected for all operations after successful confirmation |
 | CDA-A023 | Lost-key recovery | Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires fresh CircleID/MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CDA-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED. |
 | CDA-A024 | KeyID non-reuse | Never reuse keyID in membership or canonical public key anywhere in Circle lifetime records |
@@ -80,24 +82,24 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-G030 | Cursor with missing range | 410 and explicit floor/head |
 | CDA-G031 | Cursor ahead of head | 400 |
 | CDA-G032 | Sequence values above 2^53 | Exact decimal-string preservation |
-| CDA-G033 | Retention guarantee | Provider honors and advertises fixed 7776000-second minimum/maximum logical retention |
+| CDA-G033 | Retention guarantee | Provider honors stable advertised R with matching retention fields, 86460 < R <= 7776000, no normal early expiry or uptime guarantee |
 | CDA-G034 | Retention does not renumber | Sequence gaps remain explicit |
 
 ### CDA-RT-001 retention-specific witnesses
 
 | ID | Test | Expected result |
 |---|---|---|
-| CDA-R001 | Discovery | Exact 7776000-second time-based retention; no capacity-based/longer archive claim |
+| CDA-R001 | Discovery | Exact stable time-based R; minimum/maximum/limits/Head agree, 86460 < R <= 7776000; no capacity-based/longer archive claim; incompatible offers use distinct origin |
 | CDA-R002 | Per-message boundary | Visible through expiry-1 second, unavailable at expiry; no reset on read, retry, closure or later departure |
 | CDA-R003 | Prefix purge | Serialized delete/floor advancement; exact sequence ordering beyond 2^53; no holes or head reuse |
 | CDA-R004 | Cursor boundary | Floor-1 allowed; older cursor explicit 410; ahead explicit 400; empty historical log floor=head+1 |
 | CDA-R005 | Dedup after purge | Retained exact ID/bytes/predecessor retry returns original receipt; conflicting bytes/predecessor 409; absent expired MessageID 410, no new append |
-| CDA-R006 | Fresh ID admission | Canonical timestamp/random encoding; strict 24h past window, <=60s future skew; retry with new signature and identical ID/bytes/predecessor; no indefinite per-message tombstones |
+| CDA-R006 | Fresh ID admission | Canonical timestamp/random encoding; strict 24h past window, <=60s future skew; R > 86460 prevents purged ID readmission; retry fresh signature and identical ID/bytes/predecessor; no indefinite per-message tombstones |
 | CDA-R007 | Clock and races | Trustworthy nondecreasing observed time; fail closed on uncertainty/rollback or noncontiguous storage; atomic append/read/purge |
-| CDA-R008 | Last departure and closed retirement | No accelerated content deletion; closed ordinary access ends at closedAt+90d; existing receipt/nonce grace honored; minimal permanent CircleID tombstone; no resurrection |
+| CDA-R008 | Last departure and closed retirement | No accelerated content deletion; closed ordinary access ends at closedAt+R; earned receipt/nonce grace honored; minimal permanent CircleID tombstone; no resurrection |
 | CDA-R009 | Local ownership | No message delete/recall/archive/restore/successor API; no server-side projection or cursor storage; local durable integration before cursor advance |
 | CDA-R010 | Quotas and maintenance | Reject before acceptance if guarantee cannot be met; no quota-driven early purge; overdue logical expiry unavailable before serving; no physical-erasure claim |
-| CDA-R011 | Restore and crash | Rollback never restores logical access to expired content; real backup restore and deletion verification OI-12 |
+| CDA-R011 | Restart and known incident | Qualified ordinary restart preserves expiry and authorization; known/suspected historical state cannot serve; no historical production restore; residual copies disclosed, silent whole-domain rollback explicitly excluded |
 
 Policy and independent SQLite witnesses are not production clock, backup or authenticated Provider qualification.
 
@@ -119,18 +121,18 @@ Schema/fixture checks and scaffold route-negative witnesses are not a substitute
 
 | ID | Test | Expected result |
 |---|---|---|
-| CDA-Q001 | Discovery and input bounds | Exact fixed limits including maxMembers=8; accept bounded canonical rosters 2..8 and reject 1/9 after applicable proof checks; static namespace ceilings, no occupancy, bounded ingress before allocation |
+| CDA-Q001 | Discovery and input bounds | Eleven fixed limits including maxMembers=8; six configured fields satisfy bounds and relationships; canonical rosters 2..8 and reject 1/9 after applicable proof checks; stable origin and finite namespace ceilings, no occupancy, bounded ingress before allocation |
 | CDA-Q002 | Message and Fetch bounds | Empty/malformed rejected; 65536 bytes accepted, one byte over rejected; longest contiguous page within both row and raw-byte caps; no skip or silent truncation |
-| CDA-Q003 | Request lanes | UTC-minute independent per-Member data/control counters; rotation does not reset; replay rejects before charge; admitted nonce and counter commit together |
+| CDA-Q003 | Request lanes | Configured independent UTC-minute per-Member D/C counters; rotation does not reset; replay rejects before charge; admitted nonce and counter commit together |
 | CDA-Q004 | Retry and failure accounting | Fresh admitted retry counts one request, never a new message or new daily allowance; mutation rollback preserves admitted proof but not new-message charge |
-| CDA-Q005 | Daily append budget | 120 genuinely new commits per Member per UTC day; no sharing of budgets across Members/Circles; reset only at next UTC day |
-| CDA-Q006 | Storage admission | 16 MiB raw payload and 10000 live rows; atomic exact admission after logical prefix expiry; 429 with Retry-After; no early deletion, no receipt for rejected append |
+| CDA-Q005 | Daily append budget | Configured A genuinely new commits per Member per UTC day; no sharing of budgets across Members/Circles; reset only at next UTC day |
+| CDA-Q006 | Storage admission | Configured raw payload and row caps; atomic exact admission after logical prefix expiry; logical denial 429 with Retry-After; no early deletion, no receipt for rejected append; known physical/continuity failure 503 takes precedence |
 | CDA-Q007 | Concurrent quota race | Last capacity/allowance slot cannot be oversubscribed; both serial orders coherent; read/expiry snapshots agree |
 | CDA-Q008 | Lifecycle isolation | Data flood does not consume another Member's or own control lane; leave/retry remains subject to independent proof rate and valid receipt window |
-| CDA-Q009 | Metadata bounds | 64 lifetime key records per Member (512 maximum for eight); optional one active Push subscription per Member (eight maximum), 3456 live nonces under specified time/rate assumptions; terminal proof admission through E+300 inclusive and retention of admitted nonce through expires<=E+600 for terminal proof; no reuse/eviction; preserve idempotent update/delete |
-| CDA-Q010 | Namespace reservations | Reserve full eight-Member logical envelope plus permanent ID slot once after verified provisioning; no unknown allocations; failure/rollback recoverable; closed/terminal proof grace keeps reservation; retire releases live slot only |
+| CDA-Q009 | Metadata bounds | 64 lifetime key records per Member (512 for eight); optional one Push subscription per Member; <=8*6*(D+C) required live nonces under specified proof/rate assumptions with checked finite qualified bound; terminal proof through E+300 inclusive and admitted nonce through expires<=E+600; no reuse/eviction; preserve idempotent update/delete |
+| CDA-Q010 | Namespace admission and non-reuse | One live and permanent ID slot once after verified provisioning; no unknown allocations; preserve uncertain custody; no full empty payload reservation mandate; qualified capacity/headroom and per-Append accounting; closed/terminal proof grace keeps custody; retire releases live slot only |
 | CDA-Q011 | Overload and non-disclosure | Provider-wide capacity failure 503, no occupancy disclosure, no account/global identity or cross-Circle correlation quota, no claim of abuse immunity |
-| CDA-Q012 | Physical qualification | Measure actual eight-Member storage envelope, CPU, bandwidth, quota ledger, alarms, backup/restore and infrastructure protection before production; model not provider proof |
+| CDA-Q012 | Physical qualification | Measure actual configured eight-Member envelope, CPU, bandwidth, admission/accounting, alarms, ordinary restart, residual copies and infrastructure protection; model not provider proof |
 
 Design policy/SQLite quota witnesses do not qualify a distributed reservation coordinator, physical storage budgets or actual request dispatch.
 
@@ -284,18 +286,18 @@ These are mandatory Core candidate requirements, including conditional Push reco
 
 | ID | Test | Expected result |
 |---|---|---|
-| CDA-B001 | Logical versus physical deletion | Exact 90-day logical expiry; documented residual storage, PITR, backups, logs, keys and verified limitations; no physical-erasure claim without evidence |
-| CDA-B002 | Recovery fence | Independent current authority and enforceable execution fence before private service; no old writer, reader or dispatcher after revocation; no historical image authority |
-| CDA-B003 | Latest complete cut | Exact complete committed state and external current witness, including unacknowledged committed mutations; older/unknown/partial image cannot serve |
-| CDA-B004 | Terminal state and keys | No reopen or key resurrection after Leave/abort/expiry/rotation; original finalHead, closedAt and receipt deadlines preserved |
-| CDA-B005 | Replay and admission | No lost accepted nonce, window counter, key budget, pending rotation or reservation; no reset or early release after restore |
-| CDA-B006 | Log continuity | No head/floor regression, duplicate sequence, payload substitution or missing accepted retained entry; original storedAt and exact suffix conserved |
-| CDA-B007 | Trusted time and expiry | Re-establish trustworthy nondecreasing clock, apply expiry and terminal deadlines before any authorized snapshot; no stale receipt or content exposure |
-| CDA-B008 | Namespace non-reuse | Authoritative tombstones and lifetime reservations survive; uncertain ledger blocks provisioning; quarantined IDs not free capacity |
-| CDA-B009 | Push recovery | Discard all subscriptions on destructive recovery, no stale dispatch/queue or disabled root revival; require fresh registrations, Core independent |
-| CDA-B010 | Fail-closed recovery failure | Absent or inconsistent authority, interrupted recovery, concurrent old writer or failed validation leaves scope unavailable; no fabricated closure, loss or receipt |
-| CDA-B011 | Cloudflare platform qualification | No app-managed historical copies or production PITR restore in initial deployment; actual isolated platform restoration, privilege/fence, alarms and residual-copy review before production |
-| CDA-B012 | Independent evidence | Exact build/configuration, recovery cut, fencing, clock, fault and race evidence, documented residual retention and incident procedure; no model promotion |
+| CDA-B001 | Logical versus physical deletion | Exact configured R logical expiry; documented residual storage, PITR restrictions, backups, logs, keys and verified limitations; no physical-erasure claim without evidence |
+| CDA-B002 | Current execution boundary | Qualified current platform state and enforceable storage/output execution boundary before private service; no new stale writer, read or dispatch effect after revocation; no historical image authority |
+| CDA-B003 | Qualified current state | Ordinary restart retains current committed state including lost acknowledgments; known or suspected older/unknown/partial image cannot serve; no historical recovery and explicit undetected whole-domain rollback limit |
+| CDA-B004 | Terminal state and keys | Within qualified current-state fault model no reopen or key resurrection after Leave/abort/expiry/rotation; original finalHead, closedAt and receipt deadlines preserved |
+| CDA-B005 | Replay and admission | Within qualified current-state fault model no lost required nonce, window counter, key budget, pending rotation or admission custody; no reset or early release; no historical production restore |
+| CDA-B006 | Log continuity | Qualified current state has no head/floor regression, duplicate sequence, payload substitution or missing accepted retained entry; original storedAt and exact suffix conserved; irrecoverable loss reported, no same-Circle reconstruction |
+| CDA-B007 | Trusted time and expiry | Re-establish trustworthy nondecreasing clock, apply configured R expiry and original terminal deadlines before any authorized snapshot; no stale receipt or content exposure |
+| CDA-B008 | Namespace non-reuse | Authoritative tombstones and lifetime slots survive normal restart; uncertain ledger blocks provisioning; unknown custody not free capacity; irrecoverable namespace loss stops old origin and requires distinct fresh origin |
+| CDA-B009 | Push incident handling | No new stale dispatch/queue or disabled root revival; no old subscription import after irrecoverable incident, fresh authorized registration in fresh Circle; Core independent of optional-only failures |
+| CDA-B010 | Fail-closed incident handling | Known or suspected current-state/clock uncertainty, corruption or unqualified stale execution denies affected scope; unknown scope stops namespace; no fabricated closure, loss or receipt, no timeout override |
+| CDA-B011 | Cloudflare platform qualification | No app-managed historical copies or production PITR; actual ordinary restart, platform durability, privilege/restore restrictions, obsolete execution/output, alarms and residual-copy review before production |
+| CDA-B012 | Independent evidence | Exact build/configuration, qualified fault model, current state, execution, clock, fault and race evidence, documented residual retention and incident procedure; no model promotion |
 | CDA-E001 | No receipt capability | No endpoint delivery/read/processing receipt feature or resource in V1; no new receipt capability marker; existing append and leave receipts unchanged |
 | CDA-E002 | Unassigned receipt paths | Reserved negative receipt/acknowledgement/cursor path families return generic 404 regardless of method, credential and Circle state; no lookup or mutation |
 | CDA-E003 | Local cursor only | Fetch is non-destructive; no persisted per-recipient cursor, acknowledgement, read marker or receipt-triggered purge |
@@ -333,7 +335,7 @@ These are candidate obligations. Local policy, storage witnesses and portable pr
 | CDA-C003 | Conditional Append retry and conflict precedence | Original retained ID/bytes/predecessor returns same receipt after head advances; altered predecessor/bytes conflict; absent stale head 409, ahead 400, expired ID 410 first |
 | CDA-C004 | Conditional transaction conservation | Concurrent conflict/rollback does not consume new-message budget, sequence or Push; admitted proof remains spent; retention/closure/recovery gates prevail |
 | CDA-C005 | Lifetime Circle-local public-key uniqueness | Initial and replacement strictly validated canonical nonidentity prime-order Ed25519 public keys; no duplicate across Members/all states; no MLS/global key index |
-| CDA-C006 | Rotation material continuity | Exact still-pending retry first; used ID or public key conflicts; pending/budget precedence; concurrent claims atomic; immutable material and no early deletion/restore reuse |
+| CDA-C006 | Rotation material continuity | After proof and current eligibility, strict JSON representation then public-key encoding and point validation precede reuse/pending/budget diagnostics; invalid point plus reused ID, pending rotation or exhausted budget returns 422. For valid material exact pending retry first, then reuse conflict, then different pending rotation, then budget; concurrent claims atomic; immutable material and no early deletion/restore reuse |
 | CDA-M014 | Offline local intent | Local durable intent without MessageID or MLS generation; catch up ordered retained log across epochs before preparing; immutable intent revision |
 | CDA-M015 | Immutable prepared predecessor | Durably bind atHead in HTTP and MLS authenticated_data; exact sequence minus one on receive, exact ID/bytes/predecessor on retry; reject retarget and prior draft AAD |
 | CDA-M016 | Successor-slot reconciliation | Own echo settles attempt; different fully verified peer record at exact successor slot proves nonacceptance under consistent log; no reprepare on generic conflict/timeout, invalid or missing evidence |
@@ -343,15 +345,15 @@ These are candidate obligations. Local policy, storage witnesses and portable pr
 
 ## AC-04 operational and native gates
 
-These candidate requirements need actual independent authority, execution-fence, platform and device evidence. A local two-file witness, pure mapper or synthetic scheduler is not such evidence.
+These candidate requirements need actual qualified current-state platform, execution/output, permission, clock and device evidence under CDA-BR-001. Historical authority-model witnesses, pure mappers or synthetic schedulers are not such evidence.
 
 | ID | Test | Expected result |
 |---|---|---|
-| CDA-B013 | Independent current-cut authority | Before private service qualify independent rollback domains, identity/build/configuration, complete logical commitment and actual exclusive execution gate; no restored in-image authority |
-| CDA-B014 | Exclusive durable operation ticket | Proof, operation, read, maintenance, reservation and Push admission/result require one current outstanding ticket; exact pre/post cut, immutable local commit binding and authoritative finalization before effect |
-| CDA-B015 | Uncertain commit and no takeover | Lost acquire/local/finalize response, interruption, stale instance and rollback fail closed; no timeout takeover, no effect replay, spent proof and reservation conserved |
-| CDA-B016 | Maintenance scheduling | Earliest required deadline and at most 24h operational cleanup checkpoint; alarm duplicates/retries revalidate fence and trusted time; overdue/uncertain state blocks rather than serves expired bytes |
-| CDA-B017 | Production operational isolation | Actual external authority, independent credentials, enforceable storage and publication fence, no production PITR/historical backup, bounded work/latency/cost and incident procedure verified |
+| CDA-B013 | Trusted-platform fault model | Before private service qualify actual current-state platform durability/isolation and execution controls; explicitly exclude undetected complete trusted-domain rollback; no same-domain marker claimed as independent continuity proof |
+| CDA-B014 | Native durable operation boundaries | Separate durable proof admission where required, serialized current-state authorization/time/operation/read/maintenance/Push checks, atomic commit and qualified output boundary; no mandatory external ticket or complete cross-store commitment |
+| CDA-B015 | Uncertain operation outcome | Lost acknowledgement, interruption, stale instance and known/suspected rollback fail closed when current state uncertain; no timeout override or inferred nonacceptance; preserve spent proof and uncertain admission custody; exact retry only under current rules |
+| CDA-B016 | Maintenance scheduling | Earliest required deadline and at most 24h operational cleanup checkpoint; alarm duplicates/retries revalidate qualified current state, execution and trustworthy time; overdue/uncertain state blocks rather than serves expired bytes |
+| CDA-B017 | Production operational isolation | Actual trusted-platform durability, restricted restore/admin/deployment access, compatible rollout and enforceable storage/publication boundaries, no production PITR/historical backup, bounded work/latency/cost and incident procedure verified |
 | CDA-M020 | Native operational-state backup boundary | No unqualified live MLS/state restore, cloning or automatic lost-device same-MemberID reattachment; separate user-owned local/cloud history and device-bound protected state; same-device restart only from qualified current nonrollback storage, enforce reinstall/lock/rollback failure boundaries. CR-02 device replacement gated, CFW13 NOT_RUN. |
 | CDA-P025 | Native target profile | Positive Push requires cda-native-target-v1 and cda-push-token-v1; direct APNs and FCM-registered FID via message.fid only; fresh audience and registration after target change, no legacy fallback |
 | CDA-P026 | Narrow native capability | Mapper/transport receive only token, mode and fixed event; static audience/endpoint/credentials, no Circle context, root, callback, redirects, raw vendor details or identifying logs; actual isolation and egress qualified |
@@ -372,7 +374,7 @@ These candidate requirements need actual parser/serialization, provider and inde
 | CDA-V004 | Canonical payload encoding and byte limits | Exact unpadded base64url decode/re-encode, raw payload limits, bounded response headers/JSON and no content encoding or bodyless success body |
 | CDA-V005 | Bounded page and snapshot | Maximal contiguous prefix within row and decoded byte limits; exact floor/head/next/hasMore and timestamps; compact upper bound; large limits clamp before conversion |
 | CDA-V006 | Exact edition compatibility | Exact successor candidate edition and explicit client allowlist; no version-prefix or major-path inference, old edition/profile fallback or incompatible discovery |
-| CDA-V007 | Discovery feature contract | Exact Core set, closed shape, unique bounded lists, singleton successor formation profile, fixed eight-Member limits/retention, namespace inequality, forbidden aliases, positive/negative Push; unknown optional names ignored only under existing rules |
+| CDA-V007 | Discovery feature contract | Exact edition and Core set, closed shape, unique bounded lists, singleton formation profile, eleven fixed limits and six qualified stable configured fields with required relations, namespace inequality, forbidden aliases, positive/negative Push; unknown optional names ignored only under existing rules; incompatible offers rejected |
 | CDA-V008 | Operation status and schema contract | All assigned operations exact allowed status/code/media/schema/header rules; no unknown fields, mismatched Problem or bodyless success bytes; raw syntax and cross-field semantics qualified |
 | CDA-V009 | Evidence provenance and custody | Distinct out-of-band trusted executor/reviewer keys, exact manifest/source/build/config/environment scope binding, signature and artifact hash/byte verification, no model/probe promotion |
 | CDA-V010 | Evidence coverage and independent review | All required scoped cells exactly once, explicit applicability and reviewed discovery, actual evidence per method and accepted independent decisions; failure/incomplete blocks; no certification |
@@ -395,4 +397,4 @@ Twelve existing case expectations are refined for the state, progress, abort, of
 
 Seven existing case expectations are refined for the limited epoch-bound exporter/signer assurance, actual 2/3/5/8-member native usability and explicit unsupported lost-device recovery; the union now contains 31 revised IDs compared with draft.18. Original 236 active IDs and five retired IDs remain stable. All actual cases remain NOT_RUN; F03B-3's 99 test-only observations include real Ed25519 primitives and a deliberately synthetic shared epoch HMAC, never a genuine MLS-Exporter or native UX witness. CFW13 is still blocked by CR-02. No new server operation, local F02A/B shape or recovery authorization.
 
-**Current design evidence (Q1 baseline):** the 30 preserved design suites and deterministic publication passed at the exact Q1 tree; see [owner decision](../specification/review/cir-f03b4-q1/OWNER-RATIFICATION.json). These are not any of the 236 actual case results, which remain NOT_RUN. The 31 revised expectations and their Q1 baseline remain historical and immutable. Q2 conserves all 236 active and five retired case IDs; the current CDA-A023 expectation was explicitly refined in SCR08 by the SCR-F014 owner ratification and exact catalogue/manifest migration. Refer to the current hash-bound migration and qualification records for the effective expectation. Do not infer changed case identities, actual execution, independent acceptance, or a revision of historical Q1 evidence.
+**Current design evidence (Q1 baseline):** the 30 preserved design suites and deterministic publication passed at the exact Q1 tree; see [owner decision](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/review/cir-f03b4-q1/OWNER-RATIFICATION.json). These are not any of the 236 actual case results, which remain NOT_RUN. The 31 revised expectations and their Q1 baseline remain historical and immutable. Q2 conserves all 236 active and five retired case IDs; the current CDA-A023 expectation was explicitly refined in SCR08 by the SCR-F014 owner ratification and exact catalogue/manifest migration. Refer to the current hash-bound migration and qualification records for the effective expectation. Do not infer changed case identities, actual execution, independent acceptance, or a revision of historical Q1 evidence.

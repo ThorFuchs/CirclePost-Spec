@@ -42,3 +42,12 @@ assert.equal(rotationRegistration({...k,records:[...records,{...records[0],membe
 const full=[records[0],...Array.from({length:63},(_,i)=>({memberID:A,keyID:id(i+80),publicKey:key(i+80),state:"retired"}))];
 assert.equal(rotationRegistration({...k,records:full}).code,"cda.key_budget_exhausted");
 console.log("PASS AC-03 pure policy: conditional Append exact decimal >2^53, retry/conflict/freshness/closure precedence, no retarget, Circle-local lifetime key uniqueness, pending retry and budget precedence. NOT_RUN real authentication, Ed25519 point validation, provider transactions and native MLS.");
+
+const unique=(n,bytes)=>{const b=Buffer.alloc(bytes);b.writeUInt32BE(n);return b.toString("base64url");};
+const largeRecords=[records[0],...Array.from({length:5},(_,m)=>Array.from({length:64},(_,i)=>({memberID:unique(m+1000,16),keyID:unique(i+10000+m*64,16),publicKey:unique(i+20000+m*64,32),state:i===0?"active":"retired"}))).flat()];
+assert(largeRecords.length>4*64);
+assert.equal(rotationRegistration({...k,records:largeRecords}).kind,"admit");
+assert.equal(rotationRegistration({...k,records:[...largeRecords,{...largeRecords[1],keyID:unique(40000,16),publicKey:unique(40000,32)}]}).status,503);
+assert.equal(conditionalAppend({...a,now:253402300799-86461,last:T,id:"m1."+(253402300799-86461)+"."+id(1),retentionSeconds:86461}).kind,"admit");
+assert.equal(conditionalAppend({...a,retentionSeconds:86460}).status,503);
+console.log("PASS eight-member lifetime-key envelope (historical four-member scaffold limit corrected in isolated design overlay) and configured acceptance deadline.");

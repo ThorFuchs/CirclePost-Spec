@@ -2,9 +2,9 @@
   "document": "CDA-0001",
   "title": "Circle Delivery API",
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
-  "edition": "0.1.0-draft.19",
-  "date": "2026-12-03",
-  "status": "Integrated Working Source Candidate — Q1 baseline accepted; Q2 editorial review (not frozen or product-qualified)",
+  "edition": "0.1.0-draft.20",
+  "date": "2026-12-05",
+  "status": "CR-W02-I01 / CR-W04-R1 successor review candidate — not frozen or product-qualified",
   "apiNamespace": "/v1",
   "normativeFreeze": false,
   "certification": "NONE",
@@ -387,5 +387,5 @@
       }
     ]
   },
-  "publicationReview": "Authoritative root working sources in the guarded review branch; 21 documents, original draft.18 and materialized review history remain pinned. Q1 deterministic publication and complete archive custody owner-ratified on its exact baseline; every successor requires new execution and evidence. No certification, freeze or public release."
+  "publicationReview": "W04-R1 owner-ratified rotation clarifications, exact candidate tree binding; historical draft.19/SCR14 and pre-W04 draft.20 source/evidence preserved by Git identity. Independent semantic/security/feasibility acceptance open. No certification, freeze, public release or deployment."
 }

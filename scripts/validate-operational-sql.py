@@ -1,149 +1,209 @@
-"""AC-04: local two-store SQLite continuity witness, NOT a distributed gate.
-All data synthetic. Separate files illustrate transaction failure windows;
-they do not demonstrate independent Cloudflare rollback domains or fencing.
+#!/usr/bin/env python3
+"""Independent SQLite design witness; synthetic proof/time/incident inputs.
+No HTTP verification, full UInt64, native runtime fencing or deployed namespace.
+One store models atomicity; it is not evidence of distributed coordination.
 """
-from pathlib import Path
-import tempfile, sqlite3, hashlib, json, concurrent.futures, threading
 from contextlib import contextmanager
-BIG=9007199254740993
-def db(path):
-    c=sqlite3.connect(path,isolation_level=None,timeout=10)
-    c.execute("PRAGMA foreign_keys=ON")
-    return c
+from dataclasses import dataclass
+from pathlib import Path
+import sqlite3, tempfile
+
 @contextmanager
-def tx(c):
-    c.execute("BEGIN IMMEDIATE")
-    try:yield
-    except BaseException:c.rollback();raise
-    else:c.commit()
-def cut(c):
-    logical={
-        "scope":c.execute("SELECT scope FROM state").fetchone()[0],
-        "state":c.execute("SELECT head,nonce_count,closed FROM state").fetchone(),
-        "log":c.execute("SELECT seq,payload FROM log ORDER BY length(seq),seq").fetchall(),
-        "nonces":c.execute("SELECT nonce FROM nonces ORDER BY nonce").fetchall()
-    }
-    return hashlib.sha256(json.dumps(logical,sort_keys=True,separators=(",",":")).encode()).hexdigest()
-def init(a,c):
-    c.executescript("""CREATE TABLE state(scope TEXT PRIMARY KEY,head TEXT,nonce_count INTEGER,closed INTEGER);
-       CREATE TABLE log(seq TEXT PRIMARY KEY,payload TEXT NOT NULL);
-       CREATE TABLE nonces(nonce TEXT PRIMARY KEY);
-       CREATE TABLE marker(ticket TEXT PRIMARY KEY,fence TEXT,revision TEXT,pre TEXT,post TEXT);
-       INSERT INTO state VALUES ('scope','9007199254740993',0,0);""")
-    a.executescript("""CREATE TABLE authority(scope TEXT PRIMARY KEY,fence TEXT,revision TEXT,digest TEXT,phase TEXT,ticket TEXT,execution TEXT);
-       CREATE TABLE reservation(id TEXT PRIMARY KEY,live INTEGER);
-       INSERT INTO reservation VALUES ('scope',1);
-       INSERT INTO reservation VALUES ('retired',0);""")
-    a.execute("INSERT INTO authority VALUES ('scope',?,?,?,'idle',NULL,NULL)",(str(BIG),str(BIG),cut(c)))
-def row(a):return a.execute("SELECT fence,revision,digest,phase,ticket,execution FROM authority").fetchone()
-def begin(a,fence,revision,pre,ticket,execution):
-    with tx(a):
-        if row(a)!=(fence,revision,pre,"idle",None,None):return False
-        if a.execute("SELECT live FROM reservation WHERE id='scope'").fetchone()!=(1,):return False
-        a.execute("UPDATE authority SET phase='outstanding',ticket=?,execution=?",(ticket,execution))
-        return True
-def local(a,c,fence,revision,pre,ticket,execution,kind,fail=False):
-    # Test-only serial gate: no administrator may release an outstanding
-    # ticket. This is not a claim of cross-store atomic fencing on a network.
-    with tx(c):
-        if row(a)!=(fence,revision,pre,"outstanding",ticket,execution) or cut(c)!=pre:return False
-        if c.execute("SELECT 1 FROM marker WHERE ticket=? AND fence=? AND revision=?",(ticket,fence,revision)).fetchone():return False
-        if kind=="proof":
-            c.execute("INSERT INTO nonces VALUES (?)",(ticket,))
-            c.execute("UPDATE state SET nonce_count=nonce_count+1")
-        elif kind=="append":
-            h=int(c.execute("SELECT head FROM state").fetchone()[0])+1
-            c.execute("INSERT INTO log VALUES (?,?)",(str(h),"synthetic"))
-            c.execute("UPDATE state SET head=?",(str(h),))
-        elif kind=="close":c.execute("UPDATE state SET closed=1")
-        elif kind!="snapshot":raise AssertionError(kind)
-        post=cut(c)
-        c.execute("DELETE FROM marker") # only current local witness, no history
-        c.execute("INSERT INTO marker VALUES (?,?,?,?,?)",(ticket,fence,revision,pre,post))
-        if fail:raise RuntimeError("injected local rollback")
-    return post
-def finalize(a,c,fence,revision,pre,ticket,execution,post):
-    with tx(a):
-        if row(a)!=(fence,revision,pre,"outstanding",ticket,execution):return False
-        if c.execute("SELECT ticket,fence,revision,pre,post FROM marker").fetchone()!=(ticket,fence,revision,pre,post) or cut(c)!=post:return False
-        a.execute("UPDATE authority SET revision=?,digest=?,phase='idle',ticket=NULL,execution=NULL",(str(int(revision)+1),post))
-        return True
-def resume(a,c):
-    f,r,d,p,t,e=row(a)
-    return p=="idle" and t is None and e is None and d==cut(c) and a.execute("SELECT live FROM reservation WHERE id='scope'").fetchone()==(1,)
-def scenario(path,phase):
-    ap=path/("a-"+phase+".sqlite");cp=path/("c-"+phase+".sqlite")
-    a=db(ap);c=db(cp);init(a,c)
-    f,r,pre,*_=row(a)
-    assert resume(a,c)
-    # Backup before the accepted proof; a later historical restore cannot
-    # satisfy the current authority even when SQLite reports integrity OK.
-    old=db(path/("old-"+phase+".sqlite"));c.backup(old)
-    assert begin(a,f,r,pre,"proof","writer")
-    assert not begin(a,f,r,pre,"takeover","other")
-    if phase=="before-local":
-        assert not resume(a,c)
-        a.close();c.close();a=db(ap);c=db(cp)
-        assert not resume(a,c) and not begin(a,f,r,pre,"takeover","other")
-        assert c.execute("SELECT nonce_count FROM state").fetchone()==(0,)
-    elif phase=="local-rollback":
-        try:local(a,c,f,r,pre,"proof","writer","proof",True)
-        except RuntimeError:pass
-        else:raise AssertionError("fault missing")
-        assert cut(c)==pre and not resume(a,c)
-        assert not begin(a,f,r,pre,"takeover","other")
-    else:
-        post=local(a,c,f,r,pre,"proof","writer","proof")
-        assert post and post!=pre and not resume(a,c)
-        assert c.execute("SELECT nonce_count FROM state").fetchone()==(1,)
-        if phase=="after-local":
-            a.close();c.close();a=db(ap);c=db(cp)
-            assert not resume(a,c) and not begin(a,f,r,pre,"takeover","other")
-            assert c.execute("SELECT nonce_count FROM state").fetchone()==(1,)
-        else:
-            assert not finalize(a,c,f,r,pre,"proof","wrong",post)
-            assert not finalize(a,c,f,r,pre,"proof","writer","0"*64)
-            assert finalize(a,c,f,r,pre,"proof","writer",post)
-            assert not finalize(a,c,f,r,pre,"proof","writer",post)
-            # Lost finalize response: no replay/old grant; fresh verified cut
-            # can continue, without refunding the committed admission.
-            a.close();c.close();a=db(ap);c=db(cp)
-            assert resume(a,c) and not resume(a,old)
-            assert not local(a,c,f,r,pre,"proof","writer","append")
-            f2,r2,d2,*_=row(a);assert int(r2)==BIG+1
-            assert begin(a,f2,r2,d2,"append","new-writer")
-            new=local(a,c,f2,r2,d2,"append","new-writer","append")
-            assert finalize(a,c,f2,r2,d2,"append","new-writer",new)
-            assert c.execute("SELECT head,nonce_count FROM state").fetchone()==(str(BIG+1),1)
-            assert not resume(a,old)
-    assert a.execute("SELECT count(*) FROM reservation").fetchone()==(2,)
-    assert a.execute("SELECT live FROM reservation WHERE id='scope'").fetchone()==(1,)
-    assert c.execute("PRAGMA integrity_check").fetchone()==("ok",)
-    old.close();a.close();c.close()
-with tempfile.TemporaryDirectory() as td:
-    path=Path(td)
-    for phase in ["before-local","local-rollback","after-local","after-finalize"]:scenario(path,phase)
-    ap=path/"race-authority.sqlite";cp=path/"race-circle.sqlite";a=db(ap);c=db(cp);init(a,c)
-    f,r,pre,*_=row(a);barrier=threading.Barrier(2)
-    def contender(i):
-        d=db(ap)
+def tx(db):
+    db.execute('BEGIN IMMEDIATE')
+    try:
+        yield
+        db.execute('COMMIT')
+    except BaseException:
+        db.execute('ROLLBACK')
+        raise
+
+# Immutable typed values stand for the exact already-admitted request inputs.
+# No production wire parser or signature implementation is implied.
+@dataclass(frozen=True)
+class Snapshot:
+    pass
+
+@dataclass(frozen=True)
+class Append:
+    mid: str
+    at: int
+    body: bytes
+
+def valid_operation(op):
+    return type(op) is Snapshot or (
+        type(op) is Append and type(op.mid) is str and bool(op.mid)
+        and type(op.at) is int and op.at >= 0
+        and type(op.body) is bytes and 0 < len(op.body) <= 65536)
+
+SNAPSHOT = Snapshot()
+
+class Lab:
+    def __init__(self,path):
+        self.db=sqlite3.connect(path,isolation_level=None)
+        self.db.execute('PRAGMA journal_mode=WAL')
+        self.db.execute('PRAGMA synchronous=FULL')
+        self.db.executescript('''
+          CREATE TABLE IF NOT EXISTS scopes(id TEXT PRIMARY KEY, live INTEGER NOT NULL, r INTEGER NOT NULL, bytecap INTEGER NOT NULL, rowcap INTEGER NOT NULL, head INTEGER NOT NULL DEFAULT 0, floor INTEGER NOT NULL DEFAULT 1);
+          CREATE TABLE IF NOT EXISTS nonces(scope TEXT, proof TEXT, PRIMARY KEY(scope,proof));
+          CREATE TABLE IF NOT EXISTS records(scope TEXT, seq INTEGER, id TEXT, stored INTEGER, body BLOB, PRIMARY KEY(scope,seq), UNIQUE(scope,id));
+        ''')
+        self.volatile={};self.qualified=True
+    @property
+    def qualified(self):return self._qualified
+    @qualified.setter
+    def qualified(self,value):
+        assert type(value) is bool
+        if not value:self.volatile.clear()  # known loss invalidates old grants
+        self._qualified=value
+    def close(self): self.db.close();self.volatile.clear()
+    def provision(self,scope,proof,r,bytecap,rowcap,fail=False):
+        if not self.qualified:return False
+        assert 86460<r<=7776000 and bytecap>=65536 and rowcap>=1
         try:
-            barrier.wait(timeout=5)
-            return begin(d,f,r,pre,"ticket-"+str(i),"writer-"+str(i))
-        finally:d.close()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        outcomes=list(pool.map(contender,range(2)))
-    assert sorted(outcomes)==[False,True]
-    winner=outcomes.index(True);ticket="ticket-"+str(winner);execution="writer-"+str(winner)
-    assert not local(a,c,f,r,pre,ticket,"other","close")
-    post=local(a,c,f,r,pre,ticket,execution,"close")
-    assert not local(a,c,f,r,pre,ticket,execution,"close")
-    assert finalize(a,c,f,r,pre,ticket,execution,post)
-    assert c.execute("SELECT closed FROM state").fetchone()==(1,)
-    assert resume(a,c) and not local(a,c,f,r,pre,ticket,execution,"append")
-    # Namespace uncertainty denies even an otherwise matching cut.
-    a.execute("UPDATE reservation SET live=0 WHERE id='scope'")
-    assert not resume(a,c)
-    a.close();c.close()
-print("PASS AC-04 two-store SQLite design: four interrupted/restart phases, actual two-connection exclusive-ticket race, exact >2^53 revision, committed nonce preservation, old image and stale execution denial, no timeout takeover.")
-print("NOT_RUN actual independent authority, distributed execution fence, cross-store commit protocol, Cloudflare recovery/alarms and operational qualification.")
+            with tx(self.db):
+                live,total=self.db.execute('SELECT COALESCE(SUM(live),0),COUNT(*) FROM scopes').fetchone()
+                if live>=2 or total>=3:return False
+                self.db.execute('INSERT INTO scopes(id,live,r,bytecap,rowcap) VALUES (?,1,?,?,?)',(scope,r,bytecap,rowcap))
+                self.db.execute('INSERT INTO nonces VALUES (?,?)',(scope,proof))
+                if fail:raise RuntimeError('injected')
+            return True
+        except (sqlite3.IntegrityError,RuntimeError):return False
+    def admit(self,scope,proof,binding,operation):
+        if not valid_operation(operation) or not self.qualified or self.db.execute('SELECT live FROM scopes WHERE id=?',(scope,)).fetchone()!=(1,):return None
+        try:
+            with tx(self.db): self.db.execute('INSERT INTO nonces VALUES (?,?)',(scope,proof))
+        except sqlite3.IntegrityError:return None
+        # Copy into a lab-owned immutable value; never trust a caller-owned alias.
+        admitted=SNAPSHOT if type(operation) is Snapshot else Append(operation.mid,operation.at,operation.body)
+        token=object();self.volatile[token]=(scope,proof,binding,admitted);return token
+    def execute(self,token,binding,now,operation,fail=False):
+        grant=self.volatile.pop(token,None)
+        if grant is None or grant[2]!=binding or not self.qualified:return 'denied'
+        scope,proof,_,admitted=grant
+        if not valid_operation(operation) or type(operation) is not type(admitted) or operation!=admitted:return 'denied'
+        # Dispatch only from the admitted value, not separately supplied inputs.
+        try:
+            with tx(self.db):
+                s=self.db.execute('SELECT live,r,bytecap,rowcap,head,floor FROM scopes WHERE id=?',(scope,)).fetchone()
+                if not s or s[0]!=1:return 'denied'
+                _,r,bytecap,rowcap,head,floor=s
+                dead=self.db.execute('SELECT seq FROM records WHERE scope=? AND stored<=? ORDER BY seq',(scope,now-r)).fetchall()
+                if dead:
+                    assert dead==[(n,) for n in range(floor,floor+len(dead))]
+                    self.db.execute('DELETE FROM records WHERE scope=? AND stored<=?',(scope,now-r))
+                    floor+=len(dead);self.db.execute('UPDATE scopes SET floor=? WHERE id=?',(floor,scope))
+                if type(admitted) is Snapshot:return (head,floor)
+                mid,at,body=admitted.mid,admitted.at,admitted.body
+                prior=self.db.execute('SELECT seq,body FROM records WHERE scope=? AND id=?',(scope,mid)).fetchone()
+                if prior:return ('retry',prior[0]) if prior==(at+1,body) else 'conflict'
+                if at!=head:return 'predecessor'
+                n,b=self.db.execute('SELECT COUNT(*),COALESCE(SUM(length(body)),0) FROM records WHERE scope=?',(scope,)).fetchone()
+                if n+1>rowcap or b+len(body)>bytecap:return 'capacity'
+                self.db.execute('INSERT INTO records VALUES (?,?,?,?,?)',(scope,head+1,mid,now,body))
+                self.db.execute('UPDATE scopes SET head=? WHERE id=?',(head+1,scope))
+                if fail:raise RuntimeError('injected')
+                return ('accepted',head+1)
+        except RuntimeError:return 'rollback'
+    def counts(self):return self.db.execute('SELECT COALESCE(SUM(live),0),COUNT(*) FROM scopes').fetchone()
+
+with tempfile.TemporaryDirectory(prefix='cda-b3-sql-') as tmp:
+    for i,r in enumerate([86461,172800,604800,2592000,7776000]):
+        path=Path(tmp)/f'offer-{i}.sqlite';lab=Lab(path);T=1800000000
+        assert not lab.provision('aborted','init',r,65536,2,fail=True)
+        assert lab.counts()==(0,0) and lab.db.execute('SELECT COUNT(*) FROM nonces').fetchone()==(0,)
+        assert lab.provision('circle','initial',r,65536,2)
+        assert not lab.provision('circle','different-init',r,65536,2)
+        one=Append('message-one',0,b'x'*65536)
+        p=lab.admit('circle','proof1','append-one',one);assert p is not None
+        assert lab.execute(p,'append-one',T,one,fail=True)=='rollback'
+        assert lab.execute(p,'append-one',T,one)=='denied'
+        assert lab.admit('circle','proof1','append-one',one) is None
+        p=lab.admit('circle','proof2','append-one',one);assert lab.execute(p,'append-one',T,one)==('accepted',1)
+        assert lab.execute(p,'append-one',T,one)=='denied'
+        old=lab.admit('circle','proof3','snapshot',SNAPSHOT);lab.close();lab=Lab(path)
+        assert lab.execute(old,'snapshot',T,SNAPSHOT)=='denied'
+        assert lab.admit('circle','proof3','snapshot',SNAPSHOT) is None
+        assert lab.execute(lab.admit('circle','proof4','append-one',one),'append-one',T+1,one)==('retry',1)
+        two=Append('two',1,b'y')
+        assert lab.execute(lab.admit('circle','proof5','append-two',two),'append-two',T+1,two)=='capacity'
+        assert lab.execute(lab.admit('circle','proof6','snapshot',SNAPSHOT),'snapshot',T+r-1,SNAPSHOT)==(1,1)
+        assert lab.execute(lab.admit('circle','proof7','snapshot',SNAPSHOT),'snapshot',T+r,SNAPSHOT)==(1,2)
+        assert lab.db.execute('SELECT COUNT(*) FROM records').fetchone()==(0,)
+        p=lab.admit('circle','proof8','snapshot',SNAPSHOT);lab.qualified=False
+        assert lab.execute(p,'snapshot',T+r,SNAPSHOT)=='denied'
+        assert lab.admit('circle','proof9','snapshot',SNAPSHOT) is None
+        assert not lab.provision('other','initial',r,65536,2)
+        lab.qualified=True
+        assert lab.provision('other','initial',r,65536,2)
+        assert not lab.provision('excess','initial',r,65536,2)
+        assert lab.counts()==(2,2)
+        # Retirement eligibility is supplied by the existing receipt/nonce
+        # contract; witness only live-slot accounting and permanent non-reuse.
+        with tx(lab.db):lab.db.execute("UPDATE scopes SET live=0 WHERE id='other'")
+        assert lab.counts()==(1,2) and not lab.provision('other','new-init',r,65536,2)
+        assert lab.provision('fresh','initial',r,65536,2)
+        with tx(lab.db):lab.db.execute("UPDATE scopes SET live=0 WHERE id='fresh'")
+        assert lab.counts()==(1,3) and not lab.provision('excess','initial',r,65536,2)
+        lab.close()
+print('PASS B3 operational-sql: five configured R offers, atomic first proof/slot/state rollback, durable separate proof consumption, one-use volatile operation, restart and exact retry, byte capacity, expiry boundary, incident denial, live/lifetime non-reuse. NOT_RUN distributed runtime, actual auth, clock/cleanup and production namespace qualification.')
+
+# R1: exercise cross-operation and exact-field substitution at every offer.
+# A denial must happen before the transaction (including expiry work), burn
+# the already-admitted proof, consume the token, and leave all state unchanged.
+with tempfile.TemporaryDirectory(prefix='cda-b4-r1-sql-') as tmp:
+    pairs=0
+    for i,r in enumerate([86461,172800,604800,2592000,7776000]):
+        path=Path(tmp)/f'binding-{i}.sqlite';lab=Lab(path);T=1800000000
+        assert lab.provision('circle','initial',r,65536,5)
+        intended=Append('intended',0,b'original')
+        alternatives=[
+            (SNAPSHOT,intended),
+            (intended,SNAPSHOT),
+            (intended,Append('different-id',0,b'original')),
+            (intended,Append('intended',1,b'original')),
+            (intended,Append('intended',0,b'changed')),
+        ]
+        for n,(admitted,actual) in enumerate(alternatives):
+            proof=f'mismatch-{n}'
+            token=lab.admit('circle',proof,'same-symbolic-binding',admitted)
+            assert token is not None
+            before=lab.db.execute('SELECT head,floor FROM scopes').fetchall()
+            assert lab.execute(token,'same-symbolic-binding',T,actual)=='denied'
+            assert lab.execute(token,'same-symbolic-binding',T,admitted)=='denied'
+            assert lab.admit('circle',proof,'same-symbolic-binding',admitted) is None
+            assert lab.db.execute('SELECT head,floor FROM scopes').fetchall()==before==[(0,1)]
+            assert lab.db.execute('SELECT COUNT(*) FROM records').fetchone()==(0,)
+            assert lab.db.execute('SELECT COUNT(*) FROM nonces WHERE scope=? AND proof=?',('circle',proof)).fetchone()==(1,)
+            pairs+=1
+        # Reject mutable payloads; a frozen dataclass alone is not sufficient.
+        assert lab.admit('circle','mutable','binding',Append('id',0,bytearray(b'x'))) is None
+        assert lab.db.execute("SELECT COUNT(*) FROM nonces WHERE proof='mutable'").fetchone()==(0,)
+        # Caller mutation after admission cannot change the lab-owned copy.
+        alias=Append('intended',0,b'original')
+        token=lab.admit('circle','alias','binding',alias);assert token is not None
+        object.__setattr__(alias,'body',b'changed')
+        assert lab.execute(token,'binding',T,alias)=='denied'
+        assert lab.execute(token,'binding',T,intended)=='denied'
+        assert lab.admit('circle','alias','binding',intended) is None
+        assert lab.db.execute('SELECT head,floor FROM scopes').fetchall()==[(0,1)]
+        assert lab.db.execute('SELECT COUNT(*) FROM records').fetchone()==(0,)
+        # Fresh proof and exact Append, followed by an exact retry after reopen.
+        token=lab.admit('circle','fresh','binding',intended)
+        assert lab.execute(token,'binding',T,intended)==('accepted',1)
+        lab.close();lab=Lab(path)
+        assert lab.admit('circle','fresh','binding',intended) is None
+        retry=lab.admit('circle','retry','binding',intended)
+        assert lab.execute(retry,'binding',T+1,intended)==('retry',1)
+        assert lab.db.execute('SELECT head,floor FROM scopes').fetchall()==[(1,1)]
+        assert lab.db.execute('SELECT id,stored,body FROM records').fetchall()==[('intended',T,b'original')]
+        snap=lab.admit('circle','snapshot','binding',SNAPSHOT)
+        assert lab.execute(snap,'binding',T+1,SNAPSHOT)==(1,1)
+        stale=lab.admit('circle','stale','binding',SNAPSHOT);assert stale is not None
+        lab.qualified=False;lab.qualified=True
+        assert lab.execute(stale,'binding',T+1,SNAPSHOT)=='denied'
+        assert lab.admit('circle','stale','binding',SNAPSHOT) is None
+        assert lab.execute(lab.admit('circle','new-snapshot','binding',SNAPSHOT),'binding',T+1,SNAPSHOT)==(1,1)
+        lab.close()
+assert pairs==25
+print('PASS B4-F02: 25 operation/field substitutions across five offers; immutable binding, no mutation or proof refund, exact fresh retry and snapshot, restart and known-loss invalidation. Synthetic SQLite evidence only.')

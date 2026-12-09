@@ -55,7 +55,7 @@ assert.equal(checkHeaders("append",h,1).status,415);
 assert.equal(checkHeaders("append",h,65537).status,413);
 const T=1796200000,R=7776000;
 const proof={presence:"complete",verified:true,exactScope:true,pathMatches:true,keyID:"initial",keyState:"active",created:T,expires:T+120,nonce:"synthetic",matchingFormation:true};
-const state={state:"active",outcome:"activated",authority:true,clockTrusted:true,clock:T,namespaceCertain:true,memberState:"active",currentKeyID:"initial",initialKeyID:"initial",creator:true,formationIssuedAt:T,formationExpiresAt:T+86400};
+const state={state:"active",outcome:"activated",currentStateQualified:true,clockTrusted:true,clock:T,namespaceCertain:true,memberState:"active",currentKeyID:"initial",initialKeyID:"initial",creator:true,formationIssuedAt:T,formationExpiresAt:T+86400};
 const check=(s,p,op,t,kind,value)=>{
  const d=classify(s,p,op,t);assert.equal(d.kind,kind,JSON.stringify({s,p,op,t,d}));assert.equal(kind==="eligible"?d.class:d.code,value);return d;
 };
@@ -100,7 +100,7 @@ for(const s of [state,pending,closed,gone,terminal,{...state,state:"unknown"},{.
  for(const patch of [{verified:false},{exactScope:false},{pathMatches:false}])assert.deepEqual(classify(s,{...proof,...patch},"head",T),classify(state,{...proof,verified:false},"head",T));
 }
 assert.deepEqual(classify({...state,state:"retired"},proof,"head",T),classify(state,{...proof,verified:false},"head",T));
-check({...state,authority:false},proof,"append",T,"deny","cda.provider_unavailable");
+check({...state,currentStateQualified:false},proof,"append",T,"deny","cda.provider_unavailable");
 check({...state,clockTrusted:false},proof,"append",T,"deny","cda.provider_unavailable");
 const usage={minute:Math.floor(T/60),data:0,control:0};
 const before=structuredClone(usage),a=admit(state,proof,"append",T,usage,[]);
@@ -111,7 +111,7 @@ assert.equal(admit(state,proof,"append",T+120,usage,[a.nonce]).code,"cda.signatu
 assert.equal(admit(closed,proof,"append",T+1,usage,[a.nonce]).code,"cda.circle_closed");
 assert.equal(recheck(a,state,proof,"append",T+120).code,"cda.signature_expired");
 assert.equal(recheck(a,closed,proof,"append",T+1).code,"cda.circle_closed");
-assert.equal(recheck(a,{...state,authority:false},proof,"append",T+1).code,"cda.provider_unavailable");
+assert.equal(recheck(a,{...state,currentStateQualified:false},proof,"append",T+1).code,"cda.provider_unavailable");
 assert.equal(recheck(a,state,proof,"append",T+1).kind,"defer-to-operation");assert.equal(a.usage.data,1);
 assert.equal(recheck(a,{...state,currentKeyID:"new"},{...proof,keyState:"retired"},"append",T+1).code,"cda.authorization_key_inactive");
 assert.equal(recheck(a,gone,revoked,"append",T+1).code,"cda.resource_not_found");
@@ -155,3 +155,10 @@ assert.deepEqual(responseHeaders(401),{"Cache-Control":"no-store","WWW-Authentic
 assert.deepEqual(responseHeaders(204),{"Cache-Control":"no-store"});
 console.log("PASS AC-02 design: "+targetCases.length+" assigned route witnesses, "+routeNeg+" raw route negatives, "+framing+" framing negatives, "+matrix+" synthetic lifecycle cross-product decisions, exact historical windows, admission/operation expiry and class races, no-store/challenge shape and scaffold fail-closed.");
 console.log("NOT_RUN actual raw ingress/duplicate headers across HTTP versions, edge/cache bypass, challenge interoperability, authenticated cryptography and provider transactions, timing and independent review.");
+
+const configured={...state,retentionSeconds:172800,dataRequestsPerMemberPerMinute:3,controlRequestsPerMemberPerMinute:2};
+assert.equal(admit(configured,proof,"append",T,{...usage,data:3},[]).code,"cda.rate_limited");
+assert.equal(admit(configured,proof,"leave",T,{...usage,data:3,control:0},[]).kind,"admitted");
+assert.equal(admit(configured,proof,"append",T,{...usage,data:4},[]).status,503);
+assert.equal(admit({...configured,currentStateQualified:false},proof,"append",T,usage,[]).status,503);
+console.log("PASS configured proof-lane policy and unqualified current-state denial.");

@@ -1,5 +1,7 @@
 # CDA-D09 — Unified conformance evidence
 
+**Historical decision record:** preserved verbatim from [draft.19 custody](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/decisions/CDA-D09-provider-conformance.md); current draft.20 profiles control explicitly migrated CR-W02 behavior. No new ratification.
+
 **Status:** Proposed decision for review, not sealed.  
 **Date:** 2026-12-02  
 **Contract:** [CDA-CF-001](../profiles/CDA-CF-001-provider-conformance.md)

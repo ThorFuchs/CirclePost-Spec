@@ -2,7 +2,7 @@
  * CDA-RL-001 pure resource policy. No HTTP, storage or auth is wired here.
  * Caller supplies current serialized state, trusted time and eligible proof.
  */
-import { checkedSecond, deadline, RETENTION_SECONDS } from "./retention-policy.ts";
+import { checkedSecond, deadline, RETENTION_SECONDS, configuredRetention } from "./retention-policy.ts";
 export const LIMITS = Object.freeze({
   "maxMembers": 8,
   "maxMessageBytes": 65536,
@@ -22,7 +22,23 @@ export const LIMITS = Object.freeze({
   "pendingFormationSeconds": 86400,
   "minimumRetentionSeconds": 7776000
 });
-export const MAX_LIVE_NONCES = LIMITS.maxMembers*(LIMITS.dataRequestsPerMemberPerMinute+LIMITS.controlRequestsPerMemberPerMinute)*6;
+// Default limits describe one regression offer. Callers of the candidate
+// model supply the selected, stable deployment offer explicitly.
+type Offer = {[K in keyof typeof LIMITS]:number};
+const VARIABLE = new Set(["maxRetainedMessages","maxRetainedPayloadBytes","dataRequestsPerMemberPerMinute","controlRequestsPerMemberPerMinute","newAppendsPerMemberPerDay","minimumRetentionSeconds"]);
+export function validateOffer(offer:Offer):Offer {
+ if(!offer||Object.keys(offer).length!==Object.keys(LIMITS).length)throw Error("offer fields");
+ for(const k of Object.keys(LIMITS) as (keyof Offer)[]){
+  if(!Object.hasOwn(offer,k)||!Number.isSafeInteger(offer[k])||offer[k]<1||(!VARIABLE.has(k)&&offer[k]!==LIMITS[k]))throw Error("offer bound");
+ }
+ configuredRetention(offer.minimumRetentionSeconds);
+ if(offer.maxRetainedPayloadBytes<offer.maxMessageBytes||
+   48n*(BigInt(offer.dataRequestsPerMemberPerMinute)+BigInt(offer.controlRequestsPerMemberPerMinute))>BigInt(Number.MAX_SAFE_INTEGER)||
+   8n*BigInt(offer.newAppendsPerMemberPerDay)>BigInt(Number.MAX_SAFE_INTEGER))throw Error("offer derived bound");
+ return offer;
+}
+export function liveNonceBound(offer:Offer):number {validateOffer(offer);return Number(48n*(BigInt(offer.dataRequestsPerMemberPerMinute)+BigInt(offer.controlRequestsPerMemberPerMinute)));}
+export const MAX_LIVE_NONCES = liveNonceBound(LIMITS);
 export type Lane = "data" | "control";
 export type RateDecision = {kind:"admit";minute:number;data:number;control:number} | {kind:"deny";status:401|429;code:string;retryAfter?:number};
 export interface MinuteUsage {minute:number;data:number;control:number}
@@ -52,8 +68,9 @@ export function pageLimit(raw?:string):number {
   if(!/^[1-9][0-9]*$/.test(raw)||raw.length>LIMITS.maxRequestTargetBytes||raw.trim()!==raw)throw new Error("invalid limit");
   return raw.length>3?LIMITS.maxPageSize:Math.min(Number(raw),LIMITS.maxPageSize);
 }
-export function pagePrefix(payloadLengths:readonly number[],rawLimit?:string) {
-  if(payloadLengths.length>LIMITS.maxRetainedMessages)throw new Error("invalid suffix");
+export function pagePrefix(payloadLengths:readonly number[],rawLimit?:string,offer:Offer=LIMITS) {
+  validateOffer(offer);
+  if(payloadLengths.length>offer.maxRetainedMessages)throw new Error("invalid suffix");
   const limit=pageLimit(rawLimit);
   let rows=0,bytes=0;
   for(const size of payloadLengths){
@@ -63,43 +80,45 @@ export function pagePrefix(payloadLengths:readonly number[],rawLimit?:string) {
   }
   return {rows,bytes,hasMore:rows<payloadLengths.length};
 }
-export function proofAdmission(now:number,previous:MinuteUsage|undefined,lane:Lane,nonceAlreadyAccepted:boolean):RateDecision {
+export function proofAdmission(now:number,previous:MinuteUsage|undefined,lane:Lane,nonceAlreadyAccepted:boolean,offer:Offer=LIMITS):RateDecision {
+  validateOffer(offer);if(lane!=="data"&&lane!=="control")throw Error("invalid lane");
   const minute=Math.floor(checkedSecond(now)/60);
   if(previous){
-    count(previous.minute,minute);count(previous.data,LIMITS.dataRequestsPerMemberPerMinute);count(previous.control,LIMITS.controlRequestsPerMemberPerMinute);
+    count(previous.minute,minute);count(previous.data,offer.dataRequestsPerMemberPerMinute);count(previous.control,offer.controlRequestsPerMemberPerMinute);
   }
   if(nonceAlreadyAccepted)return {kind:"deny",status:401,code:"cda.nonce_replayed"};
   const current=previous?.minute===minute?previous:{minute,data:0,control:0};
-  const ceiling=lane==="data"?LIMITS.dataRequestsPerMemberPerMinute:LIMITS.controlRequestsPerMemberPerMinute;
+  const ceiling=lane==="data"?offer.dataRequestsPerMemberPerMinute:offer.controlRequestsPerMemberPerMinute;
   if(current[lane]>=ceiling)return {kind:"deny",status:429,code:"cda.rate_limited",retryAfter:60-now%60};
   return {kind:"admit",minute,data:current.data+(lane==="data"?1:0),control:current.control+(lane==="control"?1:0)};
 }
 /** Only call for genuinely new, valid IDs after trusted prefix expiry.
  * Full retained-suffix scan is a bounded design witness, not a production I/O strategy.
  */
-export function newAppendAdmission(now:number,previous:DayUsage|undefined,rows:readonly RetainedUsageRow[],payloadBytes:number) {
+export function newAppendAdmission(now:number,previous:DayUsage|undefined,rows:readonly RetainedUsageRow[],payloadBytes:number,offer:Offer=LIMITS) {
+  validateOffer(offer);
   checkedSecond(now);
   if(bodyDecision(payloadBytes,true).status!==200)throw new Error("invalid new payload");
   const day=Math.floor(now/86400);
-  if(previous){count(previous.day,day);count(previous.appends,LIMITS.newAppendsPerMemberPerDay);}
+  if(previous){count(previous.day,day);count(previous.appends,offer.newAppendsPerMemberPerDay);}
   const used=previous?.day===day?previous.appends:0;
-  const dailyDelay=used===LIMITS.newAppendsPerMemberPerDay?86400-now%86400:0;
-  count(rows.length,LIMITS.maxRetainedMessages);
-  let retainedBytes=0,last=-1;
+  const dailyDelay=used===offer.newAppendsPerMemberPerDay?86400-now%86400:0;
+  count(rows.length,offer.maxRetainedMessages);
+  let retainedBytes=0n,last=-1;
   for(const row of rows){
     if(count(row.bytes,LIMITS.maxMessageBytes)===0)throw new Error("empty retained message");
     checkedSecond(row.storedAt);
-    if(row.storedAt<last||row.storedAt>now||deadline(row.storedAt,RETENTION_SECONDS)<=now)throw new Error("invalid or unpurged suffix");
-    retainedBytes+=row.bytes;last=row.storedAt;
+    if(row.storedAt<last||row.storedAt>now||deadline(row.storedAt,offer.minimumRetentionSeconds)<=now)throw new Error("invalid or unpurged suffix");
+    retainedBytes+=BigInt(row.bytes);last=row.storedAt;
   }
-  count(retainedBytes,LIMITS.maxRetainedPayloadBytes);
-  let freedBytes=0,freedRows=0,storageDelay=0;
-  while(rows.length-freedRows+1>LIMITS.maxRetainedMessages||retainedBytes-freedBytes+payloadBytes>LIMITS.maxRetainedPayloadBytes){
+  if(retainedBytes>BigInt(offer.maxRetainedPayloadBytes))throw Error("invalid retained bytes");
+  let freedBytes=0n,freedRows=0,storageDelay=0;
+  while(rows.length-freedRows+1>offer.maxRetainedMessages||retainedBytes-freedBytes+BigInt(payloadBytes)>BigInt(offer.maxRetainedPayloadBytes)){
     const row=rows[freedRows++];
-    freedBytes+=row.bytes;storageDelay=deadline(row.storedAt,RETENTION_SECONDS)-now;
+    freedBytes+=BigInt(row.bytes);storageDelay=deadline(row.storedAt,offer.minimumRetentionSeconds)-now;
   }
   if(storageDelay||dailyDelay)return {kind:"deny",status:429,code:storageDelay?"cda.circle_capacity":"cda.rate_limited",retryAfter:Math.max(storageDelay,dailyDelay)};
-  return {kind:"admit",day,appends:used+1,retainedMessages:rows.length+1,retainedPayloadBytes:retainedBytes+payloadBytes};
+  return {kind:"admit",day,appends:used+1,retainedMessages:rows.length+1,retainedPayloadBytes:Number(retainedBytes+BigInt(payloadBytes))};
 }
 export function keyBudget(existingRecords:number,genuinelyNew:boolean){
   count(existingRecords,LIMITS.maxLifetimeKeysPerMember);
@@ -113,13 +132,13 @@ export function pushBudget(existingID:string|undefined,newID:string,token:string
   return {status:200};
 }
 export interface NamespaceCeilings {maxLiveCircles:number;maxLifetimeCircleIDs:number}
-export function namespaceAdmission(ceilings:NamespaceCeilings,live:number,lifetime:number,identity:"new"|"existing"|"tombstoned",envelopeAvailable:boolean){
+export function namespaceAdmission(ceilings:NamespaceCeilings,live:number,lifetime:number,identity:"new"|"existing"|"tombstoned",admissionAvailable:boolean){
   const l=count(ceilings.maxLiveCircles,Number.MAX_SAFE_INTEGER),t=count(ceilings.maxLifetimeCircleIDs,Number.MAX_SAFE_INTEGER);
   if(l<1||l>t)throw new Error("invalid namespace ceilings");
   count(live,l);count(lifetime,t);
   if(live>lifetime)throw new Error("incoherent namespace ledger");
   if(identity==="existing")return {kind:"existing"}; // caller checks authorized exact retry and reservation
   if(identity==="tombstoned")return {kind:"deny",status:404,code:"cda.resource_not_found"};
-  if(live===l||lifetime===t||!envelopeAvailable)return {kind:"deny",status:503,code:"cda.provider_unavailable"};
+  if(live===l||lifetime===t||!admissionAvailable)return {kind:"deny",status:503,code:"cda.provider_unavailable"};
   return {kind:"reserve",live:live+1,lifetime:lifetime+1};
 }

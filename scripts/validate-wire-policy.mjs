@@ -5,7 +5,7 @@ import {rawRoute,timeValid} from "../protocol/conformance/http-policy.mjs";
 import {conditionalAppend} from "../providers/cloudflare/src/continuity-policy.ts";
 import {planRetention,deadline,MAX_UTC_SECOND,RETENTION_SECONDS} from "../providers/cloudflare/src/retention-policy.ts";
 import {createLeaveReceipt} from "../providers/cloudflare/src/closure-policy.ts";
-import {strictJSON,sequence,second,utc,b64url,messageID,validateNamed,validatePage,compatibility,responseContract,auditSchemas,MAX_SEQ,MAX_U64,MAX_SECOND,PAGE_BYTES,OTHER_BYTES} from "../protocol/conformance/wire-policy.mjs";
+import {strictJSON,sequence,second,utc,b64url,messageID,validateNamed,validatePage,compatibility,assertStableOffer,responseContract,auditSchemas,MAX_SEQ,MAX_U64,MAX_SECOND,PAGE_BYTES,OTHER_BYTES} from "../protocol/conformance/wire-policy.mjs";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
 const api=await read("specification/openapi/cda-v1.json"),contract=await read("protocol/conformance/wire-contract.json"),core=await read("protocol/fixtures/capabilities-core.json"),push=await read("protocol/fixtures/capabilities-push.json");
 const bytes=s=>Buffer.from(s,"utf8"),json=v=>bytes(JSON.stringify(v));
@@ -41,7 +41,23 @@ const page=await read("protocol/fixtures/message-page.json");validateNamed(api,"
 const receipt=await read("protocol/fixtures/append-receipt.json");
 for(const mutate of [x=>x.sequence=42,x=>x.sequence=String(MAX_U64),x=>x.storedAt="2026-02-30T12:00:00Z",x=>x.payloadDigest.value="A".repeat(42)+"B",x=>x.unknown="extra"]) {const x=structuredClone(receipt);mutate(x);assert.throws(()=>validateNamed(api,"AppendReceipt",x));}
 for(const mutate of [x=>x.messages[0].payload="AR",x=>x.messages[1].sequence="43",x=>x.nextCursor="43",x=>x.hasMore=false,x=>x.messages[1].storedAt="2026-11-29T12:00:00Z",x=>x.messages=[],x=>x.retentionFloorAtRead="42",x=>x.headAtRead=String(MAX_U64)]){const x=structuredClone(page);mutate(x);assert.throws(()=>{validateNamed(api,"MessagePage",x);validatePage(x,"40");});}
-for(const c of [core,push])assert(compatibility(c,core,api.info.version,api));
+const configured=await read("protocol/fixtures/capabilities-core-configured-example.json");
+for(const c of [core,push,configured])assert(compatibility(c,core,api.info.version,api));
+assert(assertStableOffer(configured,structuredClone(configured)));
+assert.throws(()=>assertStableOffer(core,configured));
+for(const r of [86461,172800,604800,2592000,7776000]){
+ const c=structuredClone(configured);c.retention.minimumSeconds=c.retention.maximumSeconds=c.limits.minimumRetentionSeconds=r;
+ assert(compatibility(c,core,api.info.version,api));
+ validateNamed(api,"LogHead",{...positive.LogHead,minimumRetentionSeconds:r});
+}
+for(const mutate of [
+ x=>{x.retention.minimumSeconds=x.retention.maximumSeconds=x.limits.minimumRetentionSeconds=86460;},
+ x=>x.retention.maximumSeconds=86461,x=>x.limits.minimumRetentionSeconds=86461,
+ x=>x.limits.maxRetainedPayloadBytes=65535,x=>x.limits.maxRetainedMessages=0,
+ x=>{x.limits.dataRequestsPerMemberPerMinute=187649984473769;x.limits.controlRequestsPerMemberPerMinute=2;},
+ x=>x.limits.newAppendsPerMemberPerDay=1125899906842624,x=>x.limits.maxMessageBytes=65537,
+ x=>x.retention.firstAdmissionSeconds=1,x=>x.limits.dataRequestsPerMemberPerMinute=0
+]){const c=structuredClone(configured);mutate(c);assert.throws(()=>compatibility(c,core,api.info.version,api));}
 const ordered=structuredClone(core);ordered.supportedCoreFeatures.reverse();ordered.limits=Object.fromEntries(Object.entries(ordered.limits).reverse());ordered.supportedOptionalFeatures=["future-optional"];assert(compatibility(ordered,core,api.info.version,api));
 for(const mutate of [x=>x.version="0.1.0-draft.17",x=>x.version="1.0.0",x=>x.supportedCoreFeatures.push("unknown-required"),x=>x.supportedCoreFeatures.pop(),x=>x.supportedCoreFeatures[1]=x.supportedCoreFeatures[0],x=>x.supportedOptionalFeatures=["ordered-log"],x=>x.supportedOptionalFeatures=["welcome-delivery"],x=>x.extra=true,x=>x.namespaceCapacity.maxLiveCircles=x.namespaceCapacity.maxLifetimeCircleIDs+1,x=>x.formationProfiles=[],x=>x.push={supported:false,targetProfile:"cda-native-target-v1"},x=>x.supportedOptionalFeatures=["push"]]){
  const x=structuredClone(core);mutate(x);assert.throws(()=>compatibility(x,core,api.info.version,api));
@@ -108,3 +124,8 @@ assert.throws(()=>createLeaveReceipt(cid,cid,MAX_SECOND,String(MAX_SEQ),MAX_SECO
 assert.throws(()=>createLeaveReceipt(cid,cid,t,String(MAX_U64),t));
 assert.equal(timeValid({created:MAX_SECOND-1,expires:MAX_SECOND+1},MAX_SECOND-1),false);
 console.log("PASS AC-05 wire: "+parseNeg+" strict parser negatives; 15 schema keyword inventories, representative shape and semantic positives/negatives, "+statuses+" operation/status rows, exact UTC/UInt64 boundaries, "+raw.length+" byte 100-row/524288-byte max-payload page (bound 725262). NOT_RUN independent general JSON Schema engine, actual raw HTTP/native parsing and deployed longest-prefix proof.");
+
+const lastRateCap=structuredClone(configured);lastRateCap.limits.dataRequestsPerMemberPerMinute=187649984473769;lastRateCap.limits.controlRequestsPerMemberPerMinute=1;
+assert(compatibility(lastRateCap,core,api.info.version,api));
+lastRateCap.limits.controlRequestsPerMemberPerMinute=2;assert.throws(()=>compatibility(lastRateCap,core,api.info.version,api));
+console.log("PASS configured discovery combined nonce-capacity boundary.");

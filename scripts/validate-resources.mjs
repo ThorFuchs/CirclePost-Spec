@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { LIMITS as L, MAX_LIVE_NONCES, bodyDecision, ingressDecision, rosterDecision, pageLimit, pagePrefix, proofAdmission, newAppendAdmission, keyBudget, pushBudget, namespaceAdmission } from "../providers/cloudflare/src/resource-policy.ts";
+import { LIMITS as L, MAX_LIVE_NONCES, validateOffer, liveNonceBound, bodyDecision, ingressDecision, rosterDecision, pageLimit, pagePrefix, proofAdmission, newAppendAdmission, keyBudget, pushBudget, namespaceAdmission } from "../providers/cloudflare/src/resource-policy.ts";
 import { decideAppendID, RETENTION_SECONDS as R } from "../providers/cloudflare/src/retention-policy.ts";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
 const api=await read("specification/openapi/cda-v1.json"),cap=api.components.schemas.Capabilities, schemas=api.components.schemas;
@@ -9,7 +9,7 @@ assert.deepEqual(L,expected); assert.equal(R,L.minimumRetentionSeconds);
 assert.equal(MAX_LIVE_NONCES,3456);
 assert.deepEqual(cap.properties.limits.required.sort(),Object.keys(expected).sort());
 assert.equal(cap.properties.limits.additionalProperties,false);
-for(const [k,v] of Object.entries(expected))assert.equal(cap.properties.limits.properties[k].const,v);
+for(const [k,v] of Object.entries(expected)){const p=cap.properties.limits.properties[k];if(Object.hasOwn(p,"const"))assert.equal(p.const,v);else assert(p.type==="integer"&&v>=p.minimum&&v<=p.maximum);}
 for(const name of ["capabilities-core","capabilities-push"]){
   const c=await read("protocol/fixtures/"+name+".json");
   assert.deepEqual(c.limits,L);assert.deepEqual(c.namespaceCapacity,{maxLiveCircles:100,maxLifetimeCircleIDs:10000});
@@ -93,5 +93,31 @@ assert.equal(namespaceAdmission(ceilings,0,3,"tombstoned",true).status,404);
 assert.equal(namespaceAdmission(ceilings,0,0,"new",false).status,503);
 assert.throws(()=>namespaceAdmission(ceilings,2,1,"new",true));
 assert.throws(()=>namespaceAdmission({maxLiveCircles:4,maxLifetimeCircleIDs:3},0,0,"new",true));
-console.log("PASS CDA-RL-001: 17 fixed capability limits, "+ingress+" ingress/roster boundaries, exact contiguous page row/byte cap, "+admissions+" proof-lane admissions plus replay/rollover/isolation negatives, 3456 nonce bound, daily and retained row/byte admission incl. multi-row expiry delay, key/Push limits and namespace reservation policy.");
+console.log("PASS CDA-RL-001: 17 capability fields at the legacy-sized configured offer, "+ingress+" ingress/roster boundaries, exact contiguous page row/byte cap, "+admissions+" proof-lane admissions plus replay/rollover/isolation negatives, 3456 nonce bound, daily and retained row/byte admission incl. multi-row expiry delay, key/Push limits and namespace slot admission policy (physical qualification remains open).");
 console.log("NOT_RUN actual authenticated dispatch, streaming ingress, namespace coordinator, pre-auth abuse, physical capacity/cost, MLS and deployment qualification.");
+
+const cfg=(await read("protocol/fixtures/capabilities-core-configured-example.json")).limits;
+assert.equal(validateOffer(cfg),cfg);assert.equal(liveNonceBound(cfg),5280);
+const small={...cfg,maxRetainedMessages:2,maxRetainedPayloadBytes:65536,dataRequestsPerMemberPerMinute:3,controlRequestsPerMemberPerMinute:2,newAppendsPerMemberPerDay:4,minimumRetentionSeconds:172800};
+assert.equal(liveNonceBound(small),240);
+let v;
+for(let i=0;i<3;i++){v=proofAdmission(now,v,"data",false,small);assert.equal(v.kind,"admit");}
+assert.equal(proofAdmission(now,v,"data",false,small).status,429);
+assert.equal(proofAdmission(now,v,"data",true,small).status,401);
+for(let i=0;i<2;i++){v=proofAdmission(now,v,"control",false,small);assert.equal(v.kind,"admit");}
+assert.equal(proofAdmission(now,v,"control",false,small).status,429);
+assert.equal(proofAdmission(now+60,v,"data",false,small).data,1);
+assert.equal(newAppendAdmission(now,{day,appends:4},[],1,small).code,"cda.rate_limited");
+assert.equal(newAppendAdmission(now,undefined,[{bytes:65536,storedAt:now-7}],1,small).retryAfter,172793);
+assert.equal(newAppendAdmission(now,undefined,[{bytes:1,storedAt:now-3},{bytes:1,storedAt:now-2}],1,small).retryAfter,172797);
+assert.equal(newAppendAdmission(now,undefined,Array.from({length:272},()=>({bytes:65536,storedAt:now})),1,cfg).retainedPayloadBytes,17*1024*1024+1);
+assert.equal(pagePrefix(Array(101).fill(1),undefined,cfg).rows,100);
+for(const patch of [{maxRetainedPayloadBytes:65535},{maxRetainedMessages:0},{maxMembers:9},{minimumRetentionSeconds:86460},{newAppendsPerMemberPerDay:1125899906842624},{dataRequestsPerMemberPerMinute:287649984473769,controlRequestsPerMemberPerMinute:1},{controlRequestsPerMemberPerMinute:0}]){
+ assert.throws(()=>validateOffer({...cfg,...patch}));
+}
+console.log("PASS configured offer arithmetic, derived nonce and daily bounds, lane isolation/replay, row/byte admission and expiry Retry-After beyond legacy limits.");
+
+const lastRateOffer={...cfg,dataRequestsPerMemberPerMinute:187649984473769,controlRequestsPerMemberPerMinute:1};
+assert.equal(liveNonceBound(lastRateOffer),9007199254740960);
+assert.throws(()=>validateOffer({...lastRateOffer,controlRequestsPerMemberPerMinute:2}));
+console.log("PASS exact combined nonce-capacity safe-integer boundary.");

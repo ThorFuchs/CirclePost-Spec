@@ -10,7 +10,7 @@ CDA-PUSH is a disposable hint over a native platform service. Core Pull is autho
 
 A subscription selects exactly one mode, fixed until an authorized PUT of the same subscriptionID creates a fresh protected generation. A mode change invalidates pending work for the prior generation. The logical event is exactly `circle.activity`. No mode may include CircleID, MemberID, subscriptionID, MessageID, sender, cursor, sequence, count, MLS state, ciphertext, application data, urgency, location, user identity or per-Circle route.
 
-Both modes use a platform hint lifetime of 3600 seconds, measured from the actual admitted dispatch, not retained as queued work. APNs receives `apns-expiration = now + 3600` UTC Unix seconds; FCM receives TTL `3600s`. APNs expiry is best-effort, not a hard delivery cutoff. A late hint is harmless: the client performs current authenticated Pull. A hint never extends CDA's 90-day retention.
+Both modes use a platform hint lifetime of 3600 seconds, measured from the actual admitted dispatch, not retained as queued work. APNs receives `apns-expiration = now + 3600` UTC Unix seconds; FCM receives TTL `3600s`. APNs expiry is best-effort, not a hard delivery cutoff. A late hint is harmless: the client performs current authenticated Pull. A hint never extends CDA's configured logical retention.
 
 Two fixed, deployment-wide collapse groups exist:
 - `cda-alert` for generic-alert;

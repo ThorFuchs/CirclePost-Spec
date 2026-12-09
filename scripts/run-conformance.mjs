@@ -56,6 +56,7 @@ async function design(suites){
 }
 async function main(){
  const opts=args(process.argv.slice(2)),mode=opts["--mode"],startedAt=new Date().toISOString();
+ if(mode!=="design")throw Error("isolated successor harness is design-only");
  const mb=await file("protocol/conformance/manifest.json"),m=JSON.parse(mb);
  validateManifest(m,(await file(m.catalogue)).toString("utf8"));
  const source=await provenance(mb);

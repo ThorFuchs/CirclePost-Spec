@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Document | CDA-0001 |
-| Version | 0.1.0-draft.19 |
-| Status | Integrated working source candidate — CIR-F03B-4 |
-| Date | 2026-12-03 |
+| Version | 0.1.0-draft.20 |
+| Status | Integrated successor review candidate — CR-W02-I01 |
+| Date | 2026-12-04 |
 | API namespace | `/v1` |
 | Optional module | CDA-PUSH |
 | Reference provider | CircleCloudflare |
@@ -15,7 +15,7 @@
 
 > This document is a working specification, not an approved IETF RFC or W3C Recommendation. Open decisions are listed in [OPEN-ISSUES.md](OPEN-ISSUES.md). A provider MUST NOT claim CDA V1 conformance while mandatory profile decisions or conformance requirements remain unimplemented.
 
-The successor edition is the authoritative working candidate source within the guarded review branch, not published, frozen, merged or advertised. The original draft.18 stays independently preserved; no runtime qualification is inferred.
+This is the complete CR-W02-I01 successor source candidate, not an admitted replacement for the root draft.19 contract. The exact draft.19/SCR14 review baseline and its case and source evidence remain historical. No implicit compatibility, implementation qualification, freeze or publication authorization follows from this draft.
 
 ## Abstract
 
@@ -28,6 +28,10 @@ CDA defines Circle provisioning and activation, endpoint authorization, append-o
 CDA-PUSH is an OPTIONAL module within the same API endpoint and version namespace. It provides generic, content-free wake-up notifications through native platform providers such as APNs and FCM. Pull remains authoritative; Push is never required for Core conformance.
 
 The Delivery Provider is an MLS Delivery Service. It MUST treat MLS messages as opaque bytes and MUST NOT decrypt application messages, generate MLS group secrets or interpret application-domain semantics.
+
+## Architectural context (informative)
+
+CDA takes architectural inspiration from the replicated application model of Lotus Notes and the decentralized, relay-assisted workspaces of Microsoft Office Groove. It follows the local-first separation of primary endpoint information from collaboration infrastructure (GROOVE-2007, GROOVE-PROTOCOLS, NOTES-REPLICATION, NOTES-CONFLICTS and LOCAL-FIRST-2019 in the informative bibliography). CDA is not a general replicated database or workspace platform: it provides bounded authenticated ordered transport for opaque end-to-end protected records. Application-level ownership, conflict handling and explicit resynchronization remain outside CDA. Peer-to-peer describes endpoint trust and ownership; initial transport is asynchronous HTTPS store-and-forward. Historical products impose no normative cryptographic, wire or interoperability requirements.
 
 ## 1. Conventions and terminology
 
@@ -69,7 +73,7 @@ CDA HTTP authorization keys and their metadata MUST be Circle-scoped. The normat
 CDA separates three responsibilities:
 
 1. **Client / MLS endpoint:** Owns MLS credentials, private keys, group state, epoch processing, application semantics and local durable state.
-2. **Delivery Provider:** Owns Circle-scoped HTTP authorization, temporary opaque transport persistence for exactly 90 days per accepted message, append ordering, retrieval and optional Push dispatch. The Provider is not the primary long-term store. See [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md).
+2. **Delivery Provider:** Owns Circle-scoped HTTP authorization, temporary opaque transport persistence for the configured logical retention R per accepted message, append ordering, retrieval and optional Push dispatch. The Provider is not the primary long-term store. See [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md).
 3. **Push platform:** APNs or FCM transports a generic best-effort wake-up indication. It does not transport CDA messages.
 
 ### 2.2 Delivery Service boundary
@@ -118,7 +122,7 @@ The response MUST describe:
 - supported optional features in `supportedOptionalFeatures`;
 - implemented formation profiles in `formationProfiles` (exactly the singleton cda-formation-async-v1 for this candidate edition);
 - the exact V1 resource profile and configured namespace capacity ceilings under CDA-RL-001, including message/page bytes, roster, retained rows/bytes, per-Member request/append budgets and metadata bounds;
-- the fixed V1 time-based retention contract (7776000 seconds from durable message acceptance), including the matching minimum and maximum logical retention and first-admission MessageID window;
+- the stable time-based retention offer R (86460 < R <= 7776000 seconds from durable message acceptance), matching minimum/maximum fields and first-admission MessageID window;
 - the explicit V1 negative capability marker `welcomeDelivery: {"supported":false}`;
 - whether CDA-PUSH is supported, including supported platforms, modes and required token-protection and target profiles cda-push-token-v1 and cda-native-target-v1 when supported (CDA-PT-001);
 
@@ -130,7 +134,7 @@ A Core-conformant Provider MUST advertise all mandatory Core features, including
 
 ### 3.3 Version compatibility
 
-The major version is encoded in the URL path. The current review edition is 0.1.0-draft.19; /v1 denotes the proposed major, not a released protocol. A client MUST require an explicitly implemented and qualified edition from its local allowlist, not infer compatibility from /v1 or a version prefix. During this pre-release series require exact edition equality. No implicit upgrade, downgrade, fallback or automatic retry to another version. A released V1 will use 1.0.0 after freeze; later explicitly approved compatible editions MAY be added to the client allowlist only after contract/evidence review. A change in required behavior, field meaning, authentication or cursor semantics after release requires a new major. See Appendix G for feature and discovery compatibility. Unknown required features or inconsistent capability facts fail closed; bounded unknown optional feature names may be ignored, never used as permission to invoke unknown endpoints.
+The major version is encoded in the URL path. The current review edition is 0.1.0-draft.20; /v1 denotes the proposed major, not a released protocol. A client MUST require an explicitly implemented and qualified edition from its local allowlist, not infer compatibility from /v1 or a version prefix. During this pre-release series require exact edition equality. No implicit upgrade, downgrade, fallback or automatic retry to another version. A released V1 will use 1.0.0 after freeze; later explicitly approved compatible editions MAY be added to the client allowlist only after contract/evidence review. A change in required behavior, field meaning, authentication or cursor semantics after release requires a new major. See Appendix G for feature and discovery compatibility. Unknown required features or inconsistent capability facts fail closed; bounded unknown optional feature names may be ignored, never used as permission to invoke unknown endpoints.
 
 ## 4. Circle identity, provisioning and activation
 
@@ -223,7 +227,7 @@ The target URI binds the full authority, path and query string. A reverse proxy 
 - `expires - created` MUST NOT exceed 300 seconds.
 - `expires` MUST NOT be later than `now + 300` seconds.
 
-Under the existing bounded ingress and ordered CDA-AP-001 §§15–16 algorithm, only a cryptographically verified exact scoped proof evaluated under trustworthy current time and recovery/namespace authority may receive 401 cda.signature_expired for a failed time predicate. Missing proof and malformed, unknown-scope or unverifiable proofs retain their existing generic authentication outcomes regardless of claimed timestamps; uncertainty in required authority or time remains generic 503 under the applicable gate. Preserve every time predicate, pre-admission no-charge semantics, operation-time recheck and spent-proof conservation. The 60-second allowance applies only to a future `created` value; it MUST NOT extend `expires`.
+Under the existing bounded ingress and ordered CDA-AP-001 §§15–16 algorithm, only a cryptographically verified exact scoped proof evaluated under trustworthy current time and qualified current Circle/namespace state and execution under CDA-BR-001 may receive 401 cda.signature_expired for a failed time predicate. Missing proof and malformed, unknown-scope or unverifiable proofs retain their existing generic authentication outcomes regardless of claimed timestamps; uncertainty in required current state, execution or time remains generic 503 under the applicable gate. Preserve every time predicate, pre-admission no-charge semantics, operation-time recheck and spent-proof conservation. The 60-second allowance applies only to a future `created` value; it MUST NOT extend `expires`.
 
 ### 5.5 Key identifiers, nonces and replay protection
 
@@ -280,7 +284,7 @@ The request MUST include `CDA-Message-ID`, a sender-generated canonical `m1.<iss
 The required atHead query is the canonical nonnegative decimal string of the last durably integrated log sequence (0 for a never-written log), bound by the existing RFC 9421 @target-uri. It is an immutable predecessor, not an epoch, cursor registration, clock or additional credential. Compare exact integers, never floating point.
 
 The Provider MUST:
-1. authenticate, admit proof and revalidate current authorization, trustworthy time, active Circle and recovery authority under CDA-AP-001;
+1. authenticate, admit proof and revalidate current authorization, trustworthy time, active Circle and qualified current state/execution under CDA-AP-001 and CDA-BR-001;
 2. enforce existing body limits and logical prefix expiry;
 3. classify retained idempotency before first-admission freshness, then compare the predecessor under CDA-RT-001;
 4. for a genuinely new Append, require atHead=current head in the same serialized transaction that reserves the daily and retained-row/byte budget, assigns sequence=atHead+1, computes/records the digest and persists exact bytes and original acceptance time;
@@ -350,7 +354,7 @@ The response contains:
 - Circle state;
 - current head sequence;
 - current retention floor;
-- fixed minimum retention guarantee (7776000 seconds);
+- the configured retention R, equal to the advertised retention value for this origin;
 - `closedAt` (UTC Unix seconds), exactly when state is closed. The head of a closed Circle is its immutable final head.
 
 For a never-written Circle Log, `head` is `0` and `retentionFloor` is `1`.
@@ -359,13 +363,13 @@ If no messages remain retained but historical sequences existed, `retentionFloor
 
 ### 6.5 Retention and cursor gaps
 
-The V1 Provider is a temporary delivery buffer, not a shared long-term data store. Each accepted message MUST be logically available for exactly 90 days (7,776,000 seconds) from its durable server acceptance timestamp, subject to authorization and service availability; at its expiry it MUST NOT be returned or treated as retained. Reads, retries, Circle closure, last departure, device inactivity or quota pressure MUST NOT reset or shorten its normal storage window. Refuse admission before accepting a message that cannot be retained as promised. Enforce CDA-RL-001 independently of retention; never shorten retention to reclaim quota. No ordinary delete, recall, per-user receipt-based purge, archival tier or history restoration API exists.
+The Provider is a temporary delivery buffer, not a shared long-term data store. Apply the stable configured time-based retention R of CDA-RT-001. Each accepted message MUST be logically available until storedAt+R, subject to authorization and normal service availability; at or after expiry it MUST NOT be returned. Read, retry, closure, departure, inactivity and quota MUST NOT reset or shorten the accepted window. Refuse admission before accepting a message that cannot be retained as promised. No ordinary delete, recall, per-user receipt purge, archive or history restore API. Irrecoverable transport loss is an incident under CDA-BR-001, not ordinary early eviction. No guarantee of uptime, delivery or same-Circle recovery.
 
 The Provider MUST serialize expiry of a contiguous prefix and advancement of the retention floor with append and read snapshots. No sequence reuse, internal holes or silent cursor advancement is permitted. If after + 1 < floor return 410 cda.cursor_expired with requestedCursor, retentionFloor and head; if after > head return 400 cda.cursor_ahead. An authorized client MUST durably commit local MLS processing disposition, application data and cursor progress together (or via an equivalent crash-recoverable protocol) as CDA-MLS-001 specifies; a gap is an explicit incomplete history, not permission to skip possibly required MLS messages.
 
 Primary long-term copies, their deletion, organization, export and backup are solely local application/user responsibilities. A future local projection of several independently formed Circles is allowed but outside CDA. No successor linkage, cross-Circle query, identity reuse or history copying exists at the Provider.
 
-The precise fixed window, clock and purge policy, MessageID admission, closed metadata retirement and backup boundary are defined by [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md) and [CDA-D05](decisions/CDA-D05-retention-and-local-ownership.md) (OI-05 review candidate). [CDA-BR-001](profiles/CDA-BR-001-backup-and-recovery.md) defines recovery without security rollback (OI-12 candidate): no automatic historical restore, fail-closed quarantine on uncertain continuity, no application-managed historical backups in the initial Cloudflare profile, and explicit distinction between logical expiry and physical deletion.
+The precise configured window, clock and purge policy, MessageID admission, closed metadata retirement and backup boundary are defined by [CDA-RT-001](profiles/CDA-RT-001-retention-and-local-ownership.md) and [CDA-D05](decisions/CDA-D05-retention-and-local-ownership.md) (OI-05 review candidate). [CDA-BR-001](profiles/CDA-BR-001-backup-and-recovery.md) defines controlled incident handling under the qualified trusted-platform fault model (OI-12 candidate): no historical production restore, fail-closed quarantine on uncertain continuity, no application-managed historical backups in the initial Cloudflare profile, and explicit distinction between logical expiry and physical deletion.
 
 ### 6.6 Formation bootstrap exclusion (V1)
 
@@ -444,7 +448,7 @@ The platform mappings are normative in [CDA-PM-001](profiles/CDA-PM-001-push-mod
 
 The Provider MUST NOT perform cross-Circle token deduplication or maintain a shared installation index. Native platforms may coalesce requests targeting the same token and app audience; the fixed identifiers do not override platform-specific storage limits. Coalescing is best effort; a later hint may replace an earlier pending hint. FCM supports a maximum of four simultaneous collapse keys per token; CDA uses only one for data-only background hints. No ordering or one-event-per-message guarantee exists.
 
-APNs expiration and FCM TTL limit how long the services should retain a pending hint; they do not establish an exact delivery deadline. APNs may delay, throttle, reorder or fail to deliver, and may deliver late despite an expiration timestamp. Android normal-priority delivery may be delayed in Doze. Clients MUST reconcile on launch, foreground activation and explicit refresh regardless of Push. A one-hour hint expiry does not change CDA's 90-day message retention.
+APNs expiration and FCM TTL limit how long the services should retain a pending hint; they do not establish an exact delivery deadline. APNs may delay, throttle, reorder or fail to deliver, and may deliver late despite an expiration timestamp. Android normal-priority delivery may be delayed in Doze. Clients MUST reconcile on launch, foreground activation and explicit refresh regardless of Push. A one-hour hint expiry does not change CDA's configured message retention.
 
 Push is best effort. The Provider MAY omit a Push attempt if the native provider is unavailable or rate-limited. Only a committed new Append can trigger best-effort wake-up work; identical Append retries do not trigger another event. Dispatch eligibility MUST be checked against current active state and exact subscription generation before dispatch authorization; queued work not yet authorized is discarded after closure. No durable plaintext-token queue, and no retry of an old admitted generation. Pull is authoritative for learning closure.
 
@@ -504,7 +508,7 @@ The Provider MUST NOT return cryptographic secrets or detailed authorization dia
 
 ## 9. Resource limits and abuse protection
 
-[CDA-RL-001](profiles/CDA-RL-001-resource-limits.md) and [CDA-D06](decisions/CDA-D06-resource-limits.md) define the V1 resource profile candidate (OI-06). Capability discovery MUST advertise its fixed limits and configured namespace capacity ceilings, never occupancy. Eight Members, 65536 opaque message bytes, 100 rows and 524288 raw payload bytes per Fetch, 16777216 retained payload bytes and 10000 retained rows per Circle. Each Member has separate fixed UTC-minute data/control proof-admission budgets and a daily new-append budget. Metadata/key/subscription bounds, strict signed formation TTL, pre-authentication input bounds and namespace capacity reservations apply.
+[CDA-RL-001](profiles/CDA-RL-001-resource-limits.md) defines fixed interoperability and security bounds and a stable configured provider offer (retention, retained rows/bytes and admission rates). Capability discovery MUST advertise exact effective values and namespace ceilings, never occupancy. Eight Members, 65536 opaque record bytes, 100 rows and 524288 raw payload bytes per Fetch remain fixed in this edition. Separate UTC-minute data/control proof budgets and daily new-Append budget are configured. Bounded ingress, lifetime metadata and namespace admission/non-reuse remain mandatory; no universal full empty-Circle payload reservation.
 
 No account, global identity, cross-Circle Member quota, monetary charge or quota-based early eviction is introduced. Refuse before accepting capacity that cannot be reserved for the full promised retention; idempotent retries consume request admission but not new-message storage or daily new-append allowance. A temporary Member or Circle quota failure is 429 with Retry-After; permanent key/subscription conflicts and provider-wide capacity exhaustion have distinct documented behavior. Lifecycle operations are isolated from the data lane but not guaranteed against infrastructure outages. Provider-specific pre-authentication abuse protection and physical capacity/operational cost qualification remain release gates. The signed formation deadline MUST NOT be silently shortened or extended after acceptance.
 
@@ -592,7 +596,7 @@ In particular:
 9. No global user identity is required.
 10. No shared application-domain state is created by the Provider.
 11. Initial MLS formation artifacts travel only out of band; no server-assisted bootstrap in V1.
-12. Long-term information belongs locally to each user; the Provider keeps only a bounded 90-day transport log and minimal lifecycle metadata. No server-side successor projection.
+12. Long-term information belongs locally to each user; the Provider keeps only a bounded configured transport log and minimal lifecycle metadata. No server-side successor projection.
 
 13. Recovery must not roll back security, retention, committed sequence or namespace non-reuse state. Uncertain continuity fails closed; no automatic historical restoration.
 14. No Provider endpoint-delivery, processing or human-read receipt extension in V1. Local cursor is not a shared acknowledgement.
@@ -608,13 +612,13 @@ Every /v1 response, including discovery, negative routes, errors and bodyless su
 
 ## Appendix E. Offline and cryptographic continuity (AC-03 candidate)
 
-See [CDA-AC03](decisions/CDA-AC03-offline-cryptographic-continuity.md), CDA-MLS-001 and CDA-KL-001. Offline application intent is local, independent of transport submission. Every prepared MLS record binds its immutable predecessor in both the HTTP target and MLS authenticated_data. The Provider remains opaque. Live and historical CDA authorization public keys are unique within a Circle's lifetime records, not across Circles. No old-epoch secret cache, no automatic re-encryption of uncertain sends, no key reuse or rollback. The 90-day logical retention, 12 operations and 15 schemas remain; draft.16 changes required Append query/AAD and discovery before V1 freeze.
+See [CDA-AC03](decisions/CDA-AC03-offline-cryptographic-continuity.md), CDA-MLS-001 and CDA-KL-001. Offline application intent is local, independent of transport submission. Every prepared MLS record binds its immutable predecessor in both the HTTP target and MLS authenticated_data. The Provider remains opaque. Live and historical CDA authorization public keys are unique within a Circle's lifetime records, not across Circles. No old-epoch secret cache, no automatic re-encryption of uncertain sends, no key reuse or rollback. The 12 operations and 15 schemas remain; draft.20 parameterizes logical retention and the resource offer, without changing the signed predecessor or MLS AAD.
 
 ## Appendix F. Operational and native boundaries (AC-04 candidate)
 
-[CDA-AC04](decisions/CDA-AC04-operational-native-boundaries.md), CDA-BR-001 section 7, CDA-PT-001 section 6 and CDA-PM-001 section 6 define the candidate internal continuity gate, restricted native adapter, conservative invalidation, FID-only Android target and bounded client reconciliation. No historical production restore, no timeout takeover, no external effect before current authority acknowledges an exact committed cut. A separate authority and execution gate MUST be qualified before private service is enabled. No public recovery API or additional protocol state. Native Push remains optional; target-profile capability is mandatory only for positive Push. The 12 operations, 15 schemas, retention, conditional Append and MLS AAD stay unchanged.
+CDA-BR-001 defines qualified current-state native durability, compatible deployment, incident fail-stop and a bounded trusted-platform fault model. Historical production restore, automatic same-Circle recovery and an independent external per-operation ticket protocol are outside the initial architecture. Undetected rollback of the entire trusted platform/administration domain is not independently detectable; do not claim otherwise. No protected service when required continuity, execution or time is unqualified. No public recovery API or additional protocol state.
 
-Native networking and credential availability MUST NOT hold a Core continuity ticket or be required to finalize a Core append. Failure of shared authoritative storage or continuity itself is a Core safety incident, even if discovered during an optional Push-row mutation; such uncertainty cannot be ignored to claim Core availability. Pure native send failure does not alter Core.
+CDA-PT-001 section 6 and CDA-PM-001 section 6 retain the narrow native adapter, conservative invalidation, registered FID-only Android target and bounded local reconciliation. Optional Push does not delay or undo a durable Core Append. A failure only in native delivery or optional protection does not disable qualified Core; uncertainty in shared current state, execution or time invokes CDA-BR-001 quarantine. Positive Push requires its separately qualified target profile.
 
 ## Appendix G. Wire representation and compatibility (AC-05 candidate)
 
@@ -632,7 +636,7 @@ Maintain existing 4096-octet original request-target and 16384-octet request-hea
 
 ### G.3 Discovery compatibility
 
-Canonical edition grammar is major.minor.patch with canonical nonnegative decimal components <=9999; prerelease review identifiers only 0.1.0-draft.N (N in 1..9999). Current candidate exact 0.1.0-draft.19 and /v1; no production 1.0.0 advertisement by a scaffold. Feature/profile lists are unique, <=32 items, canonical lowercase ASCII identifiers 1..64 bytes; order immaterial. Required Core feature set is exactly circle-provisioning, circle-activation, member-authorization, ordered-log, append-idempotency, non-destructive-fetch, retention-gap-detection, circle-leave, formation-abort, conditional-append. Unknown/missing/duplicate required feature fails compatibility. formationProfiles MUST be exactly ["cda-formation-async-v1"] in this candidate edition; no implicit downgrade or legacy fallback. Compare fixed limits/retention by exact named values, not JSON object ordering; namespaceCapacity is positive safe integers with live<=lifetime. No overlapping Core/optional names. Required negative Welcome marker exact, prohibited receipt/bootstrap feature aliases and marker stay forbidden. Positive Push requires optional push name, exact tokenProtectionProfile and targetProfile, nonempty unique qualified platform/mode sets; negative/absent Push forbids push name. Unknown optional names may be ignored only when not prohibited and without unknown fields in the closed discovery object; adding a new field requires explicit compatibility review. No unknown capability can enlarge authorization or permit alternative targets. Fetch current discovery with no-store before formation, resumption/first private request per app session and after compatibility/credential/deployment changes; incompatibility stops network preparation/transmission, preserves local data and unresolved attempt. Discovery is a declaration, not proof of actual conformance.
+Canonical edition grammar is major.minor.patch with canonical nonnegative decimal components <=9999; prerelease review identifiers only 0.1.0-draft.N (N in 1..9999). Current candidate exact 0.1.0-draft.20 and /v1; no production 1.0.0 advertisement by a scaffold. Feature/profile lists are unique, <=32 items, canonical lowercase ASCII identifiers 1..64 bytes; order immaterial. Required Core feature set is exactly circle-provisioning, circle-activation, member-authorization, ordered-log, append-idempotency, non-destructive-fetch, retention-gap-detection, circle-leave, formation-abort, conditional-append. Unknown/missing/duplicate required feature fails compatibility. formationProfiles MUST be exactly ["cda-formation-async-v1"] in this candidate edition; no implicit downgrade or legacy fallback. Compare the eleven fixed limits by exact named values and validate the six configured fields and their relationships under CDA-RL-001/RT-001, not JSON object ordering. Require a stable offer for the pinned canonical origin, exact matching retention fields including Head, and positive safe-integer namespace ceilings with live<=lifetime. Before first provision, durably pin the validated offer for the Circle at each endpoint (no new signed formation field). On every later discovery for that Circle compare the applicable fixed and configured fields and retention against that pinned offer; a mismatch is incompatible, not permission to reinterpret existing deadlines, quotas or prepared records. Check every received Head.minimumRetentionSeconds against pinned R. Namespace ceilings and optional capability may change only compatibly with the existing profile, security state and accepted obligations; no use of a stale or unqualified advertisement. Reject incompatible or unqualified changed offers without automatic migration. A distinct origin is required for an incompatible offer; existing Circles retain original accepted deadlines. A provider MUST ensure all instances at the origin enforce that offer and the same compatible protocol during rollout. No overlapping Core/optional names. Required negative Welcome marker exact, prohibited receipt/bootstrap feature aliases and marker stay forbidden. Positive Push requires optional push name, exact tokenProtectionProfile and targetProfile, nonempty unique qualified platform/mode sets; negative/absent Push forbids push name. Unknown optional names may be ignored only when not prohibited and without unknown fields in the closed discovery object; adding a new field requires explicit compatibility review. No unknown capability can enlarge authorization or permit alternative targets. Fetch current discovery with no-store before formation, resumption/first private request per app session and after compatibility/credential/deployment changes; incompatibility stops network preparation/transmission, preserves local data and unresolved attempt. Discovery is a declaration, not proof of actual conformance.
 
 ### G.4 Status and body contract
 

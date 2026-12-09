@@ -4,13 +4,13 @@
  * serialized transaction. No MLS parsing, crypto validation or DB access.
  * The decision to admit is not a commit or authorization.
  */
-import {decideAppendID, trustedSecond, deadline, RETENTION_SECONDS, MAX_SEQUENCE, MAX_UTC_SECOND} from "./retention-policy.ts";
+import {decideAppendID, trustedSecond, deadline, RETENTION_SECONDS, configuredRetention, MAX_SEQUENCE, MAX_UTC_SECOND} from "./retention-policy.ts";
 import {LIMITS} from "./resource-policy.ts";
 const canonical=(s:string)=>typeof s==="string"&&s.length<=20&&/^(0|[1-9][0-9]*)$/.test(s)&&s===s.trim()&&BigInt(s)<=MAX_SEQUENCE;
 const deny=(status:number,code:string)=>({kind:"deny" as const,status,code:"cda."+code});
-export function conditionalAppend({state,head,atHead,id,body,now,last,clockTrusted,retained}:{
+export function conditionalAppend({state,head,atHead,id,body,now,last,clockTrusted,retained,retentionSeconds=RETENTION_SECONDS}:{
  state:string;head:string;atHead:string;id:string;body:Uint8Array;now:number;last:number;clockTrusted:boolean;
- retained?:{sequence:string;payload:Uint8Array};
+ retained?:{sequence:string;payload:Uint8Array};retentionSeconds?:number;
 }){
  if(!canonical(atHead))return deny(400,"invalid_request");
  try{
@@ -31,7 +31,7 @@ export function conditionalAppend({state,head,atHead,id,body,now,last,clockTrust
   if(a<h)return deny(409,"head_changed");
   if(a>h)return deny(400,"invalid_request");
   if(h===MAX_SEQUENCE)return deny(503,"provider_unavailable");
-  deadline(now,RETENTION_SECONDS);
+  deadline(now,configuredRetention(retentionSeconds));
   return {kind:"admit" as const,sequence:String(a+1n)};
  }catch{return deny(503,"provider_unavailable");}
 }
@@ -48,10 +48,13 @@ export function rotationRegistration({state,memberID,oldKeyID,newKeyID,publicKey
 }){
  if(state==="closed")return deny(410,"circle_closed");
  if(state!=="active")return deny(403,"member_not_authorized");
- if(!Number.isSafeInteger(now)||now<0||now>MAX_UTC_SECOND-3600||records.length>4*64)return deny(503,"provider_unavailable");
+ if(!Number.isSafeInteger(now)||now<0||now>MAX_UTC_SECOND-3600||records.length>LIMITS.maxMembers*LIMITS.maxLifetimeKeysPerMember)return deny(503,"provider_unavailable");
  if(records.some(x=>!canonicalKey(x.publicKey)||!canonicalID(x.keyID)||!canonicalID(x.memberID))||
     new Set(records.map(x=>x.publicKey)).size!==records.length||
     new Set(records.map(x=>x.memberID+":"+x.keyID)).size!==records.length)return deny(503,"provider_unavailable");
+ const byMember=new Map<string,number>();
+ for(const record of records)byMember.set(record.memberID,(byMember.get(record.memberID)??0)+1);
+ if(byMember.size>LIMITS.maxMembers||[...byMember.values()].some(n=>n>LIMITS.maxLifetimeKeysPerMember))return deny(503,"provider_unavailable");
  const own=records.filter(x=>x.memberID===memberID);
  const active=own.filter(x=>x.state==="active");
  if(active.length!==1||active[0].keyID!==oldKeyID)return deny(403,"authorization_key_inactive");

@@ -105,7 +105,7 @@ export async function runProviderProbes({origin,transport,fixture,version,allowW
    catch{results.set(id,{id,status:"FAIL",reason:"HTTP, transport or assertion failure; raw details suppressed"});return {ok:false};}
  };
  const publicGet=path=>send({url:origin+path,method:"GET",headers:{"Cache-Control":"no-store, no-cache"},body:null});
- const discovery=await step("discovery",async()=>checkDiscovery(ok(await publicGet("/v1/capabilities"),200),fixture,version));
+ const discovery=await step("discovery",async()=>{const cap=ok(await publicGet("/v1/capabilities"),200);checkDiscovery(cap,fixture,version);return cap;});
  await step("welcome-negative",async()=>problem(await publicGet("/v1/circles/"+randomID()+"/welcomes"),404,"cda.resource_not_found"));
  if(!allowWrites||!discovery.ok){
    for(const id of PROBES.slice(2))results.set(id,notRun(id,allowWrites?"discovery failed; no synthetic writes":"isolated write scenario not explicitly enabled"));
@@ -125,7 +125,7 @@ export async function runProviderProbes({origin,transport,fixture,version,allowW
    });
    if(!a.ok)return;
    await step("missing-auth",async()=>problem(await publicGet(c.path+"/head"),401,"cda.authentication_required"));
-   await step("empty-log",async()=>check(same(ok(await call(c.a,"GET","/head"),200),{state:"active",head:"0",retentionFloor:"1",minimumRetentionSeconds:7776000})));
+   await step("empty-log",async()=>check(same(ok(await call(c.a,"GET","/head"),200),{state:"active",head:"0",retentionFloor:"1",minimumRetentionSeconds:discovery.value.retention.minimumSeconds})));
    const req=s(c.a,"POST","/messages?atHead=0",first.body,first.id);
    const one=await step("append-receipt",async()=>{const r=ok(await send(req),201);receipt(r,first.id,"1",first.body);first.receipt=r;});
    if(!one.ok)return;

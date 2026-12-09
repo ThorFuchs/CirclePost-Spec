@@ -14,7 +14,8 @@ const ret=structuredClone(manifest);ret.cases[0].id="CDA-W001";assert.throws(()=
 const mis=structuredClone(manifest);mis.cases[0].suite="push";assert.throws(()=>validateManifest(mis,catalogue));
 const origin="https://provider.example",version=manifest.protocolVersion;
 for(const bad of ["http://provider.example",origin+"/",origin+"/path",origin+"?x=1","https://user@provider.example","https://PROVIDER.example","https://provider.example:443"])assert.throws(()=>canonicalOrigin(bad));
-for(const cap of [fixture,push])checkDiscovery(cap,fixture,version);
+const configured=JSON.parse(await load("protocol/fixtures/capabilities-core-configured-example.json"));
+for(const cap of [fixture,push,configured])checkDiscovery(cap,fixture,version);
 for(const mutate of [x=>x.version="old",x=>x.welcomeDelivery.supported=true,x=>x.limits.maxMembers=5,x=>x.retention.minimumSeconds=1,x=>x.namespaceCapacity.maxLiveCircles=0,x=>x.supportedCoreFeatures.pop(),x=>x.supportedOptionalFeatures.push("push"),x=>x.push={supported:true,platforms:["fcm"],modes:["unknown"]}]){
  const c=structuredClone(fixture);mutate(c);assert.throws(()=>checkDiscovery(c,fixture,version));
 }
@@ -49,13 +50,13 @@ assert.equal(requests,2);assert(readOnly.slice(2).every(p=>p.status==="NOT_RUN")
 assert.equal(caseResults(manifest,"provider",readOnly).find(x=>x.id==="CDA-G001").status,"NOT_RUN");
 // Independent synthetic HTTP test double exercises harness success and failure branches.
 // Its responses are never imported into a real provider report.
-function syntheticTransport({badReceipt=false}={}){
+function syntheticTransport({badReceipt=false,cap=fixture}={}){
  let provision=null,active=false,closed=false,confirmed=new Set(),departed=new Set(),log=[],nonces=new Set(),abortCalls=0,leaveCalls=0;
  const good=(status,json)=>({status,type:"application/json",json,cacheControl:"no-store"});
  const problem=(status,code)=>({status,type:"application/problem+json",cacheControl:"no-store",challenge:status===401?'CDA-Signature realm="cda-v1"':null,json:{type:"about:blank",title:"test",status,code}});
  const member=r=>r.headers["CDA-Member-ID"];
  const f=async r=>{
-   const u=new URL(r.url);if(u.pathname==="/v1/capabilities")return good(200,fixture);
+   const u=new URL(r.url);if(u.pathname==="/v1/capabilities")return good(200,cap);
    if(u.pathname.endsWith("/welcomes"))return problem(404,"cda.resource_not_found");
    if(!member(r))return problem(401,"cda.authentication_required");
    const who=member(r),p=u.pathname.split("/"),suffix=p.slice(4).join("/");
@@ -73,7 +74,7 @@ function syntheticTransport({badReceipt=false}={}){
      return good(200,{circleID:provision.circleID,memberID:who,state:"closed",closedAt:1796190100,finalHead:String(log.length),departedAt:1796190100,receiptExpiresAt:1796276500});
    }
    if(departed.has(who))return problem(404,"cda.resource_not_found");
-   if(suffix==="head")return good(200,{state:closed?"closed":"active",head:String(log.length),retentionFloor:"1",minimumRetentionSeconds:7776000});
+   if(suffix==="head")return good(200,{state:closed?"closed":"active",head:String(log.length),retentionFloor:"1",minimumRetentionSeconds:cap.retention.minimumSeconds});
    if(suffix==="messages"&&r.method==="POST"){
       if(closed)return problem(410,"cda.circle_closed");
       const id=r.headers["CDA-Message-ID"],prior=log.find(x=>x.messageID===id&&x.senderMemberID===who);
@@ -100,6 +101,10 @@ const fake=syntheticTransport();
 const observed=await runProviderProbes({origin,fixture,version,transport:fake.transport,allowWrites:true});
 assert(observed.every(p=>p.status==="PASS"),JSON.stringify(observed));
 assert.equal(fake.counts().leaveCalls,2);
+const alternate=syntheticTransport({cap:configured});
+const alternateObserved=await runProviderProbes({origin,fixture,version,transport:alternate.transport,allowWrites:true});
+assert(alternateObserved.every(p=>p.status==="PASS"),JSON.stringify(alternateObserved));
+assert.equal(alternate.counts().leaveCalls,2);
 const mapped=caseResults(manifest,"provider",observed);
 assert(mapped.every(c=>c.status==="NOT_RUN"));
 assert.equal(mapped.filter(c=>c.observedStatus==="PASS").length,14); // 13 mapped + discovery observation

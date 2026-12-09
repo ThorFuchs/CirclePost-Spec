@@ -1,54 +1,9 @@
-// AC-04 synthetic policy oracle, NOT independent storage, authorization,
-// a cryptographic state commitment, actual execution fencing or an OS job.
-// Evidence booleans stand for independently qualified facts, not wire inputs.
-const decimal=v=>typeof v==="string"&&/^(0|[1-9][0-9]*)$/.test(v)&&v===v.trim();
-const hex=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v)&&v.length===64;
-const id=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{21}[AQgw]$/.test(v)&&v.length===22;
-const clone=x=>structuredClone(x);
+// B3 design: keep the existing scheduling/native-state model, not the
+// superseded external-authority acquisition/finalization mechanism.
 const denial=()=>({kind:"deny",status:503,code:"cda.provider_unavailable"});
-function valid(a){
- return a&&["idle","outstanding","quarantined"].includes(a.phase)&&id(a.scope)&&decimal(a.fence)&&decimal(a.revision)&&hex(a.cut)&&typeof a.build==="string"&&typeof a.config==="string";
-}
-function matches(a,c){return c.scope===a.scope&&c.fence===a.fence&&c.revision===a.revision&&c.cut===a.cut&&c.build===a.build&&c.config===a.config;}
-function trusted(c){return c.independentAuthority===true&&c.executionGate===true&&c.namespaceCertain===true&&c.clockTrusted===true&&c.currentExecution===true;}
-export function acquire(a,c,ticket,operation){
- if(!valid(a)||a.phase!=="idle"||a.ticket!==null||!trusted(c)||!matches(a,c)||!id(ticket)||!id(c.execution)||!["proof","operation","snapshot","maintenance","provision","retire","push-admit","push-result"].includes(operation))return denial();
- const x=clone(a);
- x.phase="outstanding";x.ticket={id:ticket,execution:c.execution,operation,revision:a.revision,fence:a.fence,preCut:a.cut};
- return {kind:"acquired",authority:x,grant:clone(x.ticket)};
-}
-function exactGrant(a,g){return a.phase==="outstanding"&&a.ticket&&g&&Object.keys(g).length===6&&Object.keys(a.ticket).every(k=>g[k]===a.ticket[k]);}
-function grantValid(a,g,c){return valid(a)&&trusted(c)&&matches(a,c)&&exactGrant(a,g)&&c.execution===g.execution;}
-export function localAdmission(a,g,c){
- return grantValid(a,g,c)&&c.ticketAlreadyCommitted!==true?{kind:"defer-to-serialized-local-transaction"}:denial();
-}
-const issuedPermits=new WeakSet(); // synthetic volatile one-use identity, not durable authority
-export function finalize(a,g,c,w){
- // Exact durable local binding, complete pre/post cut, same gate and
- // ticket. Actual verification of evidence is a deployment prerequisite.
- if(!grantValid(a,g,c)||!w||w.durable!==true||w.complete!==true||w.scope!==a.scope||w.ticket!==g.id||w.execution!==g.execution||w.fence!==a.fence||w.revision!==a.revision||w.preCut!==a.cut||!hex(w.postCut))return denial();
- const x=clone(a);x.phase="idle";x.revision=String(BigInt(a.revision)+1n);x.cut=w.postCut;x.ticket=null;
- const result={kind:"finalized",authority:x,permit:{ticket:g.id,execution:g.execution,scope:a.scope,fence:a.fence,revision:x.revision,operation:g.operation}};
- issuedPermits.add(result);return result;
-}
-export function quarantine(a){const x=clone(a);x.phase="quarantined";return x;}
-// A one-shot volatile publication witness. The caller must receive the
-// *actual* finalize acknowledgement in the live continuation. It is not
-// persisted and cannot be reconstructed from current authority or replayed.
-export function publicationPermit(result,acknowledged,liveExecution,fenceCurrent){
- if(!result||!issuedPermits.has(result))return ()=>false;
- issuedPermits.delete(result); // a lost reply or revoked fence never recovers a permit
- if(acknowledged!==true||liveExecution!==result.permit.execution||fenceCurrent!==true)return ()=>false;
- let unused=true;
- return (stillFenced=true)=>{if(!unused)return false;unused=false;return stillFenced===true;};
-}
-export function mayResumeAfterRestart(a,c){
- return valid(a)&&a.phase==="idle"&&a.ticket===null&&trusted(c)&&matches(a,c);
-}
-// No automatic takeover or repair method exists. Quarantine is terminal in
-// this initial design model until a separately qualified admin procedure.
-export function scheduleMaintenance({now,lastCleanup,deadlines,clockTrusted,authorityCurrent}){
- if(!clockTrusted||!authorityCurrent||![now,lastCleanup,...deadlines].every(v=>Number.isSafeInteger(v)&&v>=0)||now<lastCleanup||!Number.isSafeInteger(lastCleanup+86400))return denial();
+const clone=x=>structuredClone(x);
+export function scheduleMaintenance({now,lastCleanup,deadlines,clockTrusted,currentStateQualified}){
+ if(!clockTrusted||!currentStateQualified||![now,lastCleanup,...deadlines].every(v=>Number.isSafeInteger(v)&&v>=0)||now<lastCleanup||!Number.isSafeInteger(lastCleanup+86400))return denial();
  const next=Math.min(lastCleanup+86400,...deadlines);
  return {kind:next<=now?"due":"schedule",at:Math.max(now,next)};
 }

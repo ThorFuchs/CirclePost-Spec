@@ -1,9 +1,9 @@
 // AC-02 design oracle. Not a raw HTTP parser, cryptographic verifier,
-// production edge, actual durable authority or transaction implementation.
+// production edge, actual runtime current-state/transaction implementation.
 export const CHALLENGE='CDA-Signature realm="cda-v1"';
 const id=s=>typeof s==="string"&&s.length===22&&/^[A-Za-z0-9_-]{21}[AQgw]$/.test(s);
 const receipts=new Set(["receipts","delivery-receipts","read-receipts","endpoint-receipts","acknowledgements","acks","cursors","read-markers"]);
-const R=7776000;
+const DEFAULT_R=7776000; // one regression offer, not a fixed successor contract
 const MAX_SECOND=253402300799;
 function uint64(s,head=false){return typeof s==="string"&&s.length<=20&&/^(0|[1-9][0-9]*)$/.test(s)&&s===s.trim()&&BigInt(s)<=(head?18446744073709551614n:18446744073709551615n);}
 const unavailable=()=>deny(503,"provider_unavailable");
@@ -106,7 +106,7 @@ export function classify(s,p,op,t){
  if(p.presence==="missing")return deny(401,"authentication_required");
  if(p.verified!==true||p.exactScope!==true||p.pathMatches!==true)return unknown();
  if(s.state==="retired"||s.state==="unknown")return unknown();
- if(!s.authority||!s.clockTrusted||!Number.isSafeInteger(t)||t>MAX_SECOND||t<s.clock)return unavailable();
+ if(s.currentStateQualified!==true||!s.clockTrusted||!Number.isSafeInteger(t)||t>MAX_SECOND||t<s.clock)return unavailable();
  if(!timeValid(p,t))return deny(401,"signature_expired");
  if(s.state==="never-reserved"){
    if(!s.namespaceCertain)return unavailable();
@@ -128,6 +128,8 @@ export function classify(s,p,op,t){
  }
  if(s.state==="closed"){
    if(s.outcome!=="activated"||!Number.isSafeInteger(s.closedAt)||s.closedAt>t)return unavailable();
+   const R=s.retentionSeconds??DEFAULT_R;
+   if(!Number.isSafeInteger(R)||R<=86460||R>7776000||s.closedAt>MAX_SECOND-R)return unavailable();
    const cutoff=s.closedAt+R;
    if(s.memberState==="departed"){
       const q=s.receipt;
@@ -167,7 +169,9 @@ export function admit(s,p,op,t,usage,nonces){
  const minute=Math.floor(t/60),lane=data.has(op)?"data":"control";
  if(usage.minute>minute)return unavailable();
  const next=usage.minute===minute?{...usage}:{minute,data:0,control:0};
- if(next[lane]>=(lane==="data"?60:12))return {...deny(429,"rate_limited"),retryAfter:60-t%60};
+ const D=s.dataRequestsPerMemberPerMinute??60,C=s.controlRequestsPerMemberPerMinute??12;
+ if(![D,C].every(v=>Number.isSafeInteger(v)&&v>0)||48n*(BigInt(D)+BigInt(C))>BigInt(Number.MAX_SAFE_INTEGER)||![next.data,next.control].every(v=>Number.isSafeInteger(v)&&v>=0)||next.data>D||next.control>C)return unavailable();
+ if(next[lane]>=(lane==="data"?D:C))return {...deny(429,"rate_limited"),retryAfter:60-t%60};
  next[lane]++;
  return {kind:"admitted",class:c.class,op,proof:immutableProof(p),usage:next,nonce:{keyID:p.keyID,nonce:p.nonce,expires:p.expires}};
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "protocolVersion": "0.1.0-draft.19",
+  "protocolVersion": "0.1.0-draft.20",
   "harnessVersion": "0.1.7",
   "catalogue": "protocol/PROVIDER-CONFORMANCE.md",
   "retiredIDs": [
@@ -444,7 +444,7 @@
     {
       "id": "CDA-A018",
       "title": "Rotation idempotency",
-      "expected": "Exact still-pending same new keyID/public bytes returns original pending rotation; other reused ID or public bytes returns 409",
+      "expected": "After proof admission and current eligibility, valid canonical key material: exact still-pending same new keyID/public bytes returns original pending rotation; other reused ID or public bytes returns 409. Invalid public-key encoding or point with a reused ID returns 422 before conflict diagnostics",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -480,7 +480,7 @@
     {
       "id": "CDA-A021",
       "title": "Rotation expiry",
-      "expected": "At 3600s pending key expires; old key remains active",
+      "expected": "At 3600s pending key expires; old key remains active. Exact retained expired-key confirmation is a fresh admitted error-only 410; expired ID and material cannot be reused, eligible new rotation requires fresh never-used ID and independent qualified key pair",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -733,7 +733,7 @@
     {
       "id": "CDA-G033",
       "title": "Retention guarantee",
-      "expected": "Provider honors and advertises fixed 7776000-second minimum/maximum logical retention",
+      "expected": "Provider honors stable advertised R with matching retention fields, 86460 < R <= 7776000, no normal early expiry or uptime guarantee",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": []
@@ -749,7 +749,7 @@
     {
       "id": "CDA-R001",
       "title": "Discovery",
-      "expected": "Exact 7776000-second time-based retention; no capacity-based/longer archive claim",
+      "expected": "Exact stable time-based R; minimum/maximum/limits/Head agree, 86460 < R <= 7776000; no capacity-based/longer archive claim; incompatible offers use distinct origin",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -804,7 +804,7 @@
     {
       "id": "CDA-R006",
       "title": "Fresh ID admission",
-      "expected": "Canonical timestamp/random encoding; strict 24h past window, <=60s future skew; retry with new signature and identical ID/bytes/predecessor; no indefinite per-message tombstones",
+      "expected": "Canonical timestamp/random encoding; strict 24h past window, <=60s future skew; R > 86460 prevents purged ID readmission; retry fresh signature and identical ID/bytes/predecessor; no indefinite per-message tombstones",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -826,7 +826,7 @@
     {
       "id": "CDA-R008",
       "title": "Last departure and closed retirement",
-      "expected": "No accelerated content deletion; closed ordinary access ends at closedAt+90d; existing receipt/nonce grace honored; minimal permanent CircleID tombstone; no resurrection",
+      "expected": "No accelerated content deletion; closed ordinary access ends at closedAt+R; earned receipt/nonce grace honored; minimal permanent CircleID tombstone; no resurrection",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -858,8 +858,8 @@
     },
     {
       "id": "CDA-R011",
-      "title": "Restore and crash",
-      "expected": "Rollback never restores logical access to expired content; real backup restore and deletion verification OI-12",
+      "title": "Restart and known incident",
+      "expected": "Qualified ordinary restart preserves expiry and authorization; known/suspected historical state cannot serve; no historical production restore; residual copies disclosed, silent whole-domain rollback explicitly excluded",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -925,7 +925,7 @@
     {
       "id": "CDA-Q001",
       "title": "Discovery and input bounds",
-      "expected": "Exact fixed limits including maxMembers=8; accept bounded canonical rosters 2..8 and reject 1/9 after applicable proof checks; static namespace ceilings, no occupancy, bounded ingress before allocation",
+      "expected": "Eleven fixed limits including maxMembers=8; six configured fields satisfy bounds and relationships; canonical rosters 2..8 and reject 1/9 after applicable proof checks; stable origin and finite namespace ceilings, no occupancy, bounded ingress before allocation",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -947,7 +947,7 @@
     {
       "id": "CDA-Q003",
       "title": "Request lanes",
-      "expected": "UTC-minute independent per-Member data/control counters; rotation does not reset; replay rejects before charge; admitted nonce and counter commit together",
+      "expected": "Configured independent UTC-minute per-Member D/C counters; rotation does not reset; replay rejects before charge; admitted nonce and counter commit together",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -969,7 +969,7 @@
     {
       "id": "CDA-Q005",
       "title": "Daily append budget",
-      "expected": "120 genuinely new commits per Member per UTC day; no sharing of budgets across Members/Circles; reset only at next UTC day",
+      "expected": "Configured A genuinely new commits per Member per UTC day; no sharing of budgets across Members/Circles; reset only at next UTC day",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -980,7 +980,7 @@
     {
       "id": "CDA-Q006",
       "title": "Storage admission",
-      "expected": "16 MiB raw payload and 10000 live rows; atomic exact admission after logical prefix expiry; 429 with Retry-After; no early deletion, no receipt for rejected append",
+      "expected": "Configured raw payload and row caps; atomic exact admission after logical prefix expiry; logical denial 429 with Retry-After; no early deletion, no receipt for rejected append; known physical/continuity failure 503 takes precedence",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -1013,7 +1013,7 @@
     {
       "id": "CDA-Q009",
       "title": "Metadata bounds",
-      "expected": "64 lifetime key records per Member (512 maximum for eight); optional one active Push subscription per Member (eight maximum), 3456 live nonces under specified time/rate assumptions; terminal proof admission through E+300 inclusive and retention of admitted nonce through expires<=E+600 for terminal proof; no reuse/eviction; preserve idempotent update/delete",
+      "expected": "64 lifetime key records per Member (512 for eight); optional one Push subscription per Member; <=8*6*(D+C) required live nonces under specified proof/rate assumptions with checked finite qualified bound; terminal proof through E+300 inclusive and admitted nonce through expires<=E+600; no reuse/eviction; preserve idempotent update/delete",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -1023,8 +1023,8 @@
     },
     {
       "id": "CDA-Q010",
-      "title": "Namespace reservations",
-      "expected": "Reserve full eight-Member logical envelope plus permanent ID slot once after verified provisioning; no unknown allocations; failure/rollback recoverable; closed/terminal proof grace keeps reservation; retire releases live slot only",
+      "title": "Namespace admission and non-reuse",
+      "expected": "One live and permanent ID slot once after verified provisioning; no unknown allocations; preserve uncertain custody; no full empty payload reservation mandate; qualified capacity/headroom and per-Append accounting; closed/terminal proof grace keeps custody; retire releases live slot only",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1046,7 +1046,7 @@
     {
       "id": "CDA-Q012",
       "title": "Physical qualification",
-      "expected": "Measure actual eight-Member storage envelope, CPU, bandwidth, quota ledger, alarms, backup/restore and infrastructure protection before production; model not provider proof",
+      "expected": "Measure actual configured eight-Member envelope, CPU, bandwidth, admission/accounting, alarms, ordinary restart, residual copies and infrastructure protection; model not provider proof",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1947,7 +1947,7 @@
     {
       "id": "CDA-B001",
       "title": "Logical versus physical deletion",
-      "expected": "Exact 90-day logical expiry; documented residual storage, PITR, backups, logs, keys and verified limitations; no physical-erasure claim without evidence",
+      "expected": "Exact configured R logical expiry; documented residual storage, PITR restrictions, backups, logs, keys and verified limitations; no physical-erasure claim without evidence",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1957,8 +1957,8 @@
     },
     {
       "id": "CDA-B002",
-      "title": "Recovery fence",
-      "expected": "Independent current authority and enforceable execution fence before private service; no old writer, reader or dispatcher after revocation; no historical image authority",
+      "title": "Current execution boundary",
+      "expected": "Qualified current platform state and enforceable storage/output execution boundary before private service; no new stale writer, read or dispatch effect after revocation; no historical image authority",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -1968,8 +1968,8 @@
     },
     {
       "id": "CDA-B003",
-      "title": "Latest complete cut",
-      "expected": "Exact complete committed state and external current witness, including unacknowledged committed mutations; older/unknown/partial image cannot serve",
+      "title": "Qualified current state",
+      "expected": "Ordinary restart retains current committed state including lost acknowledgments; known or suspected older/unknown/partial image cannot serve; no historical recovery and explicit undetected whole-domain rollback limit",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -1980,7 +1980,7 @@
     {
       "id": "CDA-B004",
       "title": "Terminal state and keys",
-      "expected": "No reopen or key resurrection after Leave/abort/expiry/rotation; original finalHead, closedAt and receipt deadlines preserved",
+      "expected": "Within qualified current-state fault model no reopen or key resurrection after Leave/abort/expiry/rotation; original finalHead, closedAt and receipt deadlines preserved",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -1991,7 +1991,7 @@
     {
       "id": "CDA-B005",
       "title": "Replay and admission",
-      "expected": "No lost accepted nonce, window counter, key budget, pending rotation or reservation; no reset or early release after restore",
+      "expected": "Within qualified current-state fault model no lost required nonce, window counter, key budget, pending rotation or admission custody; no reset or early release; no historical production restore",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2002,7 +2002,7 @@
     {
       "id": "CDA-B006",
       "title": "Log continuity",
-      "expected": "No head/floor regression, duplicate sequence, payload substitution or missing accepted retained entry; original storedAt and exact suffix conserved",
+      "expected": "Qualified current state has no head/floor regression, duplicate sequence, payload substitution or missing accepted retained entry; original storedAt and exact suffix conserved; irrecoverable loss reported, no same-Circle reconstruction",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2013,7 +2013,7 @@
     {
       "id": "CDA-B007",
       "title": "Trusted time and expiry",
-      "expected": "Re-establish trustworthy nondecreasing clock, apply expiry and terminal deadlines before any authorized snapshot; no stale receipt or content exposure",
+      "expected": "Re-establish trustworthy nondecreasing clock, apply configured R expiry and original terminal deadlines before any authorized snapshot; no stale receipt or content exposure",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2024,7 +2024,7 @@
     {
       "id": "CDA-B008",
       "title": "Namespace non-reuse",
-      "expected": "Authoritative tombstones and lifetime reservations survive; uncertain ledger blocks provisioning; quarantined IDs not free capacity",
+      "expected": "Authoritative tombstones and lifetime slots survive normal restart; uncertain ledger blocks provisioning; unknown custody not free capacity; irrecoverable namespace loss stops old origin and requires distinct fresh origin",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2034,8 +2034,8 @@
     },
     {
       "id": "CDA-B009",
-      "title": "Push recovery",
-      "expected": "Discard all subscriptions on destructive recovery, no stale dispatch/queue or disabled root revival; require fresh registrations, Core independent",
+      "title": "Push incident handling",
+      "expected": "No new stale dispatch/queue or disabled root revival; no old subscription import after irrecoverable incident, fresh authorized registration in fresh Circle; Core independent of optional-only failures",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2045,8 +2045,8 @@
     },
     {
       "id": "CDA-B010",
-      "title": "Fail-closed recovery failure",
-      "expected": "Absent or inconsistent authority, interrupted recovery, concurrent old writer or failed validation leaves scope unavailable; no fabricated closure, loss or receipt",
+      "title": "Fail-closed incident handling",
+      "expected": "Known or suspected current-state/clock uncertainty, corruption or unqualified stale execution denies affected scope; unknown scope stops namespace; no fabricated closure, loss or receipt, no timeout override",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2057,7 +2057,7 @@
     {
       "id": "CDA-B011",
       "title": "Cloudflare platform qualification",
-      "expected": "No app-managed historical copies or production PITR restore in initial deployment; actual isolated platform restoration, privilege/fence, alarms and residual-copy review before production",
+      "expected": "No app-managed historical copies or production PITR; actual ordinary restart, platform durability, privilege/restore restrictions, obsolete execution/output, alarms and residual-copy review before production",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -2068,7 +2068,7 @@
     {
       "id": "CDA-B012",
       "title": "Independent evidence",
-      "expected": "Exact build/configuration, recovery cut, fencing, clock, fault and race evidence, documented residual retention and incident procedure; no model promotion",
+      "expected": "Exact build/configuration, qualified fault model, current state, execution, clock, fault and race evidence, documented residual retention and incident procedure; no model promotion",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -2314,7 +2314,7 @@
     {
       "id": "CDA-C006",
       "title": "Rotation material continuity",
-      "expected": "Exact still-pending retry first; used ID or public key conflicts; pending/budget precedence; concurrent claims atomic; immutable material and no early deletion/restore reuse",
+      "expected": "After proof and current eligibility, strict JSON representation then public-key encoding and point validation precede reuse/pending/budget diagnostics; invalid point plus reused ID, pending rotation or exhausted budget returns 422. For valid material exact pending retry first, then reuse conflict, then different pending rotation, then budget; concurrent claims atomic; immutable material and no early deletion/restore reuse",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2384,8 +2384,8 @@
     },
     {
       "id": "CDA-B013",
-      "title": "Independent current-cut authority",
-      "expected": "Before private service qualify independent rollback domains, identity/build/configuration, complete logical commitment and actual exclusive execution gate; no restored in-image authority",
+      "title": "Trusted-platform fault model",
+      "expected": "Before private service qualify actual current-state platform durability/isolation and execution controls; explicitly exclude undetected complete trusted-domain rollback; no same-domain marker claimed as independent continuity proof",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2395,8 +2395,8 @@
     },
     {
       "id": "CDA-B014",
-      "title": "Exclusive durable operation ticket",
-      "expected": "Proof, operation, read, maintenance, reservation and Push admission/result require one current outstanding ticket; exact pre/post cut, immutable local commit binding and authoritative finalization before effect",
+      "title": "Native durable operation boundaries",
+      "expected": "Separate durable proof admission where required, serialized current-state authorization/time/operation/read/maintenance/Push checks, atomic commit and qualified output boundary; no mandatory external ticket or complete cross-store commitment",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2406,8 +2406,8 @@
     },
     {
       "id": "CDA-B015",
-      "title": "Uncertain commit and no takeover",
-      "expected": "Lost acquire/local/finalize response, interruption, stale instance and rollback fail closed; no timeout takeover, no effect replay, spent proof and reservation conserved",
+      "title": "Uncertain operation outcome",
+      "expected": "Lost acknowledgement, interruption, stale instance and known/suspected rollback fail closed when current state uncertain; no timeout override or inferred nonacceptance; preserve spent proof and uncertain admission custody; exact retry only under current rules",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2418,7 +2418,7 @@
     {
       "id": "CDA-B016",
       "title": "Maintenance scheduling",
-      "expected": "Earliest required deadline and at most 24h operational cleanup checkpoint; alarm duplicates/retries revalidate fence and trusted time; overdue/uncertain state blocks rather than serves expired bytes",
+      "expected": "Earliest required deadline and at most 24h operational cleanup checkpoint; alarm duplicates/retries revalidate qualified current state, execution and trustworthy time; overdue/uncertain state blocks rather than serves expired bytes",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2429,7 +2429,7 @@
     {
       "id": "CDA-B017",
       "title": "Production operational isolation",
-      "expected": "Actual external authority, independent credentials, enforceable storage and publication fence, no production PITR/historical backup, bounded work/latency/cost and incident procedure verified",
+      "expected": "Actual trusted-platform durability, restricted restore/admin/deployment access, compatible rollout and enforceable storage/publication boundaries, no production PITR/historical backup, bounded work/latency/cost and incident procedure verified",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -2594,7 +2594,7 @@
     {
       "id": "CDA-V007",
       "title": "Discovery feature contract",
-      "expected": "Exact Core set, closed shape, unique bounded lists, singleton successor formation profile, fixed eight-Member limits/retention, namespace inequality, forbidden aliases, positive/negative Push; unknown optional names ignored only under existing rules",
+      "expected": "Exact edition and Core set, closed shape, unique bounded lists, singleton formation profile, eleven fixed limits and six qualified stable configured fields with required relations, namespace inequality, forbidden aliases, positive/negative Push; unknown optional names ignored only under existing rules; incompatible offers rejected",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [

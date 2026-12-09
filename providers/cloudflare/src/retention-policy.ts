@@ -3,7 +3,12 @@
  * and current serialized DB facts. Not wired to the fail-closed Worker.
  * Full-suffix validation here is a witness, not a production scan strategy.
  */
+// Default is the retained 90-day test offer, not a normative fixed value.
 export const RETENTION_SECONDS = 7776000;
+export function configuredRetention(value:number):number {
+ if(!Number.isSafeInteger(value)||value<=86460||value>7776000)throw Error("invalid retention offer");
+ return value;
+}
 export const MAX_UTC_SECOND = 253402300799;
 export const MAX_SEQUENCE = 18446744073709551614n;
 export const MAX_FLOOR_CURSOR = MAX_SEQUENCE+1n;
@@ -22,7 +27,7 @@ export function trustedSecond(now:number,last:number,trustworthy:boolean):number
   if (!trustworthy||checkedSecond(now)<checkedSecond(last)) throw new Error("untrusted or regressed clock");
   return now;
 }
-export function closedAccessDeadline(closedAt:number):number { return deadline(closedAt,RETENTION_SECONDS); }
+export function closedAccessDeadline(closedAt:number,R=RETENTION_SECONDS):number { return deadline(closedAt,configuredRetention(R)); }
 export function parseMessageID(id:string):number {
   const match=MESSAGE_ID_PATTERN.exec(id);
   if (!match||match[0]!==id) throw new Error("invalid MessageID");
@@ -51,8 +56,8 @@ function seq(value:string):bigint {
   return BigInt(value);
 }
 export interface RetainedRow {sequence:string;storedAt:number}
-export function planRetention(head:string,floor:string,rows:readonly RetainedRow[],now:number,last:number,trustworthy:boolean) {
-  trustedSecond(now,last,trustworthy);
+export function planRetention(head:string,floor:string,rows:readonly RetainedRow[],now:number,last:number,trustworthy:boolean,R=RETENTION_SECONDS) {
+  configuredRetention(R);trustedSecond(now,last,trustworthy);
   const h=seq(head), f=seq(floor);
   if(h>MAX_SEQUENCE||f<1n||f>h+1n||BigInt(rows.length)!==h-f+1n) throw new Error("incoherent retained suffix");
   let next=f, previous=-1, newFloor=f;
@@ -62,7 +67,7 @@ export function planRetention(head:string,floor:string,rows:readonly RetainedRow
     const stored=checkedSecond(row.storedAt);
     if(stored<previous||stored>now) throw new Error("invalid accepted timestamp order");
     previous=stored;
-    if(now>=deadline(stored,RETENTION_SECONDS)){expired.push(row.sequence);newFloor=next;}
+    if(now>=deadline(stored,R)){expired.push(row.sequence);newFloor=next;}
   }
   return {head,retentionFloor:newFloor.toString(),expiredSequences:expired,lastRetentionSecond:now};
 }

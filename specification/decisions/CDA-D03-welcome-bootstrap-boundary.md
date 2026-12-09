@@ -1,5 +1,7 @@
 # CDA-D03 — V1 Welcome and bootstrap boundary
 
+**Historical decision record:** preserved verbatim from [draft.19 custody](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/decisions/CDA-D03-welcome-bootstrap-boundary.md); current draft.20 profiles control explicitly migrated CR-W02 behavior. No new ratification.
+
 **Status:** Proposed decision for review (OI-03 and OI-11); not sealed.  
 **Date:** 2026-11-30  
 **Contracts:** [CDA-0001](../CDA-0001-circle-delivery-api.md), [CDA-FP-001](../profiles/CDA-FP-001-circle-formation.md).
