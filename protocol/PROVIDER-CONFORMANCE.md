@@ -315,7 +315,7 @@ These candidate Core requirements need real HTTP, intermediary and provider tran
 | CDA-H002 | Cache bypass across intermediaries | Fresh authorization and snapshot on every request; no cached success/error after revocation, expiry or replay; no redirects/conditional/range reuse |
 | CDA-H003 | Fixed private HTTP challenge | All CDA 401 responses carry exactly CDA-Signature realm=cda-v1; fixed realm, no other challenges or fallback; no registry claim |
 | CDA-H004 | Uniform invalid-proof denial | Malformed, partial, unknown-scope, wrong-key or invalid proof yields same generic 401; no distinct unknown-key/tombstone diagnostic; missing proof separate |
-| CDA-H005 | Trusted raw ingress | Raw origin-form target, trusted external authority, no untrusted forwarded identity; reject ambiguous raw target/headers before normalization |
+| CDA-H005 | Verifier-view ingress | Verifier-view ingress (CDA-D14): one representation for routing and signature base, configured authority, no untrusted forwarded identity; reject non-canonical verifier-view targets and any comma in a security field value |
 | CDA-H006 | Canonical route and query grammar | Exact assigned paths/IDs, bounded UInt64 Fetch after and Append atHead; positive limit clamps before conversion; reject percent, dot, duplicate/unknown/reordered query, wrong method and slash aliases without lookup |
 | CDA-H007 | Bounded header and body framing | Reject ambiguous duplicate/framing, forbidden credential/conditional/range fields, noncanonical content media and trailer misuse without protected disclosure |
 | CDA-H008 | Admission-time proof freshness | Resample trustworthy time before nonce lookup and atomically admit only eligible proof; replay before quota; expiry/denial spends neither |

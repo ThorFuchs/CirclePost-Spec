@@ -68,7 +68,7 @@ CDA-BR-001/D12: never authorize serving from an older image; independent fencing
 
 AC-01 independent specification publication: update canonical Markdown sources, not generated HTML; preserve all 12 profiles, 236 catalogue IDs, existing 12 operations/15 schemas and separate design/live evidence. Keep review findings open until explicitly resolved. No W3C/IETF endorsement, public release, license change, semantic freeze or deployment from publication CI. Rebuild and validate the hash-bound offline edition.
 
-AC-02 candidate: never authorize normalized request targets; prove first trusted ingress preserves original raw targets and header occurrences. All CDA responses no-store, 401 fixed private challenge, exact scoped proof/time/lifecycle rechecks before nonce admission and mutation. No automatic registration, provider enablement or live qualification from model tests.
+AC-02 as amended by CDA-D14: authorize and execute on one verifier view; scheme/authority from configuration; reject non-canonical verifier-view targets and commas in security field values; no mandatory raw-aware gateway, no rewrite rules on CDA hosts. All CDA responses no-store, 401 fixed private challenge, exact scoped proof/time/lifecycle rechecks before nonce admission and mutation. No automatic registration, provider enablement or live qualification from model tests.
 
 AC-03 candidate: every Append uses the immutable signed predecessor; no retargeting or automatic uncertain resubmission; receiver validates predecessor in MLS AAD. Circle-local public-key material is immutable and unique across lifetime records. Keep existing fail-closed provider, distinguish design vs actual evidence, and never deploy an unqualified MLS/HTTP/DB implementation.
 

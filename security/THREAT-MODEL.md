@@ -156,7 +156,7 @@ AC-01 identifies remaining cross-profile and deployment risks, including custom-
 
 ## 19. AC-02 HTTP security candidate
 
-Explicit no-store plus controlled cache bypass, private fixed CDA-Signature challenge, uniform unknown/unverifiable proof, bounded canonical raw routing and two serialized eligibility/time rechecks. Cache control is not erasure; timing indistinguishability and original raw edge metadata require real qualification. Generic errors do not establish terminal state. Never trust normalized URLs alone, untrusted forwarding headers or historical proof as authority.
+Explicit no-store plus controlled cache bypass, private fixed CDA-Signature challenge, uniform unknown/unverifiable proof, bounded canonical raw routing and two serialized eligibility/time rechecks. Cache control is not erasure; timing indistinguishability requires real qualification. Generic errors do not establish terminal state. Authorize and execute on one verifier view (CDA-D14); never trust untrusted forwarding headers or historical proof as authority. Operator-configured rewriting on CDA hosts is a deployment fault, not a protocol path.
 
 ## 20. AC-03 conditional append and key continuity
 

@@ -1,8 +1,8 @@
 # CDA-D14 — Verifier-view ingress; no mandatory raw-aware gateway
 
-**Status:** PROPOSED (owner decision pending)
+**Status:** ACCEPTED — owner decision 2026-12-09 ("D14 annehmen"); integrated in CDA-AP-001 §13, CDA-H005, THREAT-MODEL §19
 **Date:** 2026-12-09
-**Supersedes if accepted:** the raw-before-normalization clause of CDA-AP-001 §13 (AC-02), C03.4C-P01 (raw-aware first TLS gateway) and CDA-P1 D07 (Go gateway as a distribution component).
+**Supersedes:** the raw-before-normalization clause of CDA-AP-001 §13 (AC-02), C03.4C-P01 (raw-aware first TLS gateway) and CDA-P1 D07 (Go gateway as a distribution component).
 
 ## 1. Question
 

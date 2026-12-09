@@ -1,5 +1,7 @@
 # CDA raw-aware ingress gateway
 
+> **Historical / optional since CDA-D14 (accepted 2026-12-09).** The reference provider no longer requires a raw-aware first-TLS gateway; CircleCloudflare is Worker + Durable Objects on a Custom Domain with verifier-view ingress (CDA-AP-001 §13). This component is retained for deployments that want raw-byte observability and is not exported to CircleCloudflare.
+
 **Local executable/container candidate. Not a production deployment or an independently qualified hosting service.**
 
 This executable composes the already admitted local raw-aware HTTP/1.1 TLS boundary with the authenticated private HTTPS relay. It is intentionally stateless: it owns no Circle, Member, MLS, replay, namespace or delivery state. The Cloudflare Worker/DO core remains the only provider-state implementation.

@@ -2178,8 +2178,8 @@
     },
     {
       "id": "CDA-H005",
-      "title": "Trusted raw ingress",
-      "expected": "Raw origin-form target, trusted external authority, no untrusted forwarded identity; reject ambiguous raw target/headers before normalization",
+      "title": "Verifier-view ingress",
+      "expected": "Verifier-view ingress (CDA-D14): one representation for routing and signature base, configured authority, no untrusted forwarded identity; reject non-canonical verifier-view targets and any comma in a security field value",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
