@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {mkdtempSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {createProvider,listen,loadCapabilities} from "./server.mjs";
+import {createProvider,listen,listenControl,loadCapabilities} from "./server.mjs";
 
 const capabilities=loadCapabilities(new URL("../../../../protocol/fixtures/capabilities-core.json",import.meta.url));
 const dir=mkdtempSync(join(tmpdir(),"cda-s04-selftest-"));
@@ -43,7 +43,25 @@ try{
  assert.equal((await call("DELETE","/v1/circles/"+circle+"/push-subscriptions/"+circle)).status,404);
  assert.equal((await call("GET","/v2/anything")).status,404);
  assert.equal(seen.length,10);
- console.log(JSON.stringify({kind:"S04_LOCAL_PROVIDER_ROUTING_SELFTEST",node:process.version,checks:seen.length,
+
+ // Restart drops every execution and reopens the same files.
+ provider.restart();
+ assert.equal((await call("GET","/v1/circles/"+circle+"/head")).status,401,"custody state survives restart");
+ assert.equal(seen.length,11);
+
+ // Test control: loopback only, separate listener, clock only moves forward.
+ let offset=0,restarts=0;
+ const ctl=await listenControl({restart:()=>{restarts++;},advance:n=>(offset+=n),now:()=>1000+offset});
+ const cbase="http://127.0.0.1:"+ctl.port;
+ const post=async(path,body)=>{const r=await fetch(cbase+path,{method:"POST",body:body&&JSON.stringify(body)});return {status:r.status,body:await r.json()};};
+ try{
+  assert.deepEqual((await post("/clock",{advanceSeconds:90})).body,{offset:90,now:1090});
+  assert.equal((await post("/clock",{advanceSeconds:-1})).status,400);
+  assert.equal((await post("/restart")).body.restarted,true);
+  assert.equal(restarts,1);
+  assert.equal((await post("/v1/capabilities")).status,404,"no CDA route on the control listener");
+ }finally{ctl.server.close();}
+ console.log(JSON.stringify({kind:"S04_LOCAL_PROVIDER_ROUTING_SELFTEST",node:process.version,checks:seen.length,control:"clock+restart",
   signedPaths:"NOT_RUN_HERE (see Circle-SDK scripts/circle-s04-interop.sh)",conformance:"NOT_RUN"}));
 }finally{
  server.close();provider.close();rmSync(dir,{recursive:true,force:true});

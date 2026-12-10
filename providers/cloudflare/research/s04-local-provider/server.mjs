@@ -10,7 +10,8 @@
 // Storage is Node's built-in SQLite through a Durable Object storage shim,
 // not workerd. The listener is plain HTTP on 127.0.0.1; it stands in for a
 // TLS edge whose verifier view is the configured external origin (AC-02 as
-// amended by CDA-D14). The clock is this host's wall clock, trusted as is.
+// amended by CDA-D14). The clock is this host's wall clock, trusted as is (plus a
+// forward-only test offset when the loopback control listener is enabled).
 // No conformance, qualification or deployment claim follows from a run.
 import {createServer} from "node:http";
 import {mkdtempSync,mkdirSync,readFileSync,existsSync} from "node:fs";
@@ -53,14 +54,24 @@ function jsonResponse(status,body){
 
 /**
  * Creates the harness. `origin` is the external CDA origin the clients pin;
- * `dir` holds one SQLite file per Circle plus the namespace file.
+ * `dir` holds one SQLite file per Circle plus the namespace file. `restart()`
+ * drops every execution and storage handle and reopens from the files, like a
+ * provider process restart; nothing in memory survives it.
  */
 export function createProvider({origin,dir,capabilities,clock=()=>Math.floor(Date.now()/1000)}){
  const offer=offerFrom(capabilities,origin);
  const authority=new URL(origin).host;
  mkdirSync(dir,{recursive:true});
  const sample=()=>({now:clock(),trustworthy:true,executionQualified:true});
- const circles=new Map();
+ const nsFile=join(dir,"namespace.sqlite");
+ let circles,nsStorage,fresh,namespace,ready;
+ const boot=()=>{
+  circles=new Map();
+  fresh=!existsSync(nsFile);
+  nsStorage=openStorage(nsFile);
+  namespace=null;ready=null;
+ };
+ boot();
  const circleStorage=id=>{
   if(!circles.has(id))circles.set(id,{storage:openStorage(join(dir,"circle-"+id+".sqlite")),store:null});
   return circles.get(id);
@@ -72,9 +83,6 @@ export function createProvider({origin,dir,capabilities,clock=()=>Math.floor(Dat
   if(!c.store)c.store=new DeliveryStore(c.storage,sample,{circleID:id,offer});
   return c;
  };
- const nsFile=join(dir,"namespace.sqlite"),fresh=!existsSync(nsFile);
- const nsStorage=openStorage(nsFile);
- let namespace=null,ready=null;
  const deliver=async(circleID,envelope)=>{
   const c=circleStore(circleID);
   const result=await c.store.commitReservedFirstProvision(envelope);
@@ -134,7 +142,8 @@ export function createProvider({origin,dir,capabilities,clock=()=>Math.floor(Dat
   nsStorage.close();
   for(const c of circles.values())c.storage.close();
  }
- return {handle,close,offer,authority};
+ function restart(){close();boot();}
+ return {handle,close,restart,offer,authority};
 }
 
 /** Adapts one Node request to RawIngress, as the TLS edge would. */
@@ -189,17 +198,53 @@ export function listen(provider,{port=0,host="127.0.0.1",log=()=>{}}={}){
  }));
 }
 
+/**
+ * Test control on a separate loopback listener; never part of the CDA
+ * surface. POST /clock {"advanceSeconds":n} moves the harness clock forward
+ * (retention and closure deadlines are evaluated against it); POST /restart
+ * drops every execution and reopens storage. Requests are serialized with the
+ * CDA listener only by Node's single thread: callers quiesce first.
+ */
+export function listenControl({restart,advance,now},{port=0,host="127.0.0.1",log=()=>{}}={}){
+ const server=createServer(async(req,res)=>{
+  const chunks=[];for await(const c of req)chunks.push(c);
+  let status=200,body;
+  try{
+   if(req.method==="POST"&&req.url==="/clock"){
+    const n=JSON.parse(Buffer.concat(chunks).toString("utf8")||"{}").advanceSeconds;
+    if(!Number.isSafeInteger(n)||n<0)throw Error("advanceSeconds must be a non-negative integer");
+    body={offset:advance(n),now:now()};
+   }else if(req.method==="POST"&&req.url==="/restart"){restart();body={restarted:true,now:now()};}
+   else if(req.method==="GET"&&req.url==="/clock")body={now:now()};
+   else{status=404;body={error:"unknown control route"};}
+  }catch(e){status=400;body={error:String(e.message)};}
+  log({control:req.method+" "+req.url,status,...body});
+  res.writeHead(status,{"content-type":"application/json","cache-control":"no-store"});
+  res.end(JSON.stringify(body));
+ });
+ return new Promise(resolve=>server.listen(port,host,()=>resolve({server,port:server.address().port})));
+}
+
 // Command line: node server.mjs [--origin https://...] [--port N] [--dir path]
+//   [--control-port N] (enables the loopback test control listener)
 if(import.meta.url===`file://${process.argv[1]}`){
  const arg=name=>{const i=process.argv.indexOf("--"+name);return i>0?process.argv[i+1]:undefined;};
  const origin=arg("origin")??"https://provider.example:8443";
  const dir=arg("dir")??mkdtempSync(join(tmpdir(),"cda-s04-"));
  const capabilities=loadCapabilities(arg("capabilities")??new URL("../../../../protocol/fixtures/capabilities-core.json",import.meta.url));
- const provider=createProvider({origin,dir,capabilities});
+ let offset=0;
+ const now=()=>Math.floor(Date.now()/1000)+offset;
+ const provider=createProvider({origin,dir,capabilities,clock:now});
  const {port}=await listen(provider,{port:Number(arg("port")??0),log:entry=>console.log(JSON.stringify({kind:"request",...entry}))});
+ let control;
+ if(arg("control-port")!==undefined){
+  const c=await listenControl({restart:provider.restart,advance:n=>(offset+=n),now},
+   {port:Number(arg("control-port")),log:entry=>console.log(JSON.stringify({kind:"control",...entry}))});
+  control="http://127.0.0.1:"+c.port;
+ }
  // One machine-readable line for the client harness, then serve.
- console.log(JSON.stringify({kind:"cda-s04-local-provider",origin,listen:"http://127.0.0.1:"+port,dir,
-  conformance:"NOT_RUN",deployment:"NONE"}));
+ console.log(JSON.stringify({kind:"cda-s04-local-provider",origin,listen:"http://127.0.0.1:"+port,
+  ...(control?{control}:{}),dir,conformance:"NOT_RUN",deployment:"NONE"}));
  const stop=()=>{provider.close();process.exit(0);};
  process.on("SIGINT",stop);process.on("SIGTERM",stop);
 }
