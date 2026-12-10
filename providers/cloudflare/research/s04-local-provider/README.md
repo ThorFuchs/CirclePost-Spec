@@ -121,9 +121,23 @@ The three harnesses answered these 104 requests:
 
 No divergence between the SDK and the candidate components was observed, so no erratum is proposed.
 
+## Run record S06 (2026-12-10, Linux x86_64)
+
+The harness ran at CDA `028554f`. Toolchain: Node v22.23.5; Circle-SDK at `9f5ed51` plus its S06 changes; Swift 6.4.3. The client script now starts a fresh harness for every test. In Circle-SDK `CircleInteropTests`, 8 of 8 tests passed, with 273 requests in total.
+
+The new flows:
+- **Formation abort.** Provision 201, then the creator's confirmation 202. `formation-abort` gets 200. The invitee's confirmation gets `410 cda.formation_aborted`. Core head gets `404 cda.resource_not_found` for both.
+- **Rotation expiry.** Phase 1 201. After 3600 s on the test clock, Phase 1 for the same key gets `409 cda.authorization_key_rotation_conflict`. The confirmation gets `410 cda.authorization_key_rotation_expired`. The old key still reads 200; the expired key gets `403 cda.authorization_key_inactive`.
+- **Rate limits.**
+  - Exactly 60 data requests per Member per minute; the next head, Fetch and Append get `429 cda.rate_limited` with `Retry-After`.
+  - Exactly 12 control requests (exact pending rotation retries); the next gets 429. The lanes are independent.
+  - After `Retry-After`, the same Append is stored.
+- **Eight members.** Seven confirmations get 202, the last 200. Then Core traffic, a self-update, a Leave and a drain on all eight.
+
+No divergence between the SDK and the candidate components was observed, so no erratum is proposed.
+
 NOT_RUN:
-- formation abort over HTTP, expiry of a pending rotation, rate limits and capacity;
-- 4–8 members over HTTP;
+- Circle capacity and the daily Append budget, key budget exhaustion;
 - workerd/Miniflare hosting of the same flow;
 - any real TLS edge or Cloudflare deployment;
 - the provider conformance catalogue.
