@@ -14,7 +14,8 @@
 // forward-only test offset when the loopback control listener is enabled).
 // No conformance, qualification or deployment claim follows from a run.
 import {createServer} from "node:http";
-import {mkdtempSync,mkdirSync,readFileSync,existsSync} from "node:fs";
+import {mkdtempSync,mkdirSync,readFileSync,existsSync,realpathSync} from "node:fs";
+import {pathToFileURL} from "node:url";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {NamespaceAdmission,initializeFreshNamespace} from "../../src/namespace-admission.mjs";
@@ -227,7 +228,9 @@ export function listenControl({restart,advance,now},{port=0,host="127.0.0.1",log
 
 // Command line: node server.mjs [--origin https://...] [--port N] [--dir path]
 //   [--control-port N] (enables the loopback test control listener)
-if(import.meta.url===`file://${process.argv[1]}`){
+// Real path: on macOS the temporary directory is reached through the
+// /var -> /private/var link, and import.meta.url names the resolved file.
+if(process.argv[1]&&import.meta.url===pathToFileURL(realpathSync(process.argv[1])).href){
  const arg=name=>{const i=process.argv.indexOf("--"+name);return i>0?process.argv[i+1]:undefined;};
  const origin=arg("origin")??"https://provider.example:8443";
  const dir=arg("dir")??mkdtempSync(join(tmpdir(),"cda-s04-"));
