@@ -20,9 +20,9 @@ An activated, non-departed Member MUST have exactly one active key while the Cir
 
 The initial Circle provisioning request includes one Ed25519 public authorization key and keyID for every roster Member. The creator signs the provisioning request using the private key corresponding to the creator's included public key.
 
-The Provider stores all initial keys in pending state. Each Member confirms the same roster commitment by signing the activation request with that Member's pending key. Pending initial keys are permitted only for the creator provisioning/retry, own activation and formation abort as specified in CP-FP-001. Aborted/expired formation keys are revoked; limited terminal-receipt verification does not restore authorization.
+The Delivery Service stores all initial keys in pending state. Each Member confirms the same roster commitment by signing the activation request with that Member's pending key. Pending initial keys are permitted only for the creator provisioning/retry, own activation and formation abort as specified in CP-FP-001. Aborted/expired formation keys are revoked; limited terminal-receipt verification does not restore authorization.
 
-When all required confirmations have been accepted, the Provider MUST atomically:
+When all required confirmations have been accepted, the Delivery Service MUST atomically:
 1. transition the Circle from pending to active;
 2. transition every initial Member authorization key from pending to active.
 
@@ -42,7 +42,7 @@ The path newKeyID is a newly generated 128-bit random keyID encoded as canonical
 - algorithm: exactly ed25519;
 - publicKey: raw 32-octet Ed25519 public key, encoded as canonical unpadded base64url.
 
-The Provider MUST verify that:
+The Delivery Service MUST verify that:
 - the request signature resolves to the current active key for the path Member;
 - the CirclePost-Member-ID header matches the memberID path parameter;
 - the new keyID has never been used in this membership;
@@ -50,7 +50,7 @@ The Provider MUST verify that:
 - no other pending rotation exists for this Member;
 - a genuinely new key registration does not exceed the lifetime 64-key-record budget (including initial key, retired, expired, revoked and pending keys) defined by CP-RL-001. An exact retained pending-registration retry does not allocate another key.
 
-On success, the Provider creates the new key in pending state and a pending rotation record. The Provider's acceptance time is the rotation creation time. The pending rotation expires exactly 3,600 seconds (one hour) after that time.
+On success, the Delivery Service creates the new key in pending state and a pending rotation record. The Delivery Service's acceptance time is the rotation creation time. The pending rotation expires exactly 3,600 seconds (one hour) after that time.
 
 The old key remains active and continues to authorize ordinary operations. The pending new key MUST NOT authorize any operation other than its matching confirmation endpoint.
 
@@ -67,9 +67,9 @@ The new key signs this bodyless request:
 
 POST /v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm
 
-The signature's keyid MUST equal the path newKeyID. The Provider resolves it to the pending public key created in Phase 1. A pending key is authorized only for this exact confirmation operation and only before its expiry.
+The signature's keyid MUST equal the path newKeyID. The Delivery Service resolves it to the pending public key created in Phase 1. A pending key is authorized only for this exact confirmation operation and only before its expiry.
 
-On successful Ed25519 verification and nonce consumption, the Provider MUST perform one atomic state transition:
+On successful Ed25519 verification and nonce consumption, the Delivery Service MUST perform one atomic state transition:
 1. set the previous active key to retired;
 2. set the new key to active;
 3. set the rotation to confirmed and record confirmation time.
@@ -90,9 +90,9 @@ While active, only an exact matching confirmation signed with the retained expir
 
 ## 4. Key loss and compromise
 
-If the old private key is lost before rotation completes, the Provider MUST NOT replace it through an account, email, administrator override or server-side recovery secret. Loss of the old private key MUST NOT authorize starting a new rotation, account or administrator recovery, server-side recovery secrets or same-MemberID device replacement. If Phase 1 was already validly authorized and durably committed, a still-eligible exact matching pending replacement-key proof MAY complete only that existing Phase 2 under CP-AP-001 and this profile, before its original strict expiry and only while active; no new registration, deadline extension, credential transfer, device replacement or privilege restoration is authorized by this rule. If the old private key is unavailable and no securely retained eligible replacement credential for an already authorized rotation exists, establish a new Circle through direct trust and a fresh MLS group. Suspected compromise and CR-02 remain separately gated.
+If the old private key is lost before rotation completes, the Delivery Service MUST NOT replace it through an account, email, administrator override or server-side recovery secret. Loss of the old private key MUST NOT authorize starting a new rotation, account or administrator recovery, server-side recovery secrets or same-MemberID device replacement. If Phase 1 was already validly authorized and durably committed, a still-eligible exact matching pending replacement-key proof MAY complete only that existing Phase 2 under CP-AP-001 and this profile, before its original strict expiry and only while active; no new registration, deadline extension, credential transfer, device replacement or privilege restoration is authorized by this rule. If the old private key is unavailable and no securely retained eligible replacement credential for an already authorized rotation exists, establish a new Circle through direct trust and a fresh MLS group. Suspected compromise and CR-02 remain separately gated.
 
-The Provider MUST NOT copy the old Circle roster or message log into the new Circle automatically. Any application-level transfer of user-owned information is outside this key lifecycle contract.
+The Delivery Service MUST NOT copy the old Circle roster or message log into the new Circle automatically. Any application-level transfer of user-owned information is outside this key lifecycle contract.
 
 This rotation design assumes the current active private key has not been compromised. An attacker controlling that key can authorize a replacement key. CirclePost V1 does not claim to recover securely from compromise of the active endpoint key; Circle peers may require a new out-of-band pairing and new Circle if compromise is suspected.
 
@@ -102,9 +102,9 @@ This rotation design assumes the current active private key has not been comprom
 
 CP-CL-001 defines Leave and terminal closure. Revoke every key state (including expired and retired) of the departing Member. Cancel every pending rotation at first closure, revoke its pending replacement key, and retain only the other non-departed Members' existing active keys for Head, Fetch and their own Leave. A departed Member MUST NOT regain operational access. The only post-departure proof exception is the exact key that authorized that Member's Leave, for the immutable LeaveReceipt and its strict receipt window; this is not operational authorization. Rotation cancellation is terminal; no rotation is possible after closure.
 
-## 6. Provider persistence requirements
+## 6. Delivery Service persistence requirements
 
-The Provider MUST persist:
+The Delivery Service MUST persist:
 - MemberID and keyID;
 - fixed algorithm identifier ed25519;
 - raw 32-octet public key;
@@ -112,9 +112,9 @@ The Provider MUST persist:
 - old/new key IDs and rotation state;
 - rotation creation and expiry times.
 
-The Provider MUST NOT persist private key material.
+The Delivery Service MUST NOT persist private key material.
 
-The Provider MUST enforce:
+The Delivery Service MUST enforce:
 - exactly one active key per activated, non-departed Member; zero for departed Members;
 - at most one pending rotation per Member;
 - unique, never-reused keyIDs per membership;
@@ -129,7 +129,7 @@ The Provider MUST enforce:
 
 ## 8. Lifetime authorization public-key continuity (AC-03 candidate)
 
-Every authorization public key in a Circle, including formation and replacement keys, MUST be a strictly validated canonical Ed25519 public key (canonical point encoding, valid nonidentity prime-order point), distinct from every other authorization key record in that Circle, including across Members and pending, retired, expired and revoked records. This is a Circle-local invariant, not a global lookup or identity index. Actual point validation MUST use a qualified cryptographic library; length and encoding checks, SQL uniqueness and a synthetic validation fact do not establish point validity. Clients MUST generate fresh independent key material and MUST NOT reuse known MLS signing or other Circle keys. The Provider does not inspect MLS keys.
+Every authorization public key in a Circle, including formation and replacement keys, MUST be a strictly validated canonical Ed25519 public key (canonical point encoding, valid nonidentity prime-order point), distinct from every other authorization key record in that Circle, including across Members and pending, retired, expired and revoked records. This is a Circle-local invariant, not a global lookup or identity index. Actual point validation MUST use a qualified cryptographic library; length and encoding checks, SQL uniqueness and a synthetic validation fact do not establish point validity. Clients MUST generate fresh independent key material and MUST NOT reuse known MLS signing or other Circle keys. The Delivery Service does not inspect MLS keys.
 
 After applicable proof admission and current active-state rechecks, apply the exact representation and public-key validity-first ordering of §3.1. Invalid public-key encoding or invalid public point in a correctly shaped rotation request returns 422 circlepost.semantic_error even if the submitted keyID is reused, a rotation is pending or the budget is exhausted. For valid canonical key material, an exact still-pending same Member/newKeyID/public key registration retry returns its original result, without consuming another key slot or renewing expiry. All genuinely new registrations require a never-used keyID within that Member and a public key never recorded in the Circle. Reused keyID or public key returns 409 circlepost.authorization_key_rotation_conflict, before checking a different pending rotation and the lifetime key budget. Strict point validation remains an actual crypto-library qualification gate. Atomically claim the immutable identity and key material across competing Member registrations. Historical records remain until permitted Circle retirement; no early deletion, material change, reactivation or restore rollback. This does not secure an already compromised active signing key. Require native key custody, real point-validation negative vectors, transactional race and nonrollback recovery evidence before qualification.
 

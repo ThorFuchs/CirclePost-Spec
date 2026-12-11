@@ -2,8 +2,8 @@
 
 **Status:** candidate companion profile of edition 0.1.0-draft.23 (errata in force: [errata/README.md](../errata/README.md)). Client capability `circlepost-pair-code-v1`. Nothing here is evidence of qualification. All cryptographic choices are candidates until library qualification and independent review.
 **Design vectors:** [CP-PC-001-vectors.json](../../protocol/formation/pair-code/CP-PC-001-vectors.json), checked by `protocol/formation/pair-code/CP-PC-001-check.py` (derivations only; synthetic CPace inputs).
-**Scope:** an alternative to the two direct QR observations of CP-FP-001 §3.3–§3.4 for one initiator–invitee pairing. Everything from CP-FP-001 §3.5 onwards (challenge, response, confirm, acceptance, attestation, finalization, provider contract) is unchanged, except the derivation of Q in §5.
-**Provider impact:** none. Code pairing is client-to-client. No CirclePost route, schema or provider behavior changes.
+**Scope:** an alternative to the two direct QR observations of CP-FP-001 §3.3–§3.4 for one initiator–invitee pairing. Everything from CP-FP-001 §3.5 onwards (challenge, response, confirm, acceptance, attestation, finalization, Delivery Service contract) is unchanged, except the derivation of Q in §5.
+**Delivery Service impact:** none. Code pairing is client-to-client. No CirclePost route, schema or Delivery Service behavior changes.
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted as in RFC 2119 and RFC 8174.
 

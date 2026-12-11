@@ -18,9 +18,9 @@ The design must preserve the Circle product boundaries:
 - no central human identity provider;
 - no application-domain identity or authorization semantics;
 - one independently scoped endpoint identity per Circle membership;
-- no provider access to MLS group secrets or application plaintext.
+- no Delivery Service access to MLS group secrets or application plaintext.
 
-CircleID and MemberID are identifiers, not credentials. The Provider needs a Circle-local authorization record for each Member.
+CircleID and MemberID are identifiers, not credentials. The Delivery Service needs a Circle-local authorization record for each Member.
 
 ## 2. Keep three cryptographic roles distinct
 
@@ -36,11 +36,11 @@ This is a narrower transport authorization question:
 
 > May this Circle-scoped Member endpoint invoke this CirclePost operation now?
 
-The HTTP authorization key is not an MLS credential and MUST NOT be treated as proof of a human identity. It authorizes requests to the Delivery Provider only.
+The HTTP authorization key is not an MLS credential and MUST NOT be treated as proof of a human identity. It authorizes requests to the Delivery Service only.
 
 ### 2.3 MLS Delivery Service
 
-The CirclePost Provider routes and stores opaque MLS messages. It does not become the MLS Authentication Service merely because it verifies an HTTP request signature.
+The CirclePost Delivery Service routes and stores opaque MLS messages. It does not become the MLS Authentication Service merely because it verifies an HTTP request signature.
 
 The initial KeyPackage / Welcome bootstrap is a separate formation question. Initial keying material is exchanged out of band during formation (CP-FP-001); CirclePost V1 provides no server-assisted bootstrap (CP-0001 Section 6.6). This note does not introduce a global key directory.
 
@@ -58,32 +58,32 @@ Each Circle membership receives a random high-entropy secret. The client sends i
 **Disadvantages**
 - A stolen token can be replayed until revoked or rotated.
 - The token does not intrinsically bind authorization to the HTTP method, target URI or body.
-- The Provider must retain a verifier-capable secret or use a token-verification scheme with additional complexity.
+- The Delivery Service must retain a verifier-capable secret or use a token-verification scheme with additional complexity.
 - Token leakage from logs, crash reports or diagnostics is particularly damaging.
 
 **Assessment:** Not recommended as the CirclePost default. It is the simplest wire mechanism, but it does not provide the request-level integrity and replay controls desirable for an interoperable delivery protocol.
 
 ### 3.2 Candidate B — HMAC-SHA-256 HTTP Message Signatures
 
-RFC 9421 supports HMAC-SHA-256 as an HTTP Message Signature algorithm. The client and Provider share a secret for one Circle membership and sign the canonical HTTP signature base.
+RFC 9421 supports HMAC-SHA-256 as an HTTP Message Signature algorithm. The client and Delivery Service share a secret for one Circle membership and sign the canonical HTTP signature base.
 
 **Advantages**
 - Symmetric cryptography.
 - Standardized HTTP signature envelope.
 - Can bind method, target URI, MemberID and body digest.
-- No public key is required in the Provider roster.
+- No public key is required in the Delivery Service roster.
 
 **Disadvantages**
 - The same secret must be available to both signer and verifier.
-- A Provider that possesses the secret can generate valid request signatures itself.
+- A Delivery Service that possesses the secret can generate valid request signatures itself.
 - A compromise of the verifier side can therefore permit endpoint impersonation at the HTTP layer.
-- The Provider must protect per-member shared secrets, not merely store a one-way hash of them.
+- The Delivery Service must protect per-member shared secrets, not merely store a one-way hash of them.
 
 A single shared Circle-wide HMAC secret MUST NOT be used for all members: any member possessing it could impersonate every other member at the HTTP layer.
 
 If HMAC is selected, the secret must be unique per CircleID, MemberID and keyID, and separate from all MLS key material.
 
-**Assessment:** Considered but not selected. A Provider holding the HMAC verification secret could impersonate a Member for CirclePost transport operations.
+**Assessment:** Considered but not selected. A Delivery Service holding the HMAC verification secret could impersonate a Member for CirclePost transport operations.
 
 ### 3.3 Candidate C — Ed25519 HTTP Message Signatures
 
@@ -92,18 +92,18 @@ RFC 9421 supports Ed25519 as a registered HTTP Message Signature algorithm.
 Each Circle membership has a dedicated authorization key pair:
 
 - private signing key remains on the Member endpoint;
-- public verification key is stored in that Circle's roster at the Provider;
+- public verification key is stored in that Circle's roster at the Delivery Service;
 - key identifier is scoped to the tuple CircleID, MemberID and keyID;
 - no global lookup, user account or public-key directory is introduced.
 
-The public key is not secret. Its presence in the Provider's Circle-local roster does not make it a global identity directory. Ed25519 is listed as Active in the IANA HTTP Signature Algorithms registry.
+The public key is not secret. Its presence in the Delivery Service's Circle-local roster does not make it a global identity directory. Ed25519 is listed as Active in the IANA HTTP Signature Algorithms registry.
 
 **Advantages**
-- The Provider can verify requests but cannot create new valid signatures for a Member.
+- The Delivery Service can verify requests but cannot create new valid signatures for a Member.
 - The private key never leaves the endpoint.
-- No shared authentication secret needs to be stored by Cloudflare.
+- The Delivery Service operator stores no shared authentication secret.
 - The wire format uses an existing IETF standard.
-- The same profile can be implemented by Swift, Kotlin and alternative providers.
+- The same profile can be implemented by Swift, Kotlin and alternative Delivery Service implementations.
 
 **Disadvantages**
 - Requires local private-key generation, storage and rotation.
@@ -129,7 +129,7 @@ The CirclePost profile should not invent its own signature-base canonicalization
 
 Each Member endpoint generates a dedicated CirclePost HTTP authorization key pair.
 
-The Provider stores only:
+The Delivery Service stores only:
 - CircleID (through the enclosing Circle record);
 - MemberID;
 - keyID;
@@ -141,7 +141,7 @@ The private key remains on the endpoint.
 
 The authorization key pair MUST be logically separate from the MLS credential signing key pair. The two keys serve different protocol domains and have different compromise and rotation lifecycles.
 
-The Circle Formation Profile (CP-FP-001) binds the public authorization key to the Member's confirmed roster entry. The Provider does not independently assert a human identity or issue an MLS identity credential.
+The Circle Formation Profile (CP-FP-001) binds the public authorization key to the Member's confirmed roster entry. The Delivery Service does not independently assert a human identity or issue an MLS identity credential.
 
 ### 4.3 Proposed request fields
 
@@ -174,13 +174,13 @@ The signature parameters MUST include:
 - nonce: fresh per-request random value;
 - tag: the fixed profile tag circlepost-v1.
 
-The Ed25519 algorithm is fixed by the Circle-local authorization-key record. The RFC 9421 `alg` parameter MUST be omitted because the algorithm is determined by the key material and CirclePost profile. Clients and providers MUST NOT negotiate down to HMAC or bearer authentication.
+The Ed25519 algorithm is fixed by the Circle-local authorization-key record. The RFC 9421 `alg` parameter MUST be omitted because the algorithm is determined by the key material and CirclePost profile. Clients and Delivery Services MUST NOT negotiate down to HMAC or bearer authentication.
 
 ### 4.5 Content digest
 
 Every request carrying HTTP content MUST carry Content-Digest using SHA-256. A bodyless request carries no Content-Digest and no Content-Type.
 
-The Provider must recompute the digest from the received HTTP content bytes and compare it with the supplied field. It must also verify the HTTP Message Signature over the digest field.
+The Delivery Service must recompute the digest from the received HTTP content bytes and compare it with the supplied field. It must also verify the HTTP Message Signature over the digest field.
 
 The RFC 9530 HTTP field uses Structured Fields byte-sequence serialization, i.e. standard Base64 between colons (for example `sha-256=:...:`). CirclePost JSON receipt fields use unpadded base64url for the same digest bytes. These encodings MUST NOT be confused.
 
@@ -190,9 +190,9 @@ The profile uses:
 
 - created and expires to bound signature validity;
 - a fresh random nonce for every signed request;
-- a Provider-side replay cache scoped to CircleID, MemberID, keyID and nonce.
+- a service-side replay cache scoped to CircleID, MemberID, keyID and nonce.
 
-A nonce is consumed only after signature verification succeeds. The Provider retains the replay record through the signature's `expires` time.
+A nonce is consumed only after signature verification succeeds. The Delivery Service retains the replay record through the signature's `expires` time.
 
 CP-AP-001 fixes a maximum signature lifetime and age of 300 seconds, at most 60 seconds of future `created` tolerance and strict expiry without grace period.
 
@@ -206,13 +206,13 @@ An exact replay of a previously accepted signature nonce is rejected.
 
 Rotation is two-phase (CP-KL-001): the current active key registers a new public key, which becomes active only after it proves possession in a confirmation request; the old key is then retired. A pending replacement expires 3600 seconds after registration.
 
-If the current key is lost, the Member establishes a new Circle through out-of-band formation, unless an already committed rotation can be completed with its retained pending key (CP-KL-001 section 4). The Provider does not invent an identity recovery mechanism.
+If the current key is lost, the Member establishes a new Circle through out-of-band formation, unless an already committed rotation can be completed with its retained pending key (CP-KL-001 section 4). The Delivery Service does not invent an identity recovery mechanism.
 
 ## 5. Security consequences
 
 ### If Ed25519 is selected
 
-A compromised Provider that only has the public verification key cannot create a new valid HTTP request signature for a Member.
+A compromised Delivery Service that only has the public verification key cannot create a new valid HTTP request signature for a Member.
 
 It can still:
 - deny service;
@@ -221,11 +221,11 @@ It can still:
 - return incomplete data;
 - equivocate about log state unless a future consistency-proof mechanism is added.
 
-It cannot decrypt MLS payloads or forge an MLS-authenticated application message merely by controlling the Delivery Provider.
+It cannot decrypt MLS payloads or forge an MLS-authenticated application message merely by controlling the Delivery Service.
 
 ### If HMAC is selected
 
-A compromised Provider holding the HMAC verification secret can create valid HTTP request signatures for that Member. MLS still prevents the Provider from creating a valid MLS-authenticated message without the MLS signing key, but the Provider can impersonate the Member for CirclePost transport operations.
+A compromised Delivery Service holding the HMAC verification secret can create valid HTTP request signatures for that Member. MLS still prevents the Delivery Service from creating a valid MLS-authenticated message without the MLS signing key, but the Delivery Service can impersonate the Member for CirclePost transport operations.
 
 This is a deliberate trust trade-off, not an implementation detail.
 
@@ -233,7 +233,7 @@ This is a deliberate trust trade-off, not an implementation detail.
 
 Use RFC 9421 HTTP Message Signatures with Ed25519, plus RFC 9530 Content-Digest, using a dedicated authorization key pair per Circle membership.
 
-This preserves accountless operation, no global identity provider, no global public-key directory, Circle-local key binding through physical/out-of-band pairing, no shared authorization secret held by the Provider, and a standard cross-platform HTTP signature format.
+This preserves accountless operation, no global identity provider, no global public-key directory, Circle-local key binding through physical/out-of-band pairing, no shared authorization secret held by the Delivery Service, and a standard cross-platform HTTP signature format.
 
 ## 7. Status after OI-01 resolution
 

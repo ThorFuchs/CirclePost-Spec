@@ -1,6 +1,6 @@
-# CirclePost Protocol (CirclePost)
+# CirclePost Protocol
 
-**A REST protocol and reference provider for private, end-to-end encrypted Communication Circles.**
+**A REST protocol for private, end-to-end encrypted Communication Circles, delivered through an untrusted Delivery Service.**
 
 | Item | Value |
 |---|---|
@@ -8,9 +8,9 @@
 | API namespace | `/v1` |
 | Profiles | formation `circlepost-formation-async-v1`, MLS `circlepost-mls-v1` (RFC 9420, suite 0x0001); optional client admission `circlepost-client-admission-v1` ([CP-CA-001](specification/profiles/CP-CA-001-client-admission.md)) |
 | Change process | numbered, owner-approved [errata](specification/errata/README.md); breaking errata need a new edition |
-| Reference provider | CircleCloudflare: Worker + Durable Objects; ingress at the edge, without a separate gateway |
-| Client SDK | [Circle-SDK](https://github.com/ThorFuchs/Circle-SDK) |
-| Qualification | 30 design suites pass; all 236 catalogue cases NOT_RUN; independent security and interop review open; no certification |
+| Implementations | Delivery Service: [CirclePost-Server](https://github.com/ThorFuchs/CirclePost-Server) (self-hosted) and [CirclePost-Cloudflare](https://github.com/ThorFuchs/CirclePost-Cloudflare) (deployment example); both are implementations, not part of this specification |
+| Client SDK | [CirclePost-SDK](https://github.com/ThorFuchs/CirclePost-SDK) (Rust, Swift, Kotlin) |
+| Qualification | 30 design suites pass; all 235 catalogue cases NOT_RUN; independent security and interop review open; no certification |
 
 ## Where to read
 
@@ -25,7 +25,7 @@
 
 ## What applies now
 
-- **Identifiers.** The Provider assigns the CircleID at the first admitted provision. Formation uses `/v1/formations/{formationID}`. There are no per-ID tombstones and no lifetime CircleID ceiling.
+- **Identifiers.** The Delivery Service assigns the CircleID at the first admitted provision. Formation uses `/v1/formations/{formationID}`. There are no per-ID tombstones and no lifetime CircleID ceiling.
 - **Client admission.** Optional. Privacy Pass tokens are issued against App Attest, Android Key Attestation or an enrollment token.
 - **Durability.** Qualified current-state native durability, with fail-stop incident handling and configurable retention and resource offers.
 - **Not provided:** silent whole-domain rollback detection, historical production restore, automatic server resync and deployment.
@@ -33,7 +33,7 @@
 
 ## History
 
-Earlier editions, decision records, reviews and the removed Go ingress gateway are preserved under the Git tag `cda-history-draft21`; see [HISTORY.md](HISTORY.md). No earlier design PASS is a PASS of this baseline.
+The project was called Circle Delivery API (CDA) up to edition 0.1.0-draft.22; [CP-E01](specification/errata/CP-E01-circlepost-rename.md) maps the old identifiers to the new ones. Earlier editions, decision records, reviews and the removed Go ingress gateway are preserved under the Git tag `cda-history-draft21`; see [HISTORY.md](HISTORY.md). No earlier design PASS is a PASS of this baseline.
 
 ## Validate
 

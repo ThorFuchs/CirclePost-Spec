@@ -21,10 +21,10 @@ export function validateManifest(m,catalogue){
  assert.equal(m.harnessVersion,"0.1.7");
  assert.equal(m.catalogue,"protocol/PROVIDER-CONFORMANCE.md");
  const rows=parseCatalogue(catalogue);
- assert.equal(rows.length,236);
+ assert.equal(rows.length,235);
  assert.deepEqual(m.cases.map(({id,title,expected})=>({id,title,expected})),rows);
  assert.equal(new Set(m.cases.map(x=>x.id)).size,rows.length);
- assert.deepEqual(m.retiredIDs,["CP-W001","CP-W002","CP-W003","CP-W004","CP-W005"]);
+ assert.deepEqual(m.retiredIDs,["CP-W001","CP-W002","CP-W003","CP-W004","CP-W005","CP-B011"]);
  assert(!m.cases.some(x=>m.retiredIDs.includes(x.id)));
  const ids=m.designSuites.map(x=>x.id);
  assert.equal(ids.length,30);assert.equal(new Set(ids).size,30);
@@ -40,7 +40,7 @@ export function validateManifest(m,catalogue){
    assert(Array.isArray(x.relatedDesignSuites));assert(x.relatedDesignSuites.every(id=>ids.includes(id)));
    if(x.automatedProbe){assert.equal(x.suite,"core");assert.equal(x.evidenceRequired,"provider-http");assert(PROBES.includes(x.automatedProbe));assert(!["discovery","cleanup","welcome-negative"].includes(x.automatedProbe));}
  }
- assert.deepEqual(Object.fromEntries(GROUPS.map(g=>[g,m.cases.filter(c=>c.suite===g).length])),{core:167,push:40,"client-mls":29});
+ assert.deepEqual(Object.fromEntries(GROUPS.map(g=>[g,m.cases.filter(c=>c.suite===g).length])),{core:166,push:40,"client-mls":29});
 }
 export function notRun(id,reason){return {id,status:"NOT_RUN",reason};}
 export function summarize(rows){

@@ -4,7 +4,7 @@
 **Version:** 1.0-draft.3  
 **Date:** 2026-12-01
 
-CP-PUSH is a disposable hint over a native platform service. Core Pull is authoritative. This profile defines exactly two modes and their native mappings; it does not promise device delivery, display, execution, ordering or a read receipt. A Provider MAY omit Push entirely. Positive capability advertises the exact platform/mode combinations it has implemented and qualified; the `platforms` × `modes` lists denote the supported Cartesian product. A client MUST NOT register an unadvertised combination.
+CP-PUSH is a disposable hint over a native platform service. Core Pull is authoritative. This profile defines exactly two modes and their native mappings; it does not promise device delivery, display, execution, ordering or a read receipt. A Delivery Service MAY omit Push entirely. Positive capability advertises the exact platform/mode combinations it has implemented and qualified; the `platforms` × `modes` lists denote the supported Cartesian product. A client MUST NOT register an unadvertised combination.
 
 ## 1. Shared contract
 
@@ -16,7 +16,7 @@ Two fixed, deployment-wide collapse groups exist:
 - `circlepost-alert` for generic-alert;
 - `circlepost-wakeup` for background-wakeup.
 
-They are identical across every Circle and subscription for the same native app audience. They MUST NOT contain Circle/member identity or be configurable by a Member. A platform may replace an undelivered prior hint in the same mode group; this is intended. The two identifiers remain distinct, but native offline storage is not guaranteed to be separated by mode. APNs documents one stored notification per app bundle ID/device when immediate delivery is unavailable. FCM notification tags replace displayed notifications and do not establish an independent pending-message queue. Either mode may be displaced, delayed or dropped. Both are hints only. The Provider does not compare/de-duplicate tokens across Circles. Native platform coalescing operates on each target token. FCM uses one collapse key for background data and one Android notification tag for displayed alerts; it stays below the four-collapse-key limit.
+They are identical across every Circle and subscription for the same native app audience. They MUST NOT contain Circle/member identity or be configurable by a Member. A platform may replace an undelivered prior hint in the same mode group; this is intended. The two identifiers remain distinct, but native offline storage is not guaranteed to be separated by mode. APNs documents one stored notification per app bundle ID/device when immediate delivery is unavailable. FCM notification tags replace displayed notifications and do not establish an independent pending-message queue. Either mode may be displaced, delayed or dropped. Both are hints only. The Delivery Service does not compare/de-duplicate tokens across Circles. Native platform coalescing operates on each target token. FCM uses one collapse key for background data and one Android notification tag for displayed alerts; it stays below the four-collapse-key limit.
 
 The application MUST also Pull on launch, foreground activation and explicit refresh. It MUST NOT depend on receiving every Push. Duplicate, reordered, delayed, coalesced or absent hints are normal. On receipt the client schedules a bounded Pull/reconciliation; it MUST NOT infer which Circle changed. For generic-alert a tap opens the normal application launch, without a deep link or Circle selection. The app decides what Circle-specific information to show only after local state and Pull are reconciled.
 
@@ -26,7 +26,7 @@ This mode is a generic, user-visible OS notification. The only text comes from t
 - `CIRCLEPOST_ACTIVITY_TITLE`, English fallback: "New activity";
 - `CIRCLEPOST_ACTIVITY_BODY`, English fallback: "Open the app to check.".
 
-The provider sends only localization keys. It MUST NOT send literal user-generated text, a Circle name, participant name, preview, message count, badge, action, URL, image, category, thread ID or sound. Apple APNs uses `aps.alert.title-loc-key` and `aps.alert.loc-key`; FCM Android uses `title_loc_key` and `body_loc_key`. The event `circlepost.activity` may be included as the sole fixed custom data field for foreground handling. No other custom data.
+The Delivery Service sends only localization keys. It MUST NOT send literal user-generated text, a Circle name, participant name, preview, message count, badge, action, URL, image, category, thread ID or sound. Apple APNs uses `aps.alert.title-loc-key` and `aps.alert.loc-key`; FCM Android uses `title_loc_key` and `body_loc_key`. The event `circlepost.activity` may be included as the sole fixed custom data field for foreground handling. No other custom data.
 
 APNs direct mapping:
 - `apns-push-type: alert`;
@@ -66,11 +66,11 @@ Normal priority may be delayed during Android Doze. Apple background pushes may 
 
 All native endpoints, APNs topic/environment, FCM project, Android package, channel ID, localization resource keys and credentials are trusted deployment configuration pinned to the CP-PT-001 audience. They are never supplied or overridden by a Member. APNs endpoints are fixed to the configured sandbox or production service; FCM sends only to the configured project HTTP v1 endpoint. No user-supplied URL, topic, project, package, collapse identifier or native credential.
 
-The adapter receives only the decrypted destination token, selected mode and fixed event, plus its own static credentials/audience. It maps the event according to this profile. Native request and error details are never returned to the Member. Only the CP-PT-001 section 6 normalized outcomes reach generation handling; a native invalidation candidate is not automatic deletion. APNs/FCM acceptance does not prove receipt/display. An invalid-token outcome is definitive only under the provider-specific response classification; transient, authentication, rate-limit and server errors never delete a subscription.
+The adapter receives only the decrypted destination token, selected mode and fixed event, plus its own static credentials/audience. It maps the event according to this profile. Native request and error details are never returned to the Member. Only the CP-PT-001 section 6 normalized outcomes reach generation handling; a native invalidation candidate is not automatic deletion. APNs/FCM acceptance does not prove receipt/display. An invalid-token outcome is definitive only under the service-specific response classification; transient, authentication, rate-limit and server errors never delete a subscription.
 
 FCM V1 uses the stable HTTP v1 `android` configuration with explicit normal priority. The AndroidConfigV2 API is not used while it remains a Preview/pre-GA offering; a future adoption requires GA status, a reviewed mapping and new qualification. No FCM HIGH priority or AndroidConfigV2 RemoteNotification urgency bypass. The low Android notification-channel importance is a client-side user-presentation choice, not a transport delivery guarantee.
 
-Push is optional per platform/mode. iOS/macOS, Android versions, notification permission, background capability, channel setup and power policy vary. The Provider MUST advertise only platform/mode combinations that it has tested on actual supported devices. Unsupported platform/mode returns 422 `circlepost.push_configuration_unsupported` on registration. Unsupported Push implementation remains 501 `circlepost.feature_unavailable`; neither changes Core behavior.
+Push is optional per platform/mode. iOS/macOS, Android versions, notification permission, background capability, channel setup and power policy vary. The Delivery Service MUST advertise only platform/mode combinations that it has tested on actual supported devices. Unsupported platform/mode returns 422 `circlepost.push_configuration_unsupported` on registration. Unsupported Push implementation remains 501 `circlepost.feature_unavailable`; neither changes Core behavior.
 
 ## 5. Qualification
 

@@ -138,7 +138,7 @@ def main():
     assert all(d["path"] in source_set for d in docs)
     case_ids = [c["id"] for c in manifest["cases"]]
     assigned = [i for g in families for i in g["caseIDs"]]
-    assert len(case_ids) == 236 and len(set(case_ids)) == 236
+    assert len(case_ids) == 235 and len(set(case_ids)) == 235
     assert len(assigned) == len(case_ids) and set(assigned) == set(case_ids)
     assert len(families) == 14 and len({g["id"] for g in families}) == 14
     md = MarkdownIt("commonmark", {"html":False,"linkify":False,"typographer":False}).enable("table")

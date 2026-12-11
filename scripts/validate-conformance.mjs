@@ -128,5 +128,5 @@ for(const mutate of [r=>r.cases.pop(),r=>r.cases[0].status="PASS",r=>r.gates.cor
 }
 const pr=assemble(manifest,{...paramsReport,mode:"provider",target:{origin,build:"synthetic-test",environment:"isolated-sandbox",buildBinding:"operator-declared-not-independently-verified"},designResults:manifest.designSuites.map(s=>notRun(s.id,"provider mode")),probes:scaffold});
 validateReport(pr,manifest);assert.equal(pr.gates.core.status,"NOT_RUN");assert.equal(pr.cases.find(x=>x.id==="CP-G001").observedStatus,"FAIL");assert.equal(pr.certification,"NONE");
-console.log("PASS CP-CF-001: 236 exact catalogue IDs (167 Core, 40 Push, 29 client/MLS), 30 design commands, 19 HTTP probe slots, 13 mapped observable cases; manifest/report negatives, fresh Ed25519/JCS test signing, read-only gate, synthetic success/failure/cleanup, actual local fail-closed Worker rejected; no model promotion.");
+console.log("PASS CP-CF-001: 235 exact catalogue IDs (166 Core, 40 Push, 29 client/MLS), 30 design commands, 19 HTTP probe slots, 13 mapped observable cases; manifest/report negatives, fresh Ed25519/JCS test signing, read-only gate, synthetic success/failure/cleanup, actual local fail-closed Worker rejected; no model promotion.");
 console.log("NOT_RUN full external Provider, instrumented operations, native Push, independent review, MLS and restore qualification.");

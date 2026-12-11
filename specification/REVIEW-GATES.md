@@ -9,7 +9,7 @@
 | Q1 technical integration | OPEN | Current source, case, schema, harness and publication evidence for this edition |
 | Q2 semantic acceptance | OPEN | Complete source/obligation review, explicit reconciliation of the 21 open challenge findings and of the open architecture review findings; no model-as-human acceptance |
 | Q3 security | OPEN | Actual crypto, qualified platform/current-state assumptions and independent review |
-| Q4 implementability | OPEN | Real provider/engine, native transactions, time/permissions/storage, carrier and interoperability |
+| Q4 implementability | OPEN | Real Delivery Service/engine, native transactions, time/permissions/storage, carrier and interoperability |
 | Q5 freeze | FROZEN | The normative sources of this edition are frozen; later Q2–Q4 outcomes enter only as numbered errata |
 
-All 236 actual cases and 19 external probes are NOT_RUN; five retired IDs are conserved; CR-02 (stable-membership recovery onto a new device) is separately blocked. All 14 architecture review findings in [OPEN-ISSUES.md](OPEN-ISSUES.md) are OPEN. No approval, release, merge, production enablement, credentials or deployment follows from these gates.
+All 235 actual cases and 19 external probes are NOT_RUN; six retired IDs are conserved; CR-02 (stable-membership recovery onto a new device) is separately blocked. All 14 architecture review findings in [OPEN-ISSUES.md](OPEN-ISSUES.md) are OPEN. No approval, release, merge, production enablement, credentials or deployment follows from these gates.

@@ -1,10 +1,10 @@
-# CirclePost Provider Conformance Catalogue
+# CirclePost Delivery Service Conformance Catalogue
 
 **Evidence note:** case IDs and method labels are stable. Actual cases are NOT_RUN; no case is certified by this catalogue. W03 applicability remains open.
 
 **Consolidated baseline 0.1.0-draft.23 — every actual case NOT_RUN for this edition.**
 
-A Provider claiming CirclePost Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
+A Delivery Service claiming CirclePost Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
 ## Core discovery and lifecycle
 
@@ -13,7 +13,7 @@ A Provider claiming CirclePost Core conformance MUST pass every mandatory Core t
 | CP-G001 | Public capability discovery | Public no-auth discovery; exact successor edition and mandatory Core set, singleton formationProfiles, maxMembers=8 and scoped optional declarations; old edition/profile rejected |
 | CP-G002 | Core feature declaration | Every mandatory feature is implemented; no false capability advertisement |
 | CP-G003 | Provision Circle | Pending Circle and exact roster commitment persisted |
-| CP-G004 | Identical provisioning retry | Same formation returns the same Provider-assigned CircleID; no duplicate |
+| CP-G004 | Identical provisioning retry | Same formation returns the same service-assigned CircleID; no duplicate |
 | CP-G005 | Same FormationID, different provisioning body | 409 conflict |
 | CP-G006 | Activation confirmations | Circle remains pending until every roster Member confirms identical commitment |
 | CP-G007 | Mismatched roster commitment | Activation rejected |
@@ -26,12 +26,12 @@ A Provider claiming CirclePost Core conformance MUST pass every mandatory Core t
 | CP-G009 | Missing authorization | 401 |
 | CP-A001 | Circle-local authorization key | Each Member has a dedicated Ed25519 HTTP authorization key pair for each Circle membership |
 | CP-A002 | Key lookup scope | Verification key resolves only by CircleID (formation routes: resolved from the current FormationID record), MemberID and keyID; no global key directory is queried |
-| CP-A003 | Private-key custody | Private key is never transmitted to or stored by the Provider |
+| CP-A003 | Private-key custody | Private key is never transmitted to or stored by the Delivery Service |
 | CP-A004 | Algorithm pinning | Only Ed25519 is accepted; the RFC 9421 alg parameter and algorithm substitution are rejected |
 | CP-A005 | MLS key separation | CirclePost HTTP authorization key is distinct from the MLS credential signing key |
 | CP-A006 | Signature entry parsing | Exactly one Signature-Input and one Signature dictionary member with matching labels; tag=circlepost-v1 |
 | CP-A007 | Signature component order | Exact CP-AP-001 component order accepted; missing, extra or reordered components rejected |
-| CP-A008 | Content digest validation | Provider recomputes RFC 9530 SHA-256 Content-Digest over exact received content bytes |
+| CP-A008 | Content digest validation | Delivery Service recomputes RFC 9530 SHA-256 Content-Digest over exact received content bytes |
 | CP-A009 | Bodyless request profile | No Content-Digest or Content-Type is required or accepted for a bodyless CirclePost operation |
 | CP-A010 | Signature time boundary | Created age <=300s, future tolerance <=60s, expiry strict, lifetime and remaining validity <=300s |
 | CP-A011 | KeyID and nonce encoding | Both are canonical unpadded base64url encodings of exactly 16 random octets (22 characters) |
@@ -43,10 +43,10 @@ A Provider claiming CirclePost Core conformance MUST pass every mandatory Core t
 | CP-A017 | Rotation registration | Current active key registers a new public key; old key remains active and new key is pending |
 | CP-A018 | Rotation idempotency | After proof admission and current eligibility, valid canonical key material: exact still-pending same new keyID/public bytes returns original pending rotation; other reused ID or public bytes returns 409. Invalid public-key encoding or point with a reused ID returns 422 before conflict diagnostics |
 | CP-A019 | Pending-key restriction | Pending replacement key can sign only its own rotation confirmation |
-| CP-A020 | Rotation confirmation | New key proves possession; provider atomically activates new and retires old |
+| CP-A020 | Rotation confirmation | New key proves possession; Delivery Service atomically activates new and retires old |
 | CP-A021 | Rotation expiry | At 3600s pending key expires; old key remains active. Exact retained expired-key confirmation is a fresh admitted error-only 410; expired ID and material cannot be reused, eligible new rotation requires fresh never-used ID and independent qualified key pair |
 | CP-A022 | Old-key retirement | Old key is rejected for all operations after successful confirmation |
-| CP-A023 | Lost-key recovery | Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires a fresh formation (Provider-assigned CircleID) and MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CP-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED. |
+| CP-A023 | Lost-key recovery | Delivery Service offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires a fresh formation (service-assigned CircleID) and MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CP-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED. |
 | CP-A024 | KeyID non-reuse | Never reuse keyID in membership or canonical public key anywhere in Circle lifetime records |
 | CP-A025 | Member leave | All authorization keys for the departed Member are revoked |
 | CP-G010 | Invalid/replayed request proof | Rejected |
@@ -64,8 +64,8 @@ A Provider claiming CirclePost Core conformance MUST pass every mandatory Core t
 | CP-G017 | Identical append retry | Original receipt for exact ID/bytes/predecessor; no duplicate after head advances |
 | CP-G018 | Same MessageID, different bytes | 409 conflict for retained ID reused with different bytes or predecessor |
 | CP-G019 | Concurrent appends | Unique monotonically increasing bounded exact sequence, no wrap; same-predecessor contenders cannot both append |
-| CP-G020 | Provider byte preservation | Stored bytes equal submitted bytes |
-| CP-G021 | Provider opacity | No MLS decryption or semantic parsing |
+| CP-G020 | Delivery Service byte preservation | Stored bytes equal submitted bytes |
+| CP-G021 | Delivery Service opacity | No MLS decryption or semantic parsing |
 | CP-G022 | Append to pending Circle | Rejected |
 | CP-G023 | Append to closed Circle | Rejected |
 
@@ -82,7 +82,7 @@ A Provider claiming CirclePost Core conformance MUST pass every mandatory Core t
 | CP-G030 | Cursor with missing range | 410 and explicit floor/head |
 | CP-G031 | Cursor ahead of head | 400 |
 | CP-G032 | Sequence values above 2^53 | Exact decimal-string preservation |
-| CP-G033 | Retention guarantee | Provider honors stable advertised R with matching retention fields, 86460 < R <= 7776000, no normal early expiry or uptime guarantee |
+| CP-G033 | Retention guarantee | Delivery Service honors stable advertised R with matching retention fields, 86460 < R <= 7776000, no normal early expiry or uptime guarantee |
 | CP-G034 | Retention does not renumber | Sequence gaps remain explicit |
 
 ### CP-RT-001 retention-specific witnesses
@@ -101,11 +101,11 @@ A Provider claiming CirclePost Core conformance MUST pass every mandatory Core t
 | CP-R010 | Quotas and maintenance | Reject before acceptance if guarantee cannot be met; no quota-driven early purge; overdue logical expiry unavailable before serving; no physical-erasure claim |
 | CP-R011 | Restart and known incident | Qualified ordinary restart preserves expiry and authorization; known/suspected historical state cannot serve; no historical production restore; residual copies disclosed, silent whole-domain rollback explicitly excluded |
 
-Policy and independent SQLite witnesses are not production clock, backup or authenticated Provider qualification.
+Policy and independent SQLite witnesses are not production clock, backup or authenticated Delivery Service qualification.
 
 ## Mandatory V1 bootstrap exclusion (CDA-D03 candidate)
 
-CP-W001 through CP-W005 are retired identifiers and are not reused; the following negative witnesses apply to this candidate.
+CP-W001 through CP-W005 and CP-B011 are retired identifiers and are not reused; the following negative witnesses apply to this candidate.
 
 | ID | Test | Expected result |
 |---|---|---|
@@ -113,9 +113,9 @@ CP-W001 through CP-W005 are retired identifiers and are not reused; the followin
 | CP-W007 | Unassigned Welcome route | GET, POST and other methods return identical generic 404 for absent, pending, active and closed Circle IDs, with absent, invalid or otherwise valid credentials; no Circle or key lookup |
 | CP-W008 | No bootstrap side effects | Old route and aliases cannot allocate storage, consume nonces, mutate log/head, persist payload, disclose membership or dispatch Push; no Welcome table, mailbox or cursor |
 | CP-W009 | No client fallback | Formation failure/expiry cannot fall back to CirclePost; no KeyPackage, Welcome or initial Commit sent by conforming clients through Append or Push; retain actual MLS/QR validation and fresh-attempt rules |
-| CP-W010 | Provider opacity | Provider does not claim to detect the type of arbitrary opaque MLS bytes in ordinary active-circle Append; no parsing or decryption added |
+| CP-W010 | Delivery Service opacity | Delivery Service does not claim to detect the type of arbitrary opaque MLS bytes in ordinary active-circle Append; no parsing or decryption added |
 
-Schema/fixture checks and scaffold route-negative witnesses are not a substitute for provider state/concurrency tests or actual client MLS interoperability. CP-W006–W010 are mandatory behavioral gates if CDA-D03 is accepted.
+Schema/fixture checks and scaffold route-negative witnesses are not a substitute for Delivery Service state/concurrency tests or actual client MLS interoperability. CP-W006–W010 are mandatory behavioral gates if CDA-D03 is accepted.
 
 ## CP-RL-001 resource-limit witnesses
 
@@ -130,9 +130,9 @@ Schema/fixture checks and scaffold route-negative witnesses are not a substitute
 | CP-Q007 | Concurrent quota race | Last capacity/allowance slot cannot be oversubscribed; both serial orders coherent; read/expiry snapshots agree |
 | CP-Q008 | Lifecycle isolation | Data flood does not consume another Member's or own control lane; leave/retry remains subject to independent proof rate and valid receipt window |
 | CP-Q009 | Metadata bounds | 64 lifetime key records per Member (512 for eight); optional one Push subscription per Member; <=8*6*(D+C) required live nonces under specified proof/rate assumptions with checked finite qualified bound; terminal proof through E+300 inclusive and admitted nonce through expires<=E+600; no reuse/eviction; preserve idempotent update/delete |
-| CP-Q010 | Namespace admission and Provider-generated CircleID | One live slot and one Provider-generated CSPRNG CircleID once after verified provisioning; client never supplies a CircleID; no unknown allocations; preserve uncertain custody; no full empty payload reservation mandate; qualified capacity/headroom and per-Append accounting; closed/terminal proof grace keeps custody; retire releases live slot and all ID records |
-| CP-Q011 | Overload and non-disclosure | Provider-wide capacity failure 503, no occupancy disclosure, no account/global identity or cross-Circle correlation quota, no claim of abuse immunity |
-| CP-Q012 | Physical qualification | Measure actual configured eight-Member envelope, CPU, bandwidth, admission/accounting, alarms, ordinary restart, residual copies and infrastructure protection; model not provider proof |
+| CP-Q010 | Namespace admission and service-generated CircleID | One live slot and one service-generated CSPRNG CircleID once after verified provisioning; client never supplies a CircleID; no unknown allocations; preserve uncertain custody; no full empty payload reservation mandate; qualified capacity/headroom and per-Append accounting; closed/terminal proof grace keeps custody; retire releases live slot and all ID records |
+| CP-Q011 | Overload and non-disclosure | Delivery Service-wide capacity failure 503, no occupancy disclosure, no account/global identity or cross-Circle correlation quota, no claim of abuse immunity |
+| CP-Q012 | Physical qualification | Measure actual configured eight-Member envelope, CPU, bandwidth, admission/accounting, alarms, ordinary restart, residual copies and infrastructure protection; model not Delivery Service proof |
 
 Design policy/SQLite quota witnesses do not qualify a distributed reservation coordinator, physical storage budgets or actual request dispatch.
 
@@ -144,7 +144,7 @@ Design policy/SQLite quota witnesses do not qualify a distributed reservation co
 | CP-G036 | Remaining Member fetch | Retained history and frozen head remain readable with current active key, subject to retention |
 | CP-G037 | Append after leave | Rejected |
 | CP-G038 | Leaver cannot fetch after revocation | Denied |
-| CP-G039 | Local copies | Provider makes no claim to erase already received data |
+| CP-G039 | Local copies | Delivery Service makes no claim to erase already received data |
 
 ### CP-CL-001 closure-specific witnesses
 
@@ -163,13 +163,13 @@ Design policy/SQLite quota witnesses do not qualify a distributed reservation co
 | CP-L011 | Crash/rollback | Fault injection at each closure mutation rolls back state, departure, keys, rotations, subscriptions and receipt; nonce remains consumed if accepted |
 | CP-L012 | Terminal client state | Closed is sticky across stale active responses; leave receipt is persistence only; no automatic successor/history copy |
 
-Design policy/SQL witnesses are not a live authenticated Durable Object qualification.
+Design policy/SQL witnesses are not a live authenticated deployment qualification.
 
 ## CP-PUSH (optional)
 
 | ID | Test | Expected result |
 |---|---|---|
-| CP-P001 | Provider without Push | Fully Core-conformant; Push capability false/absent |
+| CP-P001 | Delivery Service without Push | Fully Core-conformant; Push capability false/absent |
 | CP-P002 | Push registration | Requires Circle Member authorization |
 | CP-P003 | Circle scoping | Subscription cannot be used to authorize another Circle |
 | CP-P004 | Token rotation | Same subscription ID updates token |
@@ -190,7 +190,7 @@ Design policy/SQL witnesses are not a live authenticated Durable Object qualific
 | CP-P019 | Foreground and tap behavior | Foreground presentation is app-controlled; generic alert opens normal app launch, then authenticated Pull; no per-Circle deep link |
 | CP-P020 | Permission and capability | Denied notification permission, disabled background mode or absent Push never affects Core; capability does not overstate mode support |
 | CP-P021 | Delayed/duplicate/reordered hints | No ordering, delivery or count assumption; duplicate/stale hint causes harmless Pull; missing hints reconciled on launch/foreground |
-| CP-P022 | Expiration | Provider sends one-hour APNs expiration / FCM TTL; late platform delivery remains harmless and is not a receipt |
+| CP-P022 | Expiration | Delivery Service sends one-hour APNs expiration / FCM TTL; late platform delivery remains harmless and is not a receipt |
 | CP-P023 | Android stable API | V1 does not rely on pre-GA AndroidConfigV2; no HIGH priority or time-critical lane |
 | CP-P024 | User-visible settings | Static app localization keys and low-importance Android channel; no server-controlled sound, badge, category or per-Circle presentation |
 
@@ -205,7 +205,7 @@ Design policy/SQL witnesses are not a live authenticated Durable Object qualific
 | CP-T004 | Equality and length leakage | Equal tokens in same/different scopes and unequal token lengths yield distinct same-sized protected records; no deterministic token index |
 | CP-T005 | Root key custody and rotation | Current-only writes, bounded decrypt-only predecessor, unknown key rejection, fresh-salt rewrap preserves generation, no key material in stored rows |
 | CP-T006 | Generation and stale callbacks | Every PUT creates new generation; CAS rewrap cannot overwrite newer PUT/delete/closure; stale invalid response cannot delete new generation |
-| CP-T007 | Dispatch boundary | Narrow native input token/mode/fixed event only; pinned audience, no Circle context/root or raw provider response; typed invalidation candidate only |
+| CP-T007 | Dispatch boundary | Narrow native input token/mode/fixed event only; pinned audience, no Circle context/root or raw Delivery Service response; typed invalidation candidate only |
 | CP-T008 | Lifecycle and isolation | Closure/unregister/replace prevents new dispatch admission for old generation; in-flight native event may arrive; no durable plaintext queue or append rollback |
 | CP-T009 | Token failure and compromise | Only definitive current-generation and APNs timestamp-qualified invalidation deletes; transient/ambiguous error preserves; compromised root disabled/purged; Pull works |
 | CP-T010 | Native qualification | Real secret isolation, log redaction, APNs/FCM credentials, static audience, platform error classification, rotation/restore and device behavior qualified before advertising Push |
@@ -215,7 +215,7 @@ Crypto, policy and SQLite witnesses alone do not qualify production secrets, ada
 ## Evidence record
 
 Every run SHOULD record:
-- provider name and build;
+- Delivery Service name and build;
 - CirclePost draft/version;
 - test harness version;
 - environment and configuration;
@@ -223,11 +223,11 @@ Every run SHOULD record:
 - test result and logs;
 - any skipped test with reason.
 
-No test in this catalogue has been executed by the presence of this document. The canonical case inventory and evidence requirements are synchronized with [manifest.json](conformance/manifest.json). [CP-CF-001](../specification/profiles/CP-CF-001-provider-conformance.md) defines the executable runner, strict separation of design evidence from provider cases, and independent qualification procedure.
+No test in this catalogue has been executed by the presence of this document. The canonical case inventory and evidence requirements are synchronized with [manifest.json](conformance/manifest.json). [CP-CF-001](../specification/profiles/CP-CF-001-provider-conformance.md) defines the executable runner, strict separation of design evidence from Delivery Service cases, and independent qualification procedure.
 
 ## OI-02 formation candidate witnesses
 
-Provider gates (not run against a live provider):
+Delivery Service gates (not run against a live Delivery Service):
 
 | ID | Test | Expected result |
 |---|---|---|
@@ -241,8 +241,8 @@ Provider gates (not run against a live provider):
 | CP-F008 | Pending gate | No ordinary log, Push, rotation or leave; no Welcome access in any lifecycle state |
 | CP-F009 | Abort/expiry | First valid terminal transition wins; pending expires at E; serialized abort versus final confirmation; no revival; a later provision of a retired FormationID creates an unrelated Circle with a new CircleID; matching active-only abort error is not a new closure |
 | CP-F010 | Terminal retry | Only matching historical proof receives scoped receipt/error; never restores access; exact previously exposed active retry after E remains subject to current initial-key eligibility; generic denial is not terminal evidence |
-| CP-F011 | Deadline | Strict serialized first/pending admission and expiry: E−F=86400, F<=provider now<E, representable E+601; reject future F or unequal window before allocation, valid elapsed interval terminal expiry; HTTP signature skew independent; exact active retry after E, inclusive E+300 historical terminal proof and nonce retention through its own expiry; no sliding deadline or reservation during human formation |
-| CP-F012 | Malicious metadata | No provider response may override local pinned intended agreement, qualified bindings, actual MLS and readiness; exact correlated status/outcome, no older-response regression, generic 401/404 not nonexistence; provider never receives private MLS/human transcript |
+| CP-F011 | Deadline | Strict serialized first/pending admission and expiry: E−F=86400, F<=Delivery Service now<E, representable E+601; reject future F or unequal window before allocation, valid elapsed interval terminal expiry; HTTP signature skew independent; exact active retry after E, inclusive E+300 historical terminal proof and nonce retention through its own expiry; no sliding deadline or reservation during human formation |
+| CP-F012 | Malicious metadata | No Delivery Service response may override local pinned intended agreement, qualified bindings, actual MLS and readiness; exact correlated status/outcome, no older-response regression, generic 401/404 not nonexistence; Delivery Service never receives private MLS/human transcript |
 
 Client/MLS gates (NOT_RUN until real native and MLS qualification):
 
@@ -256,11 +256,11 @@ Client/MLS gates (NOT_RUN until real native and MLS qualification):
 | CP-F106 | Crash and local abort | No resurrected attempt, reused KeyPackage or emitted application message before verified active; durable exposure flags, mutually exclusive safe-discard/retain conditions, sticky stop/terminal, uncertain active custody past E+300, explicit discard/Leave only; bound-only advisory authority and late-context safety halt; exact phase-advanced response retry and budget behavior |
 | CP-F107 | Native interop | Actual Swift/Kotlin physical initiator-to-peer QR pairing, multi-day asynchronous formation and genuine MLS/state agreement in circles of 2/3/5/8 members; measure human QR scans and explicit consent separately from up to 112 logical encrypted transfers at n=8, native share/import automation, incomplete/out-of-order/declined/expired workflows, accessibility, stop/active provenance and no manual key synchronization. Preserve protected recipient/canonical/nonce semantics; no unreviewed carrier format, automatic Leave or new REST endpoint. |
 
-The formation fixture validates canonical hashing and genuine HTTP signatures with synthetic MLS inputs, not these native/MLS or deployed-provider gates.
+The formation fixture validates canonical hashing and genuine HTTP signatures with synthetic MLS inputs, not these native/MLS or deployed-Delivery Service gates.
 
 ## OI-10 client MLS integration gates (CP-MLS-001)
 
-These are client/MLS integration requirements, not additional Provider HTTP behavior. All remain NOT_RUN until actual engine/native evidence exists.
+These are client/MLS integration requirements, not additional Delivery Service HTTP behavior. All remain NOT_RUN until actual engine/native evidence exists.
 
 | ID | Test | Expected result |
 |---|---|---|
@@ -282,7 +282,7 @@ The ordered-state policy witness and synthetic fixture are not an MLS implementa
 
 ## OI-12 backup/recovery and OI-13 receipt-boundary gates
 
-These are mandatory Core candidate requirements, including conditional Push recovery and joint client evidence where applicable. All require actual implementation evidence; model and scaffold witnesses alone do not qualify a Provider.
+These are mandatory Core candidate requirements, including conditional Push recovery and joint client evidence where applicable. All require actual implementation evidence; model and scaffold witnesses alone do not qualify a Delivery Service.
 
 | ID | Test | Expected result |
 |---|---|---|
@@ -296,18 +296,19 @@ These are mandatory Core candidate requirements, including conditional Push reco
 | CP-B008 | Namespace continuity and CircleID generation | Live slots and current CircleID/FormationID records survive normal restart; CircleID generation never repeats a held ID; uncertain ledger blocks provisioning; unknown custody not free capacity; irrecoverable namespace loss stops old origin and requires distinct fresh origin |
 | CP-B009 | Push incident handling | No new stale dispatch/queue or disabled root revival; no old subscription import after irrecoverable incident, fresh authorized registration in fresh Circle; Core independent of optional-only failures |
 | CP-B010 | Fail-closed incident handling | Known or suspected current-state/clock uncertainty, corruption or unqualified stale execution denies affected scope; unknown scope stops namespace; no fabricated closure, loss or receipt, no timeout override |
-| CP-B011 | Cloudflare platform qualification | No app-managed historical copies or production PITR; actual ordinary restart, platform durability, privilege/restore restrictions, obsolete execution/output, alarms and residual-copy review before production |
 | CP-B012 | Independent evidence | Exact build/configuration, qualified fault model, current state, execution, clock, fault and race evidence, documented residual retention and incident procedure; no model promotion |
 | CP-E001 | No receipt capability | No endpoint delivery/read/processing receipt feature or resource in V1; no new receipt capability marker; existing append and leave receipts unchanged |
 | CP-E002 | Unassigned receipt paths | Reserved negative receipt/acknowledgement/cursor path families return generic 404 regardless of method, credential and Circle state; no lookup or mutation |
 | CP-E003 | Local cursor only | Fetch is non-destructive; no persisted per-recipient cursor, acknowledgement, read marker or receipt-triggered purge |
-| CP-E004 | Receipt evidence boundary | AppendReceipt attests committed Provider persistence; LeaveReceipt attests departure; native Push acceptance and Fetch do not attest endpoint durable processing or human action |
-| CP-E005 | Opaque application acknowledgement | Explicit application acknowledgement may travel as ordinary MLS application data; no Provider parsing, special routing, receipts or retention change |
+| CP-E004 | Receipt evidence boundary | AppendReceipt attests committed Delivery Service persistence; LeaveReceipt attests departure; native Push acceptance and Fetch do not attest endpoint durable processing or human action |
+| CP-E005 | Opaque application acknowledgement | Explicit application acknowledgement may travel as ordinary MLS application data; no Delivery Service parsing, special routing, receipts or retention change |
 | CP-E006 | Client presentation and uncertainty | Only locally proven own processing or validated application-level assertions may be shown with precise provenance; no inference of peer delivery/read/acceptance from transport |
+
+CP-B011 is retired by CP-E01. Platform qualification is a deployment-specific check outside this catalogue; the deployment obligations of CP-BR-001 and CP-B012 still apply.
 
 ## AC-02 HTTP and authorization formalization gates
 
-These candidate Core requirements need real HTTP, intermediary and provider transaction evidence. Design policy tests and the local fail-closed scaffold do not establish conformance.
+These candidate Core requirements need real HTTP, intermediary and Delivery Service transaction evidence. Design policy tests and the local fail-closed scaffold do not establish conformance.
 
 | ID | Test | Expected result |
 |---|---|---|
@@ -326,7 +327,7 @@ These candidate Core requirements need real HTTP, intermediary and provider tran
 
 ## AC-03 conditional append and offline continuity gates
 
-These are candidate obligations. Local policy, storage witnesses and portable probes do not establish actual MLS, native storage, strict public-key validation or deployed Provider qualification.
+These are candidate obligations. Local policy, storage witnesses and portable probes do not establish actual MLS, native storage, strict public-key validation or deployed Delivery Service qualification.
 
 | ID | Test | Expected result |
 |---|---|---|
@@ -364,7 +365,7 @@ These candidate requirements need actual qualified current-state platform, execu
 
 ## AC-05 wire and independent evidence gates
 
-These candidate requirements need actual parser/serialization, provider and independently reviewed native execution evidence; restricted schema/design/signature witnesses are not live case PASS.
+These candidate requirements need actual parser/serialization, Delivery Service and independently reviewed native execution evidence; restricted schema/design/signature witnesses are not live case PASS.
 
 | ID | Test | Expected result |
 |---|---|---|
@@ -383,7 +384,7 @@ These candidate requirements need actual parser/serialization, provider and inde
 
 ## CIR-F02C review status (historical)
 
-The catalogue holds 236 active CirclePost case IDs and five retired IDs with the expectations stated in the tables above; every actual case is NOT_RUN for this edition (see [qualification status](conformance/qualification-status.json)).
+The catalogue holds 235 active CirclePost case IDs and six retired IDs with the expectations stated in the tables above; every actual case is NOT_RUN for this edition (see [qualification status](conformance/qualification-status.json)).
 
 ## CIR-F03B-1 correction candidate
 
@@ -391,7 +392,7 @@ The case expectations above include the exact key, binary and temporal contracts
 
 ## CIR-F03B-2 correction candidate
 
-The case expectations above include the state, progress, abort, offer and replay contracts. All 236 active IDs and five retired IDs are stable and actual cases remain NOT_RUN. The state model is design evidence only, not a provider or native qualification.
+The case expectations above include the state, progress, abort, offer and replay contracts. All 235 active IDs and six retired IDs are stable and actual cases remain NOT_RUN. The state model is design evidence only, not a Delivery Service or native qualification.
 
 ## CIR-F03B-3 readiness/UX/recovery correction candidate
 

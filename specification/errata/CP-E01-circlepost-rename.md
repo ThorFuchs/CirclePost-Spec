@@ -1,6 +1,6 @@
 # CP-E01: CirclePost – name, provider-neutral specification (edition 0.1.0-draft.23)
 
-**Status:** PROPOSED, 2026-12-11. Awaiting owner approval. Nothing below is applied yet.
+**Status:** IN FORCE, 2026-12-11. Owner approval: "Ah, perfekt. Ich gebe das alles so frei" (2026-12-11), including the retirement of B011.
 
 **Classification:** breaking. Wire identifiers, error codes, header names, profile identifiers and hash/KDF domain-separation labels change. A draft.22 implementation and a draft.23 implementation do not interoperate. This erratum therefore opens the new edition **0.1.0-draft.23**. Exact edition equality (§3.3 of the core document) stays.
 
@@ -54,6 +54,10 @@ The capability document, routes and status codes are unchanged apart from these 
 | Push token protection | `circlepost-push-token-v1` | `cda-push-token-v1` |
 | Native push target | `circlepost-native-target-v1` | `cda-native-target-v1` |
 | Push event | `circlepost.activity` | `circle.activity` |
+| OOB envelope format | `circlepost-oob-v1` | `cir-oob-v1` |
+| QR text prefix | `CP1:` | `CIR1:` |
+| Native push collapse IDs | `circlepost-wakeup`, `circlepost-alert` | `cda-wakeup`, `cda-alert` |
+| OpenAPI extension | `x-circlepost-optional-capability` | `x-cda-optional-capability` |
 | API path | `/v1` (unchanged) | `/v1` |
 
 ## 4. Domain-separation labels
@@ -66,7 +70,7 @@ All hash, KDF, HPKE and MLS-Exporter labels move to one prefix:
 | `CirclePost/formation/1/<purpose>` (invitation, acceptance, transfer, intended-manifest, formation-context, finalization-start, bound-roster, qr-init, readiness …) | `CIR/async/1/<purpose>` |
 | `urn:circlepost:…` | `urn:cir:…` |
 
-Every test vector and fixture that depends on these labels is regenerated, and its SHA-256 recorded. No algorithm, field order or encoding changes.
+Every test vector and fixture that depends on these labels is regenerated from its recipe. No algorithm or encoding changes; JSON objects whose keys change (`deliveryOrigin`) re-sort under JCS.
 
 ## 5. Provider-neutral specification
 
@@ -96,6 +100,14 @@ Implementations leave the repository:
 - the SDKs stay in **CirclePost-SDK**.
 
 Each edition tag publishes a release bundle with the rendered documents, schemas, vectors and checksums.
+
+## 6a. Completion notes (applied with this erratum)
+
+- The OOB envelope format, the QR text prefix, the native Push collapse IDs and the OpenAPI extension name in the §3 table follow the same rule ("every CirclePost wire identifier") and were renamed with it.
+- The RFC 9421 signature label in the request vector and probes is `sig` (the label is not a CirclePost identity, CP-0001 §5).
+- Example hosts use `delivery.example`.
+- Historical identifiers stay as they are: the errata CDA-E01–CDA-E06, decision records (CDA-D…, CDA-AC…, CIR-D…), the freeze record CDA-F1, the review model names CIR-F02A/F02B/F03B and the Git tag `cda-history-draft21`.
+- The repository restructuring of §6 is carried out after the repositories are renamed.
 
 ## 7. Not changed
 

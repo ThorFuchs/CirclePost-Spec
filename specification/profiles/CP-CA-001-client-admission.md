@@ -2,26 +2,26 @@
 
 **Status:** candidate optional profile of edition 0.1.0-draft.23. Nothing here is evidence of qualification. The design rationale is recorded in [RATIONALE.md](../RATIONALE.md); the errata in force are listed in [errata/README.md](../errata/README.md).
 **Profile identifier:** `circlepost-client-admission-v1`; optional feature `client-admission`.
-**Edition:** 0.1.0-draft.23 (provider-assigned CircleIDs, formation routes under `/v1/formations/{formationID}`).
+**Edition:** 0.1.0-draft.23 (service-assigned CircleIDs, formation routes under `/v1/formations/{formationID}`).
 
 The keywords MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119 and RFC 8174.
 
 ## 1. Purpose and non-goals
 
-This profile lets a provider restrict the creation of Circles, and optionally the activation of Memberships, to client software admitted by its operator. Its purpose is bounding namespace and storage abuse (CP-RL-001 §6).
+This profile lets a Delivery Service restrict the creation of Circles, and optionally the activation of Memberships, to client software admitted by its operator. Its purpose is bounding namespace and storage abuse (CP-RL-001 §6).
 
 It is not:
 - a user account or a global identity (CP-0001 §1.2);
 - an authorization for any operation other than those in §5;
 - a confidentiality mechanism.
 
-A provider that does not advertise this profile admits every client.
+A Delivery Service that does not advertise this profile admits every client.
 
 Admission proves possession of a token that was issued against evidence. It does not prove that a particular person or device is behind a request. Section 8 states the limits.
 
 ## 2. Discovery
 
-A provider that supports the profile adds `client-admission` to `supportedOptionalFeatures` and the object `clientAdmission` to `GET /v1/capabilities`:
+A Delivery Service that supports the profile adds `client-admission` to `supportedOptionalFeatures` and the object `clientAdmission` to `GET /v1/capabilities`:
 
 ```json
 "clientAdmission": {
@@ -48,22 +48,22 @@ The fields:
 | `required` | Exactly `["provision"]` or `["provision","activation"]`. |
 | `attesters` | A nonempty subset of the attester names in §4.3. Which apps an attester accepts is operator configuration and is not advertised. |
 | `tokenType` | Exactly 2: RFC 9578 §6, Blind RSA 2048, RSABSSA-SHA384-PSS-Deterministic (RFC 9474). |
-| `issuerKeys` | Contains one or two keys, ordered by `notAfter`. `tokenKeyID` is SHA-256 of the DER SubjectPublicKeyInfo, as in RFC 9578 §6.5. `notAfter` is a CirclePost UTC second. A provider MUST NOT advertise more than two keys at once. This bounds the key-partitioning (tagging) of clients that RFC 9576 §6 describes. |
+| `issuerKeys` | Contains one or two keys, ordered by `notAfter`. `tokenKeyID` is SHA-256 of the DER SubjectPublicKeyInfo, as in RFC 9578 §6.5. `notAfter` is a CirclePost UTC second. A Delivery Service MUST NOT advertise more than two keys at once. This bounds the key-partitioning (tagging) of clients that RFC 9576 §6 describes. |
 | `issuance` | Contains positive safe integers. `requestsPerMinute` is the namespace-wide bound of §4.5. |
 | `newCirclesPerHour` | A positive safe integer: the namespace-wide bound on first provisions that are admitted per fixed UTC hour (floor(now/3600)). It applies in addition to `namespaceCapacity`. |
 
-A client MUST treat a change of `required` or `attesters` like any other change of the provider offer pinned for that origin. Rotation of `issuerKeys` within the two-key bound is ordinary.
+A client MUST treat a change of `required` or `attesters` like any other change of the Delivery Service offer pinned for that origin. Rotation of `issuerKeys` within the two-key bound is ordinary.
 
 ## 3. Admission token
 
 The token is the RFC 9577 §2.2 `Token` structure for token type 0x0002. Its fixed TokenChallenge (RFC 9577 §2.1) is:
 
 - `token_type` = 0x0002;
-- `issuer_name` = the authority of the provider's pinned origin;
+- `issuer_name` = the authority of the Delivery Service's pinned origin;
 - `redemption_context` = empty;
 - `origin_info` = the same authority.
 
-The challenge is fixed per provider, so a client MAY obtain tokens before it needs them. The `challenge_digest` is SHA-256 over the encoded challenge. The `nonce` is 32 random bytes chosen by the client.
+The challenge is fixed per Delivery Service, so a client MAY obtain tokens before it needs them. The `challenge_digest` is SHA-256 over the encoded challenge. The `nonce` is 32 random bytes chosen by the client.
 
 On a request, the token is carried as `CirclePost-Admission-Token: <base64url Token, unpadded>`. The value is 472 characters for type 2 (354 bytes). The field is not a covered component of the CirclePost signature: the CP-AP-001 §6 component list stays unchanged. It is a single-use bearer value, protected by TLS and the spent-token set. The field MUST NOT be sent in `Authorization` (CP-AP-001 §13).
 
@@ -100,7 +100,7 @@ requestDigest = SHA-256(P("CirclePost/admission/1/issuance", {attester, issuedAt
 
 Here `P(label, v) = label ‖ 0x00 ‖ JCS(v)`, as in CP-PC-001.
 
-`issuedAt` MUST be within the CP-AP-001 signature time window of trusted provider time. The provider keeps each accepted `requestDigest` until the window has passed and rejects a repetition.
+`issuedAt` MUST be within the CP-AP-001 signature time window of trusted Delivery Service time. The Delivery Service keeps each accepted `requestDigest` until the window has passed and rejects a repetition.
 
 ### 4.2 Response
 
@@ -117,7 +117,7 @@ Here `P(label, v) = label ‖ 0x00 ‖ JCS(v)`, as in CP-PC-001.
 The operator configures, per admitted client: the Apple app IDs (`TEAMID.bundleID`), the Android package names with their signing-certificate SHA-256 digests, and the enrollment tokens. Trust roots are configured, not hard-coded, so that root rotations need no profile change.
 
 **`apple-app-attest`.** The `evidence` is one of:
-- `{"kind":"attestation","keyID":"<b64>","attestation":"<b64 CBOR>"}`, the first use of a key. The provider performs Apple's documented attestation validation with `clientDataHash = requestDigest`:
+- `{"kind":"attestation","keyID":"<b64>","attestation":"<b64 CBOR>"}`, the first use of a key. The Delivery Service performs Apple's documented attestation validation with `clientDataHash = requestDigest`:
   - the certificate chain leads to the configured App Attestation root;
   - the nonce extension equals SHA-256(authData ‖ clientDataHash);
   - the key identifier matches;
@@ -139,7 +139,7 @@ A second attestation for a stored `keyID` is rejected.
   - an operator-configured policy on `verifiedBootState` is satisfied.
 - `{"kind":"assertion","keyHash":"<b64url SHA-256 of the leaf SubjectPublicKeyInfo>","signature":"<b64 ECDSA P-256 DER>"}` for refills with the same Keystore key: an ECDSA signature over `requestDigest`, verified with the stored key.
 
-**`enrollment-token`.** The `evidence` is `{"token":"<b64url 32 bytes>"}`. The value is an operator-issued random secret. The provider stores only SHA-256 of the token, together with an optional expiry and revocation state. The token itself may be shipped in a build, handed to testers or sent as an invitation. Its strength is that of a shared secret.
+**`enrollment-token`.** The `evidence` is `{"token":"<b64url 32 bytes>"}`. The value is an operator-issued random secret. The Delivery Service stores only SHA-256 of the token, together with an optional expiry and revocation state. The token itself may be shipped in a build, handed to testers or sent as an invitation. Its strength is that of a shared secret.
 
 ### 4.4 Credential state
 
@@ -148,7 +148,7 @@ A credential is:
 - an Android leaf key hash; or
 - an enrollment-token hash.
 
-The provider stores per credential only its verification state and its daily issuance count. It MUST NOT store the credential with any CircleID, MemberID or token nonce. It SHOULD delete a credential that has not been used for 30 days. Its next use is then a new attestation.
+The Delivery Service stores per credential only its verification state and its daily issuance count. It MUST NOT store the credential with any CircleID, MemberID or token nonce. It SHOULD delete a credential that has not been used for 30 days. Its next use is then a new attestation.
 
 ### 4.5 Bounds and errors
 
@@ -166,7 +166,7 @@ Cheap checks come first: size, JSON shape, `issuedAt`, the replay digest and the
 
 For a `PUT /v1/formations/{formationID}` that would perform a first provision (CP-RL-001 §6):
 
-1. After the creator proof and the descriptor are verified (CP-AP-001 §15 steps 1–3), and before the live slot is reserved, the provider requires exactly one `CirclePost-Admission-Token`.
+1. After the creator proof and the descriptor are verified (CP-AP-001 §15 steps 1–3), and before the live slot is reserved, the Delivery Service requires exactly one `CirclePost-Admission-Token`.
 2. It verifies:
    - `token_type` = 2;
    - a currently advertised `token_key_id`;
@@ -189,15 +189,15 @@ The spent set holds `(token_key_id, nonce)` until the key's `notAfter` plus 300 
 
 ## 6. Privacy requirements
 
-1. The provider MUST NOT record any association between issuance (credential, requestDigest, time, network address) and redemption (token nonce, CircleID). Logs follow CP-0001 §5.8.
-2. Each key the provider advertises is used for all clients. Per-client keys are forbidden.
+1. The Delivery Service MUST NOT record any association between issuance (credential, requestDigest, time, network address) and redemption (token nonce, CircleID). Logs follow CP-0001 §5.8.
+2. Each key the Delivery Service advertises is used for all clients. Per-client keys are forbidden.
 3. A client keeps tokens per pinned origin and per local profile. It uses a separate attestation credential per local profile, so that profiles stay unlinkable (CSDK-LP-001).
 4. Admission adds no new identifier to CirclePost requests other than the single-use token.
 
 ## 7. Relation to other parts
 
 - Push: unchanged. Native push credentials are already bound to the operator's apps (CP-0001 §7).
-- Envelope deployments that authenticate users or devices before the provider are outside this profile. They follow the non-normative [CP-02B](../design-notes/CP-02B-deployment-envelope.md).
+- Envelope deployments that authenticate users or devices before the Delivery Service are outside this profile. They follow the non-normative [CP-02B](../design-notes/CP-02B-deployment-envelope.md).
 - All other CirclePost rules, limits and error orders stay as they are.
 
 ## 8. Limits of the guarantee
@@ -211,7 +211,7 @@ The spent set holds `(token_key_id, nonce)` until the key's `notAfter` plus 300 
 
 No vectors, implementation or device evidence yet: all NOT_RUN. Planned in Circle-SDK S14b:
 - token vectors against RFC 9578 test vectors;
-- issuance and redemption in the Swift development provider and the Node harness;
+- issuance and redemption in the Swift development Delivery Service and the Node harness;
 - App Attest on a physical iPhone;
 - Key Attestation on an Android device;
 - the enrollment-token path on Linux.

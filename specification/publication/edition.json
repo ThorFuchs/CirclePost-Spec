@@ -321,11 +321,6 @@
         "url": "https://firebase.google.com/docs/cloud-messaging/customize-messages/collapsible-message-types"
       },
       {
-        "id": "CF-PITR",
-        "title": "Cloudflare Durable Objects SQLite storage API",
-        "url": "https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/"
-      },
-      {
         "id": "MLS-VECTORS",
         "title": "MLS implementation interoperability and test vector repository (not pinned or executed)",
         "url": "https://github.com/mlswg/mls-implementations"
@@ -334,11 +329,6 @@
         "id": "IANA-HTTP-AUTH",
         "title": "HTTP Authentication Scheme Registry (private CirclePost-Signature is not registered)",
         "url": "https://www.iana.org/assignments/http-authschemes/"
-      },
-      {
-        "id": "CF-ALARMS",
-        "title": "Cloudflare Durable Object alarms",
-        "url": "https://developers.cloudflare.com/durable-objects/api/alarms/"
       },
       {
         "id": "FCM-ANDROID",

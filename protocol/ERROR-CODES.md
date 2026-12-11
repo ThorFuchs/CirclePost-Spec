@@ -17,7 +17,7 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 403 | circlepost.member_not_authorized | Authenticated Member is not allowed to perform this operation | Do not retry without a valid authorization change |
 | 403 | circlepost.admission_required | Optional CP-CA-001: the admission token for a first provision or gated activation is missing, malformed, invalid or spent; uniform for all | Discard that token; retry once with a fresh token only if the operation certainly did not take effect; otherwise report admission rejected |
 | 403 | circlepost.admission_rejected | Optional CP-CA-001: issuance evidence (attestation, assertion or enrollment token) was rejected; no detail | Do not retry unchanged; report to the user or operator |
-| 404 | circlepost.resource_not_found | Circle or resource is unknown, intentionally undiscoverable, the former Welcome or reserved receipt/cursor path is unassigned in V1, or closed-resource ordinary access has expired | Treat as unavailable; never fall back to provider-assisted bootstrap; a lost Leave response alone does not establish departure |
+| 404 | circlepost.resource_not_found | Circle or resource is unknown, intentionally undiscoverable, the former Welcome or reserved receipt/cursor path is unassigned in V1, or closed-resource ordinary access has expired | Treat as unavailable; never fall back to service-assisted bootstrap; a lost Leave response alone does not establish departure |
 | 409 | circlepost.circle_conflict | The FormationID already has a current record with different provisioning content | Do not overwrite; enter sticky safety halt and start a fresh formation (new FormationID) |
 | 409 | circlepost.roster_commitment_conflict | Member confirmed a different roster commitment | Enter sticky safety halt; do not adopt replacement context; reconcile or explicitly restart with a fresh formation under CP-FP-001 |
 | 409 | circlepost.message_id_conflict | Same retained sender-scoped MessageID was reused with different bytes or predecessor | Stop and reconcile; never retarget a prepared record |
@@ -41,12 +41,12 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 422 | circlepost.semantic_error | Request shape is valid but violates a protocol invariant | Correct semantic content; do not retry unchanged. For key registration after applicable proof admission and current eligibility recheck, invalid public-key encoding or point takes precedence over key reuse, pending rotation and lifetime budget diagnostics (CP-KL-001 §3.1). |
 | 429 | circlepost.rate_limited | Per-Member proof-admission lane or daily new-append allowance exhausted | Respect Retry-After; use fresh signature/nonce and original MessageID on eligible retry |
 | 429 | circlepost.circle_capacity | New Append would exceed retained row or raw-payload byte budget | Respect Retry-After; never replace the MessageID automatically or assume delivery |
-| 501 | circlepost.feature_unavailable | Optional capability is not implemented | Use the Core Pull path or another provider |
-| 503 | circlepost.delivery_service_unavailable | Provider unavailable, recovery scope quarantined, unable to reserve capacity, or optional Push protection unavailable for this operation (Core remains independent) | Respect Retry-After if supplied; bounded backoff; namespace lifetime exhaustion may require provider operator action |
+| 501 | circlepost.feature_unavailable | Optional capability is not implemented | Use the Core Pull path or another Delivery Service |
+| 503 | circlepost.delivery_service_unavailable | Delivery Service unavailable, recovery scope quarantined, unable to reserve capacity, or optional Push protection unavailable for this operation (Core remains independent) | Respect Retry-After if supplied; bounded backoff; namespace lifetime exhaustion may require Delivery Service operator action |
 
-## Provider implementation diagnostic
+## Delivery Service implementation diagnostic
 
-The reference scaffold MAY use circlepost.reference_provider_incomplete while it intentionally rejects all CirclePost operations. This is not a CirclePost conformance code and MUST NOT be returned by a provider claiming CirclePost Core conformance.
+The reference scaffold MAY use circlepost.reference_provider_incomplete while it intentionally rejects all CirclePost operations. This is not a CirclePost conformance code and MUST NOT be returned by a Delivery Service claiming CirclePost Core conformance.
 
 ## Problem response requirements
 

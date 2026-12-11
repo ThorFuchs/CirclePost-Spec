@@ -5,16 +5,16 @@
 | ID | Topic | Specification / remaining work | Blocking area |
 |---|---|---|---|
 | OI-02 | Formation and roster binding | CP-FP-001 (with CP-PC-001) defines formation; actual native ceremony/MLS and security qualification OPEN | Provisioning and activation |
-| OI-03 | Welcome delivery | Provider-assisted bootstrap is excluded from V1 (CP-0001 §6.6); contract, negative route and schema design witnesses exist; independent actual qualification OPEN | V1 scope review |
+| OI-03 | Welcome delivery | Service-assisted bootstrap is excluded from V1 (CP-0001 §6.6); contract, negative route and schema design witnesses exist; independent actual qualification OPEN | V1 scope review |
 | OI-04 | Leave/closure | CP-CL-001 defines terminal first Leave, read-only survivors, further self-departure, receipt recovery and transaction gates; review/qualification OPEN | Circle lifecycle |
 | OI-05 | Retention and deletion | CP-RT-001 defines configured stable R and local ownership; exact expiry, non-reuse and actual clock/storage qualification OPEN | Log and privacy |
 | OI-06 | Resource limits | CP-RL-001 defines fixed security bounds plus a configured offer; namespace admission uses a live ceiling only, with no per-ID records; optional client admission CP-CA-001; physical headroom and abuse qualification OPEN | Capabilities and abuse controls |
 | OI-07 | Push token protection | CP-PT-001 defines scope-bound randomized token encryption, key lifecycle, generation-safe dispatch and adapter isolation; review/qualification OPEN | CP-PUSH |
 | OI-08 | Push modes | CP-PM-001 defines generic-alert and background-wakeup, APNs/FCM mapping, one-hour hint expiry, app-wide mode coalescing and Pull behavior; review/qualification OPEN | CP-PUSH |
-| OI-09 | Provider conformance | All 236 cases and five retired IDs retained; actual independent qualification OPEN; W03 applicability unresolved | Conformance |
+| OI-09 | Delivery Service conformance | All 235 cases and six retired IDs retained; actual independent qualification OPEN; W03 applicability unresolved | Conformance |
 | OI-10 | MLS profile compatibility | CP-MLS-001 defines initial binding, actual epoch/readiness and same suite, framing/AAD and postactivation log; real MLS/HPKE/native/storage and independent review OPEN | Client interoperability |
 | OI-11 | Welcome bootstrap location | Out-of-band formation is exclusive for V1; reviewed together with OI-03. Real MLS and local transfer qualification remain OI-02/OI-10 gates | Formation scope review |
-| OI-12 | Provider backup semantics | CP-BR-001 defines trusted-platform fail-stop incident handling; no historical restore or independent ticket service in V1; actual operational and residual-copy qualification OPEN | Privacy |
+| OI-12 | Delivery Service backup semantics | CP-BR-001 defines trusted-platform fail-stop incident handling; no historical restore or independent ticket service in V1; actual operational and residual-copy qualification OPEN | Privacy |
 | OI-13 | Optional delivery receipts | CP-DR-001 excludes endpoint delivery/read/processing receipt APIs, shared cursors and receipt storage from V1; ordinary opaque application acknowledgement remains possible | V1 scope review |
 
 Scope changes require a numbered erratum that updates all affected sources and evidence together. The 21 challenge findings of the semantic review remain pending explicit reconciliation; they are not accepted merely by this edition. CR-02 (stable-membership recovery onto a new device) remains blocked. Earlier issue records are preserved under the Git tag `cda-history-draft21`.

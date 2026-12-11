@@ -8,7 +8,8 @@
     "CP-W002",
     "CP-W003",
     "CP-W004",
-    "CP-W005"
+    "CP-W005",
+    "CP-B011"
   ],
   "designSuites": [
     {
@@ -190,7 +191,7 @@
     {
       "id": "CP-G004",
       "title": "Identical provisioning retry",
-      "expected": "Same formation returns the same Provider-assigned CircleID; no duplicate",
+      "expected": "Same formation returns the same service-assigned CircleID; no duplicate",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": []
@@ -263,7 +264,7 @@
     {
       "id": "CP-A003",
       "title": "Private-key custody",
-      "expected": "Private key is never transmitted to or stored by the Provider",
+      "expected": "Private key is never transmitted to or stored by the Delivery Service",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -323,7 +324,7 @@
     {
       "id": "CP-A008",
       "title": "Content digest validation",
-      "expected": "Provider recomputes RFC 9530 SHA-256 Content-Digest over exact received content bytes",
+      "expected": "Delivery Service recomputes RFC 9530 SHA-256 Content-Digest over exact received content bytes",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -468,7 +469,7 @@
     {
       "id": "CP-A020",
       "title": "Rotation confirmation",
-      "expected": "New key proves possession; provider atomically activates new and retires old",
+      "expected": "New key proves possession; Delivery Service atomically activates new and retires old",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -504,7 +505,7 @@
     {
       "id": "CP-A023",
       "title": "Lost-key recovery",
-      "expected": "Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires a fresh formation (Provider-assigned CircleID) and MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CP-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED.",
+      "expected": "Delivery Service offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires a fresh formation (service-assigned CircleID) and MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CP-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED.",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -622,7 +623,7 @@
     },
     {
       "id": "CP-G020",
-      "title": "Provider byte preservation",
+      "title": "Delivery Service byte preservation",
       "expected": "Stored bytes equal submitted bytes",
       "suite": "core",
       "evidenceRequired": "provider-http",
@@ -630,7 +631,7 @@
     },
     {
       "id": "CP-G021",
-      "title": "Provider opacity",
+      "title": "Delivery Service opacity",
       "expected": "No MLS decryption or semantic parsing",
       "suite": "core",
       "evidenceRequired": "independent-review",
@@ -733,7 +734,7 @@
     {
       "id": "CP-G033",
       "title": "Retention guarantee",
-      "expected": "Provider honors stable advertised R with matching retention fields, 86460 < R <= 7776000, no normal early expiry or uptime guarantee",
+      "expected": "Delivery Service honors stable advertised R with matching retention fields, 86460 < R <= 7776000, no normal early expiry or uptime guarantee",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": []
@@ -913,8 +914,8 @@
     },
     {
       "id": "CP-W010",
-      "title": "Provider opacity",
-      "expected": "Provider does not claim to detect the type of arbitrary opaque MLS bytes in ordinary active-circle Append; no parsing or decryption added",
+      "title": "Delivery Service opacity",
+      "expected": "Delivery Service does not claim to detect the type of arbitrary opaque MLS bytes in ordinary active-circle Append; no parsing or decryption added",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1023,8 +1024,8 @@
     },
     {
       "id": "CP-Q010",
-      "title": "Namespace admission and Provider-generated CircleID",
-      "expected": "One live slot and one Provider-generated CSPRNG CircleID once after verified provisioning; client never supplies a CircleID; no unknown allocations; preserve uncertain custody; no full empty payload reservation mandate; qualified capacity/headroom and per-Append accounting; closed/terminal proof grace keeps custody; retire releases live slot and all ID records",
+      "title": "Namespace admission and service-generated CircleID",
+      "expected": "One live slot and one service-generated CSPRNG CircleID once after verified provisioning; client never supplies a CircleID; no unknown allocations; preserve uncertain custody; no full empty payload reservation mandate; qualified capacity/headroom and per-Append accounting; closed/terminal proof grace keeps custody; retire releases live slot and all ID records",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1035,7 +1036,7 @@
     {
       "id": "CP-Q011",
       "title": "Overload and non-disclosure",
-      "expected": "Provider-wide capacity failure 503, no occupancy disclosure, no account/global identity or cross-Circle correlation quota, no claim of abuse immunity",
+      "expected": "Delivery Service-wide capacity failure 503, no occupancy disclosure, no account/global identity or cross-Circle correlation quota, no claim of abuse immunity",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1046,7 +1047,7 @@
     {
       "id": "CP-Q012",
       "title": "Physical qualification",
-      "expected": "Measure actual configured eight-Member envelope, CPU, bandwidth, admission/accounting, alarms, ordinary restart, residual copies and infrastructure protection; model not provider proof",
+      "expected": "Measure actual configured eight-Member envelope, CPU, bandwidth, admission/accounting, alarms, ordinary restart, residual copies and infrastructure protection; model not Delivery Service proof",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1091,7 +1092,7 @@
     {
       "id": "CP-G039",
       "title": "Local copies",
-      "expected": "Provider makes no claim to erase already received data",
+      "expected": "Delivery Service makes no claim to erase already received data",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": []
@@ -1230,7 +1231,7 @@
     },
     {
       "id": "CP-P001",
-      "title": "Provider without Push",
+      "title": "Delivery Service without Push",
       "expected": "Fully Core-conformant; Push capability false/absent",
       "suite": "push",
       "evidenceRequired": "native-integration",
@@ -1483,7 +1484,7 @@
     {
       "id": "CP-P022",
       "title": "Expiration",
-      "expected": "Provider sends one-hour APNs expiration / FCM TTL; late platform delivery remains harmless and is not a receipt",
+      "expected": "Delivery Service sends one-hour APNs expiration / FCM TTL; late platform delivery remains harmless and is not a receipt",
       "suite": "push",
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
@@ -1585,7 +1586,7 @@
     {
       "id": "CP-T007",
       "title": "Dispatch boundary",
-      "expected": "Narrow native input token/mode/fixed event only; pinned audience, no Circle context/root or raw provider response; typed invalidation candidate only",
+      "expected": "Narrow native input token/mode/fixed event only; pinned audience, no Circle context/root or raw Delivery Service response; typed invalidation candidate only",
       "suite": "push",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1739,7 +1740,7 @@
     {
       "id": "CP-F011",
       "title": "Deadline",
-      "expected": "Strict serialized first/pending admission and expiry: E−F=86400, F<=provider now<E, representable E+601; reject future F or unequal window before allocation, valid elapsed interval terminal expiry; HTTP signature skew independent; exact active retry after E, inclusive E+300 historical terminal proof and nonce retention through its own expiry; no sliding deadline or reservation during human formation",
+      "expected": "Strict serialized first/pending admission and expiry: E−F=86400, F<=Delivery Service now<E, representable E+601; reject future F or unequal window before allocation, valid elapsed interval terminal expiry; HTTP signature skew independent; exact active retry after E, inclusive E+300 historical terminal proof and nonce retention through its own expiry; no sliding deadline or reservation during human formation",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -1750,7 +1751,7 @@
     {
       "id": "CP-F012",
       "title": "Malicious metadata",
-      "expected": "No provider response may override local pinned intended agreement, qualified bindings, actual MLS and readiness; exact correlated status/outcome, no older-response regression, generic 401/404 not nonexistence; provider never receives private MLS/human transcript",
+      "expected": "No Delivery Service response may override local pinned intended agreement, qualified bindings, actual MLS and readiness; exact correlated status/outcome, no older-response regression, generic 401/404 not nonexistence; Delivery Service never receives private MLS/human transcript",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -2055,17 +2056,6 @@
       ]
     },
     {
-      "id": "CP-B011",
-      "title": "Cloudflare platform qualification",
-      "expected": "No app-managed historical copies or production PITR; actual ordinary restart, platform durability, privilege/restore restrictions, obsolete execution/output, alarms and residual-copy review before production",
-      "suite": "core",
-      "evidenceRequired": "independent-review",
-      "relatedDesignSuites": [
-        "backup-policy",
-        "backup-sql"
-      ]
-    },
-    {
       "id": "CP-B012",
       "title": "Independent evidence",
       "expected": "Exact build/configuration, qualified fault model, current state, execution, clock, fault and race evidence, documented residual retention and incident procedure; no model promotion",
@@ -2109,7 +2099,7 @@
     {
       "id": "CP-E004",
       "title": "Receipt evidence boundary",
-      "expected": "AppendReceipt attests committed Provider persistence; LeaveReceipt attests departure; native Push acceptance and Fetch do not attest endpoint durable processing or human action",
+      "expected": "AppendReceipt attests committed Delivery Service persistence; LeaveReceipt attests departure; native Push acceptance and Fetch do not attest endpoint durable processing or human action",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -2119,7 +2109,7 @@
     {
       "id": "CP-E005",
       "title": "Opaque application acknowledgement",
-      "expected": "Explicit application acknowledgement may travel as ordinary MLS application data; no Provider parsing, special routing, receipts or retention change",
+      "expected": "Explicit application acknowledgement may travel as ordinary MLS application data; no Delivery Service parsing, special routing, receipts or retention change",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
