@@ -7,7 +7,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {createHash} from "node:crypto";
 import {validateServiceOffer,derivedOfferBounds,offerBindings,OFFER_COLUMNS,OFFER_FIELDS,SELECT_CIRCLE_OFFER,requirePinnedOffer,retentionDeadline,MAX_UTC_SECOND} from "../src/service-offer.ts";
-const schemaURL=new URL("../schema.draft21.sql",import.meta.url);
+const schemaURL=new URL("../schema-store.sql",import.meta.url);
 const schema=readFileSync(schemaURL,"utf8");
 const root=new URL("../../../",import.meta.url);
 // Draft.21 (CDA-E04) current fixtures: no client CircleID, live-only namespace capacity.

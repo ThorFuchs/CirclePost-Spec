@@ -65,7 +65,7 @@ for(const [dir,src,result] of [
  ['cir-f03b2','edge-check.mjs','edge-result.json'],
  ['cir-f03b3','check.mjs','result.json']
 ]){
- const prefix='specification/review/'+dir+'/';
+ const prefix='protocol/formation/models/'+dir+'/';
  assert.deepEqual(JSON.parse(run(process.execPath,[resolve(root,prefix+src)])),json(prefix+result));
 }
 console.log('PASS successor formation design: exact F02A 2/3/5/8 graphs, schema roots, canonical provision, 4 real synthetic-scope HTTP signature witnesses, and exact F03B-2/3 models. No actual MLS, HPKE carrier, native state or Provider qualification.');

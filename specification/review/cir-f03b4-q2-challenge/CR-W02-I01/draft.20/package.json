@@ -1,6 +1,0 @@
-{
-  "name": "cda-draft20-review-source",
-  "private": true,
-  "version": "0.1.0-draft.20",
-  "description": "Source-only successor review snapshot; no executable provider or admitted harness."
-}

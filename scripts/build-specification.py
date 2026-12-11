@@ -74,14 +74,13 @@ def tracked_sources():
         p = PurePosixPath(path)
         # Explicit publishing boundary: documentation, schema and synthetic
         # fixtures only. No operational databases, secrets or provider code.
-        if (not path.startswith("specification/review/cir-f02c/edition/") and path.startswith(("specification/", "protocol/", "security/"))
+        if (path.startswith(("specification/", "protocol/", "security/"))
                 and p.suffix in (".md", ".json", ".txt")
                 and not any(part.startswith(".") for part in p.parts)):
             selected.append(path)
         elif path in ("README.md", "providers/cloudflare/README.md",
                        "scripts/build-specification.py",
-                       "scripts/validate-specification-publication.py",
-                       "scripts/build-obligation-ledger.py",
+                       "scripts/validate-baseline.py",
                        "scripts/run-conformance.mjs",
                        "protocol/conformance/evidence.mjs",
                        "protocol/conformance/review-policy.mjs",
@@ -129,9 +128,8 @@ def main():
     for name in ("core", "push"):
         assert js("protocol/fixtures/capabilities-"+name+".json")["version"] == version
     docs = edition["documents"]
-    # F1 published 21 documents with 12 profiles; erratum CDA-E02 added CDA-PC-001,
-    # erratum CDA-E03 (edition draft.21) added CDA-CA-001.
-    assert len(docs) == 23 and len({d["id"] for d in docs}) == len(docs)
+    # Consolidated baseline draft.22: 21 documents, 14 profiles.
+    assert len(docs) == 21 and len({d["id"] for d in docs}) == len(docs)
     assert len([d for d in docs if d["path"].startswith("specification/profiles/")]) == 14
     source_paths = tracked_sources()
     source_set = set(source_paths)
@@ -280,7 +278,7 @@ def main():
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{H(edition["title"])} — {H(version)}</title><style>{STYLE}</style></head>
 <body><header><p class="kicker">CDA-0001 · Independent technical specification</p><h1>{H(edition["title"])}</h1><p class="subtitle">{H(edition["subtitle"])}</p>
 <dl class="meta"><dt>Edition</dt><dd>{H(version)}</dd><dt>Date</dt><dd>{H(edition["date"])}</dd><dt>Status</dt><dd>{H(edition["status"])}</dd><dt>Source commit</dt><dd><code>{H(commit)}</code></dd><dt>Source tree</dt><dd><code>{H(tree)}</code></dd><dt>API namespace</dt><dd><code>/v1</code></dd><dt>Companion artifacts</dt><dd><a href="source/specification/openapi/cda-v1.json">OpenAPI 3.1</a> · <a href="source/protocol/conformance/manifest.json">Conformance manifest</a> · <a href="publication-evidence.json">Source and build evidence</a></dd></dl>
-<section class="status" id="sotd"><strong>Status of this document.</strong> Frozen Baseline F1 (owner freeze 2026-12-09), edition draft.21 through errata E01–E04 (2026-12-11). Normative content is fixed; changes only via numbered errata. It is not a W3C document, W3C Recommendation, IETF Internet-Draft or RFC and has no standards-body endorsement. <a href="#ac-01">AC-01 findings</a> and independent security/interoperability review remain open and are resolved through errata. No Provider or native client certification. No public release or license grant is implied.</section>
+<section class="status" id="sotd"><strong>Status of this document.</strong> Consolidated baseline, edition draft.22 (2026-12-11). It describes only the rules in force; history is preserved under the Git tag cda-history-draft21. Normative content is fixed; changes only via numbered errata. It is not a W3C document, W3C Recommendation, IETF Internet-Draft or RFC and has no standards-body endorsement. <a href="#ac-01">AC-01 findings</a> and independent security/interoperability review remain open and are resolved through errata. No Provider or native client certification. No public release or license grant is implied.</section>
 <p><strong>Abstract.</strong> CDA specifies a bounded, opaque HTTPS delivery service for small fixed-roster Circles. Pull is authoritative; optional native Push carries generic hints only. Circle-local keys authorize transport and MLS protects communication end to end. Long-term information ownership remains local.</p></header>
 {''.join(toc)}<main><section id="conformance-scope"><h2>Conformance scope</h2><p>The included main specification and candidate profiles define the reviewed contract at this revision. Core, optional Push, client/MLS, security and conformance scopes are identified per source; review and engine qualification materials are informative. BCP 14 applies to capitalized requirement terms. Existing examples, notes and implementation sketches do not by themselves establish conformance. The OpenAPI artifact expresses the wire shape; it does not replace behavioral/security requirements. Contradictions found after freeze F1 are resolved only by numbered errata; this publication does not resolve them by precedence.</p><p>13 API operations · 17 schemas · 236 catalogue cases (167 Core, 40 optional Push, 29 client/MLS) · 30 design suites. No design-only result establishes a normative Provider or client PASS.</p><p class="small">{H(edition["publicationReview"])}</p></section>{''.join(crosswalk)}{''.join(bodies)}{''.join(bibliography)}</main><footer>Generated from exact CDA sources at {H(commit)}. Independent specification publication; no external runtime dependencies. <a href="#toc">Table of contents</a></footer></body></html>
 '''

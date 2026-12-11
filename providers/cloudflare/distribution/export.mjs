@@ -10,7 +10,6 @@ const VERSION="0.0.0-scaffold.1";
 const LOCK_SHA="7e4d6e0e43b3721445c9a5a8127a0e69380c4d546b3693f673a7abe8e8140c96";
 const ARCHIVE_SHA="d8d0429f575e0c40f4e8b4ef37645b6918c25f8a4611abc71327c2be1a3bbf28";
 const BASELINE="5c508a811f1d43d269f4cf3e6d70d21ffc8e1a27";
-const DRAFT20="5f152fe7ee83fd8ea792842f41aec07d5f9963ad";
 const SOURCE_PINS={
  "LICENSE":"261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
  "providers/cloudflare/src/index.ts":"b5dc78e91edb9899d00ba1422ae5453a876604ce",
@@ -62,7 +61,6 @@ export function project(root,commit,tree,raw){
  assert.equal(git(root,"rev-parse",commit+"^{tree}").toString().trim(),tree,"tree mismatch");
  assert.equal(git(root,"status","--porcelain","--untracked-files=all").length,0,"dirty canonical checkout");
  git(root,"merge-base","--is-ancestor",BASELINE,commit);
- assert.equal(git(root,"rev-parse",commit+":specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20").toString().trim(),DRAFT20,"draft.20 source drift");
  const out=new Map(),origins=new Map();
  function add(path,data,origin){
   safePath(path);assert(!out.has(path));out.set(path,data);origins.set(path,origin);
@@ -78,7 +76,7 @@ export function project(root,commit,tree,raw){
  const pkg=JSON.parse(out.get("package.json"));
  assert.equal(pkg.name,"circlecloudflare");assert.equal(pkg.version,VERSION);assert.deepEqual(pkg.dependencies,{wrangler:"4.171.0"});
  add("package-lock.json",validatedLock(raw,pkg),{origin:"historical-pinned-Wrangler-lock",originalSHA256:LOCK_SHA});
- const manifest={kind:"CIRCLECLOUDFLARE_BOOTSTRAP_NOT_DEPLOYMENT_AUTHORIZATION",version:VERSION,sourceCommit:commit,sourceTree:tree,sourceBaseline:BASELINE,protocol:{root:"0.1.0-draft.19",candidate:"0.1.0-draft.20",candidateTree:DRAFT20,compatibility:"NOT_QUALIFIED"},toolchain:{node:"22.16.0",npm:"10.9.2",wrangler:"4.171.0"},lockOrigin:{artifactID:15987212211,runID:47648060638,archiveSHA256:ARCHIVE_SHA,member:"probe-wrangler-package-lock.json",memberSHA256:LOCK_SHA},externalExecutionAuthorized:false,conformance:"NOT_RUN",files:[...out.keys()].sort().map(path=>({path,bytes:out.get(path).length,sha256:sha(out.get(path)),...origins.get(path)}))};
+ const manifest={kind:"CIRCLECLOUDFLARE_BOOTSTRAP_NOT_DEPLOYMENT_AUTHORIZATION",version:VERSION,sourceCommit:commit,sourceTree:tree,sourceBaseline:BASELINE,protocol:{edition:"0.1.0-draft.22",compatibility:"NOT_QUALIFIED"},toolchain:{node:"22.16.0",npm:"10.9.2",wrangler:"4.171.0"},lockOrigin:{artifactID:15987212211,runID:47648060638,archiveSHA256:ARCHIVE_SHA,member:"probe-wrangler-package-lock.json",memberSHA256:LOCK_SHA},externalExecutionAuthorized:false,conformance:"NOT_RUN",files:[...out.keys()].sort().map(path=>({path,bytes:out.get(path).length,sha256:sha(out.get(path)),...origins.get(path)}))};
  add("release-manifest.json",Buffer.from(JSON.stringify(manifest,null,2)+"\n"),null);
  add("SHA256SUMS",Buffer.from([...out.keys()].sort().map(p=>sha(out.get(p))+"  "+p+"\n").join("")),null);
  return out;

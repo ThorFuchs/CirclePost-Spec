@@ -2,7 +2,7 @@
   "document": "CIR wire admission semantic index",
   "status": "REVIEW_CANDIDATE_NOT_EXECUTABLE_SCHEMA_OR_PRODUCT_CONFORMANCE",
   "profile": "cda-formation-async-v1",
-  "edition": "0.1.0-draft.21",
+  "edition": "0.1.0-draft.22",
   "normativeAuthority": "specification/profiles/CDA-FP-001-circle-formation.md §§2.3,3.2.1,4.1.1,5.1,6; CDA-AP-001 §§8,15–16; CDA-MLS-001 §2; CDA-RT-001 §5. This index does not supersede them; reconcile any inconsistency before admission.",
   "shapeLibraries": {
     "F02A": {

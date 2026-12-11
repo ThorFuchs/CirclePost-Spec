@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "edition": "0.1.0-draft.21",
+  "edition": "0.1.0-draft.22",
   "sequenceMax": "18446744073709551614",
   "floorCursorMax": "18446744073709551615",
   "maxUTCSecond": 253402300799,

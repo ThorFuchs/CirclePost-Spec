@@ -1,5 +1,0 @@
-{
-  "platform": "apns",
-  "token": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
-  "mode": "generic-alert"
-}

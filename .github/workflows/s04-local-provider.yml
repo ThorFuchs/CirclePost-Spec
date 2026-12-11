@@ -3,13 +3,13 @@ on:
   push:
     branches: [main]
     paths:
-      - 'providers/cloudflare/research/s04-local-provider/**'
+      - 'providers/cloudflare/local-provider/**'
       - 'providers/cloudflare/src/**'
       - 'protocol/fixtures/capabilities-core.json'
       - '.github/workflows/s04-local-provider.yml'
   pull_request:
     paths:
-      - 'providers/cloudflare/research/s04-local-provider/**'
+      - 'providers/cloudflare/local-provider/**'
       - 'providers/cloudflare/src/**'
       - 'protocol/fixtures/capabilities-core.json'
       - '.github/workflows/s04-local-provider.yml'
@@ -31,5 +31,5 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          stage="$(providers/cloudflare/research/s04-local-provider/stage.sh)"
-          node --no-warnings "$stage/providers/cloudflare/research/s04-local-provider/selftest.mjs"
+          stage="$(providers/cloudflare/local-provider/stage.sh)"
+          node --no-warnings "$stage/providers/cloudflare/local-provider/selftest.mjs"

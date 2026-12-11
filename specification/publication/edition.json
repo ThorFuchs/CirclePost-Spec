@@ -2,9 +2,9 @@
   "document": "CDA-0001",
   "title": "Circle Delivery API",
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
-  "edition": "0.1.0-draft.21",
+  "edition": "0.1.0-draft.22",
   "date": "2026-12-11",
-  "status": "CDA V1 Frozen Baseline F1 with errata E01–E04 (edition draft.21, owner approval 2026-12-11); normative content changes only via numbered errata (CDA-E); not certified",
+  "status": "CDA V1 consolidated baseline (edition draft.22, 2026-12-11): describes only the rules in force; history preserved under Git tag cda-history-draft21; changes only via numbered errata; not certified",
   "apiNamespace": "/v1",
   "normativeFreeze": true,
   "certification": "NONE",
@@ -118,12 +118,6 @@
       "title": "Threat model"
     },
     {
-      "id": "ac-01",
-      "path": "specification/review/AC-01-architecture-review.md",
-      "scope": "informative",
-      "title": "Architecture review and open findings"
-    },
-    {
       "id": "cda-issues",
       "path": "specification/OPEN-ISSUES.md",
       "scope": "informative",
@@ -136,13 +130,7 @@
       "title": "MLS engine qualification plan"
     },
     {
-      "id": "cir-formation-crosswalk",
-      "path": "protocol/conformance/formation-crosswalk.md",
-      "scope": "conformance",
-      "title": "Formation requirements and witness crosswalk"
-    },
-    {
-      "id": "cir-f02c-gates",
+      "id": "cda-gates",
       "path": "specification/REVIEW-GATES.md",
       "scope": "informative",
       "title": "Integrated review and admission gates"
@@ -399,5 +387,5 @@
       }
     ]
   },
-  "publicationReview": "W04-R1 owner-ratified rotation clarifications, exact candidate tree binding; historical draft.19/SCR14 and pre-W04 draft.20 source/evidence preserved by Git identity. Independent semantic/security/feasibility acceptance open. No certification, freeze, public release or deployment."
+  "publicationReview": "Consolidated baseline draft.22. Independent semantic, security and feasibility review open. No certification, public release or deployment."
 }

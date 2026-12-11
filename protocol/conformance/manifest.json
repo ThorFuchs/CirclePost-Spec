@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "protocolVersion": "0.1.0-draft.21",
+  "protocolVersion": "0.1.0-draft.22",
   "harnessVersion": "0.1.7",
   "catalogue": "protocol/PROVIDER-CONFORMANCE.md",
   "retiredIDs": [

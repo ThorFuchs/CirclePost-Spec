@@ -18,3 +18,24 @@
 | OI-13 | Optional delivery receipts | CDA-DR-001 / CDA-D13 candidate excludes endpoint delivery/read/processing receipt APIs, shared cursors and receipt storage from V1; ordinary opaque application acknowledgement remains possible | V1 scope review |
 
 CR-W02-P01/P02 are owner-ratified. Scope changes require the coordinated successor source and evidence migration. The 21 Codex challenge findings remain traceable and pending explicit reconciliation, not accepted merely by this draft. No other material proposal is ratified here. CR-02/CFW13 remains blocked.
+
+## Open architecture review findings
+
+These findings from the independent architecture review remain open. Each needs the stated resolution or witness before it can be closed.
+
+| ID | Severity / scope | Required resolution / witness |
+|---|---|---|
+| AC-F001 | H / Core HTTP | Decide explicit no-store for all protected responses, intermediary/edge cache bypass and client fresh request policy, including errors and signed GET; prove with a caching proxy and closure/expiry/nonce race. No-store is not physical erasure. |
+| AC-F002 | H / Core HTTP | Define and review applicable challenge semantics, registry/IANA implications and SDK behavior; never suggest Basic/Bearer fallback; test missing/invalid/replayed proof responses. No invented registered scheme. |
+| AC-F003 | H / auth and lifecycle | Formal state × key state × operation × time × proof matrix including non-authorizing historical verification and exact error precedence; explicitly revalidate time within nonce admission, test wait across signature expiry, concurrent prune, deadline and quota edges. |
+| AC-F004 | H / privacy | Specify threat-conscious nondisclosure/error matrix for unknown Circle/member/key, malformed/invalid proof, eligible historical proof and unsupported operation; compare responses including timing/caching. Do not silently choose new status precedence in editorial pass. |
+| AC-F005 | H / client MLS | Owner ratification of availability trade-off versus bounded past-epoch alternatives; genuine mixed-engine traces, stale/losing-Commit UI distinction, explicit incomplete-history and safe resend policy. No automatic recovery or cryptographic guarantee from policy oracle. |
+| AC-F006 | H / key lifecycle | Decide exact within-Circle public-key uniqueness and replacement freshness across current/historical records, proof behavior and conflicts; avoid global directory. Verify rotation after key loss, historical retry and cancellation. |
+| AC-F007 | H / parsing and routing | Define exact accepted target bytes, authority and percent-encoding policy, duplicate field/query rejection, gateway/body limits and fail-closed route precedence; test direct/proxied HTTP/1.1 and HTTP/2. Keep unassigned routes side-effect-free. |
+| AC-F008 | H / recovery | Qualify actual current-state durability, transaction/output boundary, clock, stale execution, restore/admin controls, quarantine and namespace loss under ratified CR-W02 P01/P02. Historical same-Circle restore and universal independent per-operation tickets no longer required. Explicit residual silent whole-domain rollback limit; no model promotion. |
+| AC-F009 | H / optional Push | Verify actual iOS/macOS/Android device behavior and treat both modes as lossy independently of collapse identifiers. Do not advertise a guarantee that modes cannot displace each other. |
+| AC-F010 | H / optional Push | Pin client registration identifier, native target API, audience configuration and error classification together; narrow adapter transport inputs; actual platform credential/secret/log/isolation and device witnesses before advertising. |
+| AC-F011 | M / wire bounds | Decide representable timestamp domain and exact bounded parsing/serialization or prove bounds from accepted operations/time/resource ceiling. Test extreme sequence/cursor/time and header/digest bytes across Swift/Kotlin/TS. |
+| AC-F012 | M / wire semantics | Specify canonical release version syntax, client compatibility/unknown-feature handling, exact response/status/body matrix and executable JSON Schema plus cross-field assertions. Do not equate schema validity with signature/transaction validity. |
+| AC-F013 | M / evidence | Establish independently reviewed full case adapters, scope/applicability and proof-level acceptance, signed custody or equivalent, and exact target binding. Preserve missing cases and avoid automatic certification. |
+| AC-F014 | M / publication | Approve publication rights and attribution separately; complete obligation-level mapping and normative/informative classification; review exact edition with no unresolved mandatory semantic conflict. No external publication in AC-01. |
