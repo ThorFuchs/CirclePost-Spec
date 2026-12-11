@@ -78,7 +78,7 @@ def tracked_sources():
                 and p.suffix in (".md", ".json", ".txt")
                 and not any(part.startswith(".") for part in p.parts)):
             selected.append(path)
-        elif path in ("README.md", "providers/cloudflare/README.md",
+        elif path in ("README.md", "HISTORY.md", "providers/cloudflare/README.md",
                        "scripts/build-specification.py",
                        "scripts/validate-baseline.py",
                        "scripts/run-conformance.mjs",
