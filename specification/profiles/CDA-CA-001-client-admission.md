@@ -1,8 +1,8 @@
 # CDA-CA-001 — Client admission for Circle creation
 
-**Status:** candidate optional profile of edition 0.1.0-draft.21, introduced by erratum [CDA-E03](../errata/CDA-E03-client-admission.md) (owner approval 2026-12-11). Nothing here is evidence of qualification. Rationale and measurements: [CDA-D15](../decisions/CDA-D15-client-admission.md).
+**Status:** candidate optional profile of edition 0.1.0-draft.22. Nothing here is evidence of qualification. The design rationale is recorded in [RATIONALE.md](../RATIONALE.md); the errata in force are listed in [errata/README.md](../errata/README.md).
 **Profile identifier:** `cda-client-admission-v1`; optional feature `client-admission`.
-**Edition:** 0.1.0-draft.21, together with [CDA-E04](../errata/CDA-E04-provider-assigned-circle-ids.md) (provider-assigned CircleIDs, formation routes under `/v1/formations/{formationID}`).
+**Edition:** 0.1.0-draft.22 (provider-assigned CircleIDs, formation routes under `/v1/formations/{formationID}`).
 
 The keywords MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119 and RFC 8174.
 
@@ -11,11 +11,11 @@ The keywords MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119 and RFC 8174
 This profile lets a provider restrict the creation of Circles, and optionally the activation of Memberships, to client software admitted by its operator. Its purpose is bounding namespace and storage abuse (CDA-RL-001 §6).
 
 It is not:
-- a user account or a global identity (CDA-0001 §1.2, E01);
+- a user account or a global identity (CDA-0001 §1.2);
 - an authorization for any operation other than those in §5;
 - a confidentiality mechanism.
 
-A provider that does not advertise this profile admits every client, exactly as before.
+A provider that does not advertise this profile admits every client.
 
 Admission proves possession of a token that was issued against evidence. It does not prove that a particular person or device is behind a request. Section 8 states the limits.
 
@@ -139,7 +139,7 @@ A second attestation for a stored `keyID` is rejected.
   - an operator-configured policy on `verifiedBootState` is satisfied.
 - `{"kind":"assertion","keyHash":"<b64url SHA-256 of the leaf SubjectPublicKeyInfo>","signature":"<b64 ECDSA P-256 DER>"}` for refills with the same Keystore key: an ECDSA signature over `requestDigest`, verified with the stored key.
 
-**`enrollment-token`.** The `evidence` is `{"token":"<b64url 32 bytes>"}`. The value is an operator-issued random secret. The provider stores only SHA-256 of the token, together with an optional expiry and revocation state. The token itself may be shipped in a build, handed to testers or sent as an invitation. Its strength is that of a shared secret (D15 §4, B).
+**`enrollment-token`.** The `evidence` is `{"token":"<b64url 32 bytes>"}`. The value is an operator-issued random secret. The provider stores only SHA-256 of the token, together with an optional expiry and revocation state. The token itself may be shipped in a build, handed to testers or sent as an invitation. Its strength is that of a shared secret.
 
 ### 4.4 Credential state
 
@@ -164,7 +164,7 @@ Cheap checks come first: size, JSON shape, `issuedAt`, the replay digest and the
 
 ### 5.1 Provisioning
 
-For a `PUT /v1/formations/{formationID}` that would perform a first provision (CDA-RL-001 §6, as amended by E04):
+For a `PUT /v1/formations/{formationID}` that would perform a first provision (CDA-RL-001 §6):
 
 1. After the creator proof and the descriptor are verified (CDA-AP-001 §15 steps 1–3), and before the live slot is reserved, the provider requires exactly one `CDA-Admission-Token`.
 2. It verifies:
@@ -191,7 +191,7 @@ The spent set holds `(token_key_id, nonce)` until the key's `notAfter` plus 300 
 
 1. The provider MUST NOT record any association between issuance (credential, requestDigest, time, network address) and redemption (token nonce, CircleID). Logs follow CDA-0001 §5.8.
 2. Each key the provider advertises is used for all clients. Per-client keys are forbidden.
-3. A client keeps tokens per pinned origin and per local profile. It uses a separate attestation credential per local profile, so that profiles stay unlinkable (CSDK-LP-001, E01).
+3. A client keeps tokens per pinned origin and per local profile. It uses a separate attestation credential per local profile, so that profiles stay unlinkable (CSDK-LP-001).
 4. Admission adds no new identifier to CDA requests other than the single-use token.
 
 ## 7. Relation to other parts
