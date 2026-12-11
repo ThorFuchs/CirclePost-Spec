@@ -23,7 +23,7 @@ for(const message of [await fixture("append-receipt"),...(await fixture("message
   const issued=parseMessageID(message.messageID);
   assert(issued<=Date.parse(message.storedAt)/1000+S);
 }
-assert.equal(Object.values(api.paths).flatMap(x=>Object.values(x)).filter(x=>x.operationId).length,12);
+assert.equal(Object.values(api.paths).flatMap(x=>Object.values(x)).filter(x=>x.operationId).length,13);
 assert(!Object.keys(api.paths).some(x=>/recall|archive|restore|successor|projection|delete-message/i.test(x)));
 
 const time=1796040300, make=(t)=>"m1."+t+".AAAAAAAAAAAAAAAAAAAAAA";

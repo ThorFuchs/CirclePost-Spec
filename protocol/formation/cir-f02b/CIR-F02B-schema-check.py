@@ -14,7 +14,7 @@ def array(n,lo,hi):return {'type':'array','items':b(n),'minItems':lo,'maxItems':
 def binary(lo,hi):return {'type':'string','pattern':'^[A-Za-z0-9_-]+$','minLength':(lo*8+5)//6,'maxLength':(hi*8+5)//6}
 def nullable(n):return {'anyOf':[a(n),{'type':'null'}]}
 def schema():
-    I=a('id'); D=a('digest'); T=a('time'); scope=dict(formationProfile=const(P),circleID=I,formationID=I)
+    I=a('id'); D=a('digest'); T=a('time'); scope=dict(formationProfile=const(P),formationID=I)
     q=dict(**scope,sessionID=I,slotID=I)
     defs={
       'qrInit':obj(type=const('pair-qr-init'),**q,intendedManifestCommitment=D,invitationCommitment=D,creatorMemberID=I,formationSigningKey=D,recipientKey=D,expiresAt=T),

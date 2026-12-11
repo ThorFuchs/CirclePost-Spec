@@ -2,7 +2,7 @@
 
 **Successor evidence note:** case IDs and method labels are conserved. Changed expectations implement CR-W02; all predecessor design-suite pointers are historical navigation until harness migration. Actual cases remain NOT_RUN; no case is certified by this catalogue. W03 applicability remains open.
 
-**Integrated review candidate 0.1.0-draft.20 — every actual case NOT_RUN for this edition.**
+**Integrated review candidate 0.1.0-draft.21 — every actual case NOT_RUN for this edition.**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -13,8 +13,8 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-G001 | Public capability discovery | Public no-auth discovery; exact successor edition and mandatory Core set, singleton formationProfiles, maxMembers=8 and scoped optional declarations; old edition/profile rejected |
 | CDA-G002 | Core feature declaration | Every mandatory feature is implemented; no false capability advertisement |
 | CDA-G003 | Provision Circle | Pending Circle and exact roster commitment persisted |
-| CDA-G004 | Identical provisioning retry | Same Circle returned; no duplicate |
-| CDA-G005 | Same CircleID, different provisioning body | 409 conflict |
+| CDA-G004 | Identical provisioning retry | Same formation returns the same Provider-assigned CircleID; no duplicate |
+| CDA-G005 | Same FormationID, different provisioning body | 409 conflict |
 | CDA-G006 | Activation confirmations | Circle remains pending until every roster Member confirms identical commitment |
 | CDA-G007 | Mismatched roster commitment | Activation rejected |
 | CDA-G008 | Fixed roster | No post-activation add/remove operation is exposed |
@@ -25,7 +25,7 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 |---|---|---|
 | CDA-G009 | Missing authorization | 401 |
 | CDA-A001 | Circle-local authorization key | Each Member has a dedicated Ed25519 HTTP authorization key pair for each Circle membership |
-| CDA-A002 | Key lookup scope | Verification key resolves only by CircleID, MemberID and keyID; no global key directory is queried |
+| CDA-A002 | Key lookup scope | Verification key resolves only by CircleID (formation routes: resolved from the current FormationID record), MemberID and keyID; no global key directory is queried |
 | CDA-A003 | Private-key custody | Private key is never transmitted to or stored by the Provider |
 | CDA-A004 | Algorithm pinning | Only Ed25519 is accepted; the RFC 9421 alg parameter and algorithm substitution are rejected |
 | CDA-A005 | MLS key separation | CDA HTTP authorization key is distinct from the MLS credential signing key |
@@ -46,7 +46,7 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-A020 | Rotation confirmation | New key proves possession; provider atomically activates new and retires old |
 | CDA-A021 | Rotation expiry | At 3600s pending key expires; old key remains active. Exact retained expired-key confirmation is a fresh admitted error-only 410; expired ID and material cannot be reused, eligible new rotation requires fresh never-used ID and independent qualified key pair |
 | CDA-A022 | Old-key retirement | Old key is rejected for all operations after successful confirmation |
-| CDA-A023 | Lost-key recovery | Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires fresh CircleID/MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CDA-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED. |
+| CDA-A023 | Lost-key recovery | Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires a fresh formation (Provider-assigned CircleID) and MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CDA-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED. |
 | CDA-A024 | KeyID non-reuse | Never reuse keyID in membership or canonical public key anywhere in Circle lifetime records |
 | CDA-A025 | Member leave | All authorization keys for the departed Member are revoked |
 | CDA-G010 | Invalid/replayed request proof | Rejected |
@@ -96,7 +96,7 @@ A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Pu
 | CDA-R005 | Dedup after purge | Retained exact ID/bytes/predecessor retry returns original receipt; conflicting bytes/predecessor 409; absent expired MessageID 410, no new append |
 | CDA-R006 | Fresh ID admission | Canonical timestamp/random encoding; strict 24h past window, <=60s future skew; R > 86460 prevents purged ID readmission; retry fresh signature and identical ID/bytes/predecessor; no indefinite per-message tombstones |
 | CDA-R007 | Clock and races | Trustworthy nondecreasing observed time; fail closed on uncertainty/rollback or noncontiguous storage; atomic append/read/purge |
-| CDA-R008 | Last departure and closed retirement | No accelerated content deletion; closed ordinary access ends at closedAt+R; earned receipt/nonce grace honored; minimal permanent CircleID tombstone; no resurrection |
+| CDA-R008 | Last departure and closed retirement | No accelerated content deletion; closed ordinary access ends at closedAt+R; earned receipt/nonce grace honored; no tombstone after retirement; no resurrection; a retired CircleID is never reissued while any record holds it |
 | CDA-R009 | Local ownership | No message delete/recall/archive/restore/successor API; no server-side projection or cursor storage; local durable integration before cursor advance |
 | CDA-R010 | Quotas and maintenance | Reject before acceptance if guarantee cannot be met; no quota-driven early purge; overdue logical expiry unavailable before serving; no physical-erasure claim |
 | CDA-R011 | Restart and known incident | Qualified ordinary restart preserves expiry and authorization; known/suspected historical state cannot serve; no historical production restore; residual copies disclosed, silent whole-domain rollback explicitly excluded |
@@ -130,7 +130,7 @@ Schema/fixture checks and scaffold route-negative witnesses are not a substitute
 | CDA-Q007 | Concurrent quota race | Last capacity/allowance slot cannot be oversubscribed; both serial orders coherent; read/expiry snapshots agree |
 | CDA-Q008 | Lifecycle isolation | Data flood does not consume another Member's or own control lane; leave/retry remains subject to independent proof rate and valid receipt window |
 | CDA-Q009 | Metadata bounds | 64 lifetime key records per Member (512 for eight); optional one Push subscription per Member; <=8*6*(D+C) required live nonces under specified proof/rate assumptions with checked finite qualified bound; terminal proof through E+300 inclusive and admitted nonce through expires<=E+600; no reuse/eviction; preserve idempotent update/delete |
-| CDA-Q010 | Namespace admission and non-reuse | One live and permanent ID slot once after verified provisioning; no unknown allocations; preserve uncertain custody; no full empty payload reservation mandate; qualified capacity/headroom and per-Append accounting; closed/terminal proof grace keeps custody; retire releases live slot only |
+| CDA-Q010 | Namespace admission and Provider-generated CircleID | One live slot and one Provider-generated CSPRNG CircleID once after verified provisioning; client never supplies a CircleID; no unknown allocations; preserve uncertain custody; no full empty payload reservation mandate; qualified capacity/headroom and per-Append accounting; closed/terminal proof grace keeps custody; retire releases live slot and all ID records |
 | CDA-Q011 | Overload and non-disclosure | Provider-wide capacity failure 503, no occupancy disclosure, no account/global identity or cross-Circle correlation quota, no claim of abuse immunity |
 | CDA-Q012 | Physical qualification | Measure actual configured eight-Member envelope, CPU, bandwidth, admission/accounting, alarms, ordinary restart, residual copies and infrastructure protection; model not provider proof |
 
@@ -239,7 +239,7 @@ Provider gates (not run against a live provider):
 | CDA-F006 | Distinct confirmations | Duplicate activation does not inflate distinct-member count; wrong formation or commitment rejected; exact valid pending/active observations satisfy pinned E, scope and count invariants |
 | CDA-F007 | Unanimous atomic activation | Final distinct confirmation, all initial keys and active state change atomically; crash/concurrency witnesses for final-confirm versus abort/expiry; no new activation at E; lost response does not imply nonacceptance |
 | CDA-F008 | Pending gate | No ordinary log, Push, rotation or leave; no Welcome access in any lifecycle state |
-| CDA-F009 | Abort/expiry | First valid terminal transition wins; pending expires at E; serialized abort versus final confirmation; no revival or ID reuse; matching active-only abort error is not a new closure |
+| CDA-F009 | Abort/expiry | First valid terminal transition wins; pending expires at E; serialized abort versus final confirmation; no revival; a later provision of a retired FormationID creates an unrelated Circle with a new CircleID; matching active-only abort error is not a new closure |
 | CDA-F010 | Terminal retry | Only matching historical proof receives scoped receipt/error; never restores access; exact previously exposed active retry after E remains subject to current initial-key eligibility; generic denial is not terminal evidence |
 | CDA-F011 | Deadline | Strict serialized first/pending admission and expiry: E−F=86400, F<=provider now<E, representable E+601; reject future F or unequal window before allocation, valid elapsed interval terminal expiry; HTTP signature skew independent; exact active retry after E, inclusive E+300 historical terminal proof and nonce retention through its own expiry; no sliding deadline or reservation during human formation |
 | CDA-F012 | Malicious metadata | No provider response may override local pinned intended agreement, qualified bindings, actual MLS and readiness; exact correlated status/outcome, no older-response regression, generic 401/404 not nonexistence; provider never receives private MLS/human transcript |
@@ -293,7 +293,7 @@ These are mandatory Core candidate requirements, including conditional Push reco
 | CDA-B005 | Replay and admission | Within qualified current-state fault model no lost required nonce, window counter, key budget, pending rotation or admission custody; no reset or early release; no historical production restore |
 | CDA-B006 | Log continuity | Qualified current state has no head/floor regression, duplicate sequence, payload substitution or missing accepted retained entry; original storedAt and exact suffix conserved; irrecoverable loss reported, no same-Circle reconstruction |
 | CDA-B007 | Trusted time and expiry | Re-establish trustworthy nondecreasing clock, apply configured R expiry and original terminal deadlines before any authorized snapshot; no stale receipt or content exposure |
-| CDA-B008 | Namespace non-reuse | Authoritative tombstones and lifetime slots survive normal restart; uncertain ledger blocks provisioning; unknown custody not free capacity; irrecoverable namespace loss stops old origin and requires distinct fresh origin |
+| CDA-B008 | Namespace continuity and CircleID generation | Live slots and current CircleID/FormationID records survive normal restart; CircleID generation never repeats a held ID; uncertain ledger blocks provisioning; unknown custody not free capacity; irrecoverable namespace loss stops old origin and requires distinct fresh origin |
 | CDA-B009 | Push incident handling | No new stale dispatch/queue or disabled root revival; no old subscription import after irrecoverable incident, fresh authorized registration in fresh Circle; Core independent of optional-only failures |
 | CDA-B010 | Fail-closed incident handling | Known or suspected current-state/clock uncertainty, corruption or unqualified stale execution denies affected scope; unknown scope stops namespace; no fabricated closure, loss or receipt, no timeout override |
 | CDA-B011 | Cloudflare platform qualification | No app-managed historical copies or production PITR; actual ordinary restart, platform durability, privilege/restore restrictions, obsolete execution/output, alarms and residual-copy review before production |

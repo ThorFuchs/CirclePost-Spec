@@ -8,7 +8,7 @@ def load(p): return json.loads((ROOT/p).read_text(encoding="utf-8"))
 def fixture(p): return load("protocol/fixtures/"+p+".json")
 api=load("specification/openapi/cda-v1.json")
 schemes=api["components"]["schemas"]
-assert len(schemes)==15
+assert len(schemes)==17 # draft.21: + AdmissionTokenRequest/Response (CDA-CA-001)
 for s in schemes.values(): Draft202012Validator.check_schema(s)
 registry=Registry() # No network retrieval.
 def rest(name,value):
@@ -18,7 +18,8 @@ reg=fixture("circle-provision-provider-regression")
 page=fixture("message-page")
 rot=fixture("authorization-key-rotation-pending")
 rotation={k:rot[k] for k in ("memberID","oldKeyID","newKeyID","state","createdAt","expiresAt")}
-status=dict(circleID=p["circleID"],formationID=p["formationID"],rosterCommitment=p["rosterCommitment"],rosterSize=len(p["roster"]),confirmationsReceived=len(p["roster"]),expiresAt=p["expiresAt"],state="active",formationOutcome="activated")
+assert "circleID" not in p and "circleID" not in reg # CDA-E04: provider assigns the CircleID
+status=dict(circleID="AAECAwQFBgcICQoLDA0ODw",formationID=p["formationID"],rosterCommitment=p["rosterCommitment"],rosterSize=len(p["roster"]),confirmationsReceived=len(p["roster"]),expiresAt=p["expiresAt"],state="active",formationOutcome="activated")
 values={
 "Problem":{"type":"about:blank","title":"Synthetic","status":400,"code":"cda.invalid_request"},
 "CursorExpiredProblem":fixture("cursor-expired"),"Capabilities":fixture("capabilities-core"),
@@ -27,10 +28,18 @@ values={
 "LogMessage":page["messages"][0],"MessagePage":page,"PushSubscription":fixture("push-subscription-request"),
 "EndpointAuthorizationKey":p["roster"][0]["authorizationKey"],
 "AuthorizationKeyRotationRequest":{"algorithm":"ed25519","publicKey":p["roster"][0]["authorizationKey"]["publicKey"]},
-"AuthorizationKeyRotationStatus":rotation,"LeaveReceipt":fixture("leave-receipt-first")}
+"AuthorizationKeyRotationStatus":rotation,"LeaveReceipt":fixture("leave-receipt-first"),
+"AdmissionTokenRequest":{"attester":"enrollment-token","issuedAt":p["issuedAt"],"tokenKeyID":p["rosterCommitment"],"blindedMessages":["A"*342],"evidence":{"token":p["rosterCommitment"]}},
+"AdmissionTokenResponse":{"tokenKeyID":p["rosterCommitment"],"blindSignatures":["A"*342]}}
 assert set(values)==set(schemes)
 for k,v in values.items(): rest(k,v)
 rest("CircleProvision",reg);rest("Capabilities",fixture("capabilities-push"))
+reject(lambda:rest("CircleProvision",{**p,"circleID":"AAECAwQFBgcICQoLDA0ODw"})) # CDA-E04
+adm={"profile":"cda-client-admission-v1","required":["provision"],"attesters":["enrollment-token"],"tokenType":2,"issuerKeys":[{"tokenKeyID":p["rosterCommitment"],"publicKey":"MIIB","notAfter":1796126700}],"issuance":{"maxTokensPerRequest":8,"tokensPerCredentialPerDay":20,"requestsPerMinute":600},"newCirclesPerHour":1000}
+rest("Capabilities",{**values["Capabilities"],"clientAdmission":adm})
+reject(lambda:rest("Capabilities",{**values["Capabilities"],"clientAdmission":{**adm,"required":["activation"]}}))
+reject(lambda:rest("Capabilities",{**values["Capabilities"],"clientAdmission":{**adm,"issuerKeys":adm["issuerKeys"]*3}}))
+reject(lambda:rest("AdmissionTokenRequest",{**values["AdmissionTokenRequest"],"blindedMessages":[]}))
 def reject(fn):
     try: fn()
     except ValidationError: return
@@ -90,4 +99,4 @@ for kind,payload in payloads.items():
     local(UB,"transfer",x)
     reject(lambda x=x:local(UB,"transfer",{**x,"extra":1}))
     reject(lambda x=x:local(UB,"transfer",{**x,"body":{**x["body"],"kind":"unsupported"}}))
-print("PASS Draft 2020-12: all 15 named REST schema roots, 2/3/5/8 local formation graph shapes and all ten transfer variant shapes; bounded negative cases. Shape only, not full OpenAPI meta-schema, cryptography, MLS or product conformance.")
+print("PASS Draft 2020-12: all 17 named REST schema roots, 2/3/5/8 local formation graph shapes and all ten transfer variant shapes; bounded negative cases. Shape only, not full OpenAPI meta-schema, cryptography, MLS or product conformance.")

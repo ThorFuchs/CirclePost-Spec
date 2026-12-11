@@ -190,14 +190,14 @@
     {
       "id": "CDA-G004",
       "title": "Identical provisioning retry",
-      "expected": "Same Circle returned; no duplicate",
+      "expected": "Same formation returns the same Provider-assigned CircleID; no duplicate",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": []
     },
     {
       "id": "CDA-G005",
-      "title": "Same CircleID, different provisioning body",
+      "title": "Same FormationID, different provisioning body",
       "expected": "409 conflict",
       "suite": "core",
       "evidenceRequired": "provider-http",
@@ -251,7 +251,7 @@
     {
       "id": "CDA-A002",
       "title": "Key lookup scope",
-      "expected": "Verification key resolves only by CircleID, MemberID and keyID; no global key directory is queried",
+      "expected": "Verification key resolves only by CircleID (formation routes: resolved from the current FormationID record), MemberID and keyID; no global key directory is queried",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -504,7 +504,7 @@
     {
       "id": "CDA-A023",
       "title": "Lost-key recovery",
-      "expected": "Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires fresh CircleID/MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CDA-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED.",
+      "expected": "Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires a fresh formation (Provider-assigned CircleID) and MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CDA-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED.",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -826,7 +826,7 @@
     {
       "id": "CDA-R008",
       "title": "Last departure and closed retirement",
-      "expected": "No accelerated content deletion; closed ordinary access ends at closedAt+R; earned receipt/nonce grace honored; minimal permanent CircleID tombstone; no resurrection",
+      "expected": "No accelerated content deletion; closed ordinary access ends at closedAt+R; earned receipt/nonce grace honored; no tombstone after retirement; no resurrection; a retired CircleID is never reissued while any record holds it",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -1023,8 +1023,8 @@
     },
     {
       "id": "CDA-Q010",
-      "title": "Namespace admission and non-reuse",
-      "expected": "One live and permanent ID slot once after verified provisioning; no unknown allocations; preserve uncertain custody; no full empty payload reservation mandate; qualified capacity/headroom and per-Append accounting; closed/terminal proof grace keeps custody; retire releases live slot only",
+      "title": "Namespace admission and Provider-generated CircleID",
+      "expected": "One live slot and one Provider-generated CSPRNG CircleID once after verified provisioning; client never supplies a CircleID; no unknown allocations; preserve uncertain custody; no full empty payload reservation mandate; qualified capacity/headroom and per-Append accounting; closed/terminal proof grace keeps custody; retire releases live slot and all ID records",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1717,7 +1717,7 @@
     {
       "id": "CDA-F009",
       "title": "Abort/expiry",
-      "expected": "First valid terminal transition wins; pending expires at E; serialized abort versus final confirmation; no revival or ID reuse; matching active-only abort error is not a new closure",
+      "expected": "First valid terminal transition wins; pending expires at E; serialized abort versus final confirmation; no revival; a later provision of a retired FormationID creates an unrelated Circle with a new CircleID; matching active-only abort error is not a new closure",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2023,8 +2023,8 @@
     },
     {
       "id": "CDA-B008",
-      "title": "Namespace non-reuse",
-      "expected": "Authoritative tombstones and lifetime slots survive normal restart; uncertain ledger blocks provisioning; unknown custody not free capacity; irrecoverable namespace loss stops old origin and requires distinct fresh origin",
+      "title": "Namespace continuity and CircleID generation",
+      "expected": "Live slots and current CircleID/FormationID records survive normal restart; CircleID generation never repeats a held ID; uncertain ledger blocks provisioning; unknown custody not free capacity; irrecoverable namespace loss stops old origin and requires distinct fresh origin",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [

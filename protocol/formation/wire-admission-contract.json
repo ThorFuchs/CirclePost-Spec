@@ -2,16 +2,16 @@
   "document": "CIR wire admission semantic index",
   "status": "REVIEW_CANDIDATE_NOT_EXECUTABLE_SCHEMA_OR_PRODUCT_CONFORMANCE",
   "profile": "cda-formation-async-v1",
-  "edition": "0.1.0-draft.19",
+  "edition": "0.1.0-draft.21",
   "normativeAuthority": "specification/profiles/CDA-FP-001-circle-formation.md §§2.3,3.2.1,4.1.1,5.1,6; CDA-AP-001 §§8,15–16; CDA-MLS-001 §2; CDA-RT-001 §5. This index does not supersede them; reconcile any inconsistency before admission.",
   "shapeLibraries": {
     "F02A": {
       "path": "cir-f02a/CIR-F02A-wire-schema.json",
-      "blob": "f1f767d486b76ff68f097276adeb5dc93310b4c1"
+      "blob": "79f983b7b422709a419601abf5359fcf9ea4ac9f"
     },
     "F02B": {
       "path": "cir-f02b/CIR-F02B-wire-schema.json",
-      "blob": "8b74d71b6c73760ac195352a733419ddbeedfddf"
+      "blob": "8f7f828ade584db0d933c53ecf1414df73dae445"
     }
   },
   "keyAdmission": {
@@ -102,7 +102,7 @@
     "mlsGroupID": {
       "shapePath": "F02A transcript.mlsGroupID",
       "encoding": "base64url(raw 16-byte verified group_id) exactly once",
-      "equal": "CircleID"
+      "equal": "FormationID"
     },
     "mlsEpoch": {
       "shapePath": "F02A transcript.mlsEpoch",
@@ -149,6 +149,7 @@
   },
   "qualification": {
     "shapeSchemaChanges": 0,
+    "erratumE04": "CDA-E04 (draft.21) removed circleID from every client-side formation root (manifest, six signed bodies, Q1/Q2, transfer body, hpkeInfo, exporterContext, seven-field descriptor); mlsGroupID equals FormationID; the Provider assigns the CircleID at first provision. Shapes and recipes regenerated from the unchanged generators and test seeds; no other shape change.",
     "restSchemaShapeChanges": 0,
     "originalRecipes": "unchanged synthetic F02A/B shapes, historical results not promoted; F03B-1 separate witness",
     "actualMLS": "NOT_RUN",
@@ -224,7 +225,7 @@
     "exporter": {
       "standard": "RFC9420-8.5",
       "label": "CIR/async/1/readiness",
-      "context": "JCS_UTF8(F02A exporterContext exactly profile/circleID/formationID/rosterCommitment/claimed MemberID)",
+      "context": "JCS_UTF8(F02A exporterContext exactly profile/formationID/rosterCommitment/claimed MemberID)",
       "length": 32,
       "fromActualVerifiedEpoch": 1,
       "groupWideDerivation": true,

@@ -6,7 +6,7 @@ const api = await read("specification/openapi/cda-v1.json");
 assert(!Object.hasOwn(api.paths, "/v1/circles/{circleID}/welcomes"));
 assert(!Object.keys(api.paths).some(path => /welcome|keypackage|bootstrap|invitation/i.test(path)));
 const ids = Object.values(api.paths).flatMap(path => Object.values(path)).map(op => op.operationId).filter(Boolean);
-assert.equal(ids.length, 12, "exact V1 operation count");
+assert.equal(ids.length, 13, "exact V1 operation count (draft.21 adds optional issueAdmissionTokens)");
 assert(!ids.some(id => /welcome|keypackage|bootstrap|invitation/i.test(id)));
 assert(!Object.keys(api.components.schemas).some(name => /^Welcome/.test(name)));
 const cap = api.components.schemas.Capabilities;

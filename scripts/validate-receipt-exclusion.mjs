@@ -8,7 +8,7 @@ const fixture=await read("protocol/fixtures/backup-receipt-boundaries.json"),api
 const names=fixture.receiptFeaturesForbidden,families=fixture.unassignedReceiptSegments;
 assert.equal(fixture.endpointReceiptCapability,false);
 const ops=Object.values(api.paths).flatMap(v=>Object.values(v)).filter(x=>x.operationId);
-assert.equal(ops.length,12);assert.equal(Object.keys(api.components.schemas).length,15);
+assert.equal(ops.length,13);assert.equal(Object.keys(api.components.schemas).length,17);
 assert.deepEqual(Object.keys(api.components.schemas).filter(x=>/receipt/i.test(x)).sort(),["AppendReceipt","LeaveReceipt"]);
 assert(!Object.keys(api.paths).some(p=>p.split("/").some(s=>families.includes(s))));
 const cap=api.components.schemas.Capabilities;

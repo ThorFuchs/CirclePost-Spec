@@ -93,7 +93,7 @@ def unwrap(env,scope,recipient,sk,expected_signer,expected_pk,I,now):
     ct=a.unb(env['ciphertext']);need(16<=len(ct)<=262160)
     pt=opn(sk,info(scope,recipient,env['recipientKeyDigest'],env['envelopeID']),a.unb(env['enc']),ct)
     rec=a.parse_exact(pt);fields(rec,'body','signature');b=rec['body']
-    fields(b,'type','formationProfile','circleID','formationID','signerMemberID','recipientMemberID','recipientKeyDigest','envelopeID','intendedManifestCommitment','issuedAt','expiresAt','kind','payload')
+    fields(b,'type','formationProfile','formationID','signerMemberID','recipientMemberID','recipientKeyDigest','envelopeID','intendedManifestCommitment','issuedAt','expiresAt','kind','payload')
     need(b['type']=='transfer' and b['formationProfile']==P and all(b[k]==v for k,v in scope.items()))
     need(b['signerMemberID']==expected_signer and b['recipientMemberID']==recipient and b['recipientKeyDigest']==env['recipientKeyDigest'] and b['envelopeID']==env['envelopeID'] and b['intendedManifestCommitment']==I)
     need(b['issuedAt']<=now<b['expiresAt'])
@@ -101,7 +101,7 @@ def unwrap(env,scope,recipient,sk,expected_signer,expected_pk,I,now):
     return rec
 
 def pair_check(q1,q2,recs,accept,attest,M,invite,Aid,Bid,I,H):
-    scope={k:M[k] for k in ('formationProfile','circleID','formationID')}
+    scope={k:M[k] for k in ('formationProfile','formationID')}
     need(all(q1[k]==v and q2[k]==v for k,v in scope.items()))
     need(q1['type']=='pair-qr-init' and q2['type']=='pair-qr-response' and q1['creatorMemberID']==Aid and q2['memberID']==Bid and Aid!=Bid)
     need(q1['formationSigningKey']==M['initiatorFormationSigningKey'] and q1['recipientKey']==M['initiatorRecipientKey'])
@@ -134,7 +134,7 @@ def reject(fn):
 def main():
     rfc_kat()
     schema=a.make_schema();schema.pop(' $unused',None)
-    _,g=a.graph(2,schema);M=g['manifest'];I=g['boundRoster']['intendedManifestCommitment'];scope={k:M[k] for k in ('circleID','formationID')};H=M['humanIssuedAt']
+    _,g=a.graph(2,schema);M=g['manifest'];I=g['boundRoster']['intendedManifestCommitment'];scope={k:M[k] for k in ('formationID',)};H=M['humanIssuedAt']
     A0=M['creatorMemberID'];bb=next(b for b in g['boundRoster']['bindings'] if b['invitation'] is not None);inv=bb['invitation'];old=bb['acceptance']['body'];B0=old['signerMemberID']
     ka,kb=a.ed('formation-sign',0),a.ed('formation-sign',1);ska,skb=a.seed('recipient',0),a.seed('recipient',1);pka,pkb=M['initiatorRecipientKey'],old['recipientKey']
     q1=dict(type='pair-qr-init',formationProfile=P,**scope,sessionID=a.id_('test-pair-session',0),slotID=old['slotID'],intendedManifestCommitment=I,invitationCommitment=a.h('CIR/async/1/invitation',inv),creatorMemberID=A0,formationSigningKey=M['initiatorFormationSigningKey'],recipientKey=pka,expiresAt=H+1800)
@@ -161,7 +161,7 @@ def main():
     e=envs[0];b=recs[0]['body'];good=lambda env,sc=scope,recipient=B0,sk=skb,signer=A0,pk=a.pub(ka),i=I,now=H+1:unwrap(env,sc,recipient,sk,signer,pk,i,now)
     negatives={
       'wrong-hpke-private-key':lambda:opn(ska,a.unb(infos[0]),a.unb(e['enc']),a.unb(e['ciphertext'])),
-      'wrong-recipient-key':lambda:good(e,sk=ska), 'wrong-circle-info':lambda:good(e,sc=dict(scope,circleID=a.id_('wrong-circle',0))), 'wrong-recipient-member':lambda:good(e,recipient=A0),
+      'wrong-recipient-key':lambda:good(e,sk=ska), 'wrong-formation-info':lambda:good(e,sc=dict(scope,formationID=a.id_('wrong-formation',0))), 'wrong-recipient-member':lambda:good(e,recipient=A0),
       'wrong-envelope-id':lambda:good(dict(e,envelopeID=a.id_('wrong-envelope',0))), 'wrong-recipient-hint':lambda:good(dict(e,recipientKeyDigest=hint(pka))),
       'ciphertext-bitflip':lambda:good(dict(e,ciphertext=a.b64(bytes([a.unb(e['ciphertext'])[0]^1])+a.unb(e['ciphertext'])[1:]))),
       'enc-bitflip':lambda:good(dict(e,enc=a.b64(bytes([a.unb(e['enc'])[0]^1])+a.unb(e['enc'])[1:]))),

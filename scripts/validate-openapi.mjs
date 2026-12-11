@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 const document = JSON.parse(await readFile(new URL("../specification/openapi/cda-v1.json", import.meta.url), "utf8"));
 const failures = [];
 if (document.openapi !== "3.1.0") failures.push("OpenAPI version must be 3.1.0");
-if (document.info?.version !== "0.1.0-draft.20") failures.push("OpenAPI draft version must be 0.1.0-draft.20");
+if (document.info?.version !== "0.1.0-draft.21") failures.push("OpenAPI draft version must be 0.1.0-draft.21");
 if (!document.paths || typeof document.paths !== "object") failures.push("Missing paths");
 const operationIDs = new Set(), schemas = document.components?.schemas ?? {};
 function resolveRef(ref) { if (!ref.startsWith("#/")) return undefined; return ref.slice(2).split("/").reduce((v,k)=>v&&Object.hasOwn(v,k)?v[k]:undefined,document); }
@@ -18,7 +18,7 @@ for (const [route,item] of Object.entries(document.paths ?? {})) {
     const params=(op.parameters??[]).map(dereference).filter(Boolean);
     for (const name of pathParams) if (!params.some(p=>p.in==="path"&&p.name===name&&p.required===true)) failures.push("Missing required path parameter "+name+": "+route);
     if (!op.responses || !Object.keys(op.responses).length) failures.push("Missing responses: "+op.operationId);
-    if (op.requestBody) { const digest=params.find(p=>p.in==="header"&&p.name==="Content-Digest"); if (!digest?.required) failures.push("Body-bearing operation requires Content-Digest: "+op.operationId); }
+    if (op.requestBody && op.operationId!=="issueAdmissionTokens") { const digest=params.find(p=>p.in==="header"&&p.name==="Content-Digest"); if (!digest?.required) failures.push("Body-bearing operation requires Content-Digest: "+op.operationId); }
   }
 }
 walk(document,"#");
@@ -79,9 +79,16 @@ if (schemas.EndpointAuthorizationKey?.properties?.keyID?.pattern!=="^[A-Za-z0-9_
 if (schemas.EndpointAuthorizationKey?.properties?.algorithm?.const!=="ed25519") failures.push("Ed25519 must be pinned in key schema");
 const put=document.paths["/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}"]?.put;
 const confirm=document.paths["/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm"]?.post;
-const abort=document.paths["/v1/circles/{circleID}/formation-abort"]?.post;
+const abort=document.paths["/v1/formations/{formationID}/formation-abort"]?.post;
 if (!abort?.requestBody || !abort?.responses?.["410"]) failures.push("Missing formation abort contract");
-for (const name of ["formationProfile","circleID","formationID","providerOrigin","creatorMemberID","issuedAt","expiresAt","roster","formationContextCommitment","rosterCommitment"]) if (!schemas.CircleProvision?.required?.includes(name)) failures.push("Missing formation field "+name);
+if (schemas.CircleProvision?.properties?.circleID || schemas.CircleProvision?.required?.includes("circleID")) failures.push("CircleProvision must not carry a client CircleID (CDA-E04)");
+for (const p of ["/v1/circles/{circleID}","/v1/circles/{circleID}/activation","/v1/circles/{circleID}/formation-abort"]) if (document.paths[p]) failures.push("draft.20 formation route still present: "+p);
+if (!document.paths["/v1/formations/{formationID}"]?.put || !document.paths["/v1/formations/{formationID}/activation"]?.post) failures.push("Missing draft.21 formation routes");
+if (!schemas.CircleStatus?.required?.includes("circleID")) failures.push("CircleStatus must return the provider CircleID");
+if (schemas.Capabilities?.properties?.namespaceCapacity?.properties?.maxLifetimeCircleIDs) failures.push("maxLifetimeCircleIDs removed by CDA-E04");
+const adm=document.paths["/v1/admission/tokens"]?.post;
+if (!adm || JSON.stringify(adm.security)!=="[]" || !schemas.AdmissionTokenRequest || !schemas.AdmissionTokenResponse || !schemas.Capabilities?.properties?.clientAdmission || schemas.Capabilities?.required?.includes("clientAdmission")) failures.push("Missing optional CDA-CA-001 admission contract");
+for (const name of ["formationProfile","formationID","providerOrigin","creatorMemberID","issuedAt","expiresAt","roster","formationContextCommitment","rosterCommitment"]) if (!schemas.CircleProvision?.required?.includes(name)) failures.push("Missing formation field "+name);
 if (!put||!confirm) failures.push("Missing two-phase authorization-key rotation operations");
 if (confirm?.requestBody) failures.push("Key rotation confirmation must be bodyless");
 if (document.paths["/v1/capabilities"]?.get?.security?.length!==0) failures.push("Capabilities discovery must remain public");

@@ -19,7 +19,7 @@ assert(cap.required.includes("namespaceCapacity"));
 assert.equal(schemas.CircleProvision.properties.roster.maxItems,8);
 assert.equal(schemas.MessagePage.properties.messages.maxItems,100);
 const ops=Object.values(api.paths).flatMap(x=>Object.values(x)).filter(x=>x.operationId);
-assert.equal(ops.length,12);
+assert.equal(ops.length,13);
 for(const op of ops){assert(op.responses["429"],op.operationId);assert(op.responses["503"],op.operationId);if(op.requestBody)assert(op.responses["413"],op.operationId);}
 assert.equal(api.components.responses.RateLimited.headers["Retry-After"].required,true);
 assert.equal(api.components.responses.RateLimited.headers["Retry-After"].schema.pattern,"^[1-9][0-9]*$");

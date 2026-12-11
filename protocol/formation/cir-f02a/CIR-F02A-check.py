@@ -72,10 +72,10 @@ def binary(n,last):
 def make_schema():
     defs={'id':binary(16,'AQgw'),'digest':binary(32,'AEIMQUYcgkosw048'),'signature':binary(64,'AQgw'),'time':integer(0,MAX_TIME),'revision':integer(1,32),'origin':{'type':'string','maxLength':512,'pattern':'^https://[!-~]+$'},'label':{'type':'string','minLength':1,'maxLength':128},'profile':const(P)}
     R=ref; I=R('id'); D=R('digest'); T=R('time'); V=R('revision')
-    def common(kind,**p): return obj(type=const(kind),formationProfile=R('profile'),circleID=I,formationID=I,signerMemberID=I,**p)
+    def common(kind,**p): return obj(type=const(kind),formationProfile=R('profile'),formationID=I,signerMemberID=I,**p)
     defs['authorizationKey']=obj(keyID=I,algorithm=const('ed25519'),publicKey=D)
     defs['slot']=obj(slotID=I,displayLabel=R('label'))
-    defs['manifest']=obj(formationProfile=R('profile'),circleID=I,formationID=I,providerOrigin=R('origin'),membershipPolicy=const('fixed'),creatorMemberID=I,initiatorSlotID=I,initiatorFormationSigningKey=D,initiatorRecipientKey=D,humanIssuedAt=T,humanExpiresAt=T,mlsVersion=const(1),cipherSuite=const(1),slots=arr('slot',2,8))
+    defs['manifest']=obj(formationProfile=R('profile'),formationID=I,providerOrigin=R('origin'),membershipPolicy=const('fixed'),creatorMemberID=I,initiatorSlotID=I,initiatorFormationSigningKey=D,initiatorRecipientKey=D,humanIssuedAt=T,humanExpiresAt=T,mlsVersion=const(1),cipherSuite=const(1),slots=arr('slot',2,8))
     defs['inviteBody']=common('invite',intendedManifestCommitment=D,slotID=I,invitationID=I,generation=V,issuedAt=T,expiresAt=T)
     defs['acceptBody']=common('accept',intendedManifestCommitment=D,slotID=I,invitationCommitment=nul('digest'),pairingTranscriptDigest=nul('digest'),acceptedAt=T,authorizationKey=R('authorizationKey'),mlsSignatureKey=D,formationSigningKey=D,recipientKey=D)
     defs['attestBody']=common('attest',intendedManifestCommitment=D,slotID=I,memberID=I,acceptanceCommitment=D,boundAt=T)
@@ -87,11 +87,11 @@ def make_schema():
     defs['binding']=obj(invitation=nul('invite'),acceptance=R('accept'),attestation=R('attest'))
     defs['boundRoster']=obj(intendedManifestCommitment=D,bindings=arr('binding',2,8))
     defs['member']=obj(memberID=I,authorizationKey=R('authorizationKey'))
-    defs['descriptor']=obj(formationProfile=R('profile'),circleID=I,formationID=I,providerOrigin=R('origin'),creatorMemberID=I,issuedAt=T,expiresAt=T,roster=arr('member',2,8))
+    defs['descriptor']=obj(formationProfile=R('profile'),formationID=I,providerOrigin=R('origin'),creatorMemberID=I,issuedAt=T,expiresAt=T,roster=arr('member',2,8))
     defs['selection']=obj(memberID=I,offerCommitment=D)
     defs['transcript']=obj(intendedManifestCommitment=D,boundRosterCommitment=D,finalizationCommitment=D,routingCommitment=D,selectedOffers=arr('selection',1,7),mlsGroupID=I,mlsEpoch=const('1'),groupContextDigest=D,welcomeDigest=D,epochAuthenticator=D)
     defs['outerCommitment']=obj(descriptor=R('descriptor'),formationContextCommitment=D)
-    defs['exporterContext']=obj(formationProfile=R('profile'),circleID=I,formationID=I,rosterCommitment=D,memberID=I)
+    defs['exporterContext']=obj(formationProfile=R('profile'),formationID=I,rosterCommitment=D,memberID=I)
     return {'$schema':'https://json-schema.org/draft/2020-12/schema','$comment':'Review-only object definitions; select a $defs root. Cross-field and cryptographic rules are separate.',' $unused':False,'$defs':defs}
 
 def schema_for(schema,n): return {'$schema':schema['$schema'],'$defs':schema['$defs'],'$ref':'#/$defs/'+n}
@@ -104,12 +104,12 @@ def fake(role,i): return digest(seed('synthetic MLS '+role,i))
 
 def graph(n,schema):
     H=1796040000; F=H+2*86400; E=F+86400
-    cid=id_('circle',n); fid=id_('attempt',n); mids=[id_('member',i) for i in range(n)]; slots=[id_('slot',i) for i in range(n)]
+    fid=id_('attempt',n); mids=[id_('member',i) for i in range(n)]; slots=[id_('slot',i) for i in range(n)]
     keys=[ed('formation-sign',i) for i in range(n)]; recipients=[X25519PrivateKey.from_private_bytes(seed('recipient',i)) for i in range(n)]
-    def base(kind,i): return dict(type=kind,formationProfile=P,circleID=cid,formationID=fid,signerMemberID=mids[i])
+    def base(kind,i): return dict(type=kind,formationProfile=P,formationID=fid,signerMemberID=mids[i])
     def checked(kind,body,i):
         record=sign(body,keys[i]);valid(schema,kind,record);verify(record,keys[i]);return record
-    M=dict(formationProfile=P,circleID=cid,formationID=fid,providerOrigin='https://provider.example',membershipPolicy='fixed',creatorMemberID=mids[0],initiatorSlotID=slots[0],initiatorFormationSigningKey=pub(keys[0]),initiatorRecipientKey=pub(recipients[0]),humanIssuedAt=H,humanExpiresAt=H+604800,mlsVersion=1,cipherSuite=1,slots=sorted([dict(slotID=slots[i],displayLabel=['Anna','Pe\u0301tra','Pétra','𐀀','Claudia','Mia','Eva','Anna'][i]) for i in range(n)],key=lambda x:x['slotID']))
+    M=dict(formationProfile=P,formationID=fid,providerOrigin='https://provider.example',membershipPolicy='fixed',creatorMemberID=mids[0],initiatorSlotID=slots[0],initiatorFormationSigningKey=pub(keys[0]),initiatorRecipientKey=pub(recipients[0]),humanIssuedAt=H,humanExpiresAt=H+604800,mlsVersion=1,cipherSuite=1,slots=sorted([dict(slotID=slots[i],displayLabel=['Anna','Pe\u0301tra','Pétra','𐀀','Claudia','Mia','Eva','Anna'][i]) for i in range(n)],key=lambda x:x['slotID']))
     valid(schema,'manifest',M); I=h('CIR/async/1/intended-manifest',M)
     bindings=[]; roster=[]
     for i in range(n):
@@ -122,13 +122,13 @@ def graph(n,schema):
         bindings.append(dict(invitation=invite,acceptance=a,attestation=att));roster.append(dict(memberID=mids[i],authorizationKey=ak))
     Bobj=dict(intendedManifestCommitment=I,bindings=sorted(bindings,key=lambda x:x['acceptance']['body']['slotID']));valid(schema,'boundRoster',Bobj);B=h('CIR/async/1/bound-roster',Bobj)
     start=checked('start',dict(base('start',0),intendedManifestCommitment=I,boundRosterCommitment=B,issuedAt=F,expiresAt=E),0);F0=h('CIR/async/1/finalization-start',start['body'])
-    D=dict(formationProfile=P,circleID=cid,formationID=fid,providerOrigin=M['providerOrigin'],creatorMemberID=mids[0],issuedAt=F,expiresAt=E,roster=sorted(roster,key=lambda x:x['memberID']));valid(schema,'descriptor',D);R0=h('CDA/1/routing-roster',D)
+    D=dict(formationProfile=P,formationID=fid,providerOrigin=M['providerOrigin'],creatorMemberID=mids[0],issuedAt=F,expiresAt=E,roster=sorted(roster,key=lambda x:x['memberID']));valid(schema,'descriptor',D);R0=h('CDA/1/routing-roster',D)
     offers=[checked('offer',dict(base('offer',i),finalizationCommitment=F0,slotID=slots[i],revision=1,offeredAt=F+60,keyPackageDigest=fake('package',i)),i) for i in range(1,n)]
-    T=dict(intendedManifestCommitment=I,boundRosterCommitment=B,finalizationCommitment=F0,routingCommitment=R0,selectedOffers=sorted([dict(memberID=o['body']['signerMemberID'],offerCommitment=h('CIR/async/1/offer',o)) for o in offers],key=lambda x:x['memberID']),mlsGroupID=cid,mlsEpoch='1',groupContextDigest=fake('context',n),welcomeDigest=fake('welcome',n),epochAuthenticator=fake('authenticator',n));valid(schema,'transcript',T)
+    T=dict(intendedManifestCommitment=I,boundRosterCommitment=B,finalizationCommitment=F0,routingCommitment=R0,selectedOffers=sorted([dict(memberID=o['body']['signerMemberID'],offerCommitment=h('CIR/async/1/offer',o)) for o in offers],key=lambda x:x['memberID']),mlsGroupID=fid,mlsEpoch='1',groupContextDigest=fake('context',n),welcomeDigest=fake('welcome',n),epochAuthenticator=fake('authenticator',n));valid(schema,'transcript',T)
     C=h('CIR/async/1/formation-context',T);outer=dict(descriptor=D,formationContextCommitment=C);valid(schema,'outerCommitment',outer);R=h('CDA/1/roster-commitment',outer)
     ready=[];contexts=[]
     for i in range(n):
-        ctx=dict(formationProfile=P,circleID=cid,formationID=fid,rosterCommitment=R,memberID=mids[i]);valid(schema,'exporterContext',ctx);contexts.append(ctx)
+        ctx=dict(formationProfile=P,formationID=fid,rosterCommitment=R,memberID=mids[i]);valid(schema,'exporterContext',ctx);contexts.append(ctx)
         ready.append(checked('ready',dict(base('ready',i),intendedManifestCommitment=I,rosterCommitment=R,slotID=slots[i],groupContextDigest=T['groupContextDigest'],formationSigningKey=pub(keys[i]),issuedAt=F+120,exporterWitness=fake('exporter',i)),i))
     records=dict(manifest=M,boundRoster=Bobj,start=start,descriptor=D,offers=offers,transcript=T,ready=ready,exporterContexts=contexts)
     checkpoints=dict(I=I,B=B,F0=F0,R0=R0,C=C,R=R,graphDigest=digest(raw(records)),ready0Signature=ready[0]['signature'],ready0PreimageDigest=digest(sigbytes(ready[0]['body'])),provisionBytes=len(raw(dict(D,formationContextCommitment=C,rosterCommitment=R))))

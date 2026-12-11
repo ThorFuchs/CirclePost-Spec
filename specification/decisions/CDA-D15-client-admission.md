@@ -1,6 +1,6 @@
 # CDA-D15 — Client admission against Circle-creation abuse
 
-**Status:** PROPOSED — owner request 2026-12-11. Not in force; the exact texts of [CDA-E03](../errata/proposed/CDA-E03-client-admission.md) and the draft profile [CDA-CA-001](../errata/proposed/CDA-CA-001-client-admission.md) await owner approval.
+**Status:** ACCEPTED 2026-12-11 ("Super, mein lieber Freund. Lass uns das jetzt genauso beschließen und freigeben und damit umsetzen.") The §8 recommendations are adopted: Privacy Pass tokens from the start; check at first provisioning and optionally at activation, never per request; attesters `apple-app-attest`, `android-key-attestation`, `enrollment-token`; `newCirclesPerHour`. Normative texts: [CDA-E03](../errata/CDA-E03-client-admission.md), [CDA-E04](../errata/CDA-E04-provider-assigned-circle-ids.md), [CDA-CA-001](../profiles/CDA-CA-001-client-admission.md).
 **Date:** 2026-12-11
 **Related:** CDA-RL-001 §§1, 3, 6 (OI-06 "bounded namespace admission … OPEN"), CDA-AP-001 §§13, 15, CDA-0001 §§3.2, 4.2, 4.3, 9, CDA-E01.
 
@@ -40,7 +40,7 @@ Creating a Circle needs no prior relationship with the provider. The creator gen
    - With the fixture value of 10 000, a bot can reach the ceiling within minutes. The operator must then move to a new origin, which strands every existing client pin.
    - A realistic configuration sets the ceiling very high. Each request then costs only permanent storage. Measured on 2026-12-11 with SQLite 3 (`WITHOUT ROWID`, 16-byte key, after `VACUUM`): about 21 bytes per bare CircleID, so 10^9 IDs need at least about 21 GB. A real record with state and times is larger.
    - Abuse therefore causes **unbounded, irreversible storage growth**, not exhaustion of the address space.
-   - **Resolved by [CDA-E04](../errata/proposed/CDA-E04-provider-assigned-circle-ids.md)** (owner direction 2026-12-11): the provider generates the CircleID itself, so no client can resubmit an old ID and no permanent record is needed. `maxLifetimeCircleIDs` is removed. Items 1 and 3 remain and are the subject of this decision.
+   - **Resolved by [CDA-E04](../errata/CDA-E04-provider-assigned-circle-ids.md)** (owner direction 2026-12-11): the provider generates the CircleID itself, so no client can resubmit an old ID and no permanent record is needed. `maxLifetimeCircleIDs` is removed. Items 1 and 3 remain and are the subject of this decision.
 3. **Storage.** Each activated bot Circle can grow to `maxRetainedPayloadBytes`, at up to `8 × newAppendsPerMemberPerDay × 64 KiB` per day.
 
 Per-Member rate limits do not help here, because the bot gets fresh Members with every Circle. **Circle creation is the only multiplier in the protocol**, and it is the place where admission has to sit. The acute risk is item 1 (live slots blocked within seconds). Item 2 is slow, but its damage cannot be undone.

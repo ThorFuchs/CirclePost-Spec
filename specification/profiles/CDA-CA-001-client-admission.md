@@ -1,8 +1,8 @@
 # CDA-CA-001 — Client admission for Circle creation
 
-**Status:** PROPOSED draft, introduced by [CDA-E03](CDA-E03-client-admission.md). Not in force. Rationale and measurements: [CDA-D15](../../decisions/CDA-D15-client-admission.md).
+**Status:** candidate optional profile of edition 0.1.0-draft.21, introduced by erratum [CDA-E03](../errata/CDA-E03-client-admission.md) (owner approval 2026-12-11). Nothing here is evidence of qualification. Rationale and measurements: [CDA-D15](../decisions/CDA-D15-client-admission.md).
 **Profile identifier:** `cda-client-admission-v1`; optional feature `client-admission`.
-**Edition:** 0.1.0-draft.21, together with [CDA-E04](CDA-E04-provider-assigned-circle-ids.md) (provider-assigned CircleIDs, formation routes under `/v1/formations/{formationID}`).
+**Edition:** 0.1.0-draft.21, together with [CDA-E04](../errata/CDA-E04-provider-assigned-circle-ids.md) (provider-assigned CircleIDs, formation routes under `/v1/formations/{formationID}`).
 
 The keywords MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119 and RFC 8174.
 
@@ -166,7 +166,7 @@ Cheap checks come first: size, JSON shape, `issuedAt`, the replay digest and the
 
 For a `PUT /v1/formations/{formationID}` that would perform a first provision (CDA-RL-001 §6, as amended by E04):
 
-1. After the creator proof and the descriptor are verified (CDA-AP-001 §15 steps 1–3), and before the live and lifetime slot is reserved, the provider requires exactly one `CDA-Admission-Token`.
+1. After the creator proof and the descriptor are verified (CDA-AP-001 §15 steps 1–3), and before the live slot is reserved, the provider requires exactly one `CDA-Admission-Token`.
 2. It verifies:
    - `token_type` = 2;
    - a currently advertised `token_key_id`;
@@ -197,7 +197,7 @@ The spent set holds `(token_key_id, nonce)` until the key's `notAfter` plus 300 
 ## 7. Relation to other parts
 
 - Push: unchanged. Native push credentials are already bound to the operator's apps (CDA-0001 §7).
-- Envelope deployments that authenticate users or devices before the provider are outside this profile. They follow the non-normative [CDA-02B](../../design-notes/CDA-02B-deployment-envelope.md).
+- Envelope deployments that authenticate users or devices before the provider are outside this profile. They follow the non-normative [CDA-02B](../design-notes/CDA-02B-deployment-envelope.md).
 - All other CDA rules, limits and error orders stay as they are.
 
 ## 8. Limits of the guarantee

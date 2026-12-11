@@ -8,7 +8,7 @@
 | OI-03 | Welcome delivery | CDA-D03 candidate excludes provider-assisted bootstrap from V1; contract, negative route and schema design witnesses executed at Q1; independent actual qualification remains open | V1 scope review |
 | OI-04 | Leave/closure | CDA-CL-001 / CDA-D04 candidate defines terminal first Leave, read-only survivors, further self-departure, receipt recovery and transaction gates; review/qualification pending | Circle lifecycle |
 | OI-05 | Retention and deletion | P02 ratifies configured stable R and local ownership; exact expiry, non-reuse and actual clock/storage qualification OPEN | Log and privacy |
-| OI-06 | Resource limits | Fixed security bounds plus configured offer; bounded namespace admission, physical headroom and abuse qualification OPEN | Capabilities and abuse controls |
+| OI-06 | Resource limits | Fixed security bounds plus configured offer; namespace admission specified by CDA-E04 (live ceiling only, no per-ID records) and optional client admission CDA-CA-001 (CDA-E03, draft.21); physical headroom and abuse qualification OPEN | Capabilities and abuse controls |
 | OI-07 | Push token protection | CDA-PT-001 / CDA-D07 candidate defines scope-bound randomized token encryption, key lifecycle, generation-safe dispatch and adapter isolation; review/qualification pending | CDA-PUSH |
 | OI-08 | Push modes | CDA-PM-001 / CDA-D08 defines generic-alert and background-wakeup, APNs/FCM mapping, one-hour hint expiry, app-wide mode coalescing and Pull behavior; review/qualification pending | CDA-PUSH |
 | OI-09 | Provider conformance | All 236 cases and five retired IDs retained; current harness/evidence migration and actual independent qualification OPEN; W03 unresolved | Conformance |

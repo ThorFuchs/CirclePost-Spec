@@ -1,6 +1,6 @@
 # CDA-E04 — Provider-assigned CircleIDs; the formationID is the client scope
 
-**Status:** PROPOSED. Not in force. The owner chose the design (variant B) and a new edition on 2026-12-11 ("Variante B, neue Erratum und neue Edition und E3 dann darauf aufbauen"). Owner approval of this exact text is pending.
+**Status:** IN FORCE. The owner chose the design (variant B) and a new edition on 2026-12-11 ("Variante B, neue Erratum und neue Edition und E3 dann darauf aufbauen") and approved this exact text the same day ("Super, mein lieber Freund. Lass uns das jetzt genauso beschließen und freigeben und damit umsetzen.") Applied in the commit that moves this file to `specification/errata/`.
 **Classification:** **breaking**. New edition **0.1.0-draft.21** (CDA-F1 §2.3).
 - Paths, the provisioning descriptor, the formation schemas, the QR roots, the MLS group_id binding and the capabilities document change.
 - No draft.20 implementation interoperates with draft.21. Clients and providers require exact edition equality (CDA-0001 §3.3), so a mismatch fails at discovery, before any formation step.

@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Circle Delivery API",
-    "version": "0.1.0-draft.20",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: stable configured per-message transport retention R, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed protocol bounds and configured resource offer, bounded namespace admission. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. Existing append and leave receipts unchanged. AC-01 aligns existing canonical encoding and media-type contracts; unresolved review findings are recorded separately. No new operation or schema. AC-02 defines raw ingress, no-store, private challenge and ordered eligibility/admission; no new operation/schema. AC-03 introduces mandatory conditional Append, authenticated predecessor and Circle-local key continuity before first V1 release. CR-W02: qualified trusted-platform current-state and incident boundary; optional Push targetProfile cda-native-target-v1 and narrow native boundary. No new operation or schema. AC-05 exact wire bounds and edition compatibility; see Appendix G and protocol/conformance/wire-contract.json."
+    "version": "0.1.0-draft.21",
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: stable configured per-message transport retention R, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed protocol bounds and configured resource offer, bounded namespace admission. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. Existing append and leave receipts unchanged. AC-01 aligns existing canonical encoding and media-type contracts; unresolved review findings are recorded separately. No new operation or schema. AC-02 defines raw ingress, no-store, private challenge and ordered eligibility/admission; no new operation/schema. AC-03 introduces mandatory conditional Append, authenticated predecessor and Circle-local key continuity before first V1 release. CR-W02: qualified trusted-platform current-state and incident boundary; optional Push targetProfile cda-native-target-v1 and narrow native boundary. No new operation or schema. AC-05 exact wire bounds and edition compatibility; see Appendix G and protocol/conformance/wire-contract.json. draft.21 (CDA-E04): the provider assigns the CircleID at the first admitted provision; formation provisioning, activation and abort are addressed by the client-chosen FormationID under /v1/formations/{formationID}; all other operations stay under /v1/circles/{circleID}. CDA-E03/CDA-CA-001: optional client admission adds the operation issueAdmissionTokens, the CDA-Admission-Token request header on first provision (and optionally first activation), the capabilities object clientAdmission and the problem codes cda.admission_required and cda.admission_rejected."
   },
   "servers": [
     {
@@ -122,13 +122,13 @@
         ]
       }
     },
-    "/v1/circles/{circleID}": {
+    "/v1/formations/{formationID}": {
       "put": {
         "operationId": "provisionCircle",
         "summary": "Provision a locally verified fixed-roster Circle",
         "parameters": [
           {
-            "$ref": "#/components/parameters/CircleID"
+            "$ref": "#/components/parameters/FormationID"
           },
           {
             "$ref": "#/components/parameters/ContentDigest"
@@ -142,6 +142,9 @@
               "const": "no-store, no-cache"
             },
             "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          },
+          {
+            "$ref": "#/components/parameters/AdmissionToken"
           }
         ],
         "requestBody": {
@@ -316,13 +319,13 @@
         "description": "New Circle: verify creator proof against included key. Existing Circle: authenticate only against stored initial creator key; identical canonical body returns current status. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
-    "/v1/circles/{circleID}/activation": {
+    "/v1/formations/{formationID}/activation": {
       "post": {
         "operationId": "confirmCircleActivation",
         "summary": "Confirm the exact initial roster commitment",
         "parameters": [
           {
-            "$ref": "#/components/parameters/CircleID"
+            "$ref": "#/components/parameters/FormationID"
           },
           {
             "$ref": "#/components/parameters/ContentDigest"
@@ -336,6 +339,9 @@
               "const": "no-store, no-cache"
             },
             "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+          },
+          {
+            "$ref": "#/components/parameters/AdmissionToken"
           }
         ],
         "requestBody": {
@@ -1752,14 +1758,14 @@
         "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
-    "/v1/circles/{circleID}/formation-abort": {
+    "/v1/formations/{formationID}/formation-abort": {
       "post": {
         "operationId": "abortCircleFormation",
         "summary": "Abort a pending formation",
         "description": "Any initial Member may abort the pending Circle. Terminal receipt retry is narrowly scoped to the matching formation and original aborting Member. No ordinary operations are authorized by revoked keys. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/CircleID"
+            "$ref": "#/components/parameters/FormationID"
           },
           {
             "$ref": "#/components/parameters/ContentDigest"
@@ -1907,6 +1913,195 @@
           }
         }
       }
+    },
+    "/v1/admission/tokens": {
+      "post": {
+        "operationId": "issueAdmissionTokens",
+        "summary": "Issue blind admission tokens against attester evidence (optional client-admission, CDA-CA-001 §4)",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Cache-Control",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store, no-cache"
+            },
+            "description": "AC-02 client request cache bypass."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdmissionTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Blind signatures in request order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionTokenResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed issuance request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Evidence, key or attester rejected (cda.admission_rejected)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "client-admission not offered",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "414": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "431": {
+            "description": "Bounded generic ingress denial",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1978,6 +2173,31 @@
           "maxLength": 22,
           "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
         }
+      },
+      "FormationID": {
+        "name": "formationID",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+          "minLength": 22,
+          "maxLength": 22,
+          "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+        },
+        "description": "Client-chosen FormationID (CDA-FP-001 §1). The provider generates the CircleID; a client never proposes one (CDA-E04)."
+      },
+      "AdmissionToken": {
+        "name": "CDA-Admission-Token",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{472}$",
+          "minLength": 472,
+          "maxLength": 472
+        },
+        "description": "CDA-CA-001 §3: unpadded base64url RFC 9577 Token, token type 0x0002 (354 octets). Required by an advertising provider on a first provision, and on a first activation when clientAdmission.required contains activation; never evaluated otherwise. Single-use bearer value; not a covered signature component; never in Authorization."
       }
     },
     "responses": {
@@ -2335,7 +2555,7 @@
           },
           "version": {
             "type": "string",
-            "const": "0.1.0-draft.20",
+            "const": "0.1.0-draft.21",
             "maxLength": 32,
             "description": "Exact review edition; no implicit draft compatibility or release claim."
           },
@@ -2655,23 +2875,130 @@
           "namespaceCapacity": {
             "type": "object",
             "required": [
-              "maxLiveCircles",
-              "maxLifetimeCircleIDs"
+              "maxLiveCircles"
             ],
             "properties": {
               "maxLiveCircles": {
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false,
+            "description": "Static deployment ceiling, not occupancy; includes in-flight reservations. No lifetime CircleID ceiling: the provider generates CircleIDs and keeps no per-ID record after retirement (CDA-E04)."
+          },
+          "clientAdmission": {
+            "type": "object",
+            "required": [
+              "profile",
+              "required",
+              "attesters",
+              "tokenType",
+              "issuerKeys",
+              "issuance",
+              "newCirclesPerHour"
+            ],
+            "properties": {
+              "profile": {
+                "const": "cda-client-admission-v1"
               },
-              "maxLifetimeCircleIDs": {
+              "required": {
+                "enum": [
+                  [
+                    "provision"
+                  ],
+                  [
+                    "provision",
+                    "activation"
+                  ]
+                ]
+              },
+              "attesters": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "apple-app-attest",
+                    "android-key-attestation",
+                    "enrollment-token"
+                  ]
+                }
+              },
+              "tokenType": {
+                "const": 2
+              },
+              "issuerKeys": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "tokenKeyID",
+                    "publicKey",
+                    "notAfter"
+                  ],
+                  "properties": {
+                    "tokenKeyID": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+                      "minLength": 43,
+                      "maxLength": 43,
+                      "description": "Canonical unpadded base64url of 32 octets."
+                    },
+                    "publicKey": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "minLength": 1,
+                      "maxLength": 1024,
+                      "description": "Unpadded base64url DER SubjectPublicKeyInfo, RSASSA-PSS 2048 (RFC 9578 §6.5)."
+                    },
+                    "notAfter": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 253402300799
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "description": "One or two keys ordered by notAfter; tokenKeyID = SHA-256(DER SPKI)."
+              },
+              "issuance": {
+                "type": "object",
+                "required": [
+                  "maxTokensPerRequest",
+                  "tokensPerCredentialPerDay",
+                  "requestsPerMinute"
+                ],
+                "properties": {
+                  "maxTokensPerRequest": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "tokensPerCredentialPerDay": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "requestsPerMinute": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "additionalProperties": false
+              },
+              "newCirclesPerHour": {
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 9007199254740991
               }
             },
             "additionalProperties": false,
-            "description": "Static deployment ceilings, not occupancy. maxLiveCircles <= maxLifetimeCircleIDs; both include in-flight reservations."
+            "description": "Optional CDA-CA-001 §2 object; present exactly when supportedOptionalFeatures contains client-admission."
           }
         },
         "additionalProperties": false,
@@ -2689,7 +3016,6 @@
         "type": "object",
         "required": [
           "formationProfile",
-          "circleID",
           "formationID",
           "providerOrigin",
           "creatorMemberID",
@@ -2702,13 +3028,6 @@
         "properties": {
           "formationProfile": {
             "const": "cda-formation-async-v1"
-          },
-          "circleID": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
-            "minLength": 22,
-            "maxLength": 22,
-            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
           },
           "formationID": {
             "type": "string",
@@ -2829,7 +3148,7 @@
             "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
             "minLength": 22,
             "maxLength": 22,
-            "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
+            "description": "Provider-generated CircleID (16 CSPRNG octets, CDA-E04). Returned by provision and activation; the client pins it, and a different value later for the same FormationID is a sticky conflict."
           },
           "state": {
             "enum": [
@@ -3398,6 +3717,85 @@
         },
         "additionalProperties": false,
         "description": "Immutable durable self-departure receipt, not delivery, consent or erasure evidence. Same-key proof exception does not restore access."
+      },
+      "AdmissionTokenRequest": {
+        "type": "object",
+        "required": [
+          "attester",
+          "issuedAt",
+          "tokenKeyID",
+          "blindedMessages",
+          "evidence"
+        ],
+        "properties": {
+          "attester": {
+            "enum": [
+              "apple-app-attest",
+              "android-key-attestation",
+              "enrollment-token"
+            ]
+          },
+          "issuedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253402300799
+          },
+          "tokenKeyID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "minLength": 43,
+            "maxLength": 43,
+            "description": "Canonical unpadded base64url of 32 octets."
+          },
+          "blindedMessages": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "minLength": 342,
+              "maxLength": 342,
+              "description": "Unpadded base64url RFC 9578 §6.1 blinded_msg, 256 octets."
+            }
+          },
+          "evidence": {
+            "type": "object",
+            "description": "Attester-specific evidence (CDA-CA-001 §4.3); validated by the attester, not by this schema."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Canonical RFC 8785 JCS body. requestDigest = SHA-256(P(\"CIR/admission/1/issuance\", {attester, issuedAt, tokenKeyID, blindedMessages})) binds the evidence (CDA-CA-001 §4.1)."
+      },
+      "AdmissionTokenResponse": {
+        "type": "object",
+        "required": [
+          "tokenKeyID",
+          "blindSignatures"
+        ],
+        "properties": {
+          "tokenKeyID": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "minLength": 43,
+            "maxLength": 43,
+            "description": "Canonical unpadded base64url of 32 octets."
+          },
+          "blindSignatures": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "minLength": 342,
+              "maxLength": 342,
+              "description": "Unpadded base64url blind signature, 256 octets."
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Blind signatures in request order; the client finalizes and verifies each token (RFC 9474) before storing it."
       }
     }
   }

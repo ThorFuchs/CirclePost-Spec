@@ -1,6 +1,6 @@
 # CDA Error Code Catalogue
 
-**Draft 0.1.0-draft.20 · Stable machine-readable Problem Details codes**
+**Draft 0.1.0-draft.21 · Stable machine-readable Problem Details codes**
 
 All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
 
@@ -12,11 +12,13 @@ All errors use RFC 9457 Problem Details with media type application/problem+json
 | 401 | cda.authentication_failed | Proof is malformed, partial, unknown-scope or does not verify with the exact Circle-local Ed25519 key; uniform body for all | Stop retry loop; investigate credential/state |
 | 401 | cda.signature_expired | HTTP signature is outside the accepted time window | Create a fresh signature; check clock and profile limits |
 | 401 | cda.nonce_replayed | The HTTP signature nonce was already accepted | Do not replay the same signed request; create a fresh nonce |
-| 401 | cda.authorization_key_unknown | Reserved legacy diagnostic; MUST NOT be emitted by draft.20 | Handle as generic invalid proof if encountered in an older draft |
+| 401 | cda.authorization_key_unknown | Reserved legacy diagnostic; MUST NOT be emitted by draft.20 or draft.21 | Handle as generic invalid proof if encountered in an older draft |
 | 403 | cda.authorization_key_inactive | The resolved authorization key is not active | Use only an eligible current-key rotation or fresh Circle under CDA-KL-001; CR-02 lost-key reattachment is excluded |
 | 403 | cda.member_not_authorized | Authenticated Member is not allowed to perform this operation | Do not retry without a valid authorization change |
+| 403 | cda.admission_required | Optional CDA-CA-001: the admission token for a first provision or gated activation is missing, malformed, invalid or spent; uniform for all | Discard that token; retry once with a fresh token only if the operation certainly did not take effect; otherwise report admission rejected |
+| 403 | cda.admission_rejected | Optional CDA-CA-001: issuance evidence (attestation, assertion or enrollment token) was rejected; no detail | Do not retry unchanged; report to the user or operator |
 | 404 | cda.resource_not_found | Circle or resource is unknown, intentionally undiscoverable, the former Welcome or reserved receipt/cursor path is unassigned in V1, or closed-resource ordinary access has expired | Treat as unavailable; never fall back to provider-assisted bootstrap; a lost Leave response alone does not establish departure |
-| 409 | cda.circle_conflict | CircleID already exists with different provisioning content | Do not overwrite; create/reconcile another CircleID |
+| 409 | cda.circle_conflict | The FormationID already has a current record with different provisioning content | Do not overwrite; enter sticky safety halt and start a fresh formation (new FormationID) |
 | 409 | cda.roster_commitment_conflict | Member confirmed a different roster commitment | Enter sticky safety halt; do not adopt replacement context; reconcile or explicitly restart with a fresh formation under CDA-FP-001 |
 | 409 | cda.message_id_conflict | Same retained sender-scoped MessageID was reused with different bytes or predecessor | Stop and reconcile; never retarget a prepared record |
 | 409 | cda.head_changed | Absent fresh MessageID names a predecessor below the current head; no append | Pull and durably verify exact successor-slot evidence before preparing another attempt; no blind retry with a changed predecessor |
