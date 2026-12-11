@@ -2,7 +2,7 @@
 
 **Status:** PROPOSED draft, introduced by [CDA-E03](CDA-E03-client-admission.md). Not in force. Rationale and measurements: [CDA-D15](../../decisions/CDA-D15-client-admission.md).
 **Profile identifier:** `cda-client-admission-v1`; optional feature `client-admission`.
-**Edition:** 0.1.0-draft.20 (additive, as E02 Option A).
+**Edition:** 0.1.0-draft.21, together with [CDA-E04](CDA-E04-provider-assigned-circle-ids.md) (provider-assigned CircleIDs, formation routes under `/v1/formations/{formationID}`).
 
 The keywords MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119 and RFC 8174.
 
@@ -164,7 +164,7 @@ Cheap checks come first: size, JSON shape, `issuedAt`, the replay digest and the
 
 ### 5.1 Provisioning
 
-For a `PUT /v1/circles/{circleID}` that would perform a first provision (CDA-RL-001 §6):
+For a `PUT /v1/formations/{formationID}` that would perform a first provision (CDA-RL-001 §6, as amended by E04):
 
 1. After the creator proof and the descriptor are verified (CDA-AP-001 §15 steps 1–3), and before the live and lifetime slot is reserved, the provider requires exactly one `CDA-Admission-Token`.
 2. It verifies:
@@ -173,15 +173,15 @@ For a `PUT /v1/circles/{circleID}` that would perform a first provision (CDA-RL-
    - the fixed `challenge_digest`;
    - the RSASSA-PSS `authenticator` (RFC 9578 §6.4).
 3. It checks that the nonce has not been spent and that the current `newCirclesPerHour` window has room.
-4. In the same transaction as the reservation, it inserts the nonce with `(token_key_id, nonce)` into the spent set and increments the window.
+4. In the same transaction as the reservation and the generation of the CircleID, it inserts the nonce with `(token_key_id, nonce)` into the spent set and increments the window.
 
 Missing, malformed, invalid or spent tokens all return the single code `403 cda.admission_required`, so that the response is no oracle. A full `newCirclesPerHour` window returns `503 cda.provider_unavailable` with Retry-After to the next hour. A denial reserves nothing.
 
-An identical authorized provision retry for a CircleID that is already reserved (CDA-AP-001 §16) does not evaluate the field and consumes no token.
+An identical authorized provision retry for a formation that already has a record (CDA-AP-001 §16) does not evaluate the field and consumes no token.
 
 ### 5.2 Activation
 
-If `required` contains `activation`, the same check applies to a Member's first accepted `POST /v1/circles/{circleID}/activation`, after its proof admission and before the activation is recorded. Retries of an already recorded activation do not evaluate the field. A failed check returns `403 cda.admission_required`. The proof admission stays consumed, as for every other later denial (CDA-RL-001 §3).
+If `required` contains `activation`, the same check applies to a Member's first accepted `POST /v1/formations/{formationID}/activation`, after its proof admission and before the activation is recorded. Retries of an already recorded activation do not evaluate the field. A failed check returns `403 cda.admission_required`. The proof admission stays consumed, as for every other later denial (CDA-RL-001 §3).
 
 ### 5.3 Spent set
 

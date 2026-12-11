@@ -27,7 +27,7 @@ CDA-RL-001 already makes the per-Circle limits part of the protocol. The configu
 | New messages per Member per day | `newAppendsPerMemberPerDay` (configured) | 120 |
 | Retention | `minimumRetentionSeconds` (configured) | 7 776 000 |
 | Live Circles in the namespace | `namespaceCapacity.maxLiveCircles` (configured) | 100 |
-| CircleIDs ever reserved | `namespaceCapacity.maxLifetimeCircleIDs` (configured) | 10 000 |
+| CircleIDs ever reserved | `namespaceCapacity.maxLifetimeCircleIDs` (configured; removed by E04) | 10 000 |
 
 The Swift development provider (`Circle-SDK/provider`, `ServiceOffer.swift`) and the Node harness both read these values from the capabilities document the operator supplies. So question 1 is answered: **the per-Circle and per-Member limits are configurable and are part of the protocol.** Once a Circle exists, everything a Member can do is bounded by them. The worst-case retained storage is `maxLiveCircles × maxRetainedPayloadBytes` (1.6 GiB with the fixture values).
 
@@ -40,6 +40,7 @@ Creating a Circle needs no prior relationship with the provider. The creator gen
    - With the fixture value of 10 000, a bot can reach the ceiling within minutes. The operator must then move to a new origin, which strands every existing client pin.
    - A realistic configuration sets the ceiling very high. Each request then costs only permanent storage. Measured on 2026-12-11 with SQLite 3 (`WITHOUT ROWID`, 16-byte key, after `VACUUM`): about 21 bytes per bare CircleID, so 10^9 IDs need at least about 21 GB. A real record with state and times is larger.
    - Abuse therefore causes **unbounded, irreversible storage growth**, not exhaustion of the address space.
+   - **Resolved by [CDA-E04](../errata/proposed/CDA-E04-provider-assigned-circle-ids.md)** (owner direction 2026-12-11): the provider generates the CircleID itself, so no client can resubmit an old ID and no permanent record is needed. `maxLifetimeCircleIDs` is removed. Items 1 and 3 remain and are the subject of this decision.
 3. **Storage.** Each activated bot Circle can grow to `maxRetainedPayloadBytes`, at up to `8 × newAppendsPerMemberPerDay × 64 KiB` per day.
 
 Per-Member rate limits do not help here, because the bot gets fresh Members with every Circle. **Circle creation is the only multiplier in the protocol**, and it is the place where admission has to sit. The acute risk is item 1 (live slots blocked within seconds). Item 2 is slow, but its damage cannot be undone.
@@ -110,7 +111,7 @@ An operator who wants user management or an access gateway in front of the provi
 
 ## 8. Decisions requested from the owner
 
-1. **Profile.** Adopt CA-001 as an optional profile via erratum E03 (additive), keeping edition 0.1.0-draft.20 as in E02 Option A. *Recommendation: yes.*
+1. **Profile.** Adopt CA-001 as an optional profile via erratum E03, applied together with E04 in edition 0.1.0-draft.21 (owner direction 2026-12-11). *Recommendation: yes.*
 2. **Scope.** Creation required whenever the profile is advertised; activation as an operator option (`required: ["provision","activation"]`); never per request. *Recommendation: yes.*
 3. **Tokens.** Privacy Pass blind RSA (RFC 9578 token type 0x0002) from the start, not a simpler linkable ticket. *Recommendation: yes.* Changing later would break the protocol, and linkability is a real leak.
 4. **Attesters in V1 of the profile.** `apple-app-attest`, `android-key-attestation`, `enrollment-token`. Play Integrity and DeviceCheck stay operator extensions outside the profile. *Recommendation: yes.*
