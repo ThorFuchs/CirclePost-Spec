@@ -7,7 +7,7 @@ import {runNamespaceSuite} from "./namespace-suite.mjs";
 const require=createRequire(resolve(process.env.CDA_SMOKE_NPM_DIR||".","package.json"));
 const {Miniflare}=await import(pathToFileURL(require.resolve("miniflare")).href);
 const dir=mkdtempSync(join(tmpdir(),"cda-c034-"));
-const fixture=JSON.parse(readFileSync(new URL("../../../../specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/circle-provision-provider-regression.json",import.meta.url),"utf8"));
+const fixture=JSON.parse(readFileSync(new URL("../../../../protocol/fixtures/circle-provision-provider-regression.json",import.meta.url),"utf8"));
 const bundle=resolve(process.env.CDA_NAMESPACE_BUNDLE??"missing-namespace-bundle.mjs");
 let mf;
 async function start(){mf=new Miniflare({modules:true,modulesRoot:dirname(bundle),scriptPath:bundle,compatibilityDate:"2026-07-30",

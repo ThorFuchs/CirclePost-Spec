@@ -11,12 +11,13 @@ export type ProofAdmission =
   | { kind: "admitted"; grant: object }
   | { kind: "denied"; status: number; code: string; retryAfter?: number };
 export class DeliveryStore {
-  constructor(storage: DurableObjectStorage, clock?: () => ClockSample, scope?: Readonly<{circleID:string;offer:ServiceOffer}>);
+  constructor(storage: DurableObjectStorage, clock?: () => ClockSample, scope?: Readonly<{circleID:string;formationID?:string;offer:ServiceOffer}>);
+  /** circleID is the Provider-assigned CircleID (CDA-E04); formationID is required for the reserved bootstrap. */
   initialize(): Promise<void>;
   openExisting(): Promise<void>;
   /** Private reservation-delivery binding only, never public dispatch. */
   commitReservedFirstProvision(ownedEnvelope: object): Promise<Record<string,unknown>>;
-  /** Private qualified maintenance for committed custody only. */
+  /** Private qualified maintenance for a committed namespace record only. */
   retireCommittedCircle(): Promise<Record<string,unknown>>;
   revokeExecution(): void;
   verifyRequest(raw: RawIngress): Promise<VerificationResult>;

@@ -131,14 +131,19 @@ export function pushBudget(existingID:string|undefined,newID:string,token:string
   if(existingID!==undefined&&existingID!==newID)return {status:409,code:"cda.push_subscription_limit"};
   return {status:200};
 }
-export interface NamespaceCeilings {maxLiveCircles:number;maxLifetimeCircleIDs:number}
-export function namespaceAdmission(ceilings:NamespaceCeilings,live:number,lifetime:number,identity:"new"|"existing"|"tombstoned",admissionAvailable:boolean){
-  const l=count(ceilings.maxLiveCircles,Number.MAX_SAFE_INTEGER),t=count(ceilings.maxLifetimeCircleIDs,Number.MAX_SAFE_INTEGER);
-  if(l<1||l>t)throw new Error("invalid namespace ceilings");
-  count(live,l);count(lifetime,t);
-  if(live>lifetime)throw new Error("incoherent namespace ledger");
+// Draft.21 (CDA-E04, RL-001 §6): the only namespace ceiling is maxLiveCircles.
+// identity is the FormationID's current-record fact: "existing" while any
+// record of that formation exists (exact authorized retry/conflict path),
+// otherwise "new". A retired formation has no record and is "new" again; the
+// Provider then generates a fresh CircleID. No tombstone, no lifetime ledger.
+export interface NamespaceCeilings {maxLiveCircles:number}
+export function namespaceAdmission(ceilings:NamespaceCeilings,live:number,identity:"new"|"existing",admissionAvailable:boolean){
+  if(!ceilings||Object.keys(ceilings).length!==1||!Object.hasOwn(ceilings,"maxLiveCircles"))throw new Error("invalid namespace ceilings");
+  const l=count(ceilings.maxLiveCircles,Number.MAX_SAFE_INTEGER);
+  if(l<1)throw new Error("invalid namespace ceilings");
+  count(live,l);
   if(identity==="existing")return {kind:"existing"}; // caller checks authorized exact retry and reservation
-  if(identity==="tombstoned")return {kind:"deny",status:404,code:"cda.resource_not_found"};
-  if(live===l||lifetime===t||!admissionAvailable)return {kind:"deny",status:503,code:"cda.provider_unavailable"};
-  return {kind:"reserve",live:live+1,lifetime:lifetime+1};
+  if(identity!=="new")throw new Error("invalid namespace identity");
+  if(live===l||!admissionAvailable)return {kind:"deny",status:503,code:"cda.provider_unavailable"};
+  return {kind:"reserve",live:live+1};
 }

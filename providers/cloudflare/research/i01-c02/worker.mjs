@@ -42,20 +42,19 @@ export class DeliveryStoreTestObject {
        "singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,"+
        "retention_seconds,max_retained_messages,max_retained_payload_bytes,"+
        "data_requests_per_member_per_minute,control_requests_per_member_per_minute,"+
-       "new_appends_per_member_per_day,max_live_circles,max_lifetime_circle_ids,"+
+       "new_appends_per_member_per_day,max_live_circles,"+
        "creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,"+
        "formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at"+
-       ") VALUES(1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+       ") VALUES(1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
       state,f.circleID,f.formationID,f.formationProfile,o.origin,o.retentionSeconds,o.maxRetainedMessages,
       o.maxRetainedPayloadBytes,o.dataRequestsPerMemberPerMinute,o.controlRequestsPerMemberPerMinute,
-      o.newAppendsPerMemberPerDay,o.maxLiveCircles,o.maxLifetimeCircleIDs,f.creatorMemberID,
+      o.newAppendsPerMemberPerDay,o.maxLiveCircles,f.creatorMemberID,
       f.issuedAt,f.expiresAt,outcome,f.formationContextCommitment,input.descriptorJCS?decode(input.descriptorJCS):new Uint8Array([123,125]),
       f.rosterCommitment,String(this.now));
      if(input.initialHead!==undefined) {
       const initial=BigInt(input.initialHead);
       sql.exec("UPDATE circle_meta SET head_sequence=?, retention_floor=?",initial.toString(),(initial+1n).toString());
      }
-     sql.exec("INSERT INTO formation_tombstone(circle_id) VALUES (?)",f.circleID);
      for(const member of f.roster) {
       sql.exec("INSERT INTO members(member_id,initial_key_id,member_state) VALUES (?,?,?)",member.memberID,member.authorizationKey.keyID,state);
       sql.exec("INSERT INTO member_authorization_keys("+
@@ -127,7 +126,6 @@ export class DeliveryStoreTestObject {
    if(input.op==="inspect-custody"){
     return json({
      circleCount:sql.exec("SELECT count(*) AS n FROM circle_meta").toArray()[0].n,
-     tombstoneCount:sql.exec("SELECT count(*) AS n FROM formation_tombstone").toArray()[0].n,
      memberCount:sql.exec("SELECT count(*) AS n FROM members").toArray()[0].n,
      keyCount:sql.exec("SELECT count(*) AS n FROM member_authorization_keys").toArray()[0].n,
      confirmationCount:sql.exec("SELECT count(*) AS n FROM formation_confirmations").toArray()[0].n,
@@ -174,7 +172,8 @@ export class DeliveryStoreTestObject {
      nonces:sql.exec("SELECT member_id,key_id,nonce,expires_at FROM request_nonces ORDER BY member_id,key_id,nonce").toArray(),
      windows:sql.exec("SELECT member_id,minute_bucket,data_count,control_count,day_bucket,new_appends FROM member_resource_windows ORDER BY member_id").toArray(),
      confirmations:sql.exec("SELECT member_id,initial_key_id,confirmed_at FROM formation_confirmations ORDER BY member_id").toArray(),
-     tombstones:sql.exec("SELECT circle_id FROM formation_tombstone").toArray()
+     // Draft.21: no tombstone; the immutable Provider-assigned identity row.
+     identity:sql.exec("SELECT circle_id,formation_id FROM circle_meta").toArray()
     });
    }
    if(input.op==="inject-activation-abort"){

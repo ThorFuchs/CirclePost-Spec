@@ -10,12 +10,15 @@ import threading
 
 ROOT = Path(__file__).resolve().parent.parent
 P = json.loads((ROOT / "protocol/fixtures/circle-provision-provider-regression.json").read_text())
+# CDA-E04: the provision body carries no CircleID; the Provider generates it. Synthetic provider-assigned value.
+PROVIDER_CIRCLE_ID="AAECAwQFBgcICQoLDA0ODw"
+assert "circleID" not in P and PROVIDER_CIRCLE_ID!=P["formationID"]
 SCHEMA = (ROOT / "providers/cloudflare/schema.sql").read_text()
 MEMBERS = [r["memberID"] for r in P["roster"]]
 KEYS = [r["authorizationKey"]["keyID"] for r in P["roster"]]
 NOW = P["issuedAt"] + 300
 BIG = 9007199254740992
-TABLES = ["circle_meta", "members", "member_authorization_keys", "authorization_key_rotations", "push_subscriptions", "messages", "leave_receipts", "formation_confirmations", "formation_tombstone"]
+TABLES = ["circle_meta", "members", "member_authorization_keys", "authorization_key_rotations", "push_subscriptions", "messages", "leave_receipts", "formation_confirmations"]
 def ident(n):
     return base64.urlsafe_b64encode(bytes([n])*16).decode().rstrip("=")
 PENDING = [ident(150), ident(151), ident(152)]
@@ -52,8 +55,7 @@ def seed(db,empty=False):
     with tx(db):
         db.execute("""INSERT INTO circle_meta(singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at)
                       VALUES(1,'pending',?,?,?,?,?,?,?,'pending',?,?,?,?)""",
-                   (P["circleID"],P["formationID"],P["formationProfile"],P["providerOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
-        db.execute("INSERT INTO formation_tombstone VALUES (?)",(P["circleID"],))
+                   (PROVIDER_CIRCLE_ID,P["formationID"],P["formationProfile"],P["providerOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
         for i,r in enumerate(P["roster"]):
             m,k=MEMBERS[i],KEYS[i]
             db.execute("INSERT INTO members VALUES (?,?,'pending')",(m,k))
@@ -90,7 +92,7 @@ def receipt(db,m):
     row=db.execute("SELECT authorizing_key_id,departed_at,receipt_expires_at FROM leave_receipts WHERE member_id=?",(m,)).fetchone()
     if row is None:return None
     k,departed,expiry=row
-    return (k,{"circleID":P["circleID"],"memberID":m,"state":"closed","closedAt":closed,"finalHead":final,"departedAt":departed,"receiptExpiresAt":expiry})
+    return (k,{"circleID":PROVIDER_CIRCLE_ID,"memberID":m,"state":"closed","closedAt":closed,"finalHead":final,"departedAt":departed,"receiptExpiresAt":expiry})
 class Fault(Exception):pass
 def leave(db,m,k,now,fail=0):
     # This serialized transaction intentionally uses only current database facts,

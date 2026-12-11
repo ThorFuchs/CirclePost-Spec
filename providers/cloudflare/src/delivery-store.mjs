@@ -8,11 +8,16 @@ import {prepareFirstProvision,checkPreparedFirst,rawFromOwnedEnvelope,validFirst
 // Internal C03.3C.2 authenticated existing-Circle candidate. Public ingress,
 // first provision, namespace custody and real clock/output remain gated.
 // This is a fresh-store successor, not a migration from any historical schema.
-const SCHEMA_VERSION="cda-draft20-i01-c02-r1";
+// Draft.21 (CDA-E04): the CircleID is the Provider-assigned value supplied by
+// the namespace in the internal scope; it is never read from the descriptor.
+const SCHEMA_VERSION="cda-draft21-e04-c02-r1";
 // Explicit logical retirement seal in the existing local registry. It is
 // NOT a schema upgrade, independent authority, timestamp or receipt.
-// All private tables must be empty and the sole ID tombstone survive.
-const RETIRED_VERSION="cda-draft20-i01-c034-b2-retired";
+// All private tables must be empty; only migration metadata remains. There
+// is no CircleID tombstone (CDA-FP-001 §6.3): a sealed store is never a
+// fresh-admission target because it is not empty, and the namespace never
+// reissues a CircleID (it releases the record and generates fresh IDs).
+const RETIRED_VERSION="cda-draft21-e04-c034-retired";
 const RETIRE_PRIVATE_TABLES=Object.freeze(["messages","request_nonces","push_subscriptions","leave_receipts","formation_confirmations","authorization_key_rotations","member_resource_windows","member_authorization_keys","members","circle_meta"]);
 const retireDeferred=reason=>({kind:"retirement-deferred",reason});
 
@@ -205,8 +210,12 @@ export class DeliveryStore {
   // Scope is independently supplied by the internal caller, never inferred
   // from the stored offer or from an unauthenticated request.
   if(scope!==undefined){
-   if(typeof scope.circleID!=="string"||!scope.circleID)throw Error("invalid internal Circle scope");
-   this.#scope=Object.freeze({circleID:scope.circleID,offer:validateServiceOffer(scope.offer)});
+   // circleID: provider-assigned (namespace record). formationID: optional
+   // FormationID resolved by the namespace for the formation routes; it is
+   // REQUIRED for the private reserved first-provision bootstrap.
+   if(!isID(scope.circleID))throw Error("invalid internal Circle scope");
+   if(scope.formationID!==undefined&&(!isID(scope.formationID)||scope.formationID===scope.circleID))throw Error("invalid internal formation scope");
+   this.#scope=Object.freeze({circleID:scope.circleID,formationID:scope.formationID,offer:validateServiceOffer(scope.offer)});
   }
  }
  #rows(query,...args){return this.#storage.sql.exec(query,...args).toArray();}
@@ -235,10 +244,8 @@ export class DeliveryStore {
  }
  #retiredSeal(hash){
   if(this.#registry(hash)!==RETIRED_VERSION)return false;
-  const expected=["cda_schema_migrations","formation_tombstone",...RETIRE_PRIVATE_TABLES].sort();
-  if(JSON.stringify(this.#tables())!==JSON.stringify(expected)||
-     this.#one("SELECT circle_id AS circleID FROM formation_tombstone").circleID!==this.#scope.circleID)
-   throw Error("invalid retirement seal");
+  const expected=["cda_schema_migrations",...RETIRE_PRIVATE_TABLES].sort();
+  if(JSON.stringify(this.#tables())!==JSON.stringify(expected))throw Error("invalid retirement seal");
   for(const name of RETIRE_PRIVATE_TABLES)if(this.#rows("SELECT 1 FROM "+name+" LIMIT 1").length)throw Error("retired Circle retains live rows");
   return true;
  }
@@ -262,7 +269,7 @@ export class DeliveryStore {
    sealed=this.#storage.transactionSync(()=>{
     if(this.#retiredSeal(hash))return true;
     this.#validateSchema(hash);
-    if(!this.#readMeta()||this.#one("SELECT circle_id AS circleID FROM formation_tombstone").circleID!==this.#scope.circleID)throw Error("committed custody without existing Circle");
+    if(!this.#readMeta())throw Error("committed record without existing Circle");
     return false;
    });
   }catch(error){this.revokeExecution();throw error;}
@@ -282,11 +289,13 @@ export class DeliveryStore {
  // on its reserved target. Not exposed by handleExistingRequest or public
  // Worker. No boolean supplied by a user establishes that binding.
  async commitReservedFirstProvision(ownedEnvelope){
-  if(this.#initialized||this.#revoked||!this.#scope)return unavailable();
+  if(this.#initialized||this.#revoked||!this.#scope||this.#scope.formationID===undefined)return unavailable();
   try{
+   // Fresh admission requires a completely empty store; a retirement seal
+   // (migration metadata only) is never empty and can never be re-provisioned.
    if(this.#tables().length!==0)return unavailable();
    const prepared=await prepareFirstProvision(rawFromOwnedEnvelope(ownedEnvelope),this.#scope.offer,scope=>
-    scope.origin===this.#scope.offer.origin&&scope.circleID===this.#scope.circleID&&!this.#revoked&&this.#tables().length===0,
+    scope.origin===this.#scope.offer.origin&&!Object.hasOwn(scope,"circleID")&&scope.formationID===this.#scope.formationID&&!this.#revoked&&this.#tables().length===0,
     ()=>this.#sampleClock(null));
    if(prepared.kind!=="prepared-first-proof")return prepared;
    const hash=await this.#schemaHash();
@@ -296,17 +305,16 @@ export class DeliveryStore {
     if(facts.kind!=="local-provision-facts")return facts;
     if(this.#initialized||this.#tables().length!==0)return unavailable();
     const D=prepared.validated.descriptor,C=prepared.validated.formationContextCommitment,R=prepared.validated.rosterCommitment;
-    if(D.circleID!==this.#scope.circleID||D.providerOrigin!==this.#scope.offer.origin)return unauthorized();
+    if(D.formationID!==this.#scope.formationID||D.providerOrigin!==this.#scope.offer.origin)return unauthorized();
     // Fresh schema and the entire immutable state + first creator proof
     // are one native transaction; rollback leaves no partial Circle.
     this.#installEmptySchema(hash);
     const cols=["singleton","circle_state","circle_id","formation_id","formation_profile",...OFFER_COLUMNS,
      "creator_member_id","formation_issued_at","formation_expires_at","formation_outcome",
      "formation_context_commitment","formation_descriptor_jcs","roster_commitment","created_at","last_retention_second"];
-    const vals=[1,"pending",D.circleID,D.formationID,D.formationProfile,...offerBindings(this.#scope.offer),
+    const vals=[1,"pending",this.#scope.circleID,D.formationID,D.formationProfile,...offerBindings(this.#scope.offer),
      D.creatorMemberID,D.issuedAt,D.expiresAt,"pending",C,prepared.validated.descriptorJCS,R,String(now),now];
     this.#exec("INSERT INTO circle_meta("+cols.join(",")+") VALUES ("+vals.map(()=>"?").join(",")+")",...vals);
-    this.#exec("INSERT INTO formation_tombstone(circle_id) VALUES (?)",D.circleID);
     for(const member of D.roster){
      const key=member.authorizationKey,bytes=Uint8Array.from(atob(key.publicKey.replace(/-/g,"+").replace(/_/g,"/")+"="),c=>c.charCodeAt(0));
      this.#exec("INSERT INTO members(member_id,initial_key_id,member_state) VALUES (?,?,'pending')",member.memberID,key.keyID);
@@ -415,8 +423,8 @@ export class DeliveryStore {
       ["authorization_key_rotations",512],["member_resource_windows",8],["member_authorization_keys",512],["members",8],["circle_meta",1]];
      for(const [table,max] of bounded)if(this.#rows("SELECT 1 FROM "+table+" LIMIT ?",max+1).length>max)throw Error("retirement metadata exceeds bound");
      // All applicable proof windows closed. Final bounded metadata removal
-     // and explicit seal are ONE native transaction. Keep empty schema,
-     // static implementation registry and only the permanent CircleID.
+     // and explicit seal are ONE native transaction. Keep only the empty
+     // schema and static implementation registry; no CircleID survives.
      for(const name of RETIRE_PRIVATE_TABLES)this.#exec("DELETE FROM "+name);
      this.#exec("UPDATE cda_schema_migrations SET version=? WHERE version=?",RETIRED_VERSION,SCHEMA_VERSION);
      if(!this.#retiredSeal(hash))throw Error("retirement seal not committed");
@@ -452,7 +460,7 @@ export class DeliveryStore {
   if(rows.length===0)return null;
   if(rows.length!==1)throw Error("invalid Circle state");
   const m=rows[0];
-  if(!this.#scope||m.circleID!==this.#scope.circleID)throw Error("scope mismatch");
+  if(!this.#scope||m.circleID!==this.#scope.circleID||(this.#scope.formationID!==undefined&&m.formationID!==this.#scope.formationID))throw Error("scope mismatch");
   const offer=requirePinnedOffer(this.#scope.offer,this.#rows(SELECT_CIRCLE_OFFER));
   return {...m,...offer};
  }
@@ -461,12 +469,27 @@ export class DeliveryStore {
  // isolated store. Real trusted routing/namespace admission is C03.4.
  #resolveExistingKey(scope){
   if(this.#revoked)throw Error("execution revoked");
-  if(!this.#scope||scope.origin!==this.#scope.offer.origin||scope.circleID!==this.#scope.circleID)return null;
+  if(!this.#scope||!this.#routeScope(scope))return null;
+  // Formation routes resolve by the stored FormationID, all other routes by
+  // the stored Provider-assigned CircleID; both stay within this one Circle.
+  const byFormation=Object.hasOwn(scope,"formationID");
   const rows=this.#rows("SELECT k.algorithm,k.public_key AS publicKey FROM circle_meta c "+
    "JOIN members m ON m.member_id=? JOIN member_authorization_keys k ON k.member_id=m.member_id AND k.key_id=? "+
-   "WHERE c.singleton=1 AND c.circle_id=? AND c.provider_origin=?",scope.memberID,scope.keyID,scope.circleID,scope.origin);
+   "WHERE c.singleton=1 AND c.circle_id=? AND c.formation_id=? AND c.provider_origin=?",
+   scope.memberID,scope.keyID,this.#scope.circleID,byFormation?scope.formationID:this.#storedFormationID(),scope.origin);
   if(rows.length!==1)return null;
   return {...scope,algorithm:rows[0].algorithm,publicKey:asBytes(rows[0].publicKey)};
+ }
+ #storedFormationID(){return this.#one("SELECT formation_id AS formationID FROM circle_meta WHERE singleton=1").formationID;}
+ // Exactly one route scope: {origin,formationID,memberID,keyID} for the
+ // three formation routes or {origin,circleID,memberID,keyID} otherwise.
+ #routeScope(scope,meta=null){
+  if(!scope||typeof scope!=="object"||scope.origin!==this.#scope.offer.origin)return false;
+  const f=Object.hasOwn(scope,"formationID"),c=Object.hasOwn(scope,"circleID");
+  if(f===c)return false;
+  if(c)return scope.circleID===this.#scope.circleID&&(meta===null||meta.circleID===scope.circleID);
+  return isID(scope.formationID)&&(this.#scope.formationID===undefined||scope.formationID===this.#scope.formationID)&&
+   (meta===null||meta.formationID===scope.formationID);
  }
  async verifyRequest(raw){
   if(!this.#initialized||this.#revoked||!this.#scope)return unavailable();
@@ -478,7 +501,7 @@ export class DeliveryStore {
   }catch{this.revokeExecution();return unavailable();}
  }
  #readMatchingKey(meta,proof){
-  if(!meta||meta.circleID!==proof.circleID||meta.origin!==proof.origin)return null;
+  if(!meta||meta.origin!==proof.origin||!this.#routeScope(proof,meta))return null;
   const members=this.#rows("SELECT m.member_state AS memberState,m.initial_key_id AS initialKeyID,k.key_state AS keyState,k.algorithm,k.public_key AS publicKey FROM members m "+
    "JOIN member_authorization_keys k ON k.member_id=m.member_id WHERE m.member_id=? AND k.key_id=?",proof.memberID,proof.keyID);
   if(members.length!==1)return null;
@@ -550,7 +573,7 @@ export class DeliveryStore {
   const raw=this.#storedFormationBytes(),D=snapshot.descriptor;
   if(!bytesEqual(asBytes(raw.descriptorJCS),snapshot.descriptorJCS)||raw.C!==snapshot.formationContextCommitment||
      raw.R!==snapshot.rosterCommitment||meta.rosterCommitment!==snapshot.rosterCommitment||
-     meta.circleID!==D.circleID||meta.origin!==D.providerOrigin||meta.creatorMemberID!==D.creatorMemberID||
+     meta.circleID!==this.#scope.circleID||meta.origin!==D.providerOrigin||meta.creatorMemberID!==D.creatorMemberID||
      meta.formationID!==D.formationID||meta.formationIssuedAt!==D.issuedAt||meta.formationExpiresAt!==D.expiresAt||
      this.#one("SELECT formation_profile AS profile FROM circle_meta WHERE singleton=1").profile!==D.formationProfile)
    throw Error("stored immutable formation facts changed");
@@ -573,7 +596,7 @@ export class DeliveryStore {
   if(!isID(meta.formationID)||!isID(meta.creatorMemberID)||!isCommitment(meta.rosterCommitment)||E!==F+FORMATION_SECONDS||F>now)throw Error("incoherent formation scope/time");
   const rows=this.#rows("SELECT m.member_id AS memberID,m.initial_key_id AS initialKeyID,m.member_state AS memberState,k.key_state AS keyState,k.algorithm,length(k.public_key) AS keyBytes,c.member_id AS confirmedMember,c.initial_key_id AS confirmedKey,c.formation_id AS confirmedFormation,c.roster_commitment AS confirmedCommitment,c.confirmed_at AS confirmedAt FROM members m LEFT JOIN member_authorization_keys k ON k.member_id=m.member_id AND k.key_id=m.initial_key_id LEFT JOIN formation_confirmations c ON c.member_id=m.member_id ORDER BY m.member_id LIMIT 9");
   if(rows.length<2||rows.length>8||!rows.some(r=>r.memberID===meta.creatorMemberID)||
-     this.#one("SELECT circle_id AS circleID FROM formation_tombstone").circleID!==meta.circleID)throw Error("incoherent immutable roster or tombstone");
+     meta.circleID!==this.#scope.circleID||meta.circleID===meta.formationID)throw Error("incoherent immutable roster or Circle scope");
   let confirmations=0;
   for(const row of rows){
    if(!isID(row.memberID)||!isID(row.initialKeyID)||row.algorithm!=="ed25519"||row.keyBytes!==32)throw Error("missing initial verification key");
@@ -730,7 +753,9 @@ export class DeliveryStore {
   const request=takeVerifiedRequest(token);
   if(!request||request.verificationMode!=="existing")return unauthorized();
   const scope=request.scope;
-  if(scope.circleID!==this.#scope.circleID||scope.origin!==this.#scope.offer.origin)return unauthorized();
+  // Formation operations are addressed only by FormationID; every other
+  // operation only by the Provider-assigned CircleID.
+  if(!this.#routeScope(scope)||Object.hasOwn(scope,"formationID")!==formationOperation(request.route.kind))return unauthorized();
   if(!["head","fetch","append","leave","rotation-register","rotation-confirm","activate","abort","provision"].includes(request.route.kind))return unavailable();
   let op;try{op=cloneOperation({...request.route,messageID:request.messageID,payload:request.body});}catch{return denied(400,"cda.invalid_request");}
   const proof=Object.freeze({...scope,nonce:request.nonce,createdAt:request.createdAt,expiresAt:request.expiresAt,publicKey:new Uint8Array(request.publicKey)});

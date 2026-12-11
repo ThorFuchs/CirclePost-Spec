@@ -7,7 +7,6 @@ export type ServiceOffer = Readonly<{
   controlRequestsPerMemberPerMinute: number;
   newAppendsPerMemberPerDay: number;
   maxLiveCircles: number;
-  maxLifetimeCircleIDs: number;
 }>;
 export const MAX_UTC_SECOND: number;
 export const OFFER_FIELDS: readonly (keyof ServiceOffer)[];

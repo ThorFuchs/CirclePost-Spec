@@ -73,16 +73,19 @@ for(const badRows of [rows.slice(1),[rows[0],rows[2],rows[1],rows[3]],[rows[0],{
 assert.throws(()=>planRetention("00","1",[],time,0,true));
 assert.throws(()=>planRetention("0","0",[],time,0,true));
 
+// CDA-E04: provider-assigned synthetic CircleID (leave-receipt fixtures); no CircleID in the provision body.
+const CIRCLE_ID="AAECAwQFBgcICQoLDA0ODw";
 const p=await fixture("circle-provision-provider-regression"), member=p.roster[0].memberID,key=p.roster[0].authorizationKey.keyID, cutoff=closedAccessDeadline(time);
-const scope={circleID:p.circleID,state:"closed",formationOutcome:"activated",memberID:member,memberState:"active",currentKeyID:key,closedAt:time};
-const proof={circleID:p.circleID,memberID:member,keyID:key,keyState:"active"};
+assert(!Object.hasOwn(p,"circleID"));assert.equal((await fixture("leave-receipt-first")).circleID,CIRCLE_ID);
+const scope={circleID:CIRCLE_ID,state:"closed",formationOutcome:"activated",memberID:member,memberState:"active",currentKeyID:key,closedAt:time};
+const proof={circleID:CIRCLE_ID,memberID:member,keyID:key,keyState:"active"};
 for(const op of ["head","fetch","leave","other"]){
   assert.equal(decideClosure(scope,proof,op,cutoff).status,404);
   assert.equal(decideClosure(scope,proof,op,cutoff+1).status,404);
 }
 assert.equal(decideClosure(scope,proof,"head",cutoff-1).kind,"read");
 assert.equal(decideClosure(scope,proof,"leave",cutoff-1).kind,"depart");
-const receipt=createLeaveReceipt(p.circleID,member,time,String(d),cutoff-1);
+const receipt=createLeaveReceipt(CIRCLE_ID,member,time,String(d),cutoff-1);
 const departed={...scope,memberState:"departed",currentKeyID:null,receipt:{authorizingKeyID:key,value:receipt}};
 assert.deepEqual(decideClosure(departed,{...proof,keyState:"revoked"},"leave",cutoff).value,receipt);
 assert.equal(decideClosure(departed,{...proof,keyState:"revoked"},"leave",receipt.receiptExpiresAt).status,404);
@@ -108,7 +111,7 @@ for(const r of [86461,172800,604800,2592000,7776000]){
  const cut=closedAccessDeadline(time,r);
  assert.equal(decideClosure(scope,proof,"head",cut-1,r).kind,"read");
  assert.equal(decideClosure(scope,proof,"head",cut,r).status,404);
- const rr=createLeaveReceipt(p.circleID,member,time,String(d),cut-1);
+ const rr=createLeaveReceipt(CIRCLE_ID,member,time,String(d),cut-1);
  const ss={...scope,memberState:"departed",currentKeyID:null,receipt:{authorizingKeyID:key,value:rr}};
  assert.deepEqual(decideClosure(ss,{...proof,keyState:"revoked"},"leave",cut,r).value,rr);
  assert.equal(decideClosure(ss,{...proof,keyState:"revoked"},"leave",rr.receiptExpiresAt,r).status,404);

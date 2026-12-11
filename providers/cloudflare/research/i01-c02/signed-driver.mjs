@@ -18,15 +18,17 @@ export function signedDriver(transport,fixture){
  const roster=fixture.roster.map(m=>({...m,authorizationKey:{...m.authorizationKey,publicKey:testKey(m.memberID,m.authorizationKey.keyID)}}));
  const formation={...fixture,roster};
  function wire(p,operation,circleID){
-  const origin=p.origin,base="/v1/circles/"+circleID;
+  // Draft.21 (CDA-E04): provision/activation/formation-abort are addressed by
+  // the client FormationID; every other operation by the CircleID.
+  const origin=p.origin,base="/v1/circles/"+circleID,formationBase="/v1/formations/"+p.formationID;
   let method="GET",target,body=null;
   if(operation.kind==="head")target=base+"/head";
   else if(operation.kind==="leave"){method="POST";target=base+"/leave";}
   else if(operation.kind==="provision"){
-   method="PUT";target=base;body=Buffer.from(operation.rawBody,"base64url");
+   method="PUT";target=formationBase;body=Buffer.from(operation.rawBody,"base64url");
   }
   else if(operation.kind==="activate"||operation.kind==="abort"){
-   method="POST";target=base+(operation.kind==="activate"?"/activation":"/formation-abort");
+   method="POST";target=formationBase+(operation.kind==="activate"?"/activation":"/formation-abort");
    body=operation.rawBody!==undefined?Buffer.from(operation.rawBody,"base64url"):Buffer.from(JSON.stringify({formationID:operation.formationID,rosterCommitment:operation.rosterCommitment}),"utf8");
   }
   else if(operation.kind==="rotation-register"){
