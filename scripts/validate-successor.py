@@ -15,7 +15,8 @@ def check(name,condition):
  if not condition:raise AssertionError(name)
  checks.append(name)
 check('exact frozen F1 edition and open independent gates',E['edition']==M['protocolVersion']==A['info']['version']==W['edition']==Q['edition']=='0.1.0-draft.20' and E['normativeFreeze'] is True and E['certification']=='NONE' and Q['normativeFreeze'] is True and Q['q5']=='FROZEN_F1' and Q['independentAcceptance']=='OPEN')
-check('21 exact document identities and 12 profiles',E['documents']==oldE['documents'] and len(E['documents'])==21 and sum('/profiles/' in d['path'] for d in E['documents'])==12)
+ADDED_BY_ERRATA=[{'id':'cda-pc-001','path':'specification/profiles/CDA-PC-001-direct-code-pairing.md','scope':'client','title':'Direct code pairing'}]  # CDA-E02
+check('21 baseline document identities plus erratum CDA-E02 profile: 22 documents, 13 profiles',[d for d in E['documents'] if d not in ADDED_BY_ERRATA]==oldE['documents'] and all(d in E['documents'] for d in ADDED_BY_ERRATA) and len(E['documents'])==22 and sum('/profiles/' in d['path'] for d in E['documents'])==13)
 check('informative prior art; normative references unchanged',E['references']==oldE['references'] and {'GROOVE-2007','GROOVE-PROTOCOLS','NOTES-REPLICATION','NOTES-CONFLICTS','LOCAL-FIRST-2019'} <= {x['id'] for x in E['references']['informative']} and all(s in r('specification/CDA-0001-circle-delivery-api.md').decode() for s in ['Lotus Notes','Microsoft Office Groove','Architectural context (informative)']))
 check('all 236 case identities and 5 retired IDs',len(M['cases'])==236 and [x['id'] for x in M['cases']]==[x['id'] for x in old['cases']] and M['retiredIDs']==old['retiredIDs'] and len(M['retiredIDs'])==5)
 check('case scope and methods conserved',all({k:v for k,v in x.items() if k not in ('title','expected')}=={k:v for k,v in y.items() if k not in ('title','expected')} for x,y in zip(M['cases'],old['cases'])) and Counter(x['suite'] for x in M['cases'])=={'core':167,'push':40,'client-mls':29})
@@ -92,7 +93,7 @@ fixtures={'append-receipt.json':'AppendReceipt','circle-provision.json':'CircleP
 # Rotation lifecycle fixtures are synthetic state-model records, not wire instances. Preserve, do not misclassify.
 for fn,s in fixtures.items():val(s,j('protocol/fixtures/'+fn));checks.append('schema fixture '+fn)
 # Publication exact custody and internal link/anchor consistency.
-pe=J(PUB/'publication-evidence.json');html=(PUB/'index.html').read_text();check('publication text conservation and hash',pe['edition']==E['edition'] and pe['textConservation']=='PASS' and pe['indexSHA256']==sha(html.encode()) and pe['renderedDocuments']==21 and pe['openReviewFindings']==14 and pe['normativeFreeze'] is True and pe['certification']=='NONE')
+pe=J(PUB/'publication-evidence.json');html=(PUB/'index.html').read_text();check('publication text conservation and hash',pe['edition']==E['edition'] and pe['textConservation']=='PASS' and pe['indexSHA256']==sha(html.encode()) and pe['renderedDocuments']==22 and pe['openReviewFindings']==14 and pe['normativeFreeze'] is True and pe['certification']=='NONE')
 for x in pe['sources']:
  b=r(x['path']);assert len(b)==x['bytes'] and sha(b)==x['sha256'] and (PUB/'source'/x['path']).read_bytes()==b
 checks.append('all published source snapshots exact')
@@ -121,7 +122,7 @@ for x in L['currentBindings']:
  queue.append(row)
 check('949 exact historical candidate identities routed',len(queue)==len({x['id'] for x in queue})==949)
 changes=[{'id':x['id'],'old':{k:y[k] for k in ('title','expected')},'new':{k:x[k] for k in ('title','expected')}} for x,y in zip(M['cases'],old['cases']) if x!=y]
-metrics=[{'path':d['path'],'oldWords':len((B/d['path']).read_text().split()),'newWords':len(r(d['path']).decode().split()),'oldSHA256':sha((B/d['path']).read_bytes()),'newSHA256':sha(r(d['path']))} for d in E['documents']]
+metrics=[{'path':d['path'],'oldWords':len((B/d['path']).read_text().split()) if (B/d['path']).exists() else 0,'newWords':len(r(d['path']).decode().split()),'oldSHA256':sha((B/d['path']).read_bytes()) if (B/d['path']).exists() else None,'newSHA256':sha(r(d['path']))} for d in E['documents']]
 args.out.mkdir(parents=True,exist_ok=False)
 def out(name,obj):(args.out/name).write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
 out('obligation-migration-queue.json',{'records':queue,'summary':dict(Counter(x['disposition'] for x in queue)),'semanticAcceptance':'OPEN'})

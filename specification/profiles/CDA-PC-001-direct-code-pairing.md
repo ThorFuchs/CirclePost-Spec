@@ -1,6 +1,7 @@
-# CDA-PC-001 — Direct code pairing (PROPOSED companion profile)
+# CDA-PC-001 — Direct code pairing
 
-**Status:** PROPOSED design candidate, introduced by proposed erratum [CDA-E02](CDA-E02-direct-code-pairing.md). Not in force. Nothing here is evidence of qualification. All cryptographic choices are candidates until library qualification and independent review.
+**Status:** candidate companion profile, added to F1 by erratum [CDA-E02](../errata/CDA-E02-direct-code-pairing.md) (owner approval 2026-12-11). Client capability `cda-pair-code-v1`; the CDA edition stays `0.1.0-draft.20`. Nothing here is evidence of qualification. All cryptographic choices are candidates until library qualification and independent review.
+**Design vectors:** [CDA-PC-001-vectors.json](../../protocol/formation/pair-code/CDA-PC-001-vectors.json), checked by `protocol/formation/pair-code/CDA-PC-001-check.py` (derivations only; synthetic CPace inputs).
 **Scope:** an alternative to the two direct QR observations of CDA-FP-001 §3.3–§3.4 for one initiator–invitee pairing. Everything from CDA-FP-001 §3.5 onwards (challenge, response, confirm, acceptance, attestation, finalization, provider contract) is unchanged, except the derivation of Q in §5.
 **Provider impact:** none. Code pairing is client-to-client. No CDA route, schema or provider behavior changes.
 
@@ -8,7 +9,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted a
 
 ## 1. Motivation
 
-Q1 and Q2 are about 700 characters each. They can only be transferred by a camera. Devices without a usable camera (terminals, many desktops, accessibility needs) cannot pair directly today. Copying the QR text through a messenger or e-mail is a relayed channel, which CDA-FP-001 §3.3 rightly forbids.
+Q1 and Q2 are about 700 characters each (741 and 688 in the F02B design vectors). They can only be transferred by a camera. Devices without a usable camera (terminals, many desktops, accessibility needs) cannot pair directly today. Copying the QR text through a messenger or e-mail is a relayed channel, which CDA-FP-001 §3.3 rightly forbids.
 
 Code pairing keeps the trust root of CDA-FP-001: two people in direct contact. It replaces the two camera observations with one short secret code that one person reads from the initiator's screen and types on the invitee's device. A password-authenticated key exchange (PAKE) binds Q1 and Q2 to that code. The device-to-device carrier only transports public data.
 
@@ -29,13 +30,13 @@ The 40-bit password gives an attacker at most one online guess per code with suc
 - **PC-6:** The PAKE is CPace (CFRG, draft-irtf-cfrg-cpace) with the X25519 group and SHA-512 (`CPace-X25519-SHA512`), as a candidate. An implementation MUST use an admitted library that passes the published test vectors. A different balanced PAKE (for example SPAKE2, RFC 9382) MAY replace it only through a revision of this profile, never by negotiation.
 - **PC-7:** CPace inputs:
   - PRS (password) = the 5 password octets decoded from `PPPPPPPP`;
-  - CI (channel identifier) = `"CIR/code/1/channel"` ‖ nameplate (2 octets, big-endian, upper bit zero);
+  - CI (channel identifier) = the ASCII octets `CIR/code/1/channel` ‖ nameplate value (2 octets, big-endian, upper bit zero);
   - sid = the 16-octet `codeSessionID` announced with the nameplate (§4);
   - ADa / ADb = `"CIR/code/1/initiator"` / `"CIR/code/1/invitee"`.
-- **PC-8:** From the CPace intermediate session key ISK derive with HKDF-SHA-256 (salt = sid, info as given):
+- **PC-8:** From the CPace intermediate session key ISK derive with HKDF-SHA-256 (RFC 5869; IKM = ISK, salt = sid, info = the ASCII label):
   - `kI = HKDF(ISK, "CIR/code/1/confirm-initiator", 32)`;
   - `kV = HKDF(ISK, "CIR/code/1/confirm-invitee", 32)`;
-  - `sas = HKDF(ISK, "CIR/code/1/sas", 4)`, shown as 4 decimal digits (`sas` as big-endian integer mod 10000, zero-padded).
+  - `sas`: the 4 octets `HKDF(ISK, "CIR/code/1/sas", 4)` read as an unsigned big-endian integer, mod 10000, shown as 4 decimal digits with leading zeros.
 - **PC-9:** ISK, kI, kV and sas MUST be erased when the pairing session ends. They are not used for any later key.
 
 ## 4. Messages on the carrier
@@ -45,14 +46,15 @@ All code-pairing messages are JCS objects carried by the device-to-device carrie
 | Step | Sender → recipient | type | fields |
 |---|---|---|---|
 | A | Initiator → (broadcast) | `pair-code-announce` | nameplate, codeSessionID (16 random octets, base64url) |
-| C1 | Invitee → initiator | `pair-code-1` | nameplate, codeSessionID, Yb (CPace share) |
-| C2 | Initiator → invitee | `pair-code-2` | codeSessionID, Ya (CPace share), q1 (exact Q1 text), tagI |
+| C1 | Invitee → initiator | `pair-code-1` | nameplate, codeSessionID, yb (CPace share, base64url) |
+| C2 | Initiator → invitee | `pair-code-2` | codeSessionID, ya (CPace share, base64url), q1 (exact Q1 text), tagI |
 | C3 | Invitee → initiator | `pair-code-3` | codeSessionID, q2 (exact Q2 text), tagV |
 
-- `T = H("CIR/code/1/transcript", {nameplate, codeSessionID, Ya, Yb})`.
-- `tagI = HMAC-SHA-256(kI, H("CIR/code/1/tag-initiator", {t:T, q1:Q1}))`.
-- `tagV = HMAC-SHA-256(kV, H("CIR/code/1/tag-invitee", {t:T, q1:Q1, q2:Q2}))`.
-- H is CDA-FP-001's domain-separated JCS/SHA-256 function. Q1/Q2 inside H are the decoded JCS objects, exactly as in CDA-FP-001 §3.5.
+- In messages, `nameplate` is the 3-character nameplate text (`NNN`, canonical alphabet).
+- `T = H("CIR/code/1/transcript", {nameplate, codeSessionID, ya, yb})`, all four as they appear in the messages.
+- `tagI = base64url(HMAC-SHA-256(kI, P("CIR/code/1/tag-initiator", {t:T, q1:Q1})))`.
+- `tagV = base64url(HMAC-SHA-256(kV, P("CIR/code/1/tag-invitee", {t:T, q1:Q1, q2:Q2})))`.
+- H is CDA-FP-001's domain-separated JCS/SHA-256 function, `H(label, v) = base64url(SHA-256(P(label, v)))`, with the preimage `P(label, v) = ASCII(label) ‖ 0x00 ‖ JCS(v)`. Q1/Q2 inside H and P are the decoded JCS objects, exactly as in CDA-FP-001 §3.5. All base64url is canonical and unpadded.
 
 Rules:
 

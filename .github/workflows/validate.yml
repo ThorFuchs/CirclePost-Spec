@@ -24,6 +24,8 @@ jobs:
           python3 -m pip install jsonschema==4.26.0 cryptography==46.0.4
           python3 -m pip freeze
       - run: npm run conformance:design -- --out "$RUNNER_TEMP/cda-design.json"
+      - name: CDA-PC-001 code-pairing derivation vectors (design only)
+        run: python3 protocol/formation/pair-code/CDA-PC-001-check.py
       - name: Record report digest
         if: always()
         run: |

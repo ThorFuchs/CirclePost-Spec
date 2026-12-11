@@ -34,6 +34,12 @@
       "title": "Formation and roster binding"
     },
     {
+      "id": "cda-pc-001",
+      "path": "specification/profiles/CDA-PC-001-direct-code-pairing.md",
+      "scope": "client",
+      "title": "Direct code pairing"
+    },
+    {
       "id": "cda-cl-001",
       "path": "specification/profiles/CDA-CL-001-circle-closure.md",
       "scope": "core-and-client",

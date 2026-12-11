@@ -62,6 +62,8 @@ CDA MUST NOT require global user accounts, usernames, email addresses, telephone
 
 A MemberID MUST be unique only within its Circle. The same human may use unrelated MemberIDs and display names in different Circles. The Provider MUST NOT infer that memberships in different Circles belong to the same person.
 
+A client MAY group memberships locally, for example into local profiles that separate personas or users of one device account. Such a grouping is local application state. Its identifiers and names MUST NOT be sent to the Provider, placed in formation records, QR texts or MLS messages, or used to share keys between memberships. A local grouping is not a protocol identity and does not provide unlinkability: memberships of different local groups on one installation can still be correlated through network metadata and Push tokens (Section 7.7).
+
 CircleID and MemberID MUST NOT be sufficient to authorize a request. Possession of an identifier is not proof of membership.
 
 CDA HTTP authorization keys and their metadata MUST be Circle-scoped. The normative HTTP signature and key lifecycle contracts are defined in Section 5 and the companion profiles CDA-AP-001 and CDA-KL-001. OI-01 is resolved for CDA V1.

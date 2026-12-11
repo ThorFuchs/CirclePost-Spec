@@ -129,8 +129,9 @@ def main():
     for name in ("core", "push"):
         assert js("protocol/fixtures/capabilities-"+name+".json")["version"] == version
     docs = edition["documents"]
-    assert len(docs) == 21 and len({d["id"] for d in docs}) == len(docs)
-    assert len([d for d in docs if d["path"].startswith("specification/profiles/")]) == 12
+    # F1 published 21 documents with 12 profiles; erratum CDA-E02 added CDA-PC-001.
+    assert len(docs) == 22 and len({d["id"] for d in docs}) == len(docs)
+    assert len([d for d in docs if d["path"].startswith("specification/profiles/")]) == 13
     source_paths = tracked_sources()
     source_set = set(source_paths)
     expected_profiles = {p for p in source_paths if p.startswith("specification/profiles/") and p.endswith(".md")}
@@ -291,7 +292,7 @@ def main():
         dest.write_bytes(data)
         source_inventory.append({"path":path,"bytes":len(data),"sha256":sha(data)})
     (out/"index.html").write_text(doc_html,encoding="utf-8")
-    evidence={"schemaVersion":1,"edition":version,"gitCommit":commit,"gitTree":tree,"cleanCheckout":True,"normativeFreeze":edition["normativeFreeze"],"certification":"NONE","renderer":{"markdown-it-py":importlib.metadata.version("markdown-it-py"),"mdurl":importlib.metadata.version("mdurl")},"renderedDocuments":len(docs),"companionProfiles":12,"requirementFamilies":len(families),"catalogueCases":len(case_ids),"operations":ops,"schemas":len(api["components"]["schemas"]),"openReviewFindings":len(findings),"headings":sum(len(x) for x in sections.values()),"textConservation":"PASS","sources":source_inventory,"indexSHA256":sha((out/"index.html").read_bytes())}
+    evidence={"schemaVersion":1,"edition":version,"gitCommit":commit,"gitTree":tree,"cleanCheckout":True,"normativeFreeze":edition["normativeFreeze"],"certification":"NONE","renderer":{"markdown-it-py":importlib.metadata.version("markdown-it-py"),"mdurl":importlib.metadata.version("mdurl")},"renderedDocuments":len(docs),"companionProfiles":len([d for d in docs if d["path"].startswith("specification/profiles/")]),"requirementFamilies":len(families),"catalogueCases":len(case_ids),"operations":ops,"schemas":len(api["components"]["schemas"]),"openReviewFindings":len(findings),"headings":sum(len(x) for x in sections.values()),"textConservation":"PASS","sources":source_inventory,"indexSHA256":sha((out/"index.html").read_bytes())}
     dump(out/"publication-evidence.json",evidence)
     print(f"PASS CDA independent publication: {len(docs)} complete documents, {evidence['headings']} headings, {len(families)} families, {len(case_ids)} case IDs, {len(source_inventory)} exact source snapshots; {len(findings)} open review findings. SHA-256 {evidence['indexSHA256']}")
 

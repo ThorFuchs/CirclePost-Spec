@@ -120,7 +120,7 @@ At first provider admission require E+601 representable. The latest permitted te
 
 ### 3.3 Pair trust and credentials
 
-Direct human recognition and mutual physical QR scanning remain the trust root. QR records are public bootstrap data, not bearer membership credentials or evidence of successful pairing. Never accept a forwarded QR screenshot or remotely asserted key as equivalent to direct recognition. Actual native capture, explicit consent, anti-relay assumptions and privacy UX require qualification. Cryptography cannot establish civil identity or prevent colluding humans from transferring secrets.
+Direct human recognition and a direct device observation remain the trust root. A direct device observation is either mutual physical QR scanning (§3.4) or direct code pairing under CDA-PC-001, in which one person reads a short single-use code from the initiator's screen and enters it on the invitee's device. QR records are public bootstrap data, not bearer membership credentials or evidence of successful pairing. Never accept a forwarded QR screenshot or remotely asserted key as equivalent to direct recognition. Actual native capture, explicit consent, anti-relay assumptions and privacy UX require qualification. Cryptography cannot establish civil identity or prevent colluding humans from transferring secrets.
 
 Use fresh temporary independent per-attempt Ed25519 formation signing and X25519 formation recipient keys, distinct from CDA and MLS credentials. QR-pinned key bytes and complete credential-bundle commitments are immutable during a pairing. Strict public-key and proof validation require admitted libraries. An initial signing-key signature alone is not proof of HPKE recipient-key possession. The proposed encrypted challenge exchange tests both roles without inventing a key-agreement primitive.
 
@@ -131,13 +131,13 @@ Each QR text is ASCII CIR1: followed by canonical unpadded base64url of the exac
 - Q1 / qrInit: type=pair-qr-init; formationProfile, circleID, formationID, sessionID, slotID, intendedManifestCommitment (I), invitationCommitment, creatorMemberID, formationSigningKey, recipientKey, expiresAt.
 - Q2 / qrResponse: type=pair-qr-response; same formationProfile, circleID, formationID, sessionID and slotID; q1Commitment, memberID, formationSigningKey, recipientKey, credentialCommitment.
 
-The initiator creates Q1 for one unbound slot and a single fresh 16-byte sessionID. Before externalizing it, lock the selected signed invitation and its generation. Q1 keys MUST equal the immutable manifest's creator keys. Q2 MUST bind H("CIR/async/1/qr-init", Q1), the same scope and a distinct noncreator MemberID. The invitee generates its own bound credential bundle; credentialCommitment = H("CIR/async/1/pair-credentials", {memberID,authorizationKey,mlsSignatureKey,formationSigningKey,recipientKey}). Q2 signing and recipient public keys MUST equal the acceptance bundle keys. The creator authenticates Q2 through direct scanning of the intended participant's device.
+The initiator creates Q1 for one unbound slot and a single fresh 16-byte sessionID. Before externalizing it, lock the selected signed invitation and its generation. Q1 keys MUST equal the immutable manifest's creator keys. Q2 MUST bind H("CIR/async/1/qr-init", Q1), the same scope and a distinct noncreator MemberID. The invitee generates its own bound credential bundle; credentialCommitment = H("CIR/async/1/pair-credentials", {memberID,authorizationKey,mlsSignatureKey,formationSigningKey,recipientKey}). Q2 signing and recipient public keys MUST equal the acceptance bundle keys. The creator authenticates Q2 through direct scanning of the intended participant's device, or through a verified CDA-PC-001 code session.
 
 Q1/Q2 reveal technical attempt-local identifiers and public keys to the direct observer, but no labels, full roster, secret challenges or domain content. Do not claim anonymity or unlinkability. Never export private keys in QR data.
 
 ### 3.5 Encrypted mutual challenge and membership admission
 
-After both QR observations are locally pinned, derive Q = H("CIR/async/1/pair-qr", {q1:Q1,q2:Q2}). H is the existing F02A domain-separated JCS/SHA-256 function. The following transfers are exact ordered pair-session messages, not new independent membership authorities.
+After both QR observations are locally pinned, derive Q = H("CIR/async/1/pair-qr", {q1:Q1,q2:Q2}). After a verified CDA-PC-001 code session, derive Q = H("CIR/code/1/pair-code", {q1:Q1,q2:Q2,codeTranscript:T}) as CDA-PC-001 §5 defines. One pairing session uses exactly one of the two modes. H is the existing F02A domain-separated JCS/SHA-256 function. The following transfers are exact ordered pair-session messages, not new independent membership authorities.
 
 | Step | Sender → recipient | Kind | Closed payload |
 |---|---|---|---|
@@ -338,6 +338,8 @@ Crash cuts include pre/post freeze, slot bind, FStart, offer generation, selecti
 ### 5.6 Human-visible progress and transport minimality (CIR-F03B-3 candidate)
 
 A user interface MUST distinguish intended roster, personally paired/bound, locally validated full roster, genuine MLS group verified, signed readiness collection, CDA pending/unknown, locally active, and locally stopped/terminal. A QR scan, OS share-sheet completion, original Welcome hash, signed ready alone or generic HTTP response MUST NOT be displayed as delivered, universally accepted, fully activated or ready for normal messages. A stopped client MUST NOT silently become usable on later remote active observation. Remote people's bindings are initiator-attested rather than personally verified by every member; show this distinction and guard duplicate labels and visual ambiguity.
+
+A pairing made by CDA-PC-001 code is personally paired, not initiator-attested. A user interface MAY label it "paired by code".
 
 For n intended people the exact formation protocol has n−1 direct initiator pairings and 2(n−1) QR observations. Under the existing one-recipient envelope contract and without retries, it entails 5(n−1) pairing transfers, 3(n−1) finalization transfers and n(n−1) readiness deliveries: a total of (n+8)(n−1), or 112 logical protected transfers at n=8. These are NOT 112 mandatory human taps; no app/device carrier automation is yet proved. No user should have to type secret keys, individually synchronize KeyPackages, compare exporter values, or manually shepherd one UI action per logical transfer. Native Swift/Kotlin end-to-end usability, physical QR scanability, accessibility, offline interrupted workflow, platform file-share/import, measured transfers and confirmation provenance require actual qualification.
 
