@@ -1,7 +1,8 @@
 # CDA-BR-001 — Controlled best-effort incident handling
 
-**Status:** draft.20 successor review candidate implementing ratified CR-W02-P01/P02. Not a qualification or freeze.
-**Input:** draft.19 and CR-W02-OWNER-DECISION.md, commit 7145d8e9bb1d056d956bf5dd93d45c118844153e.
+**Status:** Normative candidate for CDA V1; OI-12 review pending. Not a qualification.
+
+Earlier design records are preserved under the Git tag `cda-history-draft21`.
 
 ## 1. Scope and trust boundary
 

@@ -77,7 +77,7 @@ Push is optional per platform/mode. iOS/macOS, Android versions, notification pe
 CDA-P013–P024 and CDA-PT-001 witnesses apply. Payload mapper/fixture tests are contract tests, not APNs/FCM network or device qualification. Actual APNs sandbox/production, FCM project credentials, iOS/macOS alert and background callbacks, Android notification permission/channel/Doze behavior, app localization, stale/late/collapsed hints, OS versions, platform error classification and real device Pull reconciliation remain required. No delivery guarantee or production conformance claim follows from a mapper test.
 
 
-**Platform limitation clarification (AC-01):** https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns and https://firebase.google.com/docs/cloud-messaging/customize-messages/collapsible-message-types (reviewed 2026-12-02). No native coalescing isolation or delivery guarantee is made; mappings and TTL unchanged.
+**Platform limitation clarification:** https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns and https://firebase.google.com/docs/cloud-messaging/customize-messages/collapsible-message-types (reviewed 2026-12-02). No native coalescing isolation or delivery guarantee is made.
 
 ## 6. Registered installation targets and client scheduling (AC-04 candidate)
 

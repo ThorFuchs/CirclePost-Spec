@@ -8,7 +8,7 @@
 
 V1 has no endpoint delivery, processing, read, acceptance, acknowledgement or shared cursor extension. No new resource, API operation, capability marker, positive feature name, receipt schema, token, per-recipient state or subscription. Names delivery-receipts, delivery-receipt, read-receipts, read-receipt, endpoint-receipts, acknowledgements and cursors MUST NOT be advertised as Core/optional features. A client MUST NOT interpret such an advertisement as permission to use a V1 extension. A later extension requires a separately reviewed protocol/version decision.
 
-Existing AppendReceipt and LeaveReceipt are unchanged: the former attests Provider persistence at original commit; the latter attests committed departure/closure with narrow retry window. Provision/activation/rotation responses are scoped technical facts, not delivery receipts. HTTP Fetch means a response was selected and sent, not that any endpoint durably received, verified, decrypted, integrated or displayed it. APNs/FCM acceptance is not endpoint or human receipt. A local cursor tracks only that endpoint's durably verified MLS application/Commit integration or exact own echo (an unverified stale record blocks cursor progress under AC-03); never expose it as a peer acknowledgement. No inferred delivery/read/acceptance from any transport event.
+Existing AppendReceipt and LeaveReceipt are unchanged: the former attests Provider persistence at original commit; the latter attests committed departure/closure with narrow retry window. Provision/activation/rotation responses are scoped technical facts, not delivery receipts. HTTP Fetch means a response was selected and sent, not that any endpoint durably received, verified, decrypted, integrated or displayed it. APNs/FCM acceptance is not endpoint or human receipt. A local cursor tracks only that endpoint's durably verified MLS application/Commit integration or exact own echo (an unverified stale record blocks cursor progress under CDA-MLS-001); never expose it as a peer acknowledgement. No inferred delivery/read/acceptance from any transport event.
 
 ## 2. Exclusion and state
 
@@ -20,4 +20,4 @@ An application may voluntarily send an acknowledgement as ordinary encrypted MLS
 
 ## 4. Qualification
 
-CDA-E001–E006 cover API, discovery, schema/negative routes, privacy and client semantics. Model/scaffold tests do not establish live Provider or native client conformance. All 12 existing operations and 15 schemas stay intact; no real service or new data model is enabled.
+CDA-E001–E006 cover API, discovery, schema/negative routes, privacy and client semantics. Model/scaffold tests do not establish live Provider or native client conformance. This profile adds no operation or schema; no real service or new data model is enabled.
