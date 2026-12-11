@@ -31,3 +31,4 @@ The tree describes only the consolidated baseline, edition 0.1.0-draft.22 ([CDA-
 | 0.1.0-draft.20 | Frozen Baseline F1, owner freeze 2026-12-09 |
 | 0.1.0-draft.21 | Breaking erratum E04 (provider-assigned CircleIDs) plus E03 (client admission), 2026-12-11 |
 | 0.1.0-draft.22 | Consolidated baseline, editorial erratum E05, 2026-12-11 |
+| 0.1.0-draft.23 | CirclePost: breaking erratum CP-E01 (name, Delivery Service role, wire identifiers and labels, provider-neutral specification, B011 retired), 2026-12-11. Up to draft.22 the project was named Circle Delivery API (CDA). |
