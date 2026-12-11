@@ -7,12 +7,16 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {createHash} from "node:crypto";
 import {validateServiceOffer,derivedOfferBounds,offerBindings,OFFER_COLUMNS,OFFER_FIELDS,SELECT_CIRCLE_OFFER,requirePinnedOffer,retentionDeadline,MAX_UTC_SECOND} from "../src/service-offer.ts";
-const schemaURL=new URL("../schema.draft20.sql",import.meta.url);
+const schemaURL=new URL("../schema.draft21.sql",import.meta.url);
 const schema=readFileSync(schemaURL,"utf8");
 const root=new URL("../../../",import.meta.url);
-const fixtures=new URL("specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/",root);
+// Draft.21 (CDA-E04) current fixtures: no client CircleID, live-only namespace capacity.
+const fixtures=new URL("protocol/fixtures/",root);
 const read=n=>JSON.parse(readFileSync(new URL(n+".json",fixtures),"utf8"));
 const formation=read("circle-provision-provider-regression");
+// Synthetic Provider-assigned CircleID; the descriptor never carries one.
+const CIRCLE_ID="AAECAwQFBgcICQoLDA0ODw";
+assert(!Object.hasOwn(formation,"circleID"));assert.notEqual(CIRCLE_ID,formation.formationID);
 const M=formation.roster[0].memberID,K=formation.roster[0].authorizationKey.keyID;
 const T=formation.issuedAt+300;
 const MAX=Number.MAX_SAFE_INTEGER;
@@ -23,7 +27,7 @@ function fromFixture(f) {
 const legacy=fromFixture(read("capabilities-core")),alternate=fromFixture(read("capabilities-core-configured-example"));
 assert.deepEqual(derivedOfferBounds(legacy),{liveNonces:3456,newAppendsPerCirclePerDay:960});
 assert.deepEqual(derivedOfferBounds(alternate),{liveNonces:5280,newAppendsPerCirclePerDay:3200});
-const boundary=validateServiceOffer({...legacy,dataRequestsPerMemberPerMinute:187649984473769,controlRequestsPerMemberPerMinute:1,newAppendsPerMemberPerDay:1125899906842623,maxRetainedMessages:MAX,maxRetainedPayloadBytes:MAX,maxLiveCircles:MAX,maxLifetimeCircleIDs:MAX});
+const boundary=validateServiceOffer({...legacy,dataRequestsPerMemberPerMinute:187649984473769,controlRequestsPerMemberPerMinute:1,newAppendsPerMemberPerDay:1125899906842623,maxRetainedMessages:MAX,maxRetainedPayloadBytes:MAX,maxLiveCircles:MAX});
 assert.deepEqual(derivedOfferBounds(boundary),{liveNonces:9007199254740960,newAppendsPerCirclePerDay:9007199254740984});
 const invalid=[
  {origin:"http://provider.invalid"},{origin:"https://provider.invalid/"},{origin:"https://PROVIDER.invalid"},{origin:"https://user@provider.invalid"},
@@ -31,7 +35,7 @@ const invalid=[
  {maxRetainedMessages:0},{maxRetainedMessages:MAX+1},{maxRetainedPayloadBytes:65535},{maxRetainedPayloadBytes:Infinity},
  {dataRequestsPerMemberPerMinute:0},{controlRequestsPerMemberPerMinute:0},{newAppendsPerMemberPerDay:0},
  {dataRequestsPerMemberPerMinute:187649984473769,controlRequestsPerMemberPerMinute:2},
- {newAppendsPerMemberPerDay:1125899906842624},{maxLiveCircles:0},{maxLiveCircles:10001,maxLifetimeCircleIDs:10000},{maxLifetimeCircleIDs:MAX+1},
+ {newAppendsPerMemberPerDay:1125899906842624},{maxLiveCircles:0},{maxLiveCircles:MAX+1},{maxLiveCircles:1.5},{maxLifetimeCircleIDs:10000},
  {unknown:1}
 ];
 for(const patch of invalid)assert.throws(()=>validateServiceOffer({...legacy,...patch}));
@@ -42,14 +46,13 @@ const run=(db,sql,...args)=>db.prepare(sql).run(...args);
 const tx=(db,f)=>{db.exec("BEGIN IMMEDIATE");try{const result=f();db.exec("COMMIT");return result;}catch(e){db.exec("ROLLBACK");throw e;}};
 const connect=path=>{const db=new DatabaseSync(path);db.exec("PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");return db;};
 const columns=["singleton","circle_state","circle_id","formation_id","formation_profile","creator_member_id","formation_issued_at","formation_expires_at","formation_outcome","formation_context_commitment","formation_descriptor_jcs","roster_commitment","created_at",...OFFER_COLUMNS];
-const values=o=>[1,"pending",formation.circleID,formation.formationID,formation.formationProfile,formation.creatorMemberID,formation.issuedAt,formation.expiresAt,"pending",formation.formationContextCommitment,new Uint8Array([1]),formation.rosterCommitment,String(T),...offerBindings(o)];
+const values=o=>[1,"pending",CIRCLE_ID,formation.formationID,formation.formationProfile,formation.creatorMemberID,formation.issuedAt,formation.expiresAt,"pending",formation.formationContextCommitment,new Uint8Array([1]),formation.rosterCommitment,String(T),...offerBindings(o)];
 const insert=(db,o,replace=false)=>run(db,"INSERT "+(replace?"OR REPLACE ":"")+"INTO circle_meta("+columns.join(",")+") VALUES("+columns.map(()=>"?").join(",")+")",...values(o));
 const select=(db,o)=>requirePinnedOffer(o,q(db,SELECT_CIRCLE_OFFER));
 const facts=db=>q(db,"SELECT head_sequence,retention_floor,retained_message_count,retained_payload_bytes,last_retention_second FROM circle_meta").map(r=>Object.values(r));
 const windows=db=>q(db,"SELECT minute_bucket,data_count,control_count,day_bucket,new_appends FROM member_resource_windows").map(r=>Object.values(r));
 function seed(db,o){
  insert(db,o);
- run(db,"INSERT INTO formation_tombstone VALUES (?)",formation.circleID);
  run(db,"INSERT INTO members VALUES (?,?,'active')",M,K);
  run(db,"INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) VALUES (?,?,'ed25519',?,'active',?)",M,K,new Uint8Array(32).fill(7),String(T));
  run(db,"INSERT INTO member_resource_windows VALUES (?,?,0,0,?,0)",M,Math.floor(T/60),Math.floor(T/86400));
@@ -76,7 +79,7 @@ try{
   const before=q(db,"SELECT COUNT(*) AS n FROM circle_meta")[0].n;assert.equal(before,0);
   assert.throws(()=>tx(db,()=>{seed(db,o);throw Error("injected first-state rollback");}),/injected/);
   assert.equal(q(db,"SELECT COUNT(*) AS n FROM circle_meta")[0].n,0);
-  assert.equal(q(db,"SELECT COUNT(*) AS n FROM formation_tombstone")[0].n,0);
+  assert.equal(q(db,"SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE '%tombstone%'")[0].n,0);
   tx(db,()=>seed(db,o));assert.deepEqual(select(db,o),o);
   for(const [j,key] of OFFER_FIELDS.entries()){
    const col=OFFER_COLUMNS[j],value=key==="origin"?"https://different.invalid":(o[key]===MAX?o[key]-1:o[key]+1);
@@ -135,13 +138,19 @@ try{
   ["maxRetainedMessages",0],["maxRetainedPayloadBytes",65535],
   ["dataRequestsPerMemberPerMinute",0],["controlRequestsPerMemberPerMinute",0],
   ["newAppendsPerMemberPerDay",1125899906842624],
-  ["maxLiveCircles",legacy.maxLifetimeCircleIDs+1],["maxLifetimeCircleIDs",0],
+  ["maxLiveCircles",0],["maxLiveCircles",MAX+1],
   ["dataRequestsPerMemberPerMinute",187649984473770],
  ];
  for(const [field,value] of rawInvalid){
   const vals=values(legacy);vals[columns.length-OFFER_FIELDS.length+OFFER_FIELDS.indexOf(field)]=value;
   reject(()=>rawInsert(vals));assert.equal(q(db,"SELECT COUNT(*) AS n FROM circle_meta")[0].n,0);
  }
+ // The Provider-assigned CircleID never equals the client FormationID.
+ {const vals=values(legacy);vals[2]=formation.formationID;reject(()=>rawInsert(vals));}
+ // One Circle per store: no second row, also not under a fresh CircleID.
+ rawInsert(values(legacy));
+ {const vals=values(legacy);vals[2]="AQIDBAUGBwgJCgsMDQ4PEA";reject(()=>rawInsert(vals));}
+ run(db,"DELETE FROM circle_meta");
  const noOffer=columns.slice(0,-OFFER_COLUMNS.length);
  reject(()=>run(db,"INSERT INTO circle_meta("+noOffer.join(",")+") VALUES("+noOffer.map(()=>"?").join(",")+")",...values(legacy).slice(0,-OFFER_COLUMNS.length)));
  db.close();db=undefined;

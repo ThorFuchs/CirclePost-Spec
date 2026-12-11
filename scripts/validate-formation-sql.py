@@ -12,16 +12,16 @@ db = sqlite3.connect(':memory:')
 db.execute('PRAGMA foreign_keys=ON')
 db.executescript((root / 'providers/cloudflare/schema.sql').read_text())
 tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
-assert tables == {'circle_meta', 'members', 'member_authorization_keys', 'formation_confirmations', 'formation_tombstone', 'authorization_key_rotations', 'request_nonces', 'messages', 'push_subscriptions', 'leave_receipts', 'member_resource_windows'}, tables
+assert tables == {'circle_meta', 'members', 'member_authorization_keys', 'formation_confirmations', 'authorization_key_rotations', 'request_nonces', 'messages', 'push_subscriptions', 'leave_receipts', 'member_resource_windows'}, tables
 assert db.execute("SELECT name FROM sqlite_master WHERE lower(name) LIKE '%welcome%'").fetchall() == []
-print('PASS CDA-D03: exact design table inventory; no Welcome storage/index.')
+assert 'formation_tombstone' not in tables  # CDA-E04: no CircleID tombstone
+print('PASS CDA-D03: exact design table inventory; no Welcome storage/index; no CircleID tombstone (CDA-E04).')
 assert 'circleID' not in p
 d = {k: v for k, v in p.items() if k not in ('rosterCommitment', 'formationContextCommitment')}
 with db:
     db.execute('''INSERT INTO circle_meta(singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at)
                   VALUES(1,'pending',?,?,?,?,?,?,?,'pending',?,?,?,?)''',
                (PROVIDER_CIRCLE_ID, p['formationID'], p['formationProfile'], p['providerOrigin'], p['creatorMemberID'], p['issuedAt'], p['expiresAt'], p['formationContextCommitment'], json.dumps(d, sort_keys=True, separators=(',', ':')).encode(), p['rosterCommitment'], str(p['issuedAt'])))
-    db.execute('INSERT INTO formation_tombstone VALUES (?)', (PROVIDER_CIRCLE_ID,))
     for member in p['roster']:
         m, k = member['memberID'], member['authorizationKey']
         db.execute("INSERT INTO members VALUES (?,?,'pending')", (m, k['keyID']))
@@ -46,7 +46,9 @@ with db:
 rejected('INSERT INTO formation_confirmations SELECT * FROM formation_confirmations')
 rejected('INSERT INTO formation_confirmations VALUES (?,?,?,?,?)', ('unknown', 'unknown', p['formationID'], p['rosterCommitment'], p['issuedAt']+120))
 rejected("UPDATE circle_meta SET circle_state='active'")
-rejected('INSERT INTO formation_tombstone VALUES (?)', (PROVIDER_CIRCLE_ID,))
+# One Circle per store: neither a second descriptor for the same formation nor
+# a second Provider-assigned CircleID can be inserted next to the existing row.
+rejected("INSERT INTO circle_meta(singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at) SELECT 1,'pending','AQIDBAUGBwgJCgsMDQ4PEA',formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,'pending',formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at FROM circle_meta")
 assert state() == ('pending', 'pending')
 try:
     with db:
@@ -71,4 +73,4 @@ assert state() == ('active', 'activated')
 assert db.execute("SELECT count(*) FROM member_authorization_keys WHERE key_state='active'").fetchone() == (len(p['roster']),)
 rejected("INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) SELECT member_id,'replacement',algorithm,public_key,'active',registered_at FROM member_authorization_keys LIMIT 1")
 assert db.execute('PRAGMA foreign_key_check').fetchall() == []
-print('PASS SQLite design schema: confirmation uniqueness/FK, state check, tombstone uniqueness, final transaction rollback/commit, one active key. Provider races NOT_RUN.')
+print('PASS SQLite design schema: confirmation uniqueness/FK, state check, single Circle row per store (no tombstone), final transaction rollback/commit, one active key. Provider races NOT_RUN.')

@@ -8,7 +8,9 @@ const nonce=n=>bytesToB64(Buffer.from(Array.from({length:16},(_,i)=>(n+i)&255)))
 const messageID=(issued,n)=>"m1."+issued+"."+nonce(n);
 let counter=0;
 const proof=(f,member,now)=>({
- circleID:f.circleID,origin:f.providerOrigin,memberID:member.memberID,keyID:member.authorizationKey.keyID,
+ // Draft.21 (CDA-E04): formation routes are addressed by FormationID,
+ // all other routes by the Provider-assigned CircleID.
+ circleID:f.circleID,formationID:f.formationID,origin:f.providerOrigin,memberID:member.memberID,keyID:member.authorizationKey.keyID,
  nonce:nonce(++counter),createdAt:now-1,expiresAt:now+299
 });
 export async function runSuite(driver,fixtures) {
@@ -17,7 +19,7 @@ export async function runSuite(driver,fixtures) {
  const small={origin:formation.providerOrigin,retentionSeconds:2*DAY,maxRetainedMessages:2,
   maxRetainedPayloadBytes:131072,dataRequestsPerMemberPerMinute:100,
   controlRequestsPerMemberPerMinute:20,newAppendsPerMemberPerDay:100,
-  maxLiveCircles:10,maxLifetimeCircleIDs:100};
+  maxLiveCircles:10};
  const scopes=new Map();
  const call=async(circleID,op,extra={})=>driver.call({circleID,scope:scopes.get(circleID),op,now:extra.now??T,...extra});
  const seed=async(circleID,offer=small)=>{
@@ -31,7 +33,9 @@ export async function runSuite(driver,fixtures) {
   const result=await call(f.circleID,"admit",{proof:p,operation,grantID,now,mutateAfterAdmit});
   return {result,proof:p};
  };
- const mainID=formation.circleID;
+ // The draft.21 descriptor carries no CircleID; this test world assigns one.
+ assert(!Object.hasOwn(formation,"circleID"));
+ const mainID=canonicalCircle("main");
  const f=await seed(mainID);
  let a=await admit(f,memberA,{kind:"head"},T,"head-0");
  assert.equal(a.result.kind,"admitted");
@@ -442,7 +446,7 @@ export async function runSuite(driver,fixtures) {
  assert.equal(closed.rotations.find(x=>x.new_key_id===pendingA).rotation_state,"cancelled");
  assert.equal(closed.rotations.find(x=>x.new_key_id===pendingB).rotation_state,"cancelled");
  assert.equal(closed.rotations.find(x=>x.new_key_id===expiredA).rotation_state,"expired");
- assert.deepEqual(closed.confirmations,beforeLeave.confirmations);assert.deepEqual(closed.tombstones,beforeLeave.tombstones);
+ assert.deepEqual(closed.confirmations,beforeLeave.confirmations);assert.deepEqual(closed.identity,beforeLeave.identity);
  const ownWindow=closed.windows.find(x=>x.member_id===memberA.memberID);
  assert.equal(ownWindow.data_count,1);assert.equal(ownWindow.control_count,1);
  assert.equal((await call(lid,"handle",{proof:leaveProof,operation:leaveOp,now:T})).code,"cda.nonce_replayed");
@@ -539,7 +543,7 @@ export async function runSuite(driver,fixtures) {
  const rotate=(newKeyID,extra={})=>({kind:"rotation-register",newKeyID,...extra});
  const confirm=newKeyID=>({kind:"rotation-confirm",newKeyID});
  const asKey=(member,keyID)=>({...member,authorizationKey:{...member.authorizationKey,keyID}});
- const rotFacts=s=>({members:s.members,keys:s.keys,rotations:s.rotations,receipts:s.receipts,push:s.push,circle:s.circle,confirmations:s.confirmations,tombstones:s.tombstones});
+ const rotFacts=s=>({members:s.members,keys:s.keys,rotations:s.rotations,receipts:s.receipts,push:s.push,circle:s.circle,confirmations:s.confirmations,identity:s.identity});
  { // C03.3B: actual two-phase key rotation and owner-ratified W04 ordering.
  const fixture=fixtures.rotationW04;
  assert.equal(fixture.revision,"CR-W04-R1");
@@ -618,7 +622,7 @@ export async function runSuite(driver,fixtures) {
  assert.equal(rotated.keys.filter(k=>k.member_id===memberA.memberID&&k.key_state==="active").length,1);
  assert.equal(rotated.keys.find(k=>k.key_id===memberA.authorizationKey.keyID).key_state,"retired");
  assert.equal(rotated.keys.length,beforeRotation.keys.length+1);
- assert.deepEqual(rotated.confirmations,beforeRotation.confirmations);assert.deepEqual(rotated.tombstones,beforeRotation.tombstones);
+ assert.deepEqual(rotated.confirmations,beforeRotation.confirmations);assert.deepEqual(rotated.identity,beforeRotation.identity);
  await driver.restart();
  assert.deepEqual(await invoke(rft,replacement,confirm(rk),confirmTime+2),confirmed);
  // Member-scoped control allowance is shared across old and new key IDs.
@@ -730,12 +734,13 @@ export async function runSuite(driver,fixtures) {
  const canonical=v=>Array.isArray(v)?"["+v.map(canonical).join(",")+"]":v!==null&&typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}":JSON.stringify(v);
  const seedPending=async(label,offer=small,F=T)=>{
   const circleID=canonicalCircle("pending:"+label);
-  const D={formationProfile:formation.formationProfile,circleID,formationID:canonicalCircle("formation:"+label),
+  const D={formationProfile:formation.formationProfile,formationID:canonicalCircle("formation:"+label),
     providerOrigin:formation.providerOrigin,creatorMemberID:formation.creatorMemberID,issuedAt:F,expiresAt:F+DAY,
     roster:[...formation.roster].sort((a,b)=>a.memberID<b.memberID?-1:a.memberID>b.memberID?1:0)};
   const C=formation.formationContextCommitment;
   const R=createHash("sha256").update("CDA/1/roster-commitment\0","ascii").update(canonical({descriptor:D,formationContextCommitment:C}),"utf8").digest("base64url");
-  const f={...D,formationContextCommitment:C,rosterCommitment:R};
+  // circleID is the test world's Provider-assigned routing ID, never in D.
+  const f={...D,formationContextCommitment:C,rosterCommitment:R,circleID};
   scopes.set(circleID,{circleID,offer});
   const result=await call(circleID,"seed",{formation:f,offer,pending:true,descriptorJCS:bytesToB64(Buffer.from(canonical(D),"utf8")),now:F});
   assert.equal(result.kind,"seeded",JSON.stringify(result));return f;
@@ -798,7 +803,7 @@ export async function runSuite(driver,fixtures) {
  const active=await lifecycle(pending);
  assert(active.members.every(x=>x.member_state==="active")&&active.keys.every(x=>x.key_state==="active"));
  assert.equal(active.circle.head_sequence,"0");assert.equal(active.circle.retained_message_count,0);
- assert.deepEqual(active.tombstones,initial.tombstones);
+ assert.deepEqual(active.identity,initial.identity);
  assert.deepEqual(await invoke(pending,memberA,act(pending),T+3),final);
  assert.equal((await invoke(pending,memberA,{kind:"head"},T+3)).status,200);
  // An already-active result does not expire or renew the original E.
@@ -894,8 +899,9 @@ export async function runSuite(driver,fixtures) {
 
  // C03.3C.2: authenticated existing provision, canonical descriptor and
  // commitment integrity. No actual first-provision allocation or fallback.
- const provision=(f,body=canonical(f),extra={})=>({kind:"provision",rawBody:bytesToB64(Buffer.from(body,"utf8")),...extra});
- const dOf=f=>{const {formationContextCommitment,rosterCommitment,...D}=f;return D;};
+ const bodyOf=f=>{const {circleID,...body}=f;return body;};
+ const provision=(f,body=canonical(bodyOf(f)),extra={})=>({kind:"provision",rawBody:bytesToB64(Buffer.from(body,"utf8")),...extra});
+ const dOf=f=>{const {formationContextCommitment,rosterCommitment,circleID,...D}=f;return D;};
  const refreshR=f=>({...f,rosterCommitment:createHash("sha256").update("CDA/1/roster-commitment\0","ascii").update(canonical({descriptor:dOf(f),formationContextCommitment:f.formationContextCommitment}),"utf8").digest("base64url")});
  const custody=f=>call(f.circleID,"inspect-custody");
  const pf=await seedPending("provision-retry"),pid=pf.circleID;
@@ -921,7 +927,7 @@ export async function runSuite(driver,fixtures) {
  // Generate actual alternate private key in the independent test signer,
  // then claim the stored initial keyID while signing with the other key.
  await invoke(pf,asKey(memberA,otherSigner),provision(pf),T+2);
- assert.equal((await invoke(pf,memberA,provision(pf,canonical(pf),{testSignWithKeyID:otherSigner}),T+2)).code,"cda.authentication_failed");
+ assert.equal((await invoke(pf,memberA,provision(pf,canonical(bodyOf(pf)),{testSignWithKeyID:otherSigner}),T+2)).code,"cda.authentication_failed");
  assert.equal((await invoke(pf,memberA,provision(pf),T+2,{tamper:"body"})).code,"cda.authentication_failed");
  assert.deepEqual(await custody(pf),beforeDenied);
  // Existing creator's different canonical body is a conflict, not fresh
@@ -931,7 +937,7 @@ export async function runSuite(driver,fixtures) {
  const wrongR={...pf,rosterCommitment:Buffer.alloc(32,4).toString("base64url")};
  assert.equal((await invoke(pf,memberA,provision(wrongR),T+2)).code,"cda.circle_conflict");
  assert.equal((await invoke(pf,memberA,provision(pf,JSON.stringify(pf,null,2)),T+2)).code,"cda.invalid_request");
- assert.equal((await invoke(pf,memberA,provision(pf,canonical({...pf,label:"forbidden"})),T+2)).code,"cda.invalid_request");
+ assert.equal((await invoke(pf,memberA,provision(pf,canonical({...bodyOf(pf),label:"forbidden"})),T+2)).code,"cda.invalid_request");
  assert.equal((await lifecycle(pf)).confirmations.length,1);
  assert.equal((await lifecycle(pf)).circle.formation_expires_at,pf.expiresAt);
  // Initial creator proof admitted pending, activation wins before op:
@@ -944,7 +950,7 @@ export async function runSuite(driver,fixtures) {
  formationStatus(activeP,pf,200,"active","activated",3);
  assert.equal((await invoke(pf,memberB,provision(pf),pf.expiresAt+1)).code,"cda.member_not_authorized");
  const activeCustody=await custody(pf);
- for(const key of ["circleCount","tombstoneCount","memberCount","keyCount","windowCount"])assert.equal(activeCustody[key],initialCustody[key],key);
+ for(const key of ["circleCount","memberCount","keyCount","windowCount"])assert.equal(activeCustody[key],initialCustody[key],key);
  // Original creator loses retry authority on rotation; new active key is
  // not an initial key, and ordinary closure takes precedence.
  const newCreatorKey=nonce(233),newCreator=asKey(memberA,newCreatorKey),late=pf.expiresAt+2;
@@ -967,7 +973,7 @@ export async function runSuite(driver,fixtures) {
   assert.equal((await invoke(tf,memberA,provision(tf),time)).code,code);
   const old=await custody(tf);
   assert.equal((await invoke(tf,memberB,provision(tf),time)).code,"cda.resource_not_found");
-  assert.equal((await invoke(tf,memberA,provision(tf,canonical({...tf,rosterCommitment:Buffer.alloc(32,8).toString("base64url")})),time)).code,"cda.resource_not_found");
+  assert.equal((await invoke(tf,memberA,provision(tf,canonical({...bodyOf(tf),rosterCommitment:Buffer.alloc(32,8).toString("base64url")})),time)).code,"cda.resource_not_found");
   assert.deepEqual(await custody(tf),old);
   const finalProof=proof(tf,memberA,E+300);
   assert.equal((await call(tid,"handle",{proof:finalProof,operation:provision(tf),now:E+300})).code,code);
@@ -982,7 +988,7 @@ export async function runSuite(driver,fixtures) {
  const uf=refreshR({...pf,circleID:unknownID,issuedAt:T,expiresAt:T+DAY});
  scopes.set(unknownID,{circleID:unknownID,offer:small});
  const empty=await custody(uf);
- assert.deepEqual(empty,{circleCount:0,tombstoneCount:0,memberCount:0,keyCount:0,confirmationCount:0,nonceCount:0,windowCount:0});
+ assert.deepEqual(empty,{circleCount:0,memberCount:0,keyCount:0,confirmationCount:0,nonceCount:0,windowCount:0});
  assert.equal((await invoke(uf,memberA,provision(uf),T)).code,"cda.authentication_failed");
  assert.deepEqual(await custody(uf),empty);
  // Stored D/C/R or an unrelated initial public key may not be changed

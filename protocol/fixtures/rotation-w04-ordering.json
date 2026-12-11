@@ -1,6 +1,6 @@
 {
   "kind": "CDA-W04-bounded-rotation-ordering-witnesses",
-  "edition": "0.1.0-draft.20",
+  "edition": "0.1.0-draft.21",
   "revision": "CR-W04-R1",
   "scope": "Behavioral fixture only; not a request JSON schema instance or actual conformance result. All requests use fresh eligible proof unless otherwise specified.",
   "cases": [

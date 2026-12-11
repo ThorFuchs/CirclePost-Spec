@@ -1,4 +1,5 @@
--- draft.19 design schema only. No live migration or deployment.
+-- draft.19 design schema only, with CDA-E04 (draft.21) applied: Provider-assigned
+-- circle_id, no CircleID tombstone. No live migration or deployment.
 -- Design-only schema sketch for one Durable Object per Circle.
 -- Not applied by the current fail-closed scaffold.
 -- V1 auth profile is defined in CDA-AP-001 / CDA-KL-001; this schema is design-only.
@@ -102,10 +103,8 @@ CREATE TABLE IF NOT EXISTS formation_confirmations (
 
 -- Implementation MUST serialize final confirmation/activation, abort and expiry.
 -- Keep immutable formation metadata and initial public keys for the terminal
--- receipt window. CircleID non-reuse tombstones survive metadata cleanup.
-CREATE TABLE IF NOT EXISTS formation_tombstone (
-  circle_id TEXT PRIMARY KEY
-);
+-- receipt window. Logical retirement removes every Circle row; no CircleID
+-- tombstone (CDA-E04, CDA-FP-001 §6.3). The Provider never reissues a CircleID.
 
 CREATE TABLE IF NOT EXISTS authorization_key_rotations (
   member_id TEXT NOT NULL,
@@ -126,7 +125,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_pending_authorization_key_rotation_per_mem
 -- Ordinary Leave receipt: one per departed Member, exact authorizing key.
 -- Immutable Circle closure metadata plus this row reconstructs the exact receipt.
 -- Verification metadata is retained through the strict window; receipt rows may
--- be pruned later, but never restore access or allow CircleID reuse.
+-- be pruned later, but never restore access.
 CREATE TABLE IF NOT EXISTS leave_receipts (
   member_id TEXT PRIMARY KEY,
   authorizing_key_id TEXT NOT NULL,
@@ -230,16 +229,6 @@ WHEN length(NEW.retention_floor)<length(OLD.retention_floor)
   OR (length(NEW.retention_floor)=length(OLD.retention_floor) AND NEW.retention_floor<OLD.retention_floor)
 BEGIN
   SELECT RAISE(ABORT, 'retention floor must not regress');
-END;
-CREATE TRIGGER IF NOT EXISTS nonreuse_tombstone_immutable
-BEFORE UPDATE ON formation_tombstone
-BEGIN
-  SELECT RAISE(ABORT, 'non-reuse tombstone is immutable');
-END;
-CREATE TRIGGER IF NOT EXISTS nonreuse_tombstone_no_delete
-BEFORE DELETE ON formation_tombstone
-BEGIN
-  SELECT RAISE(ABORT, 'non-reuse tombstone cannot be removed');
 END;
 
 -- CDA-RL-001 logical quota backstops. Application policy MUST first purge

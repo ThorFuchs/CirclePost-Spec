@@ -10,6 +10,9 @@ import threading
 
 ROOT=Path(__file__).resolve().parent.parent
 P=json.loads((ROOT/"protocol/fixtures/circle-provision-provider-regression.json").read_text())
+# CDA-E04: the provision body carries no CircleID; the Provider generates it. Synthetic provider-assigned value.
+PROVIDER_CIRCLE_ID="AAECAwQFBgcICQoLDA0ODw"
+assert "circleID" not in P and PROVIDER_CIRCLE_ID!=P["formationID"]
 SCHEMA=(ROOT/"providers/cloudflare/schema.sql").read_text()
 R=7776000
 A=86400
@@ -36,14 +39,13 @@ def facts(db):
     return db.execute("SELECT circle_state,formation_outcome,head_sequence,retention_floor,closed_at,final_head,last_retention_second FROM circle_meta").fetchone()
 def rows(db):
     return db.execute("SELECT sequence,stored_at,message_id,payload FROM messages ORDER BY length(sequence),sequence").fetchall()
-def seed(db):
+def seed(db,circle_id=PROVIDER_CIRCLE_ID):
     db.executescript(SCHEMA)
     d={k:v for k,v in P.items() if k not in ("rosterCommitment","formationContextCommitment")}
     with tx(db):
         db.execute("""INSERT INTO circle_meta(singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at)
           VALUES(1,'pending',?,?,?,?,?,?,?,'pending',?,?,?,?)""",
-          (P["circleID"],P["formationID"],P["formationProfile"],P["providerOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
-        db.execute("INSERT INTO formation_tombstone VALUES (?)",(P["circleID"],))
+          (circle_id,P["formationID"],P["formationProfile"],P["providerOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
         for i,r in enumerate(P["roster"]):
             db.execute("INSERT INTO members VALUES (?,?,'pending')",(M[i],K[i]))
             db.execute("INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) VALUES (?,?,'ed25519',?,'pending',?)",(M[i],K[i],base64.urlsafe_b64decode(r["authorizationKey"]["publicKey"]+"="),str(T)))
@@ -211,13 +213,23 @@ assert not retire(db,earned_deadline)
 assert not retire(db,earned_deadline+299)
 assert retire(db,earned_deadline+300)
 assert not facts(db)
+# CDA-E04: logical retirement leaves no Circle row and no tombstone.
+assert "formation_tombstone" not in {r[0] for r in db.execute("SELECT name FROM sqlite_master")}
 for table, in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall():
     count=db.execute("SELECT count(*) FROM "+table).fetchone()[0]
-    assert count==(1 if table=="formation_tombstone" else 0),(table,count)
-assert db.execute("SELECT circle_id FROM formation_tombstone").fetchone()==(P["circleID"],)
-rejects(db,"INSERT INTO formation_tombstone VALUES (?)",(P["circleID"],))
-rejects(db,"DELETE FROM formation_tombstone")
-rejects(db,"UPDATE formation_tombstone SET circle_id='different'")
+    assert count==0,(table,count)
+# The retired CircleID is not found: no ordinary read reaches retired state.
+assert db.execute("SELECT 1 FROM circle_meta WHERE circle_id=?",(PROVIDER_CIRCLE_ID,)).fetchone() is None
+db.close()
+# Reused FormationID after retirement: the Provider generates a FRESH CircleID
+# (namespace model); the new Circle starts from fresh transport state and
+# inherits nothing. The old CircleID is never reissued, so its routes stay absent.
+FRESH_CIRCLE_ID="AQIDBAUGBwgJCgsMDQ4PEA"
+assert FRESH_CIRCLE_ID not in (PROVIDER_CIRCLE_ID,P["formationID"])
+db=connect();seed(db,FRESH_CIRCLE_ID)
+assert db.execute("SELECT circle_id,formation_id FROM circle_meta").fetchone()==(FRESH_CIRCLE_ID,P["formationID"])
+assert db.execute("SELECT 1 FROM circle_meta WHERE circle_id=?",(PROVIDER_CIRCLE_ID,)).fetchone() is None
+assert len(rows(db))==4 # only the fresh Circle's own synthetic seed rows; nothing carried over
 db.close()
 
 # Last departure is not a storage reset or early purge.
@@ -256,5 +268,5 @@ with tempfile.TemporaryDirectory() as tmp:
         assert a in [(200,(head,str(BIG+1))),(200,(str(BIG+4),str(BIG+1)))]
         assert b==(201,(str(BIG+4),at))
         db=connect(path);assert facts(db)[2:4]==(str(BIG+4),str(BIG+1));assert len(rows(db))==4;db.close()
-print("PASS CDA-RT-001 SQLite design witness: exact 90-day per-message prefix expiry, >2^53 sequence, old ID non-resurrection, fresh admission, rejected cursor cleanup, 2 injected rollback points, clock/hole negatives, closure/last departure no reset, earned receipt and nonce grace, tombstone-only retirement, 8 two-connection contention cases.")
+print("PASS CDA-RT-001 SQLite design witness: exact 90-day per-message prefix expiry, >2^53 sequence, old ID non-resurrection, fresh admission, rejected cursor cleanup, 2 injected rollback points, clock/hole negatives, closure/last departure no reset, earned receipt and nonce grace, empty-store retirement without tombstone, retired CircleID absent and reused FormationID on a fresh CircleID, 8 two-connection contention cases.")
 print("NOT_RUN authenticated provider, actual alarm/clock, local MLS, backup/restore and physical deletion qualification.")

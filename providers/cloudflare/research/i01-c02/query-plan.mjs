@@ -7,7 +7,7 @@ import {readFileSync} from "node:fs";
 import {STORAGE_QUERIES} from "../../src/delivery-store.mjs";
 const db=new DatabaseSync(":memory:");
 try{
- db.exec(readFileSync(new URL("../../schema.draft20.sql",import.meta.url),"utf8"));
+ db.exec(readFileSync(new URL("../../schema.draft21.sql",import.meta.url),"utf8"));
  const plan=(query,params)=>db.prepare("EXPLAIN QUERY PLAN "+query).all(...params).map(row=>row.detail);
  const cases=[
   ["sameLength",[2,"10",129],/SEARCH messages USING (?:COVERING )?INDEX message_sequence_order/,1],

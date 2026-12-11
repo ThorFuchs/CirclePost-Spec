@@ -6,7 +6,8 @@ import {strictJSON} from "./strict-json.mjs";
 import {strictlyValidPublicKey} from "./http-auth.mjs";
 import {MAX_UTC_SECOND} from "./service-offer.mjs";
 const encoder=new TextEncoder();
-const D_FIELDS=["circleID","creatorMemberID","expiresAt","formationID","formationProfile","issuedAt","providerOrigin","roster"];
+// Draft.21 (CDA-E04, FP-001 §4.2): seven-field D; no client CircleID.
+const D_FIELDS=["creatorMemberID","expiresAt","formationID","formationProfile","issuedAt","providerOrigin","roster"];
 const FULL_FIELDS=[...D_FIELDS,"formationContextCommitment","rosterCommitment"];
 const isObject=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
 const exactFields=(v,keys)=>isObject(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
@@ -50,7 +51,7 @@ function parseShape(bytes,full,initialSemanticSize=false){
  let v;
  try{v=strictJSON(bytes);}catch{return null;}
  if(!exactFields(v,full?FULL_FIELDS:D_FIELDS)||
-   typeof v.circleID!=="string"||typeof v.creatorMemberID!=="string"||typeof v.formationID!=="string"||
+   typeof v.creatorMemberID!=="string"||typeof v.formationID!=="string"||
    typeof v.providerOrigin!=="string"||v.formationProfile!=="cda-formation-async-v1"||
    !isTime(v.issuedAt)||!isTime(v.expiresAt)||!Array.isArray(v.roster)||(!initialSemanticSize&&(v.roster.length<2||v.roster.length>8))||
    (full&&(typeof v.formationContextCommitment!=="string"||typeof v.rosterCommitment!=="string")))return null;
@@ -73,7 +74,7 @@ export async function validateProvisionBody(bytes){
  // receives a semantic 422, not a malformed-representation 400.
  if(full.roster.length<2||full.roster.length>8)return semantic();
  const D=Object.fromEntries(D_FIELDS.map(k=>[k,full[k]]));
- if(!decodeCanonical(D.circleID,16)||!decodeCanonical(D.formationID,16)||
+ if(!decodeCanonical(D.formationID,16)||
     !decodeCanonical(D.creatorMemberID,16)||!originValid(D.providerOrigin)||
     !decodeCanonical(full.formationContextCommitment,32)||!decodeCanonical(full.rosterCommitment,32)||
     D.expiresAt-D.issuedAt!==86400)return semantic();
@@ -107,18 +108,20 @@ export async function validateStoredFormation(descriptorJCS,C,R){
 // Only call with independently cryptographically verified scope and time
 // sampled by a qualified adapter; C03.4 must enforce this and recheck in
 // the authoritative combined first-provision cut. No reservation occurs here.
+// The verified scope is the formation route scope {origin,formationID,...};
+// a CircleID scope is never a provision scope (the Provider assigns it).
 export function firstProvisionFacts(validated,scope,now){
  if(validated?.kind!=="validated-descriptor")return invalid();
  if(!isTime(now))return unavailable();
  const D=validated.descriptor;
  const creator=D.roster.find(m=>m.memberID===D.creatorMemberID);
- if(scope?.origin!==D.providerOrigin||scope.circleID!==D.circleID||
+ if(scope?.origin!==D.providerOrigin||Object.hasOwn(scope,"circleID")||scope.formationID!==D.formationID||
     scope.memberID!==D.creatorMemberID||scope.keyID!==creator.authorizationKey.keyID)
   return denied(401,"authentication_failed");
  if(D.issuedAt>now)return semantic();
  if(now>=D.expiresAt)return denied(410,"formation_expired");
  if(D.expiresAt>MAX_UTC_SECOND-601)return unavailable();
- return Object.freeze({kind:"local-provision-facts",authority:"NONE",circleID:D.circleID,formationID:D.formationID,
+ return Object.freeze({kind:"local-provision-facts",authority:"NONE",formationID:D.formationID,
   creatorMemberID:D.creatorMemberID,issuedAt:D.issuedAt,expiresAt:D.expiresAt});
 }
 
@@ -129,7 +132,7 @@ export function firstProvisionFacts(validated,scope,now){
 export function submittedCreatorCandidate(scope,bytes){
  let v;
  try{v=strictJSON(bytes);}catch{return null;}
- if(!isObject(v)||!Array.isArray(v.roster)||v.circleID!==scope.circleID||
+ if(!isObject(v)||!Array.isArray(v.roster)||!isObject(scope)||Object.hasOwn(scope,"circleID")||Object.hasOwn(v,"circleID")||v.formationID!==scope.formationID||
    v.providerOrigin!==scope.origin||v.creatorMemberID!==scope.memberID)return null;
  const matches=v.roster.filter(m=>isObject(m)&&m.memberID===scope.memberID);
  if(matches.length!==1)return null;

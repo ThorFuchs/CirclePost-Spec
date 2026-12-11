@@ -6,7 +6,7 @@ One store models atomicity; it is not evidence of distributed coordination.
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-import sqlite3, tempfile
+import base64, secrets, sqlite3, tempfile
 
 @contextmanager
 def tx(db):
@@ -44,7 +44,7 @@ class Lab:
         self.db.execute('PRAGMA journal_mode=WAL')
         self.db.execute('PRAGMA synchronous=FULL')
         self.db.executescript('''
-          CREATE TABLE IF NOT EXISTS scopes(id TEXT PRIMARY KEY, live INTEGER NOT NULL, r INTEGER NOT NULL, bytecap INTEGER NOT NULL, rowcap INTEGER NOT NULL, head INTEGER NOT NULL DEFAULT 0, floor INTEGER NOT NULL DEFAULT 1);
+          CREATE TABLE IF NOT EXISTS scopes(id TEXT PRIMARY KEY, circle TEXT NOT NULL UNIQUE, live INTEGER NOT NULL CHECK(live=1), r INTEGER NOT NULL, bytecap INTEGER NOT NULL, rowcap INTEGER NOT NULL, head INTEGER NOT NULL DEFAULT 0, floor INTEGER NOT NULL DEFAULT 1);
           CREATE TABLE IF NOT EXISTS nonces(scope TEXT, proof TEXT, PRIMARY KEY(scope,proof));
           CREATE TABLE IF NOT EXISTS records(scope TEXT, seq INTEGER, id TEXT, stored INTEGER, body BLOB, PRIMARY KEY(scope,seq), UNIQUE(scope,id));
         ''')
@@ -57,18 +57,36 @@ class Lab:
         if not value:self.volatile.clear()  # known loss invalidates old grants
         self._qualified=value
     def close(self): self.db.close();self.volatile.clear()
+    # Draft.21 (CDA-E04): scope stands for the client FormationID; the lab
+    # Provider generates the CircleID in the same cut. Only current records
+    # exist and only the live ceiling (2) applies; no lifetime ledger.
     def provision(self,scope,proof,r,bytecap,rowcap,fail=False):
         if not self.qualified:return False
         assert 86460<r<=7776000 and bytecap>=65536 and rowcap>=1
         try:
             with tx(self.db):
-                live,total=self.db.execute('SELECT COALESCE(SUM(live),0),COUNT(*) FROM scopes').fetchone()
-                if live>=2 or total>=3:return False
-                self.db.execute('INSERT INTO scopes(id,live,r,bytecap,rowcap) VALUES (?,1,?,?,?)',(scope,r,bytecap,rowcap))
+                live,=self.db.execute('SELECT COUNT(*) FROM scopes').fetchone()
+                if live>=2:return False
+                circle=None
+                while circle is None or self.db.execute('SELECT 1 FROM scopes WHERE circle=?',(circle,)).fetchone():
+                    circle=base64.urlsafe_b64encode(secrets.token_bytes(16)).decode().rstrip('=')
+                self.db.execute('INSERT INTO scopes(id,circle,live,r,bytecap,rowcap) VALUES (?,?,1,?,?,?)',(scope,circle,r,bytecap,rowcap))
                 self.db.execute('INSERT INTO nonces VALUES (?,?)',(scope,proof))
                 if fail:raise RuntimeError('injected')
-            return True
+            return circle
         except (sqlite3.IntegrityError,RuntimeError):return False
+    def circle(self,scope):
+        row=self.db.execute('SELECT circle FROM scopes WHERE id=?',(scope,)).fetchone()
+        return row[0] if row else None
+    def circle_exists(self,circle):
+        return self.db.execute('SELECT 1 FROM scopes WHERE circle=?',(circle,)).fetchone() is not None
+    # Qualified retirement after the receipt/nonce contract: one cut removes
+    # every current record of that Circle and releases its live slot.
+    def retire(self,scope):
+        with tx(self.db):
+            self.db.execute('DELETE FROM records WHERE scope=?',(scope,))
+            self.db.execute('DELETE FROM nonces WHERE scope=?',(scope,))
+            return self.db.execute('DELETE FROM scopes WHERE id=?',(scope,)).rowcount==1
     def admit(self,scope,proof,binding,operation):
         if not valid_operation(operation) or not self.qualified or self.db.execute('SELECT live FROM scopes WHERE id=?',(scope,)).fetchone()!=(1,):return None
         try:
@@ -139,14 +157,19 @@ with tempfile.TemporaryDirectory(prefix='cda-b3-sql-') as tmp:
         assert not lab.provision('excess','initial',r,65536,2)
         assert lab.counts()==(2,2)
         # Retirement eligibility is supplied by the existing receipt/nonce
-        # contract; witness only live-slot accounting and permanent non-reuse.
-        with tx(lab.db):lab.db.execute("UPDATE scopes SET live=0 WHERE id='other'")
-        assert lab.counts()==(1,2) and not lab.provision('other','new-init',r,65536,2)
-        assert lab.provision('fresh','initial',r,65536,2)
-        with tx(lab.db):lab.db.execute("UPDATE scopes SET live=0 WHERE id='fresh'")
-        assert lab.counts()==(1,3) and not lab.provision('excess','initial',r,65536,2)
+        # contract; witness only live-slot release, retired CircleID absence
+        # and a fresh CircleID for a reused FormationID (CDA-E04).
+        old=lab.circle('other');assert old and old!=lab.circle('circle')
+        assert lab.retire('other') and lab.counts()==(1,1) and not lab.circle_exists(old)
+        assert lab.admit('other','after-retire','snapshot',SNAPSHOT) is None
+        reused=lab.provision('other','new-init',r,65536,2)
+        assert reused and reused!=old and not lab.circle_exists(old) and lab.counts()==(2,2)
+        assert lab.db.execute("SELECT head,floor FROM scopes WHERE id='other'").fetchone()==(0,1)
+        assert not lab.provision('excess','initial',r,65536,2)
+        assert lab.retire('other') and lab.provision('fresh','initial',r,65536,2) and lab.counts()==(2,2)
+        assert not lab.retire('other')
         lab.close()
-print('PASS B3 operational-sql: five configured R offers, atomic first proof/slot/state rollback, durable separate proof consumption, one-use volatile operation, restart and exact retry, byte capacity, expiry boundary, incident denial, live/lifetime non-reuse. NOT_RUN distributed runtime, actual auth, clock/cleanup and production namespace qualification.')
+print('PASS B3 operational-sql: five configured R offers, atomic first proof/slot/state rollback, durable separate proof consumption, one-use volatile operation, restart and exact retry, byte capacity, expiry boundary, incident denial, live-only ceiling, retirement release, retired CircleID absent and reused FormationID on a fresh CircleID. NOT_RUN distributed runtime, actual auth, clock/cleanup and production namespace qualification.')
 
 # R1: exercise cross-operation and exact-field substitution at every offer.
 # A denial must happen before the transaction (including expiry work), burn

@@ -10,6 +10,9 @@ import threading
 
 ROOT=Path(__file__).resolve().parent.parent
 P=json.loads((ROOT/"protocol/fixtures/circle-provision-provider-regression.json").read_text())
+# CDA-E04: the provision body carries no CircleID; the Provider generates it. Synthetic provider-assigned value.
+PROVIDER_CIRCLE_ID="AAECAwQFBgcICQoLDA0ODw"
+assert "circleID" not in P and PROVIDER_CIRCLE_ID!=P["formationID"]
 SCHEMA=(ROOT/"providers/cloudflare/schema.sql").read_text()
 R=7776000
 B=16777216
@@ -44,8 +47,7 @@ def seed(db,n=0,size=1,stored=None):
     with tx(db):
         db.execute("""INSERT INTO circle_meta(singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at)
           VALUES(1,'pending',?,?,?,?,?,?,?,'pending',?,?,?,?)""",
-          (P["circleID"],P["formationID"],P["formationProfile"],P["providerOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
-        db.execute("INSERT INTO formation_tombstone VALUES (?)",(P["circleID"],))
+          (PROVIDER_CIRCLE_ID,P["formationID"],P["formationProfile"],P["providerOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
         for i,r in enumerate(P["roster"]):
             db.execute("INSERT INTO members VALUES (?,?,'active')",(M[i],K[i]))
             addkey(db,M[i],K[i],"active",base64.urlsafe_b64decode(r["authorizationKey"]["publicKey"]+"="))

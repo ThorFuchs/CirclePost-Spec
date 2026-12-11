@@ -6,6 +6,8 @@ import {readFileSync} from "node:fs";
 import {validateProvisionBody,validateStoredFormation,firstProvisionFacts,canonicalProvisionShape} from "../../src/formation-descriptor.mjs";
 const fixture=readFileSync(new URL("../../fixtures/circle-provision.jcs.json",import.meta.url));
 const original=JSON.parse(fixture.toString("utf8"));
+// Draft.21 (CDA-E04): seven-field D; a client never proposes a CircleID.
+assert(!Object.hasOwn(original,"circleID"));
 const canon=v=>Array.isArray(v)?"["+v.map(canon).join(",")+"]":v!==null&&typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",")+"}":JSON.stringify(v);
 const bytes=v=>Buffer.from(canon(v),"utf8");
 const recompute=v=>{
@@ -28,13 +30,14 @@ const mutate=async(name,change,status=422,code="semantic_error",bind=true)=>{
 };
 await test("pretty-printed-not-JCS",Buffer.from(JSON.stringify(original,null,2)),400,"invalid_request");
 await test("leading-whitespace",Buffer.concat([Buffer.from(" "),fixture]),400,"invalid_request");
-await test("duplicate-unescaped-name",Buffer.from(fixture.toString().replace('"circleID":','"circleID":"AAECAwQFBgcICQoLDA0ODw","circle\\u0049D":')),400,"invalid_request");
+await test("duplicate-unescaped-name",Buffer.from(fixture.toString().replace('"formationID":','"formationID":"AAECAwQFBgcICQoLDA0ODw","formation\\u0049D":')),400,"invalid_request");
 await test("BOM",Buffer.concat([Buffer.from([239,187,191]),fixture]),400,"invalid_request");
 await test("invalid-UTF8",Buffer.from([0xc3,0x28]),400,"invalid_request");
 await test("negative-zero-number",Buffer.from(fixture.toString().replace('"issuedAt":'+original.issuedAt,'"issuedAt":-0')),400,"invalid_request");
 await test("exponent-number",Buffer.from(fixture.toString().replace('"issuedAt":'+original.issuedAt,'"issuedAt":1e9')),400,"invalid_request");
 await test("oversized",Buffer.alloc(16385,32),400,"invalid_request");
 await mutate("extra-domain-field",v=>v.label="forbidden",400,"invalid_request");
+await mutate("client-proposed-circleID",v=>v.circleID="AAECAwQFBgcICQoLDA0ODw",400,"invalid_request");
 await mutate("missing-C",v=>delete v.formationContextCommitment,400,"invalid_request",false);
 await mutate("unknown-formation-profile",v=>v.formationProfile="other",400,"invalid_request");
 await mutate("wrong-algorithm",v=>v.roster[0].authorizationKey.algorithm="other",400,"invalid_request");
@@ -44,7 +47,7 @@ await mutate("unsorted-roster",v=>v.roster.reverse());
 await mutate("duplicate-member-id",v=>v.roster[1].memberID=v.roster[0].memberID);
 await mutate("duplicate-public-material",v=>v.roster[1].authorizationKey.publicKey=v.roster[0].authorizationKey.publicKey);
 await mutate("missing-creator",v=>v.creatorMemberID=Buffer.alloc(16,123).toString("base64url"));
-await mutate("noncanonical-id",v=>v.circleID=v.circleID.slice(0,-1)+"B");
+await mutate("noncanonical-id",v=>v.formationID=v.formationID.slice(0,-1)+"B");
 await mutate("noncanonical-key-encoding",v=>v.roster[0].authorizationKey.publicKey+="=");
 await mutate("identity-public-point",v=>v.roster[0].authorizationKey.publicKey=Buffer.from([1,...Array(31).fill(0)]).toString("base64url"));
 await mutate("small-order-public-point",v=>v.roster[0].authorizationKey.publicKey=Buffer.alloc(32).toString("base64url"));
@@ -58,7 +61,8 @@ assert.equal((await validateStoredFormation(Buffer.from("{}"),expected.formation
 assert.equal((await validateStoredFormation(expected.descriptorJCS,Buffer.alloc(32,7).toString("base64url"),expected.rosterCommitment)).status,422);
 checked.push("corrupt-persisted-D-C-R");
 const D=expected.descriptor,creator=D.roster.find(m=>m.memberID===D.creatorMemberID);
-const scope={origin:D.providerOrigin,circleID:D.circleID,memberID:D.creatorMemberID,keyID:creator.authorizationKey.keyID};
+assert(!Object.hasOwn(D,"circleID"));assert.equal(Object.keys(D).length,7);
+const scope={origin:D.providerOrigin,formationID:D.formationID,memberID:D.creatorMemberID,keyID:creator.authorizationKey.keyID};
 const temporal=(name,record,s,now,status,code)=>{
  const r=firstProvisionFacts(record,s,now);
  if(status===200){assert.equal(r.kind,"local-provision-facts",name);assert.equal(r.authority,"NONE",name);}
@@ -70,7 +74,8 @@ temporal("F-inclusive",expected,scope,D.issuedAt,200);
 temporal("E-minus-one",expected,scope,D.expiresAt-1,200);
 temporal("E-exclusive",expected,scope,D.expiresAt,410,"formation_expired");
 temporal("wrong-origin-scope",expected,{...scope,origin:"https://other.invalid"},D.issuedAt,401,"authentication_failed");
-temporal("wrong-circle-scope",expected,{...scope,circleID:Buffer.alloc(16,2).toString("base64url")},D.issuedAt,401,"authentication_failed");
+temporal("wrong-formation-scope",expected,{...scope,formationID:Buffer.alloc(16,2).toString("base64url")},D.issuedAt,401,"authentication_failed");
+temporal("circle-route-scope-is-not-provision",expected,{origin:scope.origin,circleID:D.formationID,memberID:scope.memberID,keyID:scope.keyID},D.issuedAt,401,"authentication_failed");
 temporal("wrong-creator-scope",expected,{...scope,memberID:D.roster.find(m=>m.memberID!==D.creatorMemberID).memberID},D.issuedAt,401,"authentication_failed");
 temporal("wrong-key-scope",expected,{...scope,keyID:Buffer.alloc(16,8).toString("base64url")},D.issuedAt,401,"authentication_failed");
 temporal("unrepresentable-clock",expected,scope,NaN,503,"provider_unavailable");

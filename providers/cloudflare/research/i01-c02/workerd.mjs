@@ -8,8 +8,8 @@ import {signedDriver} from "./signed-driver.mjs";
 const require=createRequire(resolve(process.env.CDA_SMOKE_NPM_DIR||".","package.json"));
 const {Miniflare}=await import(pathToFileURL(require.resolve("miniflare")).href);
 const dir=mkdtempSync(join(tmpdir(),"cda-i01-c02-"));
-const formation=JSON.parse(readFileSync(new URL("../../../../specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/circle-provision-provider-regression.json",import.meta.url),"utf8"));
-const rotationW04=JSON.parse(readFileSync(new URL("../../../../specification/review/cir-f03b4-q2-challenge/CR-W02-I01/draft.20/protocol/fixtures/rotation-w04-ordering.json",import.meta.url),"utf8"));
+const formation=JSON.parse(readFileSync(new URL("../../../../protocol/fixtures/circle-provision-provider-regression.json",import.meta.url),"utf8"));
+const rotationW04=JSON.parse(readFileSync(new URL("../../../../protocol/fixtures/rotation-w04-ordering.json",import.meta.url),"utf8"));
 let mf;
 const bundle=resolve(process.env.CDA_SIGNED_STORE_BUNDLE??"missing-signed-store-bundle.mjs");
 const options=()=>({

@@ -35,7 +35,7 @@ try{
  const privateCall=(path,body)=>ns.fetch("http://private.cda.invalid"+path,{method:"POST",...(body===undefined?{}:{body})});
  assert.equal((await (await privateCall("/genesis")).json()).kind,"namespace-genesis");
  const before=await (await privateCall("/metrics")).json();
- assert.deepEqual(before.custody,[]);
+ assert.deepEqual(before.records,[]);
  // Even a direct public emulator Worker request cannot dispatch any of
  // the private RPC paths (and cannot initialize or inspect the namespace).
  for(const path of ["/internal/relay","/relay","/genesis","/reserved","/existing","/metrics","/v1/circles/anything"]){
@@ -53,8 +53,9 @@ try{
  const exit=await new Promise((ok,fail)=>{child.once("error",fail);child.once("exit",(code,signal)=>ok({code,signal}));});
  assert.deepEqual(exit,{code:0,signal:null});
  const after=await (await privateCall("/metrics")).json();
- assert.equal(after.custody.length,1);assert.equal(after.custody[0].phase,"committed");
- assert.deepEqual(after.counts,[{live_count:1,lifetime_count:1}]);
+ assert.equal(after.records.length,1);assert.equal(after.records[0].phase,"committed");
+ assert.notEqual(after.records[0].circle_id,after.records[0].formation_id); // Provider-assigned (CDA-E04)
+ assert.deepEqual(after.counts,[{live_count:1}]);
  // Exact lookup/dispatch expectations are independent of TLS acceptance:
  // invalid/missing proof, forged observation and direct public calls do not
  // enter the directory, and an unknown Circle never dispatches a Circle DO.

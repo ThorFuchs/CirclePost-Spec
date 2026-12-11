@@ -12,7 +12,7 @@ assert.equal(cap.properties.limits.additionalProperties,false);
 for(const [k,v] of Object.entries(expected)){const p=cap.properties.limits.properties[k];if(Object.hasOwn(p,"const"))assert.equal(p.const,v);else assert(p.type==="integer"&&v>=p.minimum&&v<=p.maximum);}
 for(const name of ["capabilities-core","capabilities-push"]){
   const c=await read("protocol/fixtures/"+name+".json");
-  assert.deepEqual(c.limits,L);assert.deepEqual(c.namespaceCapacity,{maxLiveCircles:100,maxLifetimeCircleIDs:10000});
+  assert.deepEqual(c.limits,L);assert.deepEqual(c.namespaceCapacity,{maxLiveCircles:100});
   assert(!Object.hasOwn(c.namespaceCapacity,"occupancy"));
 }
 assert(cap.required.includes("namespaceCapacity"));
@@ -84,15 +84,18 @@ assert.equal(pushBudget("id","id","é".repeat(2048)).status,200);
 assert.equal(pushBudget("id","id","é".repeat(2049)).status,413);
 assert.equal(pushBudget("id","id","").status,400);
 assert.equal(pushBudget("id","other","x").code,"cda.push_subscription_limit");
-const ceilings={maxLiveCircles:2,maxLifetimeCircleIDs:3};
-assert.deepEqual(namespaceAdmission(ceilings,1,1,"new",true),{kind:"reserve",live:2,lifetime:2});
-assert.equal(namespaceAdmission(ceilings,2,2,"new",true).status,503);
-assert.equal(namespaceAdmission(ceilings,1,3,"new",true).status,503);
-assert.equal(namespaceAdmission(ceilings,2,3,"existing",false).kind,"existing");
-assert.equal(namespaceAdmission(ceilings,0,3,"tombstoned",true).status,404);
-assert.equal(namespaceAdmission(ceilings,0,0,"new",false).status,503);
-assert.throws(()=>namespaceAdmission(ceilings,2,1,"new",true));
-assert.throws(()=>namespaceAdmission({maxLiveCircles:4,maxLifetimeCircleIDs:3},0,0,"new",true));
+// Draft.21 (CDA-E04): live ceiling only; a retired formation is "new" again
+// (fresh provider CircleID); no tombstone/lifetime branch exists.
+const ceilings={maxLiveCircles:2};
+assert.deepEqual(namespaceAdmission(ceilings,1,"new",true),{kind:"reserve",live:2});
+assert.equal(namespaceAdmission(ceilings,2,"new",true).status,503);
+assert.equal(namespaceAdmission(ceilings,2,"existing",false).kind,"existing");
+assert.equal(namespaceAdmission(ceilings,0,"new",false).status,503);
+assert.deepEqual(namespaceAdmission(ceilings,0,"new",true),{kind:"reserve",live:1}); // after qualified retirement and release
+assert.throws(()=>namespaceAdmission(ceilings,3,"new",true));
+assert.throws(()=>namespaceAdmission(ceilings,0,"tombstoned",true));
+assert.throws(()=>namespaceAdmission({maxLiveCircles:2,maxLifetimeCircleIDs:3},0,"new",true));
+assert.throws(()=>namespaceAdmission({maxLiveCircles:0},0,"new",true));
 console.log("PASS CDA-RL-001: 17 capability fields at the legacy-sized configured offer, "+ingress+" ingress/roster boundaries, exact contiguous page row/byte cap, "+admissions+" proof-lane admissions plus replay/rollover/isolation negatives, 3456 nonce bound, daily and retained row/byte admission incl. multi-row expiry delay, key/Push limits and namespace slot admission policy (physical qualification remains open).");
 console.log("NOT_RUN actual authenticated dispatch, streaming ingress, namespace coordinator, pre-auth abuse, physical capacity/cost, MLS and deployment qualification.");
 
