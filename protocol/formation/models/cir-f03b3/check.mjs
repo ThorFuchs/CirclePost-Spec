@@ -1,4 +1,4 @@
-// CIR-F03B-3 review-only readiness and product-boundary witness.
+// Design-only readiness (CDA-FP-001 §§5.4.1, 5.6, 7.1) and product-boundary witness.
 // Real Ed25519 signatures; synthetic epoch/exporter state, NOT an MLS engine.
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';

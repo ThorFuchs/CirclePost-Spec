@@ -1,4 +1,4 @@
-// Independent Node verification of generated review fixtures; no production keys.
+// Independent Node verification of generated design fixtures; no production keys.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';

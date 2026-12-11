@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Review-only wire witness. Never use these deterministic keys in production."""
+"""Design-only wire witness. Never use these deterministic keys in production."""
 import base64, copy, hashlib, json, pathlib, re, sys
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey

@@ -1,4 +1,4 @@
-// CIR-F03B-2 edge review model. No product conformance.
+// Edge-case design model for CDA-FP-001 §§5.2.1, 5.3.1 and 6.2.1. No product conformance.
 function edgeReview(){
  const checks=[];function check(id,actual,expected){if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error(id+" mismatch "+JSON.stringify({actual,expected}));checks.push({id,expected,observed:actual});}
  // The input fields represent already authenticated/validated abstract facts.

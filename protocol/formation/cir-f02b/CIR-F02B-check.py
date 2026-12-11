@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Review witness only. Public deterministic test seeds. No native pairing or MLS proof."""
+"""Design witness only. Public deterministic test seeds. No native pairing or MLS proof."""
 import ctypes as C
 import ctypes.util
 import copy

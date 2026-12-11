@@ -1,4 +1,4 @@
-// Review-only relationship oracle for synthetic graph recipes; not a protocol implementation.
+// Design-only relationship oracle for synthetic graph recipes; not a protocol implementation.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';

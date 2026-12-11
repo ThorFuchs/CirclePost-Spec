@@ -1,4 +1,4 @@
-// CIR-F03B-2 bounded review model; Node.js; no product qualification.
+// Bounded design model for CDA-FP-001 §§5.2.1, 5.3.1 and 6.2.1; Node.js; no product qualification.
 function runReviewWitness(){
   const groups={};function check(g,id,actual,expected){const a=JSON.stringify(actual),e=JSON.stringify(expected);if(a!==e)throw Error(id+" expected "+e+" got "+a);(groups[g]??=[]).push({id,expected,observed:actual});}
   const E=1000, HEnd=900,F=800;
@@ -41,7 +41,7 @@ function runReviewWitness(){
   function late(s,operation){return s.now>=E&&s.exposed&&s.compatible&&s.trusted&&!s.terminal&&(operation==="confirm"||operation==="put"&&s.creator)?"reconcile-exact":"block";}
   const l={now:E+1,exposed:true,compatible:true,trusted:true,terminal:false,creator:false};
   check("rendezvous","late-exact-confirm",late(l,"confirm"),"reconcile-exact");check("rendezvous","late-no-exposure",late({...l,exposed:false},"confirm"),"block");check("rendezvous","late-not-creator",late(l,"put"),"block");
-  // Abort authority narrowed to actual immutable binding; prebinding declines are local only.
+  // Abort authority requires an actual immutable binding; prebinding declines are local only.
   function advisory(x){if(x.active||x.terminal||!x.auth||!x.bound||x.relay||x.now>=x.expires||x.issued>x.now||x.r&&!x.f)return "ignore";if(!x.f){if(x.expires!==HEnd||x.issued>=HEnd)return "ignore";return "stop";}if(x.expires!==E||x.issued<F)return "ignore";if(!x.knownF||x.f!==x.knownF||x.r&&(!x.knownR||x.r!==x.knownR))return "conflict-halt";return "stop";}
   const ab={active:false,terminal:false,auth:true,bound:true,relay:false,now:850,expires:HEnd,issued:810,f:null,r:null,knownF:"F0",knownR:"R"};
   for(const [id,delta,expected] of [["bound-early",{},"stop"],["unbound",{bound:false},"ignore"],["stale-unbound",{bound:false,now:880},"ignore"],["unknown-signer",{auth:false},"ignore"],["relay",{relay:true},"ignore"],["already-active",{active:true},"ignore"],["terminal",{terminal:true},"ignore"],["early-expired",{now:HEnd},"ignore"],["early-future",{issued:851},"ignore"],["early-R-without-F",{r:"R"},"ignore"],["wrong-early-deadline",{expires:E},"ignore"],["bound-final",{f:"F0",expires:E},"stop"],["bound-final-R",{f:"F0",r:"R",expires:E},"stop"],["unknown-F",{f:"F0",knownF:null,expires:E},"conflict-halt"],["wrong-F",{f:"X",expires:E},"conflict-halt"],["unknown-R",{f:"F0",r:"R",knownR:null,expires:E},"conflict-halt"],["wrong-R",{f:"F0",r:"X",expires:E},"conflict-halt"],["late-earlier-phase",{now:HEnd-1,knownF:"F0",knownR:"R"},"stop"]])check("abort",id,advisory({...ab,...delta}),expected);
