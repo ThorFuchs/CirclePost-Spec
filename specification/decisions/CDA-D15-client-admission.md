@@ -36,10 +36,13 @@ The Swift development provider (`Circle-SDK/provider`, `ServiceOffer.swift`) and
 Creating a Circle needs no prior relationship with the provider. The creator generates all keys locally, and a valid descriptor plus a creator proof is enough (CDA-0001 §4.2). RL-001 §3 requires "pre-authentication global/network protections" against "anonymous formation attempts", but specifies none. The consequences for a bot that knows the address:
 
 1. **Live slots.** A provisioned but never-activated Circle occupies a live slot for the full `pendingFormationSeconds` (86 400 s). A bot that holds all slot keys can also activate it and keep it live. With the fixture values, 100 requests fill the namespace for every legitimate user.
-2. **Lifetime IDs are permanent.** RL-001 §6 forbids CircleID reuse, and the lifetime count never decreases. A bot that creates 10 000 Circles exhausts the namespace **permanently**. The operator must then move to a new origin, which strands every existing client pin.
+2. **Lifetime records are permanent.** The ID space itself cannot be exhausted: CircleIDs are fresh random 128-bit values (CDA-0001 §4.1), and an honest collision is negligible. What does run out is the operator's bookkeeping. RL-001 §6 forbids reuse of a CircleID, so every reserved ID leaves a permanent record that is never deleted. `maxLifetimeCircleIDs` is the configured ceiling on that record count, up to 2^53−1, not an address-space limit.
+   - With the fixture value of 10 000, a bot can reach the ceiling within minutes. The operator must then move to a new origin, which strands every existing client pin.
+   - A realistic configuration sets the ceiling very high. Each request then costs only permanent storage. Measured on 2026-12-11 with SQLite 3 (`WITHOUT ROWID`, 16-byte key, after `VACUUM`): about 21 bytes per bare CircleID, so 10^9 IDs need at least about 21 GB. A real record with state and times is larger.
+   - Abuse therefore causes **unbounded, irreversible storage growth**, not exhaustion of the address space.
 3. **Storage.** Each activated bot Circle can grow to `maxRetainedPayloadBytes`, at up to `8 × newAppendsPerMemberPerDay × 64 KiB` per day.
 
-Per-Member rate limits do not help here, because the bot gets fresh Members with every Circle. **Circle creation is the only multiplier in the protocol**, and it is the place where admission has to sit.
+Per-Member rate limits do not help here, because the bot gets fresh Members with every Circle. **Circle creation is the only multiplier in the protocol**, and it is the place where admission has to sit. The acute risk is item 1 (live slots blocked within seconds). Item 2 is slow, but its damage cannot be undone.
 
 ## 4. Options for restricting creation to a client application
 

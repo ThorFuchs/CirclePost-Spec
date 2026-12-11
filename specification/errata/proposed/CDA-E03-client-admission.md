@@ -3,7 +3,7 @@
 **Status:** PROPOSED. Not in force; owner approval of the exact text is pending. Rationale: [CDA-D15](../../decisions/CDA-D15-client-admission.md).
 **Classification:** proposed **breaking (additive)**, optional profile. A provider that does not advertise `client-admission` behaves exactly as under F1. A client that implements only F1 still works with every such provider. A provider that does advertise the profile requires a token on first provisioning; an F1-only client cannot create Circles there, but that is the operator's explicit choice. Edition unchanged at 0.1.0-draft.20 (as E02 Option A); client capability `cda-client-admission-v1`.
 **Affects:** CDA-0001 §3.2, §4.2, §4.3, §8 (problem codes), Appendix G.3; CDA-AP-001 §13, §15; CDA-RL-001 §3; OpenAPI (one path, one header, two problem codes, one capabilities object); new profile [CDA-CA-001](CDA-CA-001-client-admission.md); publication edition and validation counts (23 documents, 14 profiles).
-**Reason:** CDA-RL-001 §§3 and 6 leave anonymous Circle creation bounded only by unspecified pre-authentication controls. One caller can fill `maxLiveCircles` and permanently exhaust `maxLifetimeCircleIDs` (D15 §3).
+**Reason:** CDA-RL-001 §§3 and 6 leave anonymous Circle creation bounded only by unspecified pre-authentication controls. One caller can fill `maxLiveCircles` within seconds and grow the permanent non-reuse records without bound, up to the configured `maxLifetimeCircleIDs` (D15 §3). The 128-bit ID space itself is not at risk.
 
 ## Changes
 
