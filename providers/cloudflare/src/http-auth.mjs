@@ -43,9 +43,10 @@ function uint(s,max=MAX_UINT64){
 const receipts=new Set(["receipts","delivery-receipts","read-receipts","endpoint-receipts","acknowledgements","acks","cursors","read-markers"]);
 const routeTable=[
  ["GET",["v1","capabilities"],"discovery"],
- ["PUT",["v1","circles",":circleID"],"provision"],
- ["POST",["v1","circles",":circleID","activation"],"activate"],
- ["POST",["v1","circles",":circleID","formation-abort"],"abort"],
+ // draft.21 (CDA-E04): formation operations are scoped by the client FormationID.
+ ["PUT",["v1","formations",":formationID"],"provision"],
+ ["POST",["v1","formations",":formationID","activation"],"activate"],
+ ["POST",["v1","formations",":formationID","formation-abort"],"abort"],
  ["GET",["v1","circles",":circleID","head"],"head"],
  ["POST",["v1","circles",":circleID","messages"],"append"],
  ["GET",["v1","circles",":circleID","messages"],"fetch"],
@@ -266,15 +267,15 @@ async function verifyScopedRequest(raw,pinnedOrigin,resolveKey,initial){
  const inspected=await inspectScopedRaw(raw,pinnedOrigin,initial);
  if(inspected.kind!=="inspected")return inspected;
  const {route,p,bytes}=inspected;
- const scope=Object.freeze({origin:pinnedOrigin,circleID:route.circleID,memberID:p.memberID,keyID:p.keyID});
+ // Formation routes carry a FormationID scope; all other routes a provider-assigned CircleID scope.
+ const scope=Object.freeze(route.formationID!==undefined?{origin:pinnedOrigin,formationID:route.formationID,memberID:p.memberID,keyID:p.keyID}:{origin:pinnedOrigin,circleID:route.circleID,memberID:p.memberID,keyID:p.keyID});
  if(typeof resolveKey!=="function")return unavailable();
  let record;
  try{
   // Existing resolver can NEVER see submitted key bytes.
   record=initial?await resolveKey(scope,new Uint8Array(bytes)):await resolveKey(scope);
  }catch{return unavailable();}
- if(!record||record.origin!==scope.origin||record.circleID!==scope.circleID||record.memberID!==scope.memberID||
-  record.keyID!==scope.keyID||record.algorithm!=="ed25519"||!(record.publicKey instanceof Uint8Array)||record.publicKey.length!==32)return failed();
+ if(!record||!Object.keys(scope).every(k=>record[k]===scope[k])||record.algorithm!=="ed25519"||!(record.publicKey instanceof Uint8Array)||record.publicKey.length!==32)return failed();
  const key=new Uint8Array(record.publicKey);
  if(!strictlyValidPublicKey(key))return failed();
  try{if(!ed25519.verify(p.signature,signatureBase(route,pinnedOrigin,p),key,{zip215:false}))return failed();}catch{return failed();}

@@ -167,7 +167,14 @@ export function validateNamed(api,name,v){
   check(48n*(BigInt(l.dataRequestsPerMemberPerMinute)+BigInt(l.controlRequestsPerMemberPerMinute))<=BigInt(Number.MAX_SAFE_INTEGER),"nonce capacity bound");
   check(8n*BigInt(l.newAppendsPerMemberPerDay)<=BigInt(Number.MAX_SAFE_INTEGER),"daily bound");
   check(l.maxRetainedPayloadBytes>=l.maxMessageBytes&&l.maxRetainedMessages>=1,"offer capacity");
-  check(v.namespaceCapacity.maxLiveCircles<=v.namespaceCapacity.maxLifetimeCircleIDs,"namespace ceilings");
+  // draft.21 (CDA-E04): only the live ceiling remains. CDA-CA-001 §2 couples the optional object to the feature.
+  const ca=v.clientAdmission,f=v.supportedOptionalFeatures.includes("client-admission");
+  check(f===(ca!==undefined),"client-admission feature/object coupling");
+  if(ca){
+   const keys=ca.issuerKeys.map(k=>k.notAfter);
+   check(keys.every((n,i)=>i===0||keys[i-1]<=n)&&new Set(ca.issuerKeys.map(k=>k.tokenKeyID)).size===ca.issuerKeys.length,"issuer key order/uniqueness");
+   check(ca.issuance.maxTokensPerRequest<=64,"issuance batch bound");
+  }
  }
  if(name==="CircleProvision"){
   check(v.providerOrigin.length<=512&&new URL(v.providerOrigin).protocol==="https:"&&new URL(v.providerOrigin).origin===v.providerOrigin,"origin");
@@ -198,14 +205,14 @@ export function compatibility(data,fixture,edition,api){
  check(features(a)&&features(b)&&features(data.formationProfiles),"feature list");
  check(a.length===fixture.supportedCoreFeatures.length&&fixture.supportedCoreFeatures.every(v=>a.includes(v))&&!b.some(v=>a.includes(v)),"required features");
  check(equal(data.welcomeDelivery,{supported:false}),"bootstrap exclusion"); // fixed fields checked by successor schema; stable offer checked at binding
- check(data.namespaceCapacity.maxLiveCircles<=data.namespaceCapacity.maxLifetimeCircleIDs&&data.formationProfiles.length===1&&data.formationProfiles[0]==="cda-formation-async-v1","capacity/profile");
+ check(Number.isSafeInteger(data.namespaceCapacity.maxLiveCircles)&&data.formationProfiles.length===1&&data.formationProfiles[0]==="cda-formation-async-v1","capacity/profile");
  const p=data.push;if(p?.supported===true)check(b.includes("push")&&p.tokenProtectionProfile==="cda-push-token-v1"&&p.targetProfile==="cda-native-target-v1","positive push");
  else check(!b.includes("push")&&(p===undefined||equal(p,{supported:false})),"negative push");
  return true;
 }
 // A separately stored selected offer is required for continuity within a canonical origin.
 export function assertStableOffer(selected,observed){
- check(equal(selected.limits,observed.limits)&&equal(selected.retention,observed.retention)&&equal(selected.namespaceCapacity,observed.namespaceCapacity),"stable offer changed");
+ check(equal(selected.limits,observed.limits)&&equal(selected.retention,observed.retention)&&equal(selected.namespaceCapacity,observed.namespaceCapacity)&&equal(selected.clientAdmission?.required??null,observed.clientAdmission?.required??null)&&equal(selected.clientAdmission?.attesters??null,observed.clientAdmission?.attesters??null),"stable offer changed");
  return true;
 }
 export function responseContract(api,contract,operation,status,media,v,{bytes,cacheControl,challenge,retryAfter,after,limit}){

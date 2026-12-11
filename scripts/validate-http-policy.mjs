@@ -8,7 +8,7 @@ assert.equal(f.challenge,CHALLENGE);assert.equal(f.registeredScheme,false);
 const A="AAECAwQFBgcICQoLDA0ODw",B="EBESExQVFhcYGRobHB0eHw",C="ICEiIyQlJicoKSorLC0uLw",base="/v1/circles/"+A;
 const targetCases=[];
 for(const [path,methods] of Object.entries(api.paths))for(const [method,op] of Object.entries(methods)){
- const p=path.replace(/\{circleID\}/g,A).replace(/\{memberID\}/g,B).replace(/\{newKeyID\}/g,C).replace(/\{subscriptionID\}/g,C);
+ const p=path.replace(/\{circleID\}/g,A).replace(/\{formationID\}/g,A).replace(/\{memberID\}/g,B).replace(/\{newKeyID\}/g,C).replace(/\{subscriptionID\}/g,C);
  const target=p+(op.operationId==="fetchMessages"?"?after=0&limit=100":op.operationId==="appendMessage"?"?atHead=0":"");
  assert.equal(rawRoute(method.toUpperCase(),target).kind,"route",target);targetCases.push(target);
  assert(op.parameters.some(p=>p.name==="Cache-Control"&&p.schema.const===f.requestCacheControl));
@@ -18,7 +18,11 @@ for(const [path,methods] of Object.entries(api.paths))for(const [method,op] of O
    if(status==="401")assert.equal(r.headers["WWW-Authenticate"].schema.const,CHALLENGE);
  }
 }
-assert.equal(targetCases.length,12);
+assert.equal(targetCases.length,13);
+// draft.21 (CDA-E04): the draft.20 formation routes are gone; formation operations use /v1/formations.
+assert.equal(rawRoute("PUT","/v1/circles/"+A).status,404);assert.equal(rawRoute("POST","/v1/circles/"+A+"/activation").status,404);assert.equal(rawRoute("POST","/v1/circles/"+A+"/formation-abort").status,404);
+assert.equal(rawRoute("PUT","/v1/formations/"+A).operation,"provision");assert.equal(rawRoute("PUT","/v1/formations/"+A).params.formation,A);
+assert.equal(rawRoute("GET","/v1/formations/"+A+"/head").status,404);assert.equal(rawRoute("POST","/v1/admission/tokens").operation,"admission-issue");assert.equal(rawRoute("POST","/v1/admission/tokens?x=1").status,400);
 assert.equal(rawRoute("POST",base+"/messages?atHead=9007199254740993").atHead,"9007199254740993");
 for(const q of ["","?atHead=00","?atHead=-1","?atHead=0&atHead=1","?atHead=%30","?after=0","?atHead=1&x=2"])assert.equal(rawRoute("POST",base+"/messages"+q).status,400);
 let routeNeg=0;
@@ -52,6 +56,17 @@ for(const [headers,status] of [
  [[...h,["Trailer","Signature"]],400],[[...h,["CDA-Message-ID","x"]],400]
 ]){assert.equal(checkHeaders("head",headers,0).status,status);framing++;}
 assert.equal(checkHeaders("append",h,1).status,415);
+// CDA-CA-001: issuance carries no CDA proof; the token header only on provision/activation.
+const json=[["Content-Type","application/json"]],tok="A".repeat(472);
+assert.equal(checkHeaders("admission-issue",json,10).kind,"public");
+for(const extra of [h[0],h[1],h[2],["CDA-Admission-Token",tok]])assert.equal(checkHeaders("admission-issue",[...json,extra],10).status,400);
+assert.equal(checkHeaders("admission-issue",json,16385).status,413);assert.equal(checkHeaders("admission-issue",[["Content-Type","text/plain"]],10).status,415);
+const signed=[...h,...json,["Content-Digest","synthetic"]];
+for(const op of ["provision","activate"])assert.equal(checkHeaders(op,[...signed,["CDA-Admission-Token",tok]],10).kind,"verify");
+assert.equal(checkHeaders("abort",[...signed,["CDA-Admission-Token",tok]],10).status,400);
+assert.equal(checkHeaders("head",[...h,["CDA-Admission-Token",tok]],0).status,400);
+for(const bad of [tok+"A","A".repeat(471),"="+"A".repeat(471)])assert.equal(checkHeaders("provision",[...signed,["CDA-Admission-Token",bad]],10).status,400);
+assert.equal(checkHeaders("provision",[...signed,["CDA-Admission-Token",tok],["cda-admission-token",tok]],10).status,400);
 assert.equal(checkHeaders("append",h,65537).status,413);
 const T=1796200000,R=7776000;
 const proof={presence:"complete",verified:true,exactScope:true,pathMatches:true,keyID:"initial",keyState:"active",created:T,expires:T+120,nonce:"synthetic",matchingFormation:true};

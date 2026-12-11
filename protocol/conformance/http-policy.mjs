@@ -16,9 +16,12 @@ export function deny(status,code){return {kind:"deny",status,code:"cda."+code,he
 export function responseHeaders(status){return {"Cache-Control":"no-store",...(status===401?{"WWW-Authenticate":CHALLENGE}:{})};}
 const routes=[
  ["GET",["v1","capabilities"],"discovery"],
- ["PUT",["v1","circles",":circle"],"provision"],
- ["POST",["v1","circles",":circle","activation"],"activate"],
- ["POST",["v1","circles",":circle","formation-abort"],"abort"],
+ // draft.21 (CDA-E04): formation operations are addressed by the client FormationID.
+ ["PUT",["v1","formations",":formation"],"provision"],
+ ["POST",["v1","formations",":formation","activation"],"activate"],
+ ["POST",["v1","formations",":formation","formation-abort"],"abort"],
+ // Optional CDA-CA-001 issuance; no CDA proof.
+ ["POST",["v1","admission","tokens"],"admission-issue"],
  ["GET",["v1","circles",":circle","head"],"head"],
  ["POST",["v1","circles",":circle","messages"],"append"],
  ["GET",["v1","circles",":circle","messages"],"fetch"],
@@ -66,7 +69,8 @@ export function trustedOrigin({pinnedOrigin,externalOrigin,rawTargetPreserved,oc
 const data=new Set(["head","fetch","append","push-register","push-unregister"]);
 const ordinary=new Set([...data,"leave","rotation-register"]);
 const formation=new Set(["provision","activate","abort"]);
-const bodyOps=new Set(["provision","activate","abort","append","rotation-register","push-register"]);
+const bodyOps=new Set(["provision","activate","abort","append","rotation-register","push-register","admission-issue"]);
+const ADMISSION_TOKEN=/^[A-Za-z0-9_-]{472}$/;
 export function checkHeaders(op,headers,bodyBytes){
  // headers is the original ordered occurrence list, not Fetch Headers.
  if(!Number.isSafeInteger(bodyBytes)||bodyBytes<0)return invalid();
@@ -79,16 +83,23 @@ export function checkHeaders(op,headers,bodyBytes){
  for(const k of values.keys())if(["authorization","cookie","range","content-encoding","trailer"].includes(k)||k.startsWith("if-"))return invalid();
  // HTTP framing validation is external; duplicate length/type/digest rejected
  // conservatively, and proof duplicates get the uniform proof error.
- for(const k of ["content-type","content-digest","content-length","transfer-encoding","cda-message-id"])if((values.get(k)?.length??0)>1)return invalid();
+ for(const k of ["content-type","content-digest","content-length","transfer-encoding","cda-message-id","cda-admission-token"])if((values.get(k)?.length??0)>1)return invalid();
  if(values.has("content-length")&&values.has("transfer-encoding"))return invalid();
  if(values.has("content-length")&&(!/^(0|[1-9][0-9]*)$/.test(values.get("content-length")[0])||BigInt(values.get("content-length")[0])!==BigInt(bodyBytes)))return invalid();
  if(bodyOps.has(op)){
    if(bodyBytes>(op==="append"?65536:16384))return deny(413,"payload_too_large");
    if(values.get("content-type")?.[0]!== (op==="append"?"application/octet-stream":"application/json"))return deny(415,"unsupported_media_type");
    if(!bodyBytes)return invalid();
+   if(op==="admission-issue"){
+     // CDA-CA-001 §4.1: no CDA proof fields and no Content-Digest requirement.
+     if(["cda-member-id","signature-input","signature","cda-admission-token"].some(k=>values.has(k)))return invalid();
+     return {kind:"public"};
+   }
    if(!values.has("content-digest"))return unknown();
  }else if(bodyBytes||values.has("content-type")||values.has("content-digest"))return invalid();
  if(op!=="append"&&values.has("cda-message-id"))return invalid();
+ // CDA-CA-001 §3: only first provision/activation may carry an admission token.
+ if(values.has("cda-admission-token")&&(!["provision","activate"].includes(op)||!ADMISSION_TOKEN.test(values.get("cda-admission-token")[0])))return invalid();
  if(op==="append"&&!values.has("cda-message-id"))return invalid();
  if(op==="discovery")return {kind:"public"};
  const required=["cda-member-id","signature-input","signature"];

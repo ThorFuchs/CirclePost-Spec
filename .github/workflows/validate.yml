@@ -52,7 +52,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/cda-pub-venv"
           "$RUNNER_TEMP/cda-pub-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r specification/publication/requirements.txt
           "$RUNNER_TEMP/cda-pub-venv/bin/python" -m pip install jsonschema==4.26.0
-      - name: Build root draft.20 specification deterministically
+      - name: Build root draft.21 specification deterministically
         run: |
           py="$RUNNER_TEMP/cda-pub-venv/bin/python"
           "$py" scripts/build-specification.py --out "$RUNNER_TEMP/cda-specification"
@@ -70,7 +70,7 @@ jobs:
       - name: Preserve migration evidence
         uses: actions/upload-artifact@v4
         with:
-          name: cda-draft20-migration
+          name: cda-draft21-migration
           path: ${{ runner.temp }}/cda-migration/
           if-no-files-found: error
           retention-days: 30

@@ -20,21 +20,22 @@ for(const mutate of [x=>x.version="old",x=>x.welcomeDelivery.supported=true,x=>x
  const c=structuredClone(fixture);mutate(c);assert.throws(()=>checkDiscovery(c,fixture,version));
 }
 const c=syntheticCircle(origin,1796190000),c2=syntheticCircle(origin,1796190000);
-assert.notEqual(c.D.circleID,c2.D.circleID);assert.notEqual(c.a.authorizationKey.publicKey,c2.a.authorizationKey.publicKey);
+assert.notEqual(c.D.formationID,c2.D.formationID);assert(!Object.hasOwn(c.D,"circleID")&&!Object.hasOwn(c.provision,"circleID")&&c.path==="/v1/formations/"+c.D.formationID);c.circleID="AAECAwQFBgcICQoLDA0ODw";assert.notEqual(c.a.authorizationKey.publicKey,c2.a.authorizationKey.publicKey);
 assert.deepEqual(c.D.roster.map(x=>x.memberID),c.D.roster.map(x=>x.memberID).sort());
 const {formationContextCommitment:C,rosterCommitment:R,...D}=c.provision;
 assert.equal(R,createHash("sha256").update("CDA/1/roster-commitment\0"+canonical({descriptor:D,formationContextCommitment:C})).digest("base64url"));
-const body=Buffer.from([1,0,255]),messageID="m1.1796190000."+c.D.circleID;
-const req=signedRequest(origin,c.path+"/messages?atHead=0","POST",c.a,body,messageID,1796190000);
+const body=Buffer.from([1,0,255]),messageID="m1.1796190000."+c.D.formationID;
+const circlePath="/v1/circles/"+c.circleID;
+const req=signedRequest(origin,circlePath+"/messages?atHead=0","POST",c.a,body,messageID,1796190000);
 const params=req.headers["Signature-Input"].slice(4);
 const pub=createPublicKey({type:"spki",format:"der",key:Buffer.concat([Buffer.from("302a300506032b6570032100","hex"),Buffer.from(c.a.authorizationKey.publicKey,"base64url")])});
 const base=['"@method": POST','"@target-uri": '+req.url,'"cda-member-id": '+c.a.memberID,'"content-digest";sf: '+req.headers["Content-Digest"],'"content-type": application/octet-stream','"cda-message-id": '+messageID,'"@signature-params": '+params].join("\n");
 const sig=Buffer.from(req.headers.Signature.slice(5,-1),"base64");
 assert(verify(null,Buffer.from(base),pub,sig));assert(!verify(null,Buffer.from(base.replace("?atHead=0","?atHead=1")),pub,sig));assert(!verify(null,Buffer.from(base.replace(messageID,messageID+"x")),pub,sig));
 assert.equal(req.headers["Content-Digest"],"sha-256=:"+createHash("sha256").update(body).digest("base64")+":");
-const head=signedRequest(origin,c.path+"/head","GET",c.a,null,null,1796190000);
+const head=signedRequest(origin,circlePath+"/head","GET",c.a,null,null,1796190000);
 assert(!Object.hasOwn(head.headers,"Content-Type"));assert(!Object.hasOwn(head.headers,"Content-Digest"));
-assert.notEqual(head.headers["Signature-Input"],signedRequest(origin,c.path+"/head","GET",c.a,null,null,1796190000).headers["Signature-Input"]);
+assert.notEqual(head.headers["Signature-Input"],signedRequest(origin,circlePath+"/head","GET",c.a,null,null,1796190000).headers["Signature-Input"]);
 const localTransport=async r=>{
  const response=await worker.fetch(new Request(r.url,{method:r.method,headers:r.headers,body:r.body??undefined}),new Proxy({},{get(){throw new Error("unexpected storage");}}));
  return {status:response.status,type:response.headers.get("content-type").split(";")[0],json:await response.json(),cacheControl:response.headers.get("cache-control"),challenge:response.headers.get("www-authenticate")};
@@ -64,9 +65,11 @@ function syntheticTransport({badReceipt=false,cap=fixture}={}){
    if(nonces.has(who+nonce))return problem(401,"cda.nonce_replayed");nonces.add(who+nonce);
    const payload=r.body===null?null:Buffer.from(r.body);
    if(r.method==="PUT"){
-     provision=JSON.parse(payload);return good(201,status("pending"));
+     if(p[2]!=="formations")throw new Error("draft.20 provision route");provision={...JSON.parse(payload),circleID:"AAECAwQFBgcICQoLDA0ODw"};return good(201,status("pending"));
    }
    function status(state){return {circleID:provision.circleID,formationID:provision.formationID,rosterCommitment:provision.rosterCommitment,rosterSize:2,confirmationsReceived:confirmed.size,expiresAt:provision.expiresAt,state,formationOutcome:state==="active"?"activated":"pending"};}
+   if(["activation","formation-abort"].includes(suffix)&&p[2]!=="formations")throw new Error("draft.20 formation route");
+   if(!["activation","formation-abort"].includes(suffix)&&(p[2]!=="circles"||p[3]!==provision.circleID))throw new Error("unpinned circle route");
    if(suffix==="activation"){confirmed.add(who);active=confirmed.size===2;return good(active?200:202,status(active?"active":"pending"));}
    if(suffix==="formation-abort"){abortCalls++;return good(200,{});}
    if(suffix==="leave"){

@@ -29,10 +29,11 @@ function member(){
 }
 export function syntheticCircle(origin,t=now()){
  canonicalOrigin(origin);
- const a=member(),b=member(),D={formationProfile:"cda-formation-async-v1",circleID:randomID(),formationID:randomID(),providerOrigin:origin,creatorMemberID:a.memberID,issuedAt:t,expiresAt:t+86400,roster:[a,b].sort((x,y)=>x.memberID<y.memberID?-1:1).map(({memberID,authorizationKey})=>({memberID,authorizationKey}))};
+ const a=member(),b=member(),D={formationProfile:"cda-formation-async-v1",formationID:randomID(),providerOrigin:origin,creatorMemberID:a.memberID,issuedAt:t,expiresAt:t+86400,roster:[a,b].sort((x,y)=>x.memberID<y.memberID?-1:1).map(({memberID,authorizationKey})=>({memberID,authorizationKey}))};
  // Synthetic, provider-observable commitment only. No local MLS ceremony.
  const C=randomBytes(32).toString("base64url"),R=hash(Buffer.from("CDA/1/roster-commitment\0"+canonical({descriptor:D,formationContextCommitment:C})));
- return {a,b,D,provision:{...D,formationContextCommitment:C,rosterCommitment:R},confirmation:{formationID:D.formationID,rosterCommitment:R},path:"/v1/circles/"+D.circleID};
+ return {a,b,D,provision:{...D,formationContextCommitment:C,rosterCommitment:R},confirmation:{formationID:D.formationID,rosterCommitment:R},path:"/v1/formations/"+D.formationID,circleID:null};
+ // draft.21 (CDA-E04): the provider assigns circleID at provision; the client pins it from CircleStatus.
 }
 export function signedRequest(origin,path,method,who,body=null,messageID=null,t=now()){
  const url=canonicalOrigin(origin)+path;
@@ -85,7 +86,9 @@ export function checkDiscovery(data,fixture,version){return compatibility(data,f
 function ok(r,status){check(r.status===status&&r.type==="application/json"&&r.json&&typeof r.json==="object");return r.json;}
 function problem(r,status,code){check(r.status===status&&r.type==="application/problem+json"&&r.json?.status===status&&r.json?.code===code&&typeof r.json.type==="string"&&typeof r.json.title==="string");}
 function status(s,b,state,n){
- check(s.circleID===b.D.circleID&&s.formationID===b.D.formationID&&s.rosterCommitment===b.confirmation.rosterCommitment&&s.rosterSize===2&&s.confirmationsReceived===n&&s.expiresAt===b.D.expiresAt&&s.state===state&&s.formationOutcome===(state==="active"?"activated":"pending"));
+ check(typeof s.circleID==="string"&&/^[A-Za-z0-9_-]{21}[AQgw]$/.test(s.circleID));
+ if(b.circleID===null)b.circleID=s.circleID; // pin once
+ check(s.circleID===b.circleID&&s.formationID===b.D.formationID&&s.rosterCommitment===b.confirmation.rosterCommitment&&s.rosterSize===2&&s.confirmationsReceived===n&&s.expiresAt===b.D.expiresAt&&s.state===state&&s.formationOutcome===(state==="active"?"activated":"pending"));
 }
 function receipt(r,id,seq,body){
  check(r.messageID===id&&r.sequence===seq&&same(r.payloadDigest,{algorithm:"sha-256",value:hash(body)})&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(r.storedAt)&&Number.isFinite(Date.parse(r.storedAt)));
@@ -111,7 +114,7 @@ export async function runProviderProbes({origin,transport,fixture,version,allowW
    for(const id of PROBES.slice(2))results.set(id,notRun(id,allowWrites?"discovery failed; no synthetic writes":"isolated write scenario not explicitly enabled"));
    return PROBES.map(id=>results.get(id));
  }
- const c=syntheticCircle(origin),j=x=>Buffer.from(canonical(x)),s=(who,method,suffix,body=null,id=null)=>signedRequest(origin,c.path+suffix,method,who,body,id),call=(...args)=>send(s(...args));
+ const c=syntheticCircle(origin),j=x=>Buffer.from(canonical(x)),base=suffix=>["","/activation","/formation-abort"].includes(suffix)?c.path:"/v1/circles/"+c.circleID,s=(who,method,suffix,body=null,id=null)=>signedRequest(origin,base(suffix.split("?")[0])+suffix,method,who,body,id),call=(...args)=>send(s(...args));
  const first={id:"m1."+now()+"."+randomID(),body:Buffer.from([0,1,255,42]),who:c.a,sequence:"1"};
  const second={id:"m1."+now()+"."+randomID(),body:Buffer.from([4,3,2,1]),who:c.b,sequence:"2"};
  let activated=false,leaveConfirmed=false;
@@ -124,7 +127,7 @@ export async function runProviderProbes({origin,transport,fixture,version,allowW
       activated=true;
    });
    if(!a.ok)return;
-   await step("missing-auth",async()=>problem(await publicGet(c.path+"/head"),401,"cda.authentication_required"));
+   await step("missing-auth",async()=>problem(await publicGet("/v1/circles/"+c.circleID+"/head"),401,"cda.authentication_required"));
    await step("empty-log",async()=>check(same(ok(await call(c.a,"GET","/head"),200),{state:"active",head:"0",retentionFloor:"1",minimumRetentionSeconds:discovery.value.retention.minimumSeconds})));
    const req=s(c.a,"POST","/messages?atHead=0",first.body,first.id);
    const one=await step("append-receipt",async()=>{const r=ok(await send(req),201);receipt(r,first.id,"1",first.body);first.receipt=r;});
@@ -144,7 +147,7 @@ export async function runProviderProbes({origin,transport,fixture,version,allowW
    await step("cursor-ahead",async()=>problem(await call(c.b,"GET","/messages?after=3&limit=100"),400,"cda.cursor_ahead"));
    const l=await step("leave",async()=>{
       const v=ok(await call(c.a,"POST","/leave"),200);
-      check(v.circleID===c.D.circleID&&v.memberID===c.a.memberID&&v.state==="closed"&&v.finalHead==="2"&&Number.isSafeInteger(v.closedAt)&&v.departedAt===v.closedAt&&v.receiptExpiresAt===v.departedAt+86400);
+      check(v.circleID===c.circleID&&v.memberID===c.a.memberID&&v.state==="closed"&&v.finalHead==="2"&&Number.isSafeInteger(v.closedAt)&&v.departedAt===v.closedAt&&v.receiptExpiresAt===v.departedAt+86400);
       leaveConfirmed=true;
    });
    if(l.ok){

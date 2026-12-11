@@ -1,6 +1,6 @@
 # CDA-PC-001 — Direct code pairing
 
-**Status:** candidate companion profile, added to F1 by erratum [CDA-E02](../errata/CDA-E02-direct-code-pairing.md) (owner approval 2026-12-11). Client capability `cda-pair-code-v1`; the CDA edition stays `0.1.0-draft.20`. Nothing here is evidence of qualification. All cryptographic choices are candidates until library qualification and independent review.
+**Status:** candidate companion profile, added to F1 by erratum [CDA-E02](../errata/CDA-E02-direct-code-pairing.md) (owner approval 2026-12-11). Client capability `cda-pair-code-v1`; CDA-E02 kept edition `0.1.0-draft.20`, and erratum CDA-E04 (edition 0.1.0-draft.21) removed circleID from Q1/Q2, so the code-mode vectors were regenerated. Nothing here is evidence of qualification. All cryptographic choices are candidates until library qualification and independent review.
 **Design vectors:** [CDA-PC-001-vectors.json](../../protocol/formation/pair-code/CDA-PC-001-vectors.json), checked by `protocol/formation/pair-code/CDA-PC-001-check.py` (derivations only; synthetic CPace inputs).
 **Scope:** an alternative to the two direct QR observations of CDA-FP-001 §3.3–§3.4 for one initiator–invitee pairing. Everything from CDA-FP-001 §3.5 onwards (challenge, response, confirm, acceptance, attestation, finalization, provider contract) is unchanged, except the derivation of Q in §5.
 **Provider impact:** none. Code pairing is client-to-client. No CDA route, schema or provider behavior changes.

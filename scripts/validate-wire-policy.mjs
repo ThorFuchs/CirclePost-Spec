@@ -10,7 +10,7 @@ const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"
 const api=await read("specification/openapi/cda-v1.json"),contract=await read("protocol/conformance/wire-contract.json"),core=await read("protocol/fixtures/capabilities-core.json"),push=await read("protocol/fixtures/capabilities-push.json");
 const bytes=s=>Buffer.from(s,"utf8"),json=v=>bytes(JSON.stringify(v));
 assert.equal(contract.edition,api.info.version);assert.equal(contract.sequenceMax,String(MAX_SEQ));assert.equal(contract.floorCursorMax,String(MAX_U64));assert.equal(contract.maxUTCSecond,MAX_SECOND);assert.equal(contract.maxPageResponseBytes,PAGE_BYTES);assert.equal(contract.maxOtherResponseBytes,OTHER_BYTES);
-assert.equal(Object.keys(api.components.schemas).length,15);auditSchemas(api);
+assert.equal(Object.keys(api.components.schemas).length,17);auditSchemas(api);
 const badSchema=structuredClone(api);badSchema.components.schemas.LogMessage.properties.payload.minContains=2;assert.throws(()=>auditSchemas(badSchema));
 assert.deepEqual(strictJSON(bytes('{"x":0,"nested":[true,null,"\\uD83D\\uDE00"]}')),{x:0,nested:[true,null,"😀"]});
 let parseNeg=0;

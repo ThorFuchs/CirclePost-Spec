@@ -129,9 +129,10 @@ def main():
     for name in ("core", "push"):
         assert js("protocol/fixtures/capabilities-"+name+".json")["version"] == version
     docs = edition["documents"]
-    # F1 published 21 documents with 12 profiles; erratum CDA-E02 added CDA-PC-001.
-    assert len(docs) == 22 and len({d["id"] for d in docs}) == len(docs)
-    assert len([d for d in docs if d["path"].startswith("specification/profiles/")]) == 13
+    # F1 published 21 documents with 12 profiles; erratum CDA-E02 added CDA-PC-001,
+    # erratum CDA-E03 (edition draft.21) added CDA-CA-001.
+    assert len(docs) == 23 and len({d["id"] for d in docs}) == len(docs)
+    assert len([d for d in docs if d["path"].startswith("specification/profiles/")]) == 14
     source_paths = tracked_sources()
     source_set = set(source_paths)
     expected_profiles = {p for p in source_paths if p.startswith("specification/profiles/") and p.endswith(".md")}

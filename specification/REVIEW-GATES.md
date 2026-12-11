@@ -1,6 +1,6 @@
 # Integrated review and admission gates
 
-**Status:** **Frozen Baseline F1** (owner freeze 2026-12-09, edition 0.1.0-draft.20, profile cda-formation-async-v1). Normative sources are fixed; Q2 semantic acceptance, Q3 security and Q4 interoperability review continue and can only change the edition through numbered errata (CDA-E). No independent acceptance or certification is implied. Historical gates: [draft.19 gates](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/REVIEW-GATES.md).
+**Status:** **Frozen Baseline F1** (owner freeze 2026-12-09 as 0.1.0-draft.20; edition 0.1.0-draft.21 through erratum CDA-E04, 2026-12-11; profile cda-formation-async-v1). Normative sources are fixed; Q2 semantic acceptance, Q3 security and Q4 interoperability review continue and can only change the edition through numbered errata (CDA-E). No independent acceptance or certification is implied. Historical gates: [draft.19 gates](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/REVIEW-GATES.md).
 
 ## Current qualification track
 

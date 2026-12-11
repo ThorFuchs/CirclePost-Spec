@@ -2,9 +2,9 @@
   "document": "CDA-0001",
   "title": "Circle Delivery API",
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
-  "edition": "0.1.0-draft.20",
-  "date": "2026-12-09",
-  "status": "CDA V1 Frozen Baseline F1 — owner freeze 2026-12-09; normative content fixed, changes only via numbered errata (CDA-E); not certified",
+  "edition": "0.1.0-draft.21",
+  "date": "2026-12-11",
+  "status": "CDA V1 Frozen Baseline F1 with errata E01–E04 (edition draft.21, owner approval 2026-12-11); normative content changes only via numbered errata (CDA-E); not certified",
   "apiNamespace": "/v1",
   "normativeFreeze": true,
   "certification": "NONE",
@@ -56,6 +56,12 @@
       "path": "specification/profiles/CDA-RL-001-resource-limits.md",
       "scope": "core",
       "title": "Resource limits"
+    },
+    {
+      "id": "cda-ca-001",
+      "path": "specification/profiles/CDA-CA-001-client-admission.md",
+      "scope": "optional-admission",
+      "title": "Client admission for Circle creation"
     },
     {
       "id": "cda-pt-001",

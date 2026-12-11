@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded draft.20 source/schema/migration validation; no provider execution."""
+"""Bounded draft.21 source/schema/migration validation against the draft.19 baseline; no provider execution."""
 import argparse, copy, hashlib, json, re
 from collections import Counter
 from html.parser import HTMLParser
@@ -14,9 +14,10 @@ checks=[]
 def check(name,condition):
  if not condition:raise AssertionError(name)
  checks.append(name)
-check('exact frozen F1 edition and open independent gates',E['edition']==M['protocolVersion']==A['info']['version']==W['edition']==Q['edition']=='0.1.0-draft.20' and E['normativeFreeze'] is True and E['certification']=='NONE' and Q['normativeFreeze'] is True and Q['q5']=='FROZEN_F1' and Q['independentAcceptance']=='OPEN')
-ADDED_BY_ERRATA=[{'id':'cda-pc-001','path':'specification/profiles/CDA-PC-001-direct-code-pairing.md','scope':'client','title':'Direct code pairing'}]  # CDA-E02
-check('21 baseline document identities plus erratum CDA-E02 profile: 22 documents, 13 profiles',[d for d in E['documents'] if d not in ADDED_BY_ERRATA]==oldE['documents'] and all(d in E['documents'] for d in ADDED_BY_ERRATA) and len(E['documents'])==22 and sum('/profiles/' in d['path'] for d in E['documents'])==13)
+check('exact frozen F1 edition and open independent gates',E['edition']==M['protocolVersion']==A['info']['version']==W['edition']==Q['edition']=='0.1.0-draft.21' and E['normativeFreeze'] is True and E['certification']=='NONE' and Q['normativeFreeze'] is True and Q['q5']=='FROZEN_F1' and Q['independentAcceptance']=='OPEN')
+ADDED_BY_ERRATA=[{'id':'cda-pc-001','path':'specification/profiles/CDA-PC-001-direct-code-pairing.md','scope':'client','title':'Direct code pairing'},  # CDA-E02
+ {'id':'cda-ca-001','path':'specification/profiles/CDA-CA-001-client-admission.md','scope':'optional-admission','title':'Client admission for Circle creation'}]  # CDA-E03
+check('21 baseline document identities plus errata CDA-E02/E03 profiles: 23 documents, 14 profiles',[d for d in E['documents'] if d not in ADDED_BY_ERRATA]==oldE['documents'] and all(d in E['documents'] for d in ADDED_BY_ERRATA) and len(E['documents'])==23 and sum('/profiles/' in d['path'] for d in E['documents'])==14)
 check('informative prior art; normative references unchanged',E['references']==oldE['references'] and {'GROOVE-2007','GROOVE-PROTOCOLS','NOTES-REPLICATION','NOTES-CONFLICTS','LOCAL-FIRST-2019'} <= {x['id'] for x in E['references']['informative']} and all(s in r('specification/CDA-0001-circle-delivery-api.md').decode() for s in ['Lotus Notes','Microsoft Office Groove','Architectural context (informative)']))
 check('all 236 case identities and 5 retired IDs',len(M['cases'])==236 and [x['id'] for x in M['cases']]==[x['id'] for x in old['cases']] and M['retiredIDs']==old['retiredIDs'] and len(M['retiredIDs'])==5)
 check('case scope and methods conserved',all({k:v for k,v in x.items() if k not in ('title','expected')}=={k:v for k,v in y.items() if k not in ('title','expected')} for x,y in zip(M['cases'],old['cases'])) and Counter(x['suite'] for x in M['cases'])=={'core':167,'push':40,'client-mls':29})
@@ -27,7 +28,10 @@ check('exact catalogue/manifest',len(rows)==236 and {i:(t,e) for i,t,e in rows}=
 check('all 14 family case partitions',len(F)==14 and Counter(i for f in F for i in f['caseIDs'])==Counter(x['id'] for x in M['cases']))
 check('all 14 AC findings and 28 FORM / 32 CFW IDs',re.findall(r'^\| (AC-F\d{3}) \|',r('specification/review/AC-01-architecture-review.md').decode(),re.M)==[f'AC-F{i:03}' for i in range(1,15)] and len(re.findall(r'^\| FORM-\d\d \|',r('protocol/conformance/formation-crosswalk.md').decode(),re.M))==28 and len(re.findall(r'^\| CFW\d\d \|',r('protocol/conformance/formation-crosswalk.md').decode(),re.M))==32 and 'CFW13 remains gated by CR-02' in r('protocol/conformance/formation-crosswalk.md').decode())
 methods={'get','put','post','delete','patch','head','options','trace'};ops={(m.upper(),p):o for p,v in A['paths'].items() for m,o in v.items() if m in methods};wops={(o['method'],o['path']):o for o in W['operations']}
-check('12 operations and 15 schemas unchanged identity',len(ops)==12 and set(ops)==set(wops) and set(A['components']['schemas'])==set(oldA['components']['schemas']) and len(A['components']['schemas'])==15)
+ADDED_OPS={('POST','/v1/admission/tokens')}  # CDA-E03
+MOVED={('PUT','/v1/circles/{circleID}'):('PUT','/v1/formations/{formationID}'),('POST','/v1/circles/{circleID}/activation'):('POST','/v1/formations/{formationID}/activation'),('POST','/v1/circles/{circleID}/formation-abort'):('POST','/v1/formations/{formationID}/formation-abort')}  # CDA-E04
+oldops={MOVED.get((m.upper(),p),(m.upper(),p)):o['operationId'] for p,v in oldA['paths'].items() for m,o in v.items() if m in methods}
+check('12 baseline operations (3 formation routes moved by E04) plus 1 optional admission operation; 15 baseline schemas plus 2',len(ops)==13 and set(ops)==set(wops) and set(ops)==set(oldops)|ADDED_OPS and all(ops[k]['operationId']==v for k,v in oldops.items()) and set(A['components']['schemas'])==set(oldA['components']['schemas'])|{'AdmissionTokenRequest','AdmissionTokenResponse'} and len(A['components']['schemas'])==17)
 def resolve(node):
  if '$ref' not in node:return node
  ref=node['$ref'];assert ref.startswith('#/components/');v=A
@@ -42,7 +46,7 @@ for k,w in wops.items():
  o=ops[k];assert o['operationId']==w['id'];v=resolve(o['requestBody']) if 'requestBody' in o else {};content(v,w['request']);assert set(o['responses'])==set(w['responses'])
  for status,x in w['responses'].items():content(resolve(o['responses'][status]),x);codes.update((status,c) for c in x['codes']);n+=1
 errors=re.findall(r'^\| (\d{3}) \| (cda\.\w+) \|',r('protocol/ERROR-CODES.md').decode(),re.M)
-check('142 response projections and 34 error pairs',n==142 and len(codes)==34 and len(errors)==35 and set(errors)-codes=={('401','cda.authorization_key_unknown')} and codes<=set(errors))
+check('152 response projections and 36 error pairs (E03 adds 10 projections, 2 codes)',n==152 and len(codes)==36 and len(errors)==37 and set(errors)-codes=={('401','cda.authorization_key_unknown')} and codes<=set(errors))
 # Full schema self-check, fixture/schema and semantic offer checks. No schema alone proves behavior.
 for s in A['components']['schemas'].values():Draft202012Validator.check_schema(s)
 res=RefResolver.from_schema(A);val=lambda schema,value:Draft202012Validator(A['components']['schemas'][schema],resolver=res).validate(value)
@@ -51,7 +55,7 @@ check('11 fixed and 6 bounded configurable fields',len(fixed)==11 and configured
 def offer(v,head=None,pinned=None):
  val('Capabilities',v);l=v['limits'];t=v['retention'];ns=v['namespaceCapacity'];R=l['minimumRetentionSeconds'];D=l['dataRequestsPerMemberPerMinute'];C=l['controlRequestsPerMemberPerMinute'];a=l['newAppendsPerMemberPerDay']
  if any(type(x) is not int for x in list(l.values())+[t['minimumSeconds'],t['maximumSeconds'],t['firstAdmissionSeconds'],t['maximumFutureIssuedSeconds'],*ns.values()]):raise ValueError('noninteger canonical values')
- if not (86460<R<=7776000 and R==t['minimumSeconds']==t['maximumSeconds'] and R>t['firstAdmissionSeconds']+t['maximumFutureIssuedSeconds'] and 48*(D+C)<=S and 8*a<=S and l['maxRetainedPayloadBytes']>=l['maxMessageBytes'] and l['maxRetainedMessages']>=1 and ns['maxLiveCircles']<=ns['maxLifetimeCircleIDs']):raise ValueError('invalid offer relations')
+ if not (86460<R<=7776000 and R==t['minimumSeconds']==t['maximumSeconds'] and R>t['firstAdmissionSeconds']+t['maximumFutureIssuedSeconds'] and 48*(D+C)<=S and 8*a<=S and l['maxRetainedPayloadBytes']>=l['maxMessageBytes'] and l['maxRetainedMessages']>=1 and set(ns)=={'maxLiveCircles'}):raise ValueError('invalid offer relations')
  if head is not None:
   val('LogHead',head)
   if type(head['minimumRetentionSeconds']) is not int or head['minimumRetentionSeconds']!=R:raise ValueError('head offer mismatch')
@@ -85,7 +89,8 @@ reject('reject aggregate daily bound overflow',lambda f:f['limits'].update(newAp
 reject('reject unsafe integer',lambda f:f['limits'].update(maxRetainedMessages=S+1))
 reject('reject decoded float',lambda f:f['limits'].update(maxRetainedMessages=10000.0))
 reject('reject unknown offer field',lambda f:f['limits'].update(tier='paid'))
-reject('reject inverted namespace bounds',lambda f:f['namespaceCapacity'].update(maxLiveCircles=10001,maxLifetimeCircleIDs=10000))
+reject('reject reintroduced lifetime CircleID ceiling (E04)',lambda f:f['namespaceCapacity'].update(maxLifetimeCircleIDs=10000))
+reject('reject zero live ceiling',lambda f:f['namespaceCapacity'].update(maxLiveCircles=0))
 reject('reject changed pinned offer',lambda f:f['limits'].update(maxRetainedPayloadBytes=20000000),pinned=core)
 reject('reject Head mismatch',lambda f:None,head={**head,'minimumRetentionSeconds':2592000})
 # JSON wire fixture validation for applicable synthetic wire examples.
@@ -93,7 +98,7 @@ fixtures={'append-receipt.json':'AppendReceipt','circle-provision.json':'CircleP
 # Rotation lifecycle fixtures are synthetic state-model records, not wire instances. Preserve, do not misclassify.
 for fn,s in fixtures.items():val(s,j('protocol/fixtures/'+fn));checks.append('schema fixture '+fn)
 # Publication exact custody and internal link/anchor consistency.
-pe=J(PUB/'publication-evidence.json');html=(PUB/'index.html').read_text();check('publication text conservation and hash',pe['edition']==E['edition'] and pe['textConservation']=='PASS' and pe['indexSHA256']==sha(html.encode()) and pe['renderedDocuments']==22 and pe['openReviewFindings']==14 and pe['normativeFreeze'] is True and pe['certification']=='NONE')
+pe=J(PUB/'publication-evidence.json');html=(PUB/'index.html').read_text();check('publication text conservation and hash',pe['edition']==E['edition'] and pe['textConservation']=='PASS' and pe['indexSHA256']==sha(html.encode()) and pe['renderedDocuments']==23 and pe['openReviewFindings']==14 and pe['normativeFreeze'] is True and pe['certification']=='NONE')
 for x in pe['sources']:
  b=r(x['path']);assert len(b)==x['bytes'] and sha(b)==x['sha256'] and (PUB/'source'/x['path']).read_bytes()==b
 checks.append('all published source snapshots exact')
