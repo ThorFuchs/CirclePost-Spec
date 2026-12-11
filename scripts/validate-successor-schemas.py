@@ -34,18 +34,18 @@ values={
 assert set(values)==set(schemes)
 for k,v in values.items(): rest(k,v)
 rest("CircleProvision",reg);rest("Capabilities",fixture("capabilities-push"))
-reject(lambda:rest("CircleProvision",{**p,"circleID":"AAECAwQFBgcICQoLDA0ODw"})) # CDA-E04
-adm={"profile":"cda-client-admission-v1","required":["provision"],"attesters":["enrollment-token"],"tokenType":2,"issuerKeys":[{"tokenKeyID":p["rosterCommitment"],"publicKey":"MIIB","notAfter":1796126700}],"issuance":{"maxTokensPerRequest":8,"tokensPerCredentialPerDay":20,"requestsPerMinute":600},"newCirclesPerHour":1000}
-rest("Capabilities",{**values["Capabilities"],"clientAdmission":adm})
-reject(lambda:rest("Capabilities",{**values["Capabilities"],"clientAdmission":{**adm,"required":["activation"]}}))
-reject(lambda:rest("Capabilities",{**values["Capabilities"],"clientAdmission":{**adm,"issuerKeys":adm["issuerKeys"]*3}}))
-reject(lambda:rest("AdmissionTokenRequest",{**values["AdmissionTokenRequest"],"blindedMessages":[]}))
 def reject(fn):
     try: fn()
     except ValidationError: return
     raise AssertionError("invalid shape accepted")
 for k,v in values.items():
     reject(lambda k=k,v=v:rest(k,{**v,"unexpectedField":True}))
+reject(lambda:rest("CircleProvision",{**p,"circleID":"AAECAwQFBgcICQoLDA0ODw"})) # CDA-E04
+adm={"profile":"cda-client-admission-v1","required":["provision"],"attesters":["enrollment-token"],"tokenType":2,"issuerKeys":[{"tokenKeyID":p["rosterCommitment"],"publicKey":"MIIB","notAfter":1796126700}],"issuance":{"maxTokensPerRequest":8,"tokensPerCredentialPerDay":20,"requestsPerMinute":600},"newCirclesPerHour":1000}
+rest("Capabilities",{**values["Capabilities"],"clientAdmission":adm})
+reject(lambda:rest("Capabilities",{**values["Capabilities"],"clientAdmission":{**adm,"required":["activation"]}}))
+reject(lambda:rest("Capabilities",{**values["Capabilities"],"clientAdmission":{**adm,"issuerKeys":adm["issuerKeys"]*3}}))
+reject(lambda:rest("AdmissionTokenRequest",{**values["AdmissionTokenRequest"],"blindedMessages":[]}))
 for n in (1,9):
     bad=copy.deepcopy(p);bad["roster"]=[p["roster"][0]]*n
     reject(lambda:rest("CircleProvision",bad))

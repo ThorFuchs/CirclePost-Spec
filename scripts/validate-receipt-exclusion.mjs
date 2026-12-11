@@ -26,7 +26,7 @@ for(const c of [core,push]){
 const origin="https://provider.example",c=syntheticCircle(origin),tripwire=new Proxy({},{get(){throw Error("unexpected lookup");}});
 const expected={type:"about:blank",title:"Resource not found.",status:404,code:"cda.resource_not_found"};
 let negatives=0;
-for(const circle of ["missing","AAAAAAAAAAAAAAAAAAAAAA",c.D.circleID,"malformed-id"]){
+for(const circle of ["missing","AAAAAAAAAAAAAAAAAAAAAA",c.D.formationID,"malformed-id"]){
  for(const family of families){
   for(const suffix of ["/"+family,"/members/"+c.a.memberID+"/"+family+"/","/messages/42/"+family+"/item?after=0"]){
    const path="/v1/circles/"+circle+suffix;
@@ -48,7 +48,7 @@ for(const path of ["/v1/capabilities",c.path+"/head",c.path+"/messages",c.path+"
 }
 const sql=await readFile(new URL("../providers/cloudflare/schema.sql",import.meta.url),"utf8");
 const tables=[...sql.matchAll(/CREATE TABLE IF NOT EXISTS ([a-z_]+)/g)].map(x=>x[1]).sort();
-assert.deepEqual(tables,["authorization_key_rotations","circle_meta","formation_confirmations","formation_tombstone","leave_receipts","member_authorization_keys","member_resource_windows","members","messages","push_subscriptions","request_nonces"]);
+assert.deepEqual(tables,["authorization_key_rotations","circle_meta","formation_confirmations","leave_receipts","member_authorization_keys","member_resource_windows","members","messages","push_subscriptions","request_nonces"]);
 assert(!tables.some(x=>/delivery|read_marker|cursor|acknowledgement/.test(x)));
-console.log("PASS CDA-DR-001: "+discoveryNegatives+" contradictory discovery negatives, "+negatives+" actual scaffold path/method/proof-shape witnesses without lookup/body consumption, 12 operations/15 schemas, exact 11 design tables; preserve AppendReceipt/LeaveReceipt.");
+console.log("PASS CDA-DR-001: "+discoveryNegatives+" contradictory discovery negatives, "+negatives+" actual scaffold path/method/proof-shape witnesses without lookup/body consumption, 13 operations/17 schemas, exact 10 design tables; preserve AppendReceipt/LeaveReceipt.");
 console.log("NOT_RUN actual authenticated Provider receipt exclusion, native client presentation, encrypted app acknowledgement, deployment and independent review.");

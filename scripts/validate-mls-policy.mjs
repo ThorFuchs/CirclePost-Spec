@@ -19,10 +19,10 @@ assert.equal(manifest.cases.filter(c=>c.suite==="client-mls").length,29);
 assert.equal(manifest.cases.filter(c=>c.id.startsWith("CDA-M")&&c.evidenceRequired==="client-integration"&&!c.automatedProbe).length,22);
 
 const id=n=>Buffer.alloc(16,n).toString("base64url"),key=n=>Buffer.alloc(32,n).toString("base64url");
-const origin="https://provider.example",circleID=id(99),A=id(1),B=id(2),C=id(3),D=id(4);
+const origin="https://provider.example",circleID=id(99),formationID=id(98),A=id(1),B=id(2),C=id(3),D=id(4);
 const roster=[A,B,C,D].map((memberID,i)=>({memberID,mlsSignatureKey:key(i+20),cdaKey:key(i+40)}));
 const member=m=>roster.find(x=>x.memberID===m);
-const scope=m=>({origin,circleID,memberID:m});
+const scope=m=>({origin,circleID,formationID,memberID:m});
 const init=(m,rs=roster)=>createState(scope(m),rs);
 const time=1796200000;
 const msg=n=>"m1."+time+"."+id(n);
@@ -50,7 +50,7 @@ for(const [next,g,expected] of [[0,0,true],[0,1024,true],[0,1025,false],[1,0,fal
 const sha=e=>createHash("sha256").update(Buffer.from(e.payload,"base64url")).digest("base64url");
 function record(who,n,kind="application",epoch="1",generation=0,rs=roster,atHead="0"){
  const messageID=msg(n),aad=authenticatedData({origin,circleID,memberID:who,messageID,atHead}).toString("utf8");
- const wire={version:1,format:2,groupID:circleID,epoch,kind,aad};
+ const wire={version:1,format:2,groupID:formationID,epoch,kind,aad};
  // This is a label, NOT serialized MLS data. The proof is synthetic.
  const entry={messageID,senderMemberID:who,payload:Buffer.from("synthetic-"+n+"-"+kind).toString("base64url"),wire};
  const proof={verified:true,senderMemberID:who,signatureKey:member(who).mlsSignatureKey,epoch,kind,aad,generation};
@@ -173,7 +173,7 @@ for(const v of [{verified:false},{...incoming.proof,signatureKey:member(A).mlsSi
 for(const patch of [{proposalCount:1},{hasPath:false},{freshPath:false},{extensionsEmpty:false},{nextEpoch:"3"},{resultingRoster:roster.slice(0,3)},{resultingRoster:roster.map(x=>x.memberID===B?{...x,mlsSignatureKey:key(90)}:x)}]){
  blockedAt(base,goodCommit,1,{...goodCommit.proof,...patch});blockingCases++;
 }
-for(const patch of [{version:2},{format:1},{groupID:id(100)},{kind:"proposal"},{epoch:"2"},{epoch:"01"},{epoch:"18446744073709551616"}]){
+for(const patch of [{version:2},{format:1},{groupID:id(100)},{groupID:circleID},{kind:"proposal"},{epoch:"2"},{epoch:"01"},{epoch:"18446744073709551616"}]){
  blockedAt(base,{...incoming,entry:{...incoming.entry,wire:{...incoming.entry.wire,...patch}}},1);blockingCases++;
 }
 blockedAt(base,{...incoming,entry:{...incoming.entry,messageID:msg(22)}},1);blockingCases++;

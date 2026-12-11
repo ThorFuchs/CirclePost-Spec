@@ -35,7 +35,7 @@ for(const [schema,path] of fixtures){const v=await read("protocol/fixtures/"+pat
 const provision=await read("protocol/fixtures/circle-provision.json");
 const rotationModel=await read("protocol/fixtures/authorization-key-rotation-pending.json");
 const rotation=Object.fromEntries(["memberID","oldKeyID","newKeyID","state","createdAt","expiresAt"].map(k=>[k,rotationModel[k]]));
-const positive={EndpointAuthorizationKey:provision.roster[0].authorizationKey,ActivationConfirmation:{formationID:provision.formationID,rosterCommitment:provision.rosterCommitment},CircleStatus:{circleID:provision.circleID,formationID:provision.formationID,state:"active",formationOutcome:"activated",rosterCommitment:provision.rosterCommitment,rosterSize:provision.roster.length,confirmationsReceived:provision.roster.length,expiresAt:provision.expiresAt},LogHead:{state:"active",head:String(MAX_SEQ),retentionFloor:String(MAX_U64),minimumRetentionSeconds:7776000},AuthorizationKeyRotationRequest:{algorithm:"ed25519",publicKey:provision.roster[0].authorizationKey.publicKey},AuthorizationKeyRotationStatus:rotation,LeaveReceipt:{circleID:provision.circleID,memberID:provision.roster[0].memberID,state:"closed",closedAt:1796200000,departedAt:1796200000,receiptExpiresAt:1796286400,finalHead:String(MAX_SEQ)},Problem:{type:"about:blank",title:"Synthetic",status:400,code:"cda.invalid_request"}};
+const positive={EndpointAuthorizationKey:provision.roster[0].authorizationKey,ActivationConfirmation:{formationID:provision.formationID,rosterCommitment:provision.rosterCommitment},CircleStatus:{circleID:"AAECAwQFBgcICQoLDA0ODw",formationID:provision.formationID,state:"active",formationOutcome:"activated",rosterCommitment:provision.rosterCommitment,rosterSize:provision.roster.length,confirmationsReceived:provision.roster.length,expiresAt:provision.expiresAt},LogHead:{state:"active",head:String(MAX_SEQ),retentionFloor:String(MAX_U64),minimumRetentionSeconds:7776000},AuthorizationKeyRotationRequest:{algorithm:"ed25519",publicKey:provision.roster[0].authorizationKey.publicKey},AuthorizationKeyRotationStatus:rotation,LeaveReceipt:{circleID:"AAECAwQFBgcICQoLDA0ODw",memberID:provision.roster[0].memberID,state:"closed",closedAt:1796200000,departedAt:1796200000,receiptExpiresAt:1796286400,finalHead:String(MAX_SEQ)},Problem:{type:"about:blank",title:"Synthetic",status:400,code:"cda.invalid_request"}};
 for(const [schema,value] of Object.entries(positive))validateNamed(api,schema,value);
 const page=await read("protocol/fixtures/message-page.json");validateNamed(api,"LogMessage",page.messages[0]);assert.deepEqual(validatePage(page,"40"),{rows:2,decodedBytes:8});
 const receipt=await read("protocol/fixtures/append-receipt.json");
@@ -77,7 +77,7 @@ for(const [path,methods] of Object.entries(api.paths))for(const [method,op] of O
   statuses++;
  }
 }
-assert.equal(contract.operations.length,12);assert.equal(new Set(contract.operations.map(x=>x.id)).size,12);
+assert.equal(contract.operations.length,13);assert.equal(new Set(contract.operations.map(x=>x.id)).size,13);
 assert(coveredCodes.has("cda.head_changed")&&coveredCodes.has("cda.semantic_error")&&coveredCodes.has("cda.circle_capacity"));
 const opt={bytes:json(receipt).length,cacheControl:"no-store",challenge:null};
 assert(responseContract(api,contract,"appendMessage",201,"application/json",receipt,opt));
@@ -123,7 +123,7 @@ assert.equal(planRetention(String(MAX_SEQ),String(MAX_SEQ),[{sequence:String(MAX
 assert.throws(()=>createLeaveReceipt(cid,cid,MAX_SECOND,String(MAX_SEQ),MAX_SECOND));
 assert.throws(()=>createLeaveReceipt(cid,cid,t,String(MAX_U64),t));
 assert.equal(timeValid({created:MAX_SECOND-1,expires:MAX_SECOND+1},MAX_SECOND-1),false);
-console.log("PASS AC-05 wire: "+parseNeg+" strict parser negatives; 15 schema keyword inventories, representative shape and semantic positives/negatives, "+statuses+" operation/status rows, exact UTC/UInt64 boundaries, "+raw.length+" byte 100-row/524288-byte max-payload page (bound 725262). NOT_RUN independent general JSON Schema engine, actual raw HTTP/native parsing and deployed longest-prefix proof.");
+console.log("PASS AC-05 wire: "+parseNeg+" strict parser negatives; 17 schema keyword inventories, representative shape and semantic positives/negatives, "+statuses+" operation/status rows, exact UTC/UInt64 boundaries, "+raw.length+" byte 100-row/524288-byte max-payload page (bound 725262). NOT_RUN independent general JSON Schema engine, actual raw HTTP/native parsing and deployed longest-prefix proof.");
 
 const lastRateCap=structuredClone(configured);lastRateCap.limits.dataRequestsPerMemberPerMinute=187649984473769;lastRateCap.limits.controlRequestsPerMemberPerMinute=1;
 assert(compatibility(lastRateCap,core,api.info.version,api));

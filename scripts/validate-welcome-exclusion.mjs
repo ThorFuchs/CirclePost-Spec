@@ -23,7 +23,7 @@ for (const file of ["capabilities-core.json", "capabilities-push.json"]) {
   assert(!fixture.supportedCoreFeatures.includes("welcome-delivery"));
   assert(!fixture.supportedOptionalFeatures.includes("welcome-delivery"));
 }
-console.log("PASS CDA-D03 OpenAPI and fixtures: 12 operations; strict negative marker; no Welcome resources.");
+console.log("PASS CDA-D03 OpenAPI and fixtures: 13 operations; strict negative marker; no Welcome resources.");
 const tripwire = new Proxy({}, {get(_target, key) { throw new Error("unexpected environment/storage lookup: " + String(key)); }});
 const expected = {type:"about:blank",title:"Resource not found.",status:404,code:"cda.resource_not_found"};
 let count = 0;

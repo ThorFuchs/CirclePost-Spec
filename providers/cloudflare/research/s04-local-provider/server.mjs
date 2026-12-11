@@ -4,7 +4,7 @@
 // loopback interface so that independent clients (the Circle SDK) can run
 // two-endpoint Core/Pull interop against them:
 //   - NamespaceAdmission (src/namespace-admission.mjs): first provision,
-//     CircleID custody;
+//     provider-assigned CircleIDs and the FormationID mapping (draft.21);
 //   - DeliveryStore (src/delivery-store.mjs): proof verification and
 //     admission, activation/abort, head, append, fetch, leave, rotation.
 // Storage is Node's built-in SQLite through a Durable Object storage shim,
@@ -79,19 +79,21 @@ export function createProvider({origin,dir,capabilities,clock=()=>Math.floor(Dat
  };
  // One store per Circle execution. After a revocation (any unqualified
  // fault) the next request gets a fresh execution, like an object restart.
- const circleStore=id=>{
+ // draft.21 (CDA-E04): stores are keyed by the provider-assigned CircleID;
+ // the namespace maps FormationID -> CircleID for the formation routes.
+ const circleStore=(id,formationID)=>{
   const c=circleStorage(id);
-  if(!c.store)c.store=new DeliveryStore(c.storage,sample,{circleID:id,offer});
+  if(!c.store)c.store=new DeliveryStore(c.storage,sample,{circleID:id,formationID,offer});
   return c;
  };
- const deliver=async(circleID,envelope)=>{
-  const c=circleStore(circleID);
+ const deliver=async({circleID,formationID},envelope)=>{
+  const c=circleStore(circleID,formationID);
   const result=await c.store.commitReservedFirstProvision(envelope);
   // The committed execution continues serving existing requests.
   if(result?.kind!=="committed-first-provision")c.store=null;
   return result;
  };
- const retire=async circleID=>circleStore(circleID).store.retireCommittedCircle();
+ const retire=async({circleID,formationID})=>circleStore(circleID,formationID).store.retireCommittedCircle();
  async function openNamespace(){
   if(fresh&&!ready)ready=initializeFreshNamespace(nsStorage,offer,sample);
   await ready;
@@ -103,8 +105,8 @@ export function createProvider({origin,dir,capabilities,clock=()=>Math.floor(Dat
   return namespace;
  }
 
- async function existing(id,raw){
-  const c=circleStore(id);
+ async function existing(id,formationID,raw){
+  const c=circleStore(id,formationID);
   try{await c.store.openExisting();}catch{c.store=null;return problemResponse(503,"cda.provider_unavailable");}
   const response=await c.store.handleExistingRequest(raw);
   if(response.status===503)c.store=null;
@@ -120,10 +122,11 @@ export function createProvider({origin,dir,capabilities,clock=()=>Math.floor(Dat
   if(route.kind==="push-register"||route.kind==="push-unregister")return problemResponse(404,"cda.resource_not_found");
   const ns=await openNamespace();
   if(!ns)return problemResponse(503,"cda.provider_unavailable");
-  const found=ns.lookup(route.circleID);
-  if(found.kind!=="namespace-custody"){namespace=null;return deniedResponse(found);}
-  if(found.phase==="committed")return existing(route.circleID,raw);
-  if(found.phase==="never-reserved"&&route.kind==="provision"){
+  const formationRoute=route.formationID!==undefined;
+  const found=formationRoute?ns.lookupFormation(route.formationID):ns.lookupCircle(route.circleID);
+  if(found.kind!==(formationRoute?"namespace-formation":"namespace-circle")){namespace=null;return deniedResponse(found);}
+  if(found.phase==="committed")return existing(found.circleID,found.formationID,raw);
+  if(found.phase==="absent"&&route.kind==="provision"){
    const result=await ns.provision(raw);
    if(result.kind==="provisioned"){
     const {kind,status,...body}=result;
@@ -134,8 +137,8 @@ export function createProvider({origin,dir,capabilities,clock=()=>Math.floor(Dat
    if(result.status===503)namespace=null;
    return deniedResponse(result);
   }
-  // No key can be resolved for a Circle that was never committed here.
-  if(found.phase==="never-reserved")return problemResponse(401,"cda.authentication_failed");
+  // No key can be resolved for a formation or Circle without a current record.
+  if(found.phase==="absent")return problemResponse(401,"cda.authentication_failed");
   return problemResponse(503,"cda.provider_unavailable");
  }
 

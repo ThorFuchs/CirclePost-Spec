@@ -14,7 +14,7 @@ const seen=[];
 const provider=createProvider({origin,dir,capabilities});
 const {server,port}=await listen(provider,{log:e=>seen.push(e)});
 const base="http://127.0.0.1:"+port;
-const circle="TRjm85alm3_OKH87tozdHg";
+const circle="TRjm85alm3_OKH87tozdHg",formation="AAECAwQFBgcICQoLDA0ODw";
 async function call(method,target,init={}){
  const r=await fetch(base+target,{method,...init});
  return {status:r.status,headers:r.headers,body:await r.json()};
@@ -32,9 +32,11 @@ try{
  assert.equal(unknown.headers.get("www-authenticate"),'CDA-Signature realm="cda-v1"');
 
  // Unsigned first provision: refused before any custody is reserved.
- const unsigned=await call("PUT","/v1/circles/"+circle,{headers:{"content-type":"application/json"},body:"{}"});
+ const unsigned=await call("PUT","/v1/formations/"+formation,{headers:{"content-type":"application/json"},body:"{}"});
  assert.equal(unsigned.status,401);
- assert.equal((await call("GET","/v1/circles/"+circle+"/head")).status,401,"still never reserved");
+ assert.equal((await call("POST","/v1/formations/"+formation+"/activation",{headers:{"content-type":"application/json"},body:"{}"})).status,401,"still no formation record");
+ // draft.21 (CDA-E04): the draft.20 formation routes are gone.
+ assert.equal((await call("PUT","/v1/circles/"+circle,{headers:{"content-type":"application/json"},body:"{}"})).status,404);
 
  assert.equal((await call("GET","/v1/circles/not-an-id/head")).status,400);
  assert.equal((await call("GET","/v1/circles/"+circle+"/messages?after=01")).status,400);
@@ -42,12 +44,12 @@ try{
  assert.equal((await call("GET","/v1/circles/"+circle+"/welcomes")).body.code,"cda.resource_not_found");
  assert.equal((await call("DELETE","/v1/circles/"+circle+"/push-subscriptions/"+circle)).status,404);
  assert.equal((await call("GET","/v2/anything")).status,404);
- assert.equal(seen.length,10);
+ assert.equal(seen.length,11);
 
  // Restart drops every execution and reopens the same files.
  provider.restart();
  assert.equal((await call("GET","/v1/circles/"+circle+"/head")).status,401,"custody state survives restart");
- assert.equal(seen.length,11);
+ assert.equal(seen.length,12);
 
  // Test control: loopback only, separate listener, clock only moves forward.
  let offset=0,restarts=0;
