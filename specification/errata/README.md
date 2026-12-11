@@ -26,3 +26,4 @@ Errata E01–E04 are part of the draft.22 text. Their original records are prese
 | Erratum | Classification | Status |
 |---|---|---|
 | [CDA-E05](CDA-E05-consolidated-baseline.md) consolidated baseline | editorial; new edition 0.1.0-draft.22 | IN FORCE 2026-12-11 |
+| [CDA-E06](CDA-E06-nine-field-provision-body.md) nine-field provision body in CDA-FP-001 §4.2 | editorial; edition unchanged | IN FORCE 2026-12-11 |
