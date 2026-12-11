@@ -12,8 +12,8 @@ const ARCHIVE_SHA="d8d0429f575e0c40f4e8b4ef37645b6918c25f8a4611abc71327c2be1a3bb
 const BASELINE="5c508a811f1d43d269f4cf3e6d70d21ffc8e1a27";
 const SOURCE_PINS={
  "LICENSE":"261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
- "providers/cloudflare/src/index.ts":"b5dc78e91edb9899d00ba1422ae5453a876604ce",
- "providers/cloudflare/src/circle-object.ts":"1e19ed25d093dab736422ffb48e9789586ff1f06",
+ "providers/cloudflare/src/index.ts":"b157cf7fad37bcd6a6290771ef19b90f62f28811",
+ "providers/cloudflare/src/circle-object.ts":"d1a5aacefd8898f7a8c8659192f9c1ceb9b22b49",
  "providers/cloudflare/src/cloudflare-types.d.ts":"4f1563177472a870acbc413e38f803e148856c70",
  "providers/cloudflare/tsconfig.json":"d3dda802ecbfdf4312a8422b1ebff2f9d607c2a1"
 };
