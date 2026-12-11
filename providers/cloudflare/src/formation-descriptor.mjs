@@ -6,7 +6,7 @@ import {strictJSON} from "./strict-json.mjs";
 import {strictlyValidPublicKey} from "./http-auth.mjs";
 import {MAX_UTC_SECOND} from "./service-offer.mjs";
 const encoder=new TextEncoder();
-// Draft.21 (CDA-E04, FP-001 §4.2): seven-field D; no client CircleID.
+// FP-001 §4.2: seven-field D; no client CircleID.
 const D_FIELDS=["creatorMemberID","expiresAt","formationID","formationProfile","issuedAt","providerOrigin","roster"];
 const FULL_FIELDS=[...D_FIELDS,"formationContextCommitment","rosterCommitment"];
 const isObject=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);

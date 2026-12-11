@@ -1,4 +1,4 @@
-// Unsigned routing self-test of the S04 harness over real loopback HTTP.
+// Unsigned routing self-test of the local provider harness over real loopback HTTP.
 // It checks the adapter and the fail-closed edges only; the signed paths are
 // exercised by an independent client (Circle SDK, scripts/circle-s04-interop.sh).
 import assert from "node:assert/strict";
@@ -35,7 +35,7 @@ try{
  const unsigned=await call("PUT","/v1/formations/"+formation,{headers:{"content-type":"application/json"},body:"{}"});
  assert.equal(unsigned.status,401);
  assert.equal((await call("POST","/v1/formations/"+formation+"/activation",{headers:{"content-type":"application/json"},body:"{}"})).status,401,"still no formation record");
- // draft.21 (CDA-E04): the draft.20 formation routes are gone.
+ // Formation operations are not served under /v1/circles/{id}.
  assert.equal((await call("PUT","/v1/circles/"+circle,{headers:{"content-type":"application/json"},body:"{}"})).status,404);
 
  assert.equal((await call("GET","/v1/circles/not-an-id/head")).status,400);

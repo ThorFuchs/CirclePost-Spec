@@ -33,7 +33,7 @@ export function syntheticCircle(origin,t=now()){
  // Synthetic, provider-observable commitment only. No local MLS ceremony.
  const C=randomBytes(32).toString("base64url"),R=hash(Buffer.from("CDA/1/roster-commitment\0"+canonical({descriptor:D,formationContextCommitment:C})));
  return {a,b,D,provision:{...D,formationContextCommitment:C,rosterCommitment:R},confirmation:{formationID:D.formationID,rosterCommitment:R},path:"/v1/formations/"+D.formationID,circleID:null};
- // draft.21 (CDA-E04): the provider assigns circleID at provision; the client pins it from CircleStatus.
+ // The provider assigns circleID at provision; the client pins it from CircleStatus.
 }
 export function signedRequest(origin,path,method,who,body=null,messageID=null,t=now()){
  const url=canonicalOrigin(origin)+path;

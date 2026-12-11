@@ -3,7 +3,7 @@
  * qualified clock, deployment admission, or provider advertisement.
  * Use one canonical origin offer; first provision binds all values in the
  * existing Circle metadata row. Never fill missing configuration with defaults.
- * Draft.21 (CDA-E04): namespace capacity is maxLiveCircles only; no lifetime ceiling.
+ * Namespace capacity is maxLiveCircles only; no lifetime ceiling.
  */
 const MAX = Number.MAX_SAFE_INTEGER;
 export const MAX_UTC_SECOND = 253402300799;

@@ -1,6 +1,6 @@
--- I01-C01 draft.21 (CDA-E04) successor bootstrap schema; fresh isolated SQLite stores ONLY.
--- No live migration, provider enablement, or historical store upgrade; draft.20
--- stores are discarded (CDA-E04 §3). schema.draft20.sql remains historical evidence.
+-- I01-C01 bootstrap store schema; fresh isolated SQLite stores ONLY.
+-- No live migration, provider enablement, or store upgrade; stores of other
+-- schema versions are discarded.
 -- circle_id is the Provider-assigned CircleID from the namespace record, never a
 -- descriptor field. No CircleID tombstone or lifetime ceiling (CDA-FP-001 §6.3, RL-001 §6).
 -- Install in a native atomic initialization cut, not per request.
@@ -314,7 +314,7 @@ BEGIN
   SELECT RAISE(ABORT, 'invalid Push replacement or rewrap');
 END;
 
--- Draft.21 origin offer and configured storage backstops.
+-- Origin offer and configured storage backstops.
 -- A trusted first-provision transaction inserts these facts with initial state
 -- and proof; no default offer, upgrade, replacement or separate pin write.
 CREATE TRIGGER circle_offer_initial_insert

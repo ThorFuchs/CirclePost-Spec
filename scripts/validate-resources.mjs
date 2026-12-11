@@ -84,7 +84,7 @@ assert.equal(pushBudget("id","id","é".repeat(2048)).status,200);
 assert.equal(pushBudget("id","id","é".repeat(2049)).status,413);
 assert.equal(pushBudget("id","id","").status,400);
 assert.equal(pushBudget("id","other","x").code,"cda.push_subscription_limit");
-// Draft.21 (CDA-E04): live ceiling only; a retired formation is "new" again
+// Live ceiling only; a retired formation is "new" again
 // (fresh provider CircleID); no tombstone/lifetime branch exists.
 const ceilings={maxLiveCircles:2};
 assert.deepEqual(namespaceAdmission(ceilings,1,"new",true),{kind:"reserve",live:2});

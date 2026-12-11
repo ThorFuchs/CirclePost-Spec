@@ -7,7 +7,7 @@ export interface RawIngress {
   headerOccurrences:readonly (readonly [string,string])[];
   body:ReadableStream<Uint8Array>|null;
 }
-/** draft.21: formation routes use {formationID}, all other routes {circleID}. */
+/** Formation routes use {formationID}, all other routes {circleID}. */
 export type Scope={origin:string;circleID:string;memberID:string;keyID:string}|{origin:string;formationID:string;memberID:string;keyID:string};
 export type VerificationResult=Readonly<{kind:"verified-request";token:object}>|Readonly<{kind:"denied";status:number;code:string;headers:Readonly<Record<string,string>>}>;
 export function verifyExistingRequest(raw:RawIngress,pinnedOrigin:string,resolveExistingKey:(scope:Scope)=>Promise<(Scope&{algorithm:"ed25519";publicKey:Uint8Array})|null>|(Scope&{algorithm:"ed25519";publicKey:Uint8Array})|null):Promise<VerificationResult>;

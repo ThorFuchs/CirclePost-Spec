@@ -1,4 +1,4 @@
-// Successor formation DESIGN suite. No MLS engine, native storage or live Provider.
+// Formation DESIGN suite. No MLS engine, native storage or live Provider.
 import assert from 'node:assert/strict';
 import {readFileSync,copyFileSync,mkdtempSync,cpSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -46,7 +46,7 @@ for(const body of [p,reg]){
 }
 assert.equal(reg.roster.length,3);
 assert.equal(reg.formationContextCommitment,createHash('sha256').update('CIR-F03B4 provider-only regression context; NOT MLS').digest('base64url'));
-// Real fresh RFC9421 Ed25519 primitive witnesses on the successor provision and confirmation.
+// Real fresh RFC9421 Ed25519 primitive witnesses on the provision and confirmation.
 const b=syntheticCircle('https://provider.example',1796212800);
 const vectors=[[b.a,'PUT',b.path,b.provision],[b.a,'POST',b.path+'/activation',b.confirmation],[b.b,'POST',b.path+'/activation',b.confirmation],[b.b,'POST',b.path+'/formation-abort',b.confirmation]];
 for(const [member,method,path,body] of vectors){

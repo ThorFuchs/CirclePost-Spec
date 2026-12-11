@@ -1,5 +1,5 @@
--- draft.19 design schema only, with CDA-E04 (draft.21) applied: Provider-assigned
--- circle_id, no CircleID tombstone. No live migration or deployment.
+-- Design schema only: Provider-assigned circle_id, no CircleID tombstone.
+-- No live migration or deployment.
 -- Design-only schema sketch for one Durable Object per Circle.
 -- Not applied by the current fail-closed scaffold.
 -- V1 auth profile is defined in CDA-AP-001 / CDA-KL-001; this schema is design-only.

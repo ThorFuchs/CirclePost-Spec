@@ -1,8 +1,8 @@
 # CDA Provider Conformance Catalogue
 
-**Successor evidence note:** case IDs and method labels are conserved. Changed expectations implement CR-W02; all predecessor design-suite pointers are historical navigation until harness migration. Actual cases remain NOT_RUN; no case is certified by this catalogue. W03 applicability remains open.
+**Evidence note:** case IDs and method labels are stable. Actual cases are NOT_RUN; no case is certified by this catalogue. W03 applicability remains open.
 
-**Integrated review candidate 0.1.0-draft.21 — every actual case NOT_RUN for this edition.**
+**Consolidated baseline 0.1.0-draft.22 — every actual case NOT_RUN for this edition.**
 
 A Provider claiming CDA Core conformance MUST pass every mandatory Core test. Push tests are additional and OPTIONAL. Tests are behavioral: a successful HTTP response alone is not sufficient.
 
@@ -105,7 +105,7 @@ Policy and independent SQLite witnesses are not production clock, backup or auth
 
 ## Mandatory V1 bootstrap exclusion (CDA-D03 candidate)
 
-Legacy draft CDA-W001 through CDA-W005 are retired (not reused); the following negative witnesses replace them for this candidate.
+CDA-W001 through CDA-W005 are retired identifiers and are not reused; the following negative witnesses apply to this candidate.
 
 | ID | Test | Expected result |
 |---|---|---|
@@ -383,18 +383,18 @@ These candidate requirements need actual parser/serialization, provider and inde
 
 ## CIR-F02C review status (historical)
 
-The 236 CDA case IDs and five retired IDs are conserved. Nineteen case expectations are explicitly revised for async formation, membership/resource limits and exact edition compatibility. Historical draft.18 design suites are retained in the manifest inventory for traceability, not a qualified successor harness. See [formation crosswalk](conformance/formation-crosswalk.md) and [qualification status](conformance/qualification-status.json). No actual case executed for this edition.
+The catalogue holds 236 active CDA case IDs and five retired IDs with the expectations stated in the tables above; every actual case is NOT_RUN for this edition (see [qualification status](conformance/qualification-status.json)).
 
 ## CIR-F03B-1 correction candidate
 
-Ten existing case expectations are refined for the exact key, binary and temporal contracts; the initial F02C nineteen-case revision record remains historical. The union of revised existing IDs is 21; all 236 active IDs and five retired IDs are conserved. No actual product case is promoted; F03B-1's separate local witness exercises a subset of primitive and model predicates only.
+The case expectations above include the exact key, binary and temporal contracts. A separate local witness exercises a subset of primitive and model predicates only; no actual product case is promoted.
 
 ## CIR-F03B-2 correction candidate
 
-Twelve existing case expectations are refined for the state, progress, abort, offer and replay contracts; the union of revised existing IDs relative to draft.18 is 28. All 236 active IDs and five retired IDs are conserved and actual cases remain NOT_RUN. The new state model is review evidence only, not a provider or native qualification.
+The case expectations above include the state, progress, abort, offer and replay contracts. All 236 active IDs and five retired IDs are stable and actual cases remain NOT_RUN. The state model is design evidence only, not a provider or native qualification.
 
 ## CIR-F03B-3 readiness/UX/recovery correction candidate
 
-Seven existing case expectations are refined for the limited epoch-bound exporter/signer assurance, actual 2/3/5/8-member native usability and explicit unsupported lost-device recovery; the union now contains 31 revised IDs compared with draft.18. Original 236 active IDs and five retired IDs remain stable. All actual cases remain NOT_RUN; F03B-3's 99 test-only observations include real Ed25519 primitives and a deliberately synthetic shared epoch HMAC, never a genuine MLS-Exporter or native UX witness. CFW13 is still blocked by CR-02. No new server operation, local F02A/B shape or recovery authorization.
+The case expectations above include the limited epoch-bound exporter/signer assurance, actual 2/3/5/8-member native usability and explicit unsupported lost-device recovery. All actual cases remain NOT_RUN; the readiness design witness records 99 test-only observations that include real Ed25519 primitives and a deliberately synthetic shared epoch HMAC, never a genuine MLS-Exporter or native UX witness. CFW13 is blocked by CR-02. These expectations add no server operation, local F02A/B shape or recovery authorization.
 
-**Current design evidence (Q1 baseline):** the 30 preserved design suites and deterministic publication passed at the exact Q1 tree; see [owner decision](https://github.com/ThorFuchs/Circle-Delivery-API/blob/e25df68cc79bd21aba9b4ee95c71f3366aa18276/specification/review/cir-f03b4-q1/OWNER-RATIFICATION.json). These are not any of the 236 actual case results, which remain NOT_RUN. The 31 revised expectations and their Q1 baseline remain historical and immutable. Q2 conserves all 236 active and five retired case IDs; the current CDA-A023 expectation was explicitly refined in SCR08 by the SCR-F014 owner ratification and exact catalogue/manifest migration. Refer to the current hash-bound migration and qualification records for the effective expectation. Do not infer changed case identities, actual execution, independent acceptance, or a revision of historical Q1 evidence.
+**Current design evidence:** the 30 design suites and the deterministic publication build are executed by the design runner (`npm run conformance:design`). They are not any of the 236 actual case results, which remain NOT_RUN. The expectations in the tables above, including CDA-A023, are the effective expectations. Do not infer actual execution or independent acceptance from design evidence. Earlier design records are preserved under the Git tag `cda-history-draft21`.

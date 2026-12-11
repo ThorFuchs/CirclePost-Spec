@@ -44,7 +44,7 @@ function rosterValid(roster,own){
 }
 function sorted(roster){return [...roster].sort((a,b)=>a.memberID<b.memberID?-1:a.memberID>b.memberID?1:0);}
 export function createState(scope,roster){
- // draft.21 (CDA-E04): the MLS group_id is the FormationID; the provider-assigned CircleID is bound in the AAD.
+ // The MLS group_id is the FormationID; the provider-assigned CircleID is bound in the AAD.
  require(origin(scope.origin)&&b64(scope.circleID,16)&&b64(scope.formationID,16)&&scope.formationID!==scope.circleID&&b64(scope.memberID,16)&&rosterValid(roster,scope.memberID),"invalid pinned scope");
  return {scope:structuredClone(scope),roster:structuredClone(sorted(roster)),epoch:"1",cursor:"0",head:"0",closure:null,blocked:null,
   liveSecrets:true,incomplete:false,send:{application:0,commit:0},echoNext:{application:0,commit:0},receive:{},outbox:null,outcomes:[],intent:null};

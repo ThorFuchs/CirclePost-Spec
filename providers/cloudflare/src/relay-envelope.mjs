@@ -1,6 +1,6 @@
 // C03.4C.2 bounded private observation decoding. Not a public adapter:
 // only the actual authenticated transport recipient/private binding may call
-// this. Shape checking is NOT gateway identity or provider authorization.
+// this. Shape checking is NOT edge identity or provider authorization.
 import {strictJSON} from "./strict-json.mjs";
 import {classifyRawTarget} from "./http-auth.mjs";
 export const MAX_ENVELOPE_BYTES=393216;

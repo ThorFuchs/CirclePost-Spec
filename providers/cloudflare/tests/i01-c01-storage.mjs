@@ -10,7 +10,7 @@ import {validateServiceOffer,derivedOfferBounds,offerBindings,OFFER_COLUMNS,OFFE
 const schemaURL=new URL("../schema-store.sql",import.meta.url);
 const schema=readFileSync(schemaURL,"utf8");
 const root=new URL("../../../",import.meta.url);
-// Draft.21 (CDA-E04) current fixtures: no client CircleID, live-only namespace capacity.
+// Current fixtures: no client CircleID, live-only namespace capacity.
 const fixtures=new URL("protocol/fixtures/",root);
 const read=n=>JSON.parse(readFileSync(new URL(n+".json",fixtures),"utf8"));
 const formation=read("circle-provision-provider-regression");
@@ -118,7 +118,7 @@ try{
    assert.equal(rowFull[0][2],o.maxRetainedMessages);
   }
   if(o===alternate){
-   // Actually persist beyond the previous fixed 16 MiB ceiling.
+   // Actually persist beyond a fixed 16 MiB ceiling.
    tx(db,()=>{for(let n=1;n<=272;n++)append(db,String(n),new Uint8Array(65536));});
    largeRows=q(db,"SELECT count(*) AS n FROM messages")[0].n;assert.equal(largeRows,272);
    assert.equal(facts(db)[0][3],17*1024*1024);
@@ -173,8 +173,8 @@ try{
   assert.deepEqual(select(db,o),o);
   db.close();db=undefined;
  }
- // Legacy table layout must not silently pass as the successor. This is not
- // a historical migration. SQL structural checks are not arbitrary SQL security.
+ // The design-schema table layout must not silently pass as the store schema.
+ // This is not an upgrade path. SQL structural checks are not arbitrary SQL security.
  db=connect(":memory:");db.exec(readFileSync(new URL("../schema.sql",import.meta.url),"utf8"));
  assert.throws(()=>db.exec(schema));assert.throws(()=>select(db,legacy));db.close();db=undefined;
  console.log(JSON.stringify({kind:"I01_C01_LOCAL_STORAGE_COMPONENT_QUALIFICATION",node:process.version,sqlite:qVersion(),offers:offerCount,invalidOfferPatches:invalid.length,missingFields:OFFER_FIELDS.length,immutableOfferFieldChecks:mismatchCount,retainedLargeRows:largeRows,retainedLargeBytes:largeRows*65536,schemaSHA256:createHash("sha256").update(schema).digest("hex"),actualConformance:"NOT_RUN",cloudflareProduction:"NOT_RUN",qualifiedTime:"NOT_RUN",publicRoutes:"DISABLED"}));

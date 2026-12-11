@@ -57,7 +57,7 @@ class Lab:
         if not value:self.volatile.clear()  # known loss invalidates old grants
         self._qualified=value
     def close(self): self.db.close();self.volatile.clear()
-    # Draft.21 (CDA-E04): scope stands for the client FormationID; the lab
+    # Scope stands for the client FormationID; the lab
     # Provider generates the CircleID in the same cut. Only current records
     # exist and only the live ceiling (2) applies; no lifetime ledger.
     def provision(self,scope,proof,r,bytecap,rowcap,fail=False):

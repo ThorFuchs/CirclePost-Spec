@@ -1,10 +1,10 @@
-// S04 local reference provider harness. RESEARCH ONLY — DO NOT DEPLOY.
+// Local provider harness. LOCAL TEST HARNESS ONLY — DO NOT DEPLOY.
 //
-// Serves the existing candidate components over real HTTP/1.1 on the
+// Serves the candidate components over real HTTP/1.1 on the
 // loopback interface so that independent clients (the Circle SDK) can run
 // two-endpoint Core/Pull interop against them:
 //   - NamespaceAdmission (src/namespace-admission.mjs): first provision,
-//     provider-assigned CircleIDs and the FormationID mapping (draft.21);
+//     provider-assigned CircleIDs and the FormationID mapping;
 //   - DeliveryStore (src/delivery-store.mjs): proof verification and
 //     admission, activation/abort, head, append, fetch, leave, rotation.
 // Storage is Node's built-in SQLite through a Durable Object storage shim,
@@ -79,7 +79,7 @@ export function createProvider({origin,dir,capabilities,clock=()=>Math.floor(Dat
  };
  // One store per Circle execution. After a revocation (any unqualified
  // fault) the next request gets a fresh execution, like an object restart.
- // draft.21 (CDA-E04): stores are keyed by the provider-assigned CircleID;
+ // Stores are keyed by the provider-assigned CircleID;
  // the namespace maps FormationID -> CircleID for the formation routes.
  const circleStore=(id,formationID)=>{
   const c=circleStorage(id);

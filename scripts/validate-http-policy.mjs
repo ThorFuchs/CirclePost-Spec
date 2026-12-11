@@ -19,7 +19,7 @@ for(const [path,methods] of Object.entries(api.paths))for(const [method,op] of O
  }
 }
 assert.equal(targetCases.length,13);
-// draft.21 (CDA-E04): the draft.20 formation routes are gone; formation operations use /v1/formations.
+// Formation operations use /v1/formations.
 assert.equal(rawRoute("PUT","/v1/circles/"+A).status,404);assert.equal(rawRoute("POST","/v1/circles/"+A+"/activation").status,404);assert.equal(rawRoute("POST","/v1/circles/"+A+"/formation-abort").status,404);
 assert.equal(rawRoute("PUT","/v1/formations/"+A).operation,"provision");assert.equal(rawRoute("PUT","/v1/formations/"+A).params.formation,A);
 assert.equal(rawRoute("GET","/v1/formations/"+A+"/head").status,404);assert.equal(rawRoute("POST","/v1/admission/tokens").operation,"admission-issue");assert.equal(rawRoute("POST","/v1/admission/tokens?x=1").status,400);

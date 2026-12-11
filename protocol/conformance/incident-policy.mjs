@@ -1,4 +1,4 @@
-// CR-W02-I01-B4-R1 design-only current-state and volatile execution witnesses.
+// Design-only current-state and volatile execution witnesses.
 // The inputs stand for already qualified platform state and a durable proof
 // admission adapter. This does not detect silent platform-domain rollback,
 // perform cryptographic verification or enforce actual runtime fencing.

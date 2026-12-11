@@ -1,6 +1,6 @@
 # CDA Error Code Catalogue
 
-**Draft 0.1.0-draft.21 · Stable machine-readable Problem Details codes**
+**Draft 0.1.0-draft.22 · Stable machine-readable Problem Details codes**
 
 All errors use RFC 9457 Problem Details with media type application/problem+json. The HTTP status is authoritative for generic HTTP handling; the CDA code identifies the protocol-specific condition.
 
@@ -53,8 +53,8 @@ The reference scaffold MAY use cda.reference_provider_incomplete while it intent
 A Problem response MUST include type, title, status and code. It SHOULD include requestID and safe diagnostic detail. It MUST NOT expose private keys, MLS secrets, raw authorization proofs or sensitive membership details.
 
 
-AC-02: every /v1 response MUST carry Cache-Control: no-store. Every CDA 401 MUST carry fixed WWW-Authenticate: CDA-Signature realm="cda-v1" (private scheme; no registration claim). Missing all required proof fields is authentication_required; partial/invalid/unknown-scope proof is authentication_failed. Verified expiry and eligible nonce replay have their own codes. After metadata retirement do not distinguish tombstone from unknown scope. See CDA-AP-001 sections 13–16 for precedence.
+Every /v1 response MUST carry Cache-Control: no-store. Every CDA 401 MUST carry fixed WWW-Authenticate: CDA-Signature realm="cda-v1" (private scheme; no registration claim). Missing all required proof fields is authentication_required; partial/invalid/unknown-scope proof is authentication_failed. Verified expiry and eligible nonce replay have their own codes. After metadata retirement do not distinguish tombstone from unknown scope. See CDA-AP-001 sections 13–16 for precedence.
 
-CR-W02/AC-04: uncertainty in required current state, current execution or trusted time yields generic 503 under the applicable proof/non-disclosure ordering. No exposed internal operational details. Unsupported native target contract is not permission to fall back; optional-only Push errors do not modify Core outcomes.
+Uncertainty in required current state, current execution or trusted time yields generic 503 under the applicable proof/non-disclosure ordering. No exposed internal operational details. Unsupported native target contract is not permission to fall back; optional-only Push errors do not modify Core outcomes.
 
-AC-05: exact status/code allowlist per assigned operation and bounded generic ingress in protocol/conformance/wire-contract.json. Problem fields and byte limits follow CDA-0001 Appendix G; unknown code or response shape is not proof of mutation/nonmutation. Legacy reserved diagnostic remains forbidden. No new public resource.
+The exact status/code allowlist per assigned operation and the bounded generic ingress are defined in protocol/conformance/wire-contract.json. Problem fields and byte limits follow CDA-0001 Appendix G; unknown code or response shape is not proof of mutation/nonmutation. The reserved diagnostic code remains forbidden. The wire contract defines no additional public resource.

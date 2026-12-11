@@ -12,7 +12,7 @@ export type ProofAdmission =
   | { kind: "denied"; status: number; code: string; retryAfter?: number };
 export class DeliveryStore {
   constructor(storage: DurableObjectStorage, clock?: () => ClockSample, scope?: Readonly<{circleID:string;formationID?:string;offer:ServiceOffer}>);
-  /** circleID is the Provider-assigned CircleID (CDA-E04); formationID is required for the reserved bootstrap. */
+  /** circleID is the Provider-assigned CircleID; formationID is required for the reserved bootstrap. */
   initialize(): Promise<void>;
   openExisting(): Promise<void>;
   /** Private reservation-delivery binding only, never public dispatch. */

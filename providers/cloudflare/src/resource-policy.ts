@@ -131,7 +131,7 @@ export function pushBudget(existingID:string|undefined,newID:string,token:string
   if(existingID!==undefined&&existingID!==newID)return {status:409,code:"cda.push_subscription_limit"};
   return {status:200};
 }
-// Draft.21 (CDA-E04, RL-001 §6): the only namespace ceiling is maxLiveCircles.
+// RL-001 §6: the only namespace ceiling is maxLiveCircles.
 // identity is the FormationID's current-record fact: "existing" while any
 // record of that formation exists (exact authorized retry/conflict path),
 // otherwise "new". A retired formation has no record and is "new" again; the

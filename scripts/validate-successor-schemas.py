@@ -8,7 +8,7 @@ def load(p): return json.loads((ROOT/p).read_text(encoding="utf-8"))
 def fixture(p): return load("protocol/fixtures/"+p+".json")
 api=load("specification/openapi/cda-v1.json")
 schemes=api["components"]["schemas"]
-assert len(schemes)==17 # draft.21: + AdmissionTokenRequest/Response (CDA-CA-001)
+assert len(schemes)==17 # includes AdmissionTokenRequest/Response (CDA-CA-001)
 for s in schemes.values(): Draft202012Validator.check_schema(s)
 registry=Registry() # No network retrieval.
 def rest(name,value):

@@ -7,8 +7,8 @@ import {prepareFirstProvision,checkPreparedFirst,rawFromOwnedEnvelope,validFirst
 
 // Internal C03.3C.2 authenticated existing-Circle candidate. Public ingress,
 // first provision, namespace custody and real clock/output remain gated.
-// This is a fresh-store successor, not a migration from any historical schema.
-// Draft.21 (CDA-E04): the CircleID is the Provider-assigned value supplied by
+// This is a fresh-store schema; there is no upgrade path from another schema.
+// The CircleID is the Provider-assigned value supplied by
 // the namespace in the internal scope; it is never read from the descriptor.
 const SCHEMA_VERSION="cda-draft21-e04-c02-r1";
 // Explicit logical retirement seal in the existing local registry. It is
@@ -81,7 +81,7 @@ function decodeRotationBody(bytes){
  if(value===null||typeof value!=="object"||Array.isArray(value)||Object.keys(value).length!==2||
   !Object.hasOwn(value,"algorithm")||!Object.hasOwn(value,"publicKey")||
   value.algorithm!=="ed25519"||typeof value.publicKey!=="string")return denied(400,"cda.invalid_request");
- // CR-W04-P02 owner-ratified: a valid representation and strict point precede
+ // A valid representation and strict point precede
  // identity/material reuse, pending and budget diagnostics. No state leak.
  const raw=value.publicKey;
  if(raw.length!==43||!/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(raw))return denied(422,"cda.semantic_error");

@@ -3,7 +3,7 @@
 export const CHALLENGE='CDA-Signature realm="cda-v1"';
 const id=s=>typeof s==="string"&&s.length===22&&/^[A-Za-z0-9_-]{21}[AQgw]$/.test(s);
 const receipts=new Set(["receipts","delivery-receipts","read-receipts","endpoint-receipts","acknowledgements","acks","cursors","read-markers"]);
-const DEFAULT_R=7776000; // one regression offer, not a fixed successor contract
+const DEFAULT_R=7776000; // one regression offer, not a fixed contract
 const MAX_SECOND=253402300799;
 function uint64(s,head=false){return typeof s==="string"&&s.length<=20&&/^(0|[1-9][0-9]*)$/.test(s)&&s===s.trim()&&BigInt(s)<=(head?18446744073709551614n:18446744073709551615n);}
 const unavailable=()=>deny(503,"provider_unavailable");
@@ -16,7 +16,7 @@ export function deny(status,code){return {kind:"deny",status,code:"cda."+code,he
 export function responseHeaders(status){return {"Cache-Control":"no-store",...(status===401?{"WWW-Authenticate":CHALLENGE}:{})};}
 const routes=[
  ["GET",["v1","capabilities"],"discovery"],
- // draft.21 (CDA-E04): formation operations are addressed by the client FormationID.
+ // Formation operations are addressed by the client FormationID.
  ["PUT",["v1","formations",":formation"],"provision"],
  ["POST",["v1","formations",":formation","activation"],"activate"],
  ["POST",["v1","formations",":formation","formation-abort"],"abort"],

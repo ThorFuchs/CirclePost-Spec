@@ -1,5 +1,5 @@
 // Durable Object SQLite storage shim over Node's built-in SQLite, the same
-// minimal surface the CR-W02 local lab uses: sql.exec(...).toArray(),
+// minimal surface the local backup lab uses: sql.exec(...).toArray(),
 // transactionSync and sync. One file per Circle and one for the namespace.
 // It does not model Cloudflare replication, output gates or failover.
 import {DatabaseSync} from "node:sqlite";

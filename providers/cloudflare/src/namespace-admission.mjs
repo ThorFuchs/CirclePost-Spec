@@ -1,4 +1,4 @@
-// C03.4A/B1 local namespace coordinator, draft.21 (CDA-E04). One per origin.
+// C03.4A/B1 local namespace coordinator. One per origin.
 // The coordinator holds only CURRENT records: FormationID -> provider-generated
 // CircleID and a reservation phase. No tombstone, no lifetime ledger and no
 // permanent per-ID record (CDA-RL-001 §6, CDA-FP-001 §6.1/§6.3). No MemberID,
@@ -38,7 +38,7 @@ function base64url(bytes){
  let binary="";for(const b of bytes)binary+=String.fromCharCode(b);
  return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 }
-// CDA-E04 §1.2: 16 CSPRNG octets, canonical unpadded base64url, not
+// Provider-assigned CircleID: 16 CSPRNG octets, canonical unpadded base64url, not
 // derived from any request field. Production uses WebCrypto.
 export function generateCircleID(){
  const raw=new Uint8Array(16);crypto.getRandomValues(raw);

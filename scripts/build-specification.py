@@ -273,7 +273,7 @@ def main():
             bibliography.append(f'<dt id="{ref_anchors[ref["id"]]}">[{H(ref["id"])}]</dt><dd><a href="{H(ref["url"])}">{H(ref["title"])}</a></dd>')
         bibliography.append("</dl></section>")
     ops=sum(1 for path in api["paths"].values() for op in path.values() if isinstance(op,dict) and "operationId" in op)
-    assert ops==13 and len(api["components"]["schemas"])==17  # draft.21: + issueAdmissionTokens (CDA-E03)
+    assert ops==13 and len(api["components"]["schemas"])==17  # includes issueAdmissionTokens (CDA-CA-001)
     doc_html=f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{H(edition["title"])} — {H(version)}</title><style>{STYLE}</style></head>
 <body><header><p class="kicker">CDA-0001 · Independent technical specification</p><h1>{H(edition["title"])}</h1><p class="subtitle">{H(edition["subtitle"])}</p>

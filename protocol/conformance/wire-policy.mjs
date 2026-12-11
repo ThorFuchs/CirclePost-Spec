@@ -167,7 +167,7 @@ export function validateNamed(api,name,v){
   check(48n*(BigInt(l.dataRequestsPerMemberPerMinute)+BigInt(l.controlRequestsPerMemberPerMinute))<=BigInt(Number.MAX_SAFE_INTEGER),"nonce capacity bound");
   check(8n*BigInt(l.newAppendsPerMemberPerDay)<=BigInt(Number.MAX_SAFE_INTEGER),"daily bound");
   check(l.maxRetainedPayloadBytes>=l.maxMessageBytes&&l.maxRetainedMessages>=1,"offer capacity");
-  // draft.21 (CDA-E04): only the live ceiling remains. CDA-CA-001 §2 couples the optional object to the feature.
+  // Only the live ceiling applies. CDA-CA-001 §2 couples the optional object to the feature.
   const ca=v.clientAdmission,f=v.supportedOptionalFeatures.includes("client-admission");
   check(f===(ca!==undefined),"client-admission feature/object coupling");
   if(ca){
@@ -204,7 +204,7 @@ export function compatibility(data,fixture,edition,api){
  const a=data.supportedCoreFeatures,b=data.supportedOptionalFeatures;
  check(features(a)&&features(b)&&features(data.formationProfiles),"feature list");
  check(a.length===fixture.supportedCoreFeatures.length&&fixture.supportedCoreFeatures.every(v=>a.includes(v))&&!b.some(v=>a.includes(v)),"required features");
- check(equal(data.welcomeDelivery,{supported:false}),"bootstrap exclusion"); // fixed fields checked by successor schema; stable offer checked at binding
+ check(equal(data.welcomeDelivery,{supported:false}),"bootstrap exclusion"); // fixed fields checked by the schema; stable offer checked at binding
  check(Number.isSafeInteger(data.namespaceCapacity.maxLiveCircles)&&data.formationProfiles.length===1&&data.formationProfiles[0]==="cda-formation-async-v1","capacity/profile");
  const p=data.push;if(p?.supported===true)check(b.includes("push")&&p.tokenProtectionProfile==="cda-push-token-v1"&&p.targetProfile==="cda-native-target-v1","positive push");
  else check(!b.includes("push")&&(p===undefined||equal(p,{supported:false})),"negative push");

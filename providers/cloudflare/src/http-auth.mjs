@@ -43,7 +43,7 @@ function uint(s,max=MAX_UINT64){
 const receipts=new Set(["receipts","delivery-receipts","read-receipts","endpoint-receipts","acknowledgements","acks","cursors","read-markers"]);
 const routeTable=[
  ["GET",["v1","capabilities"],"discovery"],
- // draft.21 (CDA-E04): formation operations are scoped by the client FormationID.
+ // Formation operations are scoped by the client FormationID.
  ["PUT",["v1","formations",":formationID"],"provision"],
  ["POST",["v1","formations",":formationID","activation"],"activate"],
  ["POST",["v1","formations",":formationID","formation-abort"],"abort"],
