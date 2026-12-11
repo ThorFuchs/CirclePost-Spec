@@ -7,7 +7,7 @@ import {planRetention,deadline,MAX_UTC_SECOND,RETENTION_SECONDS} from "../provid
 import {createLeaveReceipt} from "../providers/cloudflare/src/closure-policy.ts";
 import {strictJSON,sequence,second,utc,b64url,messageID,validateNamed,validatePage,compatibility,assertStableOffer,responseContract,auditSchemas,MAX_SEQ,MAX_U64,MAX_SECOND,PAGE_BYTES,OTHER_BYTES} from "../protocol/conformance/wire-policy.mjs";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
-const api=await read("specification/openapi/cda-v1.json"),contract=await read("protocol/conformance/wire-contract.json"),core=await read("protocol/fixtures/capabilities-core.json"),push=await read("protocol/fixtures/capabilities-push.json");
+const api=await read("specification/openapi/circlepost-v1.json"),contract=await read("protocol/conformance/wire-contract.json"),core=await read("protocol/fixtures/capabilities-core.json"),push=await read("protocol/fixtures/capabilities-push.json");
 const bytes=s=>Buffer.from(s,"utf8"),json=v=>bytes(JSON.stringify(v));
 assert.equal(contract.edition,api.info.version);assert.equal(contract.sequenceMax,String(MAX_SEQ));assert.equal(contract.floorCursorMax,String(MAX_U64));assert.equal(contract.maxUTCSecond,MAX_SECOND);assert.equal(contract.maxPageResponseBytes,PAGE_BYTES);assert.equal(contract.maxOtherResponseBytes,OTHER_BYTES);
 assert.equal(Object.keys(api.components.schemas).length,17);auditSchemas(api);
@@ -35,7 +35,7 @@ for(const [schema,path] of fixtures){const v=await read("protocol/fixtures/"+pat
 const provision=await read("protocol/fixtures/circle-provision.json");
 const rotationModel=await read("protocol/fixtures/authorization-key-rotation-pending.json");
 const rotation=Object.fromEntries(["memberID","oldKeyID","newKeyID","state","createdAt","expiresAt"].map(k=>[k,rotationModel[k]]));
-const positive={EndpointAuthorizationKey:provision.roster[0].authorizationKey,ActivationConfirmation:{formationID:provision.formationID,rosterCommitment:provision.rosterCommitment},CircleStatus:{circleID:"AAECAwQFBgcICQoLDA0ODw",formationID:provision.formationID,state:"active",formationOutcome:"activated",rosterCommitment:provision.rosterCommitment,rosterSize:provision.roster.length,confirmationsReceived:provision.roster.length,expiresAt:provision.expiresAt},LogHead:{state:"active",head:String(MAX_SEQ),retentionFloor:String(MAX_U64),minimumRetentionSeconds:7776000},AuthorizationKeyRotationRequest:{algorithm:"ed25519",publicKey:provision.roster[0].authorizationKey.publicKey},AuthorizationKeyRotationStatus:rotation,LeaveReceipt:{circleID:"AAECAwQFBgcICQoLDA0ODw",memberID:provision.roster[0].memberID,state:"closed",closedAt:1796200000,departedAt:1796200000,receiptExpiresAt:1796286400,finalHead:String(MAX_SEQ)},Problem:{type:"about:blank",title:"Synthetic",status:400,code:"cda.invalid_request"}};
+const positive={EndpointAuthorizationKey:provision.roster[0].authorizationKey,ActivationConfirmation:{formationID:provision.formationID,rosterCommitment:provision.rosterCommitment},CircleStatus:{circleID:"AAECAwQFBgcICQoLDA0ODw",formationID:provision.formationID,state:"active",formationOutcome:"activated",rosterCommitment:provision.rosterCommitment,rosterSize:provision.roster.length,confirmationsReceived:provision.roster.length,expiresAt:provision.expiresAt},LogHead:{state:"active",head:String(MAX_SEQ),retentionFloor:String(MAX_U64),minimumRetentionSeconds:7776000},AuthorizationKeyRotationRequest:{algorithm:"ed25519",publicKey:provision.roster[0].authorizationKey.publicKey},AuthorizationKeyRotationStatus:rotation,LeaveReceipt:{circleID:"AAECAwQFBgcICQoLDA0ODw",memberID:provision.roster[0].memberID,state:"closed",closedAt:1796200000,departedAt:1796200000,receiptExpiresAt:1796286400,finalHead:String(MAX_SEQ)},Problem:{type:"about:blank",title:"Synthetic",status:400,code:"circlepost.invalid_request"}};
 for(const [schema,value] of Object.entries(positive))validateNamed(api,schema,value);
 const page=await read("protocol/fixtures/message-page.json");validateNamed(api,"LogMessage",page.messages[0]);assert.deepEqual(validatePage(page,"40"),{rows:2,decodedBytes:8});
 const receipt=await read("protocol/fixtures/append-receipt.json");
@@ -59,37 +59,37 @@ for(const mutate of [
  x=>x.retention.firstAdmissionSeconds=1,x=>x.limits.dataRequestsPerMemberPerMinute=0
 ]){const c=structuredClone(configured);mutate(c);assert.throws(()=>compatibility(c,core,api.info.version,api));}
 const ordered=structuredClone(core);ordered.supportedCoreFeatures.reverse();ordered.limits=Object.fromEntries(Object.entries(ordered.limits).reverse());ordered.supportedOptionalFeatures=["future-optional"];assert(compatibility(ordered,core,api.info.version,api));
-for(const mutate of [x=>x.version="0.1.0-draft.17",x=>x.version="1.0.0",x=>x.supportedCoreFeatures.push("unknown-required"),x=>x.supportedCoreFeatures.pop(),x=>x.supportedCoreFeatures[1]=x.supportedCoreFeatures[0],x=>x.supportedOptionalFeatures=["ordered-log"],x=>x.supportedOptionalFeatures=["welcome-delivery"],x=>x.extra=true,x=>x.namespaceCapacity.maxLiveCircles=x.namespaceCapacity.maxLifetimeCircleIDs+1,x=>x.formationProfiles=[],x=>x.push={supported:false,targetProfile:"cda-native-target-v1"},x=>x.supportedOptionalFeatures=["push"]]){
+for(const mutate of [x=>x.version="0.1.0-draft.17",x=>x.version="1.0.0",x=>x.supportedCoreFeatures.push("unknown-required"),x=>x.supportedCoreFeatures.pop(),x=>x.supportedCoreFeatures[1]=x.supportedCoreFeatures[0],x=>x.supportedOptionalFeatures=["ordered-log"],x=>x.supportedOptionalFeatures=["welcome-delivery"],x=>x.extra=true,x=>x.namespaceCapacity.maxLiveCircles=x.namespaceCapacity.maxLifetimeCircleIDs+1,x=>x.formationProfiles=[],x=>x.push={supported:false,targetProfile:"circlepost-native-target-v1"},x=>x.supportedOptionalFeatures=["push"]]){
  const x=structuredClone(core);mutate(x);assert.throws(()=>compatibility(x,core,api.info.version,api));
 }
 const p=structuredClone(push);delete p.push.targetProfile;assert.throws(()=>compatibility(p,core,api.info.version,api));
 const req=await read("protocol/fixtures/push-subscription-request.json");assert.throws(()=>validateNamed(api,"PushSubscription",{...req,token:"aa/bb"}));
 const derive=content=>{const a=Object.entries(content??{});if(!a.length)return {media:null,schema:null};assert.equal(a.length,1);const [media,shape]=a[0];return {media,schema:shape.schema?.$ref?.split("/").at(-1)??(media==="application/octet-stream"?"opaque-bytes":null)};};
-const catalogue=await readFile(new URL("../protocol/ERROR-CODES.md",import.meta.url),"utf8"),codeStatus=new Set(catalogue.split("\n").filter(x=>/^\| \d{3} \| cda\./.test(x)).map(x=>{const a=x.split("|").map(x=>x.trim());return a[1]+":"+a[2];}));
+const catalogue=await readFile(new URL("../protocol/ERROR-CODES.md",import.meta.url),"utf8"),codeStatus=new Set(catalogue.split("\n").filter(x=>/^\| \d{3} \| circlepost\./.test(x)).map(x=>{const a=x.split("|").map(x=>x.trim());return a[1]+":"+a[2];}));
 let statuses=0;const coveredCodes=new Set();
 for(const [path,methods] of Object.entries(api.paths))for(const [method,op] of Object.entries(methods)){
  const row=contract.operations.find(x=>x.id===op.operationId);assert(row);assert.equal(row.path,path);assert.equal(row.method,method.toUpperCase());assert.deepEqual(row.request,derive(op.requestBody?.content));assert.deepEqual(Object.keys(row.responses).sort(),Object.keys(op.responses).sort());
  for(const [status,response] of Object.entries(op.responses)){
   const a=response.$ref?api.components.responses[response.$ref.split("/").at(-1)]:response;
   const {codes,...shape}=row.responses[status];assert.deepEqual(shape,derive(a.content));assert.equal(a.headers["Cache-Control"].schema.const,"no-store");
-  if(Number(status)>=400){assert(codes.length);for(const code of codes){assert(codeStatus.has(status+":"+code));assert.notEqual(code,"cda.authorization_key_unknown");coveredCodes.add(code);}}
+  if(Number(status)>=400){assert(codes.length);for(const code of codes){assert(codeStatus.has(status+":"+code));assert.notEqual(code,"circlepost.authorization_key_unknown");coveredCodes.add(code);}}
   else assert.deepEqual(codes,[]);
   statuses++;
  }
 }
 assert.equal(contract.operations.length,13);assert.equal(new Set(contract.operations.map(x=>x.id)).size,13);
-assert(coveredCodes.has("cda.head_changed")&&coveredCodes.has("cda.semantic_error")&&coveredCodes.has("cda.circle_capacity"));
+assert(coveredCodes.has("circlepost.head_changed")&&coveredCodes.has("circlepost.semantic_error")&&coveredCodes.has("circlepost.circle_capacity"));
 const opt={bytes:json(receipt).length,cacheControl:"no-store",challenge:null};
 assert(responseContract(api,contract,"appendMessage",201,"application/json",receipt,opt));
 assert.throws(()=>responseContract(api,contract,"appendMessage",202,"application/json",receipt,opt));
-const err={type:"about:blank",title:"Error",status:409,code:"cda.head_changed"};
+const err={type:"about:blank",title:"Error",status:409,code:"circlepost.head_changed"};
 assert(responseContract(api,contract,"appendMessage",409,"application/problem+json",err,{...opt,bytes:json(err).length}));
-assert.throws(()=>responseContract(api,contract,"appendMessage",409,"application/problem+json",{...err,code:"cda.circle_conflict"},opt));
+assert.throws(()=>responseContract(api,contract,"appendMessage",409,"application/problem+json",{...err,code:"circlepost.circle_conflict"},opt));
 assert.throws(()=>responseContract(api,contract,"appendMessage",409,"application/problem+json",{...err,status:400},opt));
 assert.throws(()=>responseContract(api,contract,"appendMessage",409,"application/problem+json",{...err,head:"0"},opt));
 assert(responseContract(api,contract,"unregisterPushSubscription",204,null,null,{...opt,bytes:0}));
 assert.throws(()=>responseContract(api,contract,"unregisterPushSubscription",204,null,null,opt));
-const rate={type:"about:blank",title:"Rate",status:429,code:"cda.rate_limited"};
+const rate={type:"about:blank",title:"Rate",status:429,code:"circlepost.rate_limited"};
 assert(responseContract(api,contract,"appendMessage",429,"application/problem+json",rate,{...opt,retryAfter:"1"}));
 assert.throws(()=>responseContract(api,contract,"appendMessage",429,"application/problem+json",rate,opt));
 // Complete 100-row maximum raw page (8*65536 would fit but 100 rows

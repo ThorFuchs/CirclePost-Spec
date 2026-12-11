@@ -2,7 +2,7 @@
 // One reusable strict JSON primitive for rotation and subsequent formation.
 // Historical design source remains immutable; consolidate on promotion.
 const OTHER_BYTES=16384;
-const check=(x,message="invalid CDA representation")=>{if(!x)throw new Error(message);};
+const check=(x,message="invalid CirclePost representation")=>{if(!x)throw new Error(message);};
 const digits=s=>typeof s==="string"&&/^(0|[1-9][0-9]*)$/.test(s)&&s===s.trim();
 function scalar(s){
  for(let i=0;i<s.length;i++){

@@ -4,14 +4,14 @@ import {classifyAPNs,classifyFCM,NATIVE_MAX_REPLY_BYTES,NATIVE_TIMEOUT_MS,NATIVE
 import {canInvalidate} from "../providers/cloudflare/src/push-protection.ts";
 import {checkDiscovery} from "../protocol/conformance/http-probes.mjs";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
-const cap=await read("protocol/fixtures/capabilities-push.json"),core=await read("protocol/fixtures/capabilities-core.json"),api=await read("specification/openapi/cda-v1.json");
-assert.equal(NATIVE_TARGET_PROFILE,"cda-native-target-v1");assert.equal(cap.push.targetProfile,NATIVE_TARGET_PROFILE);
+const cap=await read("protocol/fixtures/capabilities-push.json"),core=await read("protocol/fixtures/capabilities-core.json"),api=await read("specification/openapi/circlepost-v1.json");
+assert.equal(NATIVE_TARGET_PROFILE,"circlepost-native-target-v1");assert.equal(cap.push.targetProfile,NATIVE_TARGET_PROFILE);
 assert.equal(api.components.schemas.Capabilities.properties.push.properties.targetProfile.const,NATIVE_TARGET_PROFILE);
 checkDiscovery(cap,core,api.info.version);
 for(const value of [undefined,"legacy-token","wrong"]){const x=structuredClone(cap);if(value===undefined)delete x.push.targetProfile;else x.push.targetProfile=value;assert.throws(()=>checkDiscovery(x,core,api.info.version));}
 assert.equal(NATIVE_MAX_REPLY_BYTES,16384);assert.equal(NATIVE_TIMEOUT_MS,10000);
 const r=(status,body,patch={})=>({status,body,byteCount:body===null?0:Buffer.byteLength(JSON.stringify(body)),authenticated:true,strictlyParsed:true,...patch});
-const t=1796200000,project="cda-synthetic-project";
+const t=1796200000,project="circlepost-synthetic-project";
 assert.equal(classifyAPNs(r(200,null)),"accepted");
 const apns=classifyAPNs(r(410,{reason:"Unregistered",timestamp:(t+1)*1000}));
 assert.deepEqual(apns,{kind:"invalid",platform:"apns",invalidatedAtMs:(t+1)*1000});
@@ -27,7 +27,7 @@ for(const x of [r(404,{}),r(404,{error:{code:404,status:"NOT_FOUND"}}),r(400,{er
  assert.equal(classifyFCM(x,project),"transient");negatives++;
 }
 const id=n=>Buffer.alloc(16,n).toString("base64url");
-const a={origin:"https://provider.example",circleID:id(1),memberID:id(2),subscriptionID:id(3),platform:"apns",mode:"generic-alert",audienceID:id(4),generation:id(5)};
+const a={origin:"https://delivery.example",circleID:id(1),memberID:id(2),subscriptionID:id(3),platform:"apns",mode:"generic-alert",audienceID:id(4),generation:id(5)};
 assert(canInvalidate("active",a,a,apns,t,true,0));
 assert(!canInvalidate("active",a,a,apns,t,true));assert(!canInvalidate("active",a,a,apns,t,true,1));assert(!canInvalidate("active",a,a,apns,t,true,-1));
 assert(!canInvalidate("active",a,a,apns,t,false));assert(!canInvalidate("active",a,a,apns,t+1,true,0));

@@ -3,8 +3,8 @@
 import {verifyInitialProvisionCandidate,takeVerifiedRequest} from "./http-auth.mjs";
 import {validateProvisionBody,firstProvisionFacts,submittedCreatorCandidate} from "./formation-descriptor.mjs";
 import {MAX_UTC_SECOND} from "./service-offer.mjs";
-const denied=(status,code)=>Object.freeze({kind:"denied",status,code:"cda."+code});
-export const firstUnavailable=()=>denied(503,"provider_unavailable");
+const denied=(status,code)=>Object.freeze({kind:"denied",status,code:"circlepost."+code});
+export const firstUnavailable=()=>denied(503,"delivery_service_unavailable");
 export const firstUnauthorized=()=>denied(401,"authentication_failed");
 export function validFirstProofTime(p,now){
  return Number.isSafeInteger(now)&&now>=0&&now<=MAX_UTC_SECOND&&

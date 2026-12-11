@@ -5,12 +5,12 @@ const env=new Proxy({}, {get(){throw Error("binding access forbidden");}});
 const state=new Proxy({}, {get(){throw Error("storage access forbidden");}});
 const origin="https://bootstrap.example.invalid";
 const send=(path,method="GET")=>worker.fetch(new Request(origin+path,{
- method,headers:{"X-Forwarded-Host":"forged.invalid","X-CDA-Trusted":"true","Authorization":"forged"},
+ method,headers:{"X-Forwarded-Host":"forged.invalid","X-CirclePost-Trusted":"true","Authorization":"forged"},
  ...(method==="POST"?{body:"synthetic-not-an-envelope"}:{})
 }),env);
 test("health never advertises conformance or capabilities",async()=>{
  const r=await send("/healthz");assert.equal(r.status,200);
- assert.deepEqual(await r.json(),{service:"Circle Delivery API",implementation:"Cloudflare reference scaffold",status:"not-conformant"});
+ assert.deepEqual(await r.json(),{service:"CirclePost Protocol",implementation:"Cloudflare reference scaffold",status:"not-conformant"});
 });
 for(const [method,path,status] of [
  ["GET","/v1",501],["GET","/v1/capabilities",501],["POST","/v1/circles",501],

@@ -1,5 +1,5 @@
 /**
- * CDA-RT-001 pure policy/design component. Caller must supply trusted time
+ * CP-RT-001 pure policy/design component. Caller must supply trusted time
  * and current serialized DB facts. Not wired to the fail-closed Worker.
  * Full-suffix validation here is a witness, not a production scan strategy.
  */
@@ -42,13 +42,13 @@ export type AppendIDDecision = {kind:"admit"|"retry"} | {kind:"deny";status:400|
 export function decideAppendID(id:string,now:number,body:Uint8Array,retainedPayload?:Uint8Array):AppendIDDecision {
   checkedSecond(now);
   let issued:number;
-  try { issued=parseMessageID(id); } catch { return {kind:"deny",status:400,code:"cda.invalid_request"}; }
+  try { issued=parseMessageID(id); } catch { return {kind:"deny",status:400,code:"circlepost.invalid_request"}; }
   if (retainedPayload!==undefined) {
     return retainedPayload.length===body.length&&retainedPayload.every((v,i)=>v===body[i])
-      ? {kind:"retry"} : {kind:"deny",status:409,code:"cda.message_id_conflict"};
+      ? {kind:"retry"} : {kind:"deny",status:409,code:"circlepost.message_id_conflict"};
   }
-  if (issued>now+FUTURE_ISSUED_SECONDS) return {kind:"deny",status:400,code:"cda.invalid_request"};
-  if (now>=deadline(issued,FIRST_ADMISSION_SECONDS)) return {kind:"deny",status:410,code:"cda.message_id_expired"};
+  if (issued>now+FUTURE_ISSUED_SECONDS) return {kind:"deny",status:400,code:"circlepost.invalid_request"};
+  if (now>=deadline(issued,FIRST_ADMISSION_SECONDS)) return {kind:"deny",status:410,code:"circlepost.message_id_expired"};
   return {kind:"admit"};
 }
 function seq(value:string):bigint {
@@ -74,8 +74,8 @@ export function planRetention(head:string,floor:string,rows:readonly RetainedRow
 export function cursorDecision(after:string,head:string,floor:string) {
   const a=seq(after),h=seq(head),f=seq(floor);
   if(h>MAX_SEQUENCE||f<1n||f>h+1n)throw new Error("incoherent floor");
-  if(a>h)return {status:400,code:"cda.cursor_ahead"};
-  if(a+1n<f)return {status:410,code:"cda.cursor_expired",requestedCursor:after,retentionFloor:floor,head};
+  if(a>h)return {status:400,code:"circlepost.cursor_ahead"};
+  if(a+1n<f)return {status:410,code:"circlepost.cursor_expired",requestedCursor:after,retentionFloor:floor,head};
   return {status:200};
 }
 /** Receipt deadlines strict; nonce and formation proof windows retained through

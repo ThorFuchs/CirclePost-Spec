@@ -1,21 +1,21 @@
-# CDA-0001 — Current open issues
+# CP-0001 — Current open issues
 
-**Status:** Edition 0.1.0-draft.22. Each issue below is specified in the normative sources and stays open until separately qualified. OI-01 (HTTP authorization) is resolved: scoped Ed25519 HTTP authorization separate from MLS, using RFC 9421 and RFC 9530 ([CDA-AP-001](profiles/CDA-AP-001-http-authentication.md), [CDA-KL-001](profiles/CDA-KL-001-authorization-key-lifecycle.md)). Design rationale is in [RATIONALE.md](RATIONALE.md); review gates are in [REVIEW-GATES.md](REVIEW-GATES.md).
+**Status:** Edition 0.1.0-draft.23. Each issue below is specified in the normative sources and stays open until separately qualified. OI-01 (HTTP authorization) is resolved: scoped Ed25519 HTTP authorization separate from MLS, using RFC 9421 and RFC 9530 ([CP-AP-001](profiles/CP-AP-001-http-authentication.md), [CP-KL-001](profiles/CP-KL-001-authorization-key-lifecycle.md)). Design rationale is in [RATIONALE.md](RATIONALE.md); review gates are in [REVIEW-GATES.md](REVIEW-GATES.md).
 
 | ID | Topic | Specification / remaining work | Blocking area |
 |---|---|---|---|
-| OI-02 | Formation and roster binding | CDA-FP-001 (with CDA-PC-001) defines formation; actual native ceremony/MLS and security qualification OPEN | Provisioning and activation |
-| OI-03 | Welcome delivery | Provider-assisted bootstrap is excluded from V1 (CDA-0001 §6.6); contract, negative route and schema design witnesses exist; independent actual qualification OPEN | V1 scope review |
-| OI-04 | Leave/closure | CDA-CL-001 defines terminal first Leave, read-only survivors, further self-departure, receipt recovery and transaction gates; review/qualification OPEN | Circle lifecycle |
-| OI-05 | Retention and deletion | CDA-RT-001 defines configured stable R and local ownership; exact expiry, non-reuse and actual clock/storage qualification OPEN | Log and privacy |
-| OI-06 | Resource limits | CDA-RL-001 defines fixed security bounds plus a configured offer; namespace admission uses a live ceiling only, with no per-ID records; optional client admission CDA-CA-001; physical headroom and abuse qualification OPEN | Capabilities and abuse controls |
-| OI-07 | Push token protection | CDA-PT-001 defines scope-bound randomized token encryption, key lifecycle, generation-safe dispatch and adapter isolation; review/qualification OPEN | CDA-PUSH |
-| OI-08 | Push modes | CDA-PM-001 defines generic-alert and background-wakeup, APNs/FCM mapping, one-hour hint expiry, app-wide mode coalescing and Pull behavior; review/qualification OPEN | CDA-PUSH |
+| OI-02 | Formation and roster binding | CP-FP-001 (with CP-PC-001) defines formation; actual native ceremony/MLS and security qualification OPEN | Provisioning and activation |
+| OI-03 | Welcome delivery | Provider-assisted bootstrap is excluded from V1 (CP-0001 §6.6); contract, negative route and schema design witnesses exist; independent actual qualification OPEN | V1 scope review |
+| OI-04 | Leave/closure | CP-CL-001 defines terminal first Leave, read-only survivors, further self-departure, receipt recovery and transaction gates; review/qualification OPEN | Circle lifecycle |
+| OI-05 | Retention and deletion | CP-RT-001 defines configured stable R and local ownership; exact expiry, non-reuse and actual clock/storage qualification OPEN | Log and privacy |
+| OI-06 | Resource limits | CP-RL-001 defines fixed security bounds plus a configured offer; namespace admission uses a live ceiling only, with no per-ID records; optional client admission CP-CA-001; physical headroom and abuse qualification OPEN | Capabilities and abuse controls |
+| OI-07 | Push token protection | CP-PT-001 defines scope-bound randomized token encryption, key lifecycle, generation-safe dispatch and adapter isolation; review/qualification OPEN | CP-PUSH |
+| OI-08 | Push modes | CP-PM-001 defines generic-alert and background-wakeup, APNs/FCM mapping, one-hour hint expiry, app-wide mode coalescing and Pull behavior; review/qualification OPEN | CP-PUSH |
 | OI-09 | Provider conformance | All 236 cases and five retired IDs retained; actual independent qualification OPEN; W03 applicability unresolved | Conformance |
-| OI-10 | MLS profile compatibility | CDA-MLS-001 defines initial binding, actual epoch/readiness and same suite, framing/AAD and postactivation log; real MLS/HPKE/native/storage and independent review OPEN | Client interoperability |
+| OI-10 | MLS profile compatibility | CP-MLS-001 defines initial binding, actual epoch/readiness and same suite, framing/AAD and postactivation log; real MLS/HPKE/native/storage and independent review OPEN | Client interoperability |
 | OI-11 | Welcome bootstrap location | Out-of-band formation is exclusive for V1; reviewed together with OI-03. Real MLS and local transfer qualification remain OI-02/OI-10 gates | Formation scope review |
-| OI-12 | Provider backup semantics | CDA-BR-001 defines trusted-platform fail-stop incident handling; no historical restore or independent ticket service in V1; actual operational and residual-copy qualification OPEN | Privacy |
-| OI-13 | Optional delivery receipts | CDA-DR-001 excludes endpoint delivery/read/processing receipt APIs, shared cursors and receipt storage from V1; ordinary opaque application acknowledgement remains possible | V1 scope review |
+| OI-12 | Provider backup semantics | CP-BR-001 defines trusted-platform fail-stop incident handling; no historical restore or independent ticket service in V1; actual operational and residual-copy qualification OPEN | Privacy |
+| OI-13 | Optional delivery receipts | CP-DR-001 excludes endpoint delivery/read/processing receipt APIs, shared cursors and receipt storage from V1; ordinary opaque application acknowledgement remains possible | V1 scope review |
 
 Scope changes require a numbered erratum that updates all affected sources and evidence together. The 21 challenge findings of the semantic review remain pending explicit reconciliation; they are not accepted merely by this edition. CR-02 (stable-membership recovery onto a new device) remains blocked. Earlier issue records are preserved under the Git tag `cda-history-draft21`.
 

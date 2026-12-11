@@ -4,7 +4,7 @@ import {PROBES,notRun} from "./evidence.mjs";
 import {readFileSync} from "node:fs";
 import {strictJSON,compatibility,responseContract,validateNamed,PAGE_BYTES,OTHER_BYTES} from "./wire-policy.mjs";
 import {rawRoute} from "./http-policy.mjs";
-const api=JSON.parse(readFileSync(new URL("../../specification/openapi/cda-v1.json",import.meta.url),"utf8"));
+const api=JSON.parse(readFileSync(new URL("../../specification/openapi/circlepost-v1.json",import.meta.url),"utf8"));
 const contract=JSON.parse(readFileSync(new URL("wire-contract.json",import.meta.url),"utf8"));
 const MAX_REQUESTS=40;
 const now=()=>Math.floor(Date.now()/1000);
@@ -29,17 +29,17 @@ function member(){
 }
 export function syntheticCircle(origin,t=now()){
  canonicalOrigin(origin);
- const a=member(),b=member(),D={formationProfile:"cda-formation-async-v1",formationID:randomID(),providerOrigin:origin,creatorMemberID:a.memberID,issuedAt:t,expiresAt:t+86400,roster:[a,b].sort((x,y)=>x.memberID<y.memberID?-1:1).map(({memberID,authorizationKey})=>({memberID,authorizationKey}))};
+ const a=member(),b=member(),D={formationProfile:"circlepost-formation-async-v1",formationID:randomID(),deliveryOrigin:origin,creatorMemberID:a.memberID,issuedAt:t,expiresAt:t+86400,roster:[a,b].sort((x,y)=>x.memberID<y.memberID?-1:1).map(({memberID,authorizationKey})=>({memberID,authorizationKey}))};
  // Synthetic, provider-observable commitment only. No local MLS ceremony.
- const C=randomBytes(32).toString("base64url"),R=hash(Buffer.from("CDA/1/roster-commitment\0"+canonical({descriptor:D,formationContextCommitment:C})));
+ const C=randomBytes(32).toString("base64url"),R=hash(Buffer.from("CirclePost/1/roster-commitment\0"+canonical({descriptor:D,formationContextCommitment:C})));
  return {a,b,D,provision:{...D,formationContextCommitment:C,rosterCommitment:R},confirmation:{formationID:D.formationID,rosterCommitment:R},path:"/v1/formations/"+D.formationID,circleID:null};
  // The provider assigns circleID at provision; the client pins it from CircleStatus.
 }
 export function signedRequest(origin,path,method,who,body=null,messageID=null,t=now()){
  const url=canonicalOrigin(origin)+path;
- const headers={"CDA-Member-ID":who.memberID,"Cache-Control":"no-store, no-cache"};
- const components=['"@method"','"@target-uri"','"cda-member-id"'];
- const lines=['"@method": '+method,'"@target-uri": '+url,'"cda-member-id": '+who.memberID];
+ const headers={"CirclePost-Member-ID":who.memberID,"Cache-Control":"no-store, no-cache"};
+ const components=['"@method"','"@target-uri"','"circlepost-member-id"'];
+ const lines=['"@method": '+method,'"@target-uri": '+url,'"circlepost-member-id": '+who.memberID];
  if(body!==null){
    const isAppend=messageID!==null;
    const contentType=isAppend?"application/octet-stream":"application/json";
@@ -47,11 +47,11 @@ export function signedRequest(origin,path,method,who,body=null,messageID=null,t=
    headers["Content-Type"]=contentType;headers["Content-Digest"]=digest;
    components.push('"content-digest";sf','"content-type"');lines.push('"content-digest";sf: '+digest,'"content-type": '+contentType);
  }
- if(messageID!==null){check(body!==null);headers["CDA-Message-ID"]=messageID;components.push('"cda-message-id"');lines.push('"cda-message-id": '+messageID);}
- const params="("+components.join(" ")+');created='+t+';expires='+(t+120)+';keyid="'+who.authorizationKey.keyID+'";nonce="'+randomID()+'";tag="cda-v1"';
+ if(messageID!==null){check(body!==null);headers["CirclePost-Message-ID"]=messageID;components.push('"circlepost-message-id"');lines.push('"circlepost-message-id": '+messageID);}
+ const params="("+components.join(" ")+');created='+t+';expires='+(t+120)+';keyid="'+who.authorizationKey.keyID+'";nonce="'+randomID()+'";tag="circlepost-v1"';
  lines.push('"@signature-params": '+params);
- headers["Signature-Input"]="cda="+params;
- headers.Signature="cda=:"+sign(null,Buffer.from(lines.join("\n"),"utf8"),who.privateKey).toString("base64")+":";
+ headers["Signature-Input"]="sig="+params;
+ headers.Signature="sig=:"+sign(null,Buffer.from(lines.join("\n"),"utf8"),who.privateKey).toString("base64")+":";
  return {url,method,headers,body};
 }
 const operationNames={discovery:"getCapabilities",provision:"provisionCircle",activate:"confirmCircleActivation",abort:"abortCircleFormation",head:"getCircleHead",append:"appendMessage",fetch:"fetchMessages",leave:"leaveCircle","rotation-register":"registerAuthorizationKeyRotation","rotation-confirm":"confirmAuthorizationKeyRotation","push-register":"registerPushSubscription","push-unregister":"unregisterPushSubscription"};
@@ -76,7 +76,7 @@ export function makeHttpTransport(origin){
    const info={bytes:total,cacheControl:res.headers.get("cache-control"),challenge:res.headers.get("www-authenticate"),retryAfter:res.headers.get("retry-after"),after:route.after,limit:route.limit};
    if(operation)responseContract(api,contract,operation,res.status,type,json,info);
    else {
-     check(res.status===404&&type==="application/problem+json"&&json?.status===404&&json?.code==="cda.resource_not_found"&&info.cacheControl==="no-store"&&!info.challenge);
+     check(res.status===404&&type==="application/problem+json"&&json?.status===404&&json?.code==="circlepost.resource_not_found"&&info.cacheControl==="no-store"&&!info.challenge);
      validateNamed(api,"Problem",json);
    }
    return {status:res.status,type,json,cacheControl:info.cacheControl,challenge:info.challenge,etag:res.headers.get("etag"),lastModified:res.headers.get("last-modified")};
@@ -102,14 +102,14 @@ function page(p,items,after){
 export async function runProviderProbes({origin,transport,fixture,version,allowWrites=false}){
  canonicalOrigin(origin);
  const results=new Map(PROBES.map(id=>[id,notRun(id,"prerequisite not executed")]));
- let requests=0;const send=async req=>{if(++requests>MAX_REQUESTS)throw new Error("request budget exceeded");const res=await transport(req);check(res.cacheControl==="no-store"&&!res.etag&&!res.lastModified);check(res.status===401?res.challenge==='CDA-Signature realm="cda-v1"':!res.challenge);return res;};
+ let requests=0;const send=async req=>{if(++requests>MAX_REQUESTS)throw new Error("request budget exceeded");const res=await transport(req);check(res.cacheControl==="no-store"&&!res.etag&&!res.lastModified);check(res.status===401?res.challenge==='CirclePost-Signature realm="circlepost-v1"':!res.challenge);return res;};
  const step=async(id,fn)=>{
    try{const value=await fn();results.set(id,{id,status:"PASS",reason:"observed assertions passed"});return {ok:true,value};}
    catch{results.set(id,{id,status:"FAIL",reason:"HTTP, transport or assertion failure; raw details suppressed"});return {ok:false};}
  };
  const publicGet=path=>send({url:origin+path,method:"GET",headers:{"Cache-Control":"no-store, no-cache"},body:null});
  const discovery=await step("discovery",async()=>{const cap=ok(await publicGet("/v1/capabilities"),200);checkDiscovery(cap,fixture,version);return cap;});
- await step("welcome-negative",async()=>problem(await publicGet("/v1/circles/"+randomID()+"/welcomes"),404,"cda.resource_not_found"));
+ await step("welcome-negative",async()=>problem(await publicGet("/v1/circles/"+randomID()+"/welcomes"),404,"circlepost.resource_not_found"));
  if(!allowWrites||!discovery.ok){
    for(const id of PROBES.slice(2))results.set(id,notRun(id,allowWrites?"discovery failed; no synthetic writes":"isolated write scenario not explicitly enabled"));
    return PROBES.map(id=>results.get(id));
@@ -127,14 +127,14 @@ export async function runProviderProbes({origin,transport,fixture,version,allowW
       activated=true;
    });
    if(!a.ok)return;
-   await step("missing-auth",async()=>problem(await publicGet("/v1/circles/"+c.circleID+"/head"),401,"cda.authentication_required"));
+   await step("missing-auth",async()=>problem(await publicGet("/v1/circles/"+c.circleID+"/head"),401,"circlepost.authentication_required"));
    await step("empty-log",async()=>check(same(ok(await call(c.a,"GET","/head"),200),{state:"active",head:"0",retentionFloor:"1",minimumRetentionSeconds:discovery.value.retention.minimumSeconds})));
    const req=s(c.a,"POST","/messages?atHead=0",first.body,first.id);
    const one=await step("append-receipt",async()=>{const r=ok(await send(req),201);receipt(r,first.id,"1",first.body);first.receipt=r;});
    if(!one.ok)return;
-   await step("replay-nonce",async()=>problem(await send(req),401,"cda.nonce_replayed"));
-   await step("append-conflict",async()=>{problem(await call(c.a,"POST","/messages?atHead=0",Buffer.from([9]),first.id),409,"cda.message_id_conflict");problem(await call(c.a,"POST","/messages?atHead=1",first.body,first.id),409,"cda.message_id_conflict");});
-   const two=await step("second-append",async()=>{const contender="m1."+now()+"."+randomID();problem(await call(c.b,"POST","/messages?atHead=0",second.body,contender),409,"cda.head_changed");problem(await call(c.b,"POST","/messages?atHead=2",second.body,contender),400,"cda.invalid_request");const r=ok(await call(c.b,"POST","/messages?atHead=1",second.body,second.id),201);receipt(r,second.id,"2",second.body);second.receipt=r;});
+   await step("replay-nonce",async()=>problem(await send(req),401,"circlepost.nonce_replayed"));
+   await step("append-conflict",async()=>{problem(await call(c.a,"POST","/messages?atHead=0",Buffer.from([9]),first.id),409,"circlepost.message_id_conflict");problem(await call(c.a,"POST","/messages?atHead=1",first.body,first.id),409,"circlepost.message_id_conflict");});
+   const two=await step("second-append",async()=>{const contender="m1."+now()+"."+randomID();problem(await call(c.b,"POST","/messages?atHead=0",second.body,contender),409,"circlepost.head_changed");problem(await call(c.b,"POST","/messages?atHead=2",second.body,contender),400,"circlepost.invalid_request");const r=ok(await call(c.b,"POST","/messages?atHead=1",second.body,second.id),201);receipt(r,second.id,"2",second.body);second.receipt=r;});
    if(!two.ok)return;
    let initial;
    await step("initial-fetch",async()=>{const p=ok(await call(c.b,"GET","/messages?after=0&limit=100"),200);page(p,[first,second],"0");initial=p;});
@@ -144,15 +144,15 @@ export async function runProviderProbes({origin,transport,fixture,version,allowW
       check(same(ok(await call(c.a,"POST","/messages?atHead=0",first.body,first.id),200),first.receipt));
       page(ok(await call(c.b,"GET","/messages?after=0&limit=100"),200),[first,second],"0");
    });
-   await step("cursor-ahead",async()=>problem(await call(c.b,"GET","/messages?after=3&limit=100"),400,"cda.cursor_ahead"));
+   await step("cursor-ahead",async()=>problem(await call(c.b,"GET","/messages?after=3&limit=100"),400,"circlepost.cursor_ahead"));
    const l=await step("leave",async()=>{
       const v=ok(await call(c.a,"POST","/leave"),200);
       check(v.circleID===c.circleID&&v.memberID===c.a.memberID&&v.state==="closed"&&v.finalHead==="2"&&Number.isSafeInteger(v.closedAt)&&v.departedAt===v.closedAt&&v.receiptExpiresAt===v.departedAt+86400);
       leaveConfirmed=true;
    });
    if(l.ok){
-      await step("append-after-leave",async()=>problem(await call(c.b,"POST","/messages?atHead=2",Buffer.from([8]),"m1."+now()+"."+randomID()),410,"cda.circle_closed"));
-      await step("departed-fetch",async()=>problem(await call(c.a,"GET","/messages?after=0&limit=100"),404,"cda.resource_not_found"));
+      await step("append-after-leave",async()=>problem(await call(c.b,"POST","/messages?atHead=2",Buffer.from([8]),"m1."+now()+"."+randomID()),410,"circlepost.circle_closed"));
+      await step("departed-fetch",async()=>problem(await call(c.a,"GET","/messages?after=0&limit=100"),404,"circlepost.resource_not_found"));
    }
  }
  try{await scenario();}finally{

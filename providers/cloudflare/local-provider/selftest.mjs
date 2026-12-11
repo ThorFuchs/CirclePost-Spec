@@ -8,8 +8,8 @@ import {join} from "node:path";
 import {createProvider,listen,listenControl,loadCapabilities} from "./server.mjs";
 
 const capabilities=loadCapabilities(new URL("../../../protocol/fixtures/capabilities-core.json",import.meta.url));
-const dir=mkdtempSync(join(tmpdir(),"cda-s04-selftest-"));
-const origin="https://provider.example:8443";
+const dir=mkdtempSync(join(tmpdir(),"circlepost-s04-selftest-"));
+const origin="https://delivery.example:8443";
 const seen=[];
 const provider=createProvider({origin,dir,capabilities});
 const {server,port}=await listen(provider,{log:e=>seen.push(e)});
@@ -28,8 +28,8 @@ try{
 
  const unknown=await call("GET","/v1/circles/"+circle+"/head");
  assert.equal(unknown.status,401);
- assert.equal(unknown.body.code,"cda.authentication_failed");
- assert.equal(unknown.headers.get("www-authenticate"),'CDA-Signature realm="cda-v1"');
+ assert.equal(unknown.body.code,"circlepost.authentication_failed");
+ assert.equal(unknown.headers.get("www-authenticate"),'CirclePost-Signature realm="circlepost-v1"');
 
  // Unsigned first provision: refused before any custody is reserved.
  const unsigned=await call("PUT","/v1/formations/"+formation,{headers:{"content-type":"application/json"},body:"{}"});
@@ -40,8 +40,8 @@ try{
 
  assert.equal((await call("GET","/v1/circles/not-an-id/head")).status,400);
  assert.equal((await call("GET","/v1/circles/"+circle+"/messages?after=01")).status,400);
- assert.equal((await call("POST","/v1/circles/"+circle+"/receipts")).body.code,"cda.resource_not_found");
- assert.equal((await call("GET","/v1/circles/"+circle+"/welcomes")).body.code,"cda.resource_not_found");
+ assert.equal((await call("POST","/v1/circles/"+circle+"/receipts")).body.code,"circlepost.resource_not_found");
+ assert.equal((await call("GET","/v1/circles/"+circle+"/welcomes")).body.code,"circlepost.resource_not_found");
  assert.equal((await call("DELETE","/v1/circles/"+circle+"/push-subscriptions/"+circle)).status,404);
  assert.equal((await call("GET","/v2/anything")).status,404);
  assert.equal(seen.length,11);
@@ -61,7 +61,7 @@ try{
   assert.equal((await post("/clock",{advanceSeconds:-1})).status,400);
   assert.equal((await post("/restart")).body.restarted,true);
   assert.equal(restarts,1);
-  assert.equal((await post("/v1/capabilities")).status,404,"no CDA route on the control listener");
+  assert.equal((await post("/v1/capabilities")).status,404,"no CirclePost route on the control listener");
  }finally{ctl.server.close();}
  console.log(JSON.stringify({kind:"S04_LOCAL_PROVIDER_ROUTING_SELFTEST",node:process.version,checks:seen.length,control:"clock+restart",
   signedPaths:"NOT_RUN_HERE (see Circle-SDK scripts/circle-s04-interop.sh)",conformance:"NOT_RUN"}));

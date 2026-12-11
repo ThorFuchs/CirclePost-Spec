@@ -6,15 +6,15 @@ import { pushBudget } from "../providers/cloudflare/src/resource-policy.ts";
 import worker from "../providers/cloudflare/src/index.ts";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
 const fixture=n=>read("protocol/fixtures/"+n+".json");
-const api=await read("specification/openapi/cda-v1.json"),v=await fixture("push-token-protection-vector");
+const api=await read("specification/openapi/circlepost-v1.json"),v=await fixture("push-token-protection-vector");
 const c=v.context, token=v.syntheticToken, raw=Buffer.from(v.testRootHex,"hex");
 const req=await fixture("push-subscription-request"), event=await fixture("push-wakeup");
 const positive=await fixture("capabilities-push"),negative=await fixture("capabilities-core");
-assert.equal(TOKEN_PROTECTION_PROFILE,"cda-push-token-v1");
+assert.equal(TOKEN_PROTECTION_PROFILE,"circlepost-push-token-v1");
 assert.equal(positive.push.tokenProtectionProfile,TOKEN_PROTECTION_PROFILE);
 assert.deepEqual(negative.push,{supported:false});
 assert.deepEqual(Object.keys(req).sort(),["mode","platform","token"]);
-assert.deepEqual(event,{event:"circle.activity"});
+assert.deepEqual(event,{event:"circlepost.activity"});
 assert.equal(TOKEN_BYTES,4096);assert.equal(ENVELOPE_BYTES,4159);assert.equal(ROTATION_SECONDS,90*86400);
 const push=api.components.schemas.Capabilities.properties.push;
 assert.equal(push.properties.tokenProtectionProfile.const,TOKEN_PROTECTION_PROFILE);
@@ -31,7 +31,7 @@ for(const op of Object.values(routes)){
 assert(routes.put.responses["422"]);
 const ctx=(over={})=>({...c,...over});
 const id=n=>Buffer.alloc(16,n).toString("base64url");
-const aad=(context,version)=>Buffer.from(JSON.stringify(["CDA/1/push-token",context.origin,context.circleID,context.memberID,context.subscriptionID,context.platform,context.mode,context.audienceID,context.generation,version]),"utf8");
+const aad=(context,version)=>Buffer.from(JSON.stringify(["CirclePost/1/push-token",context.origin,context.circleID,context.memberID,context.subscriptionID,context.platform,context.mode,context.audienceID,context.generation,version]),"utf8");
 // Independent Node OpenSSL path, not Web Crypto implementation under test.
 // Pinned digest generated independently with Python cryptography HKDF/AESGCM.
 function sealIndependent(context,version,root,salt,iv,plain){
@@ -78,7 +78,7 @@ for(let i=0;i<32;i++){
 }
 assert.equal(hashes.size,32);assert.equal(salts.size,32);assert.equal(ivs.size,32);assert.equal(generations.size,32);
 let negatives=0;
-for(const changed of [{origin:"https://other.example"},{circleID:id(11)},{memberID:id(12)},{subscriptionID:id(13)},{platform:"fcm"},{mode:"background-wakeup"},{audienceID:id(14)},{generation:id(15)},{origin:"https://provider.example/"},{subscriptionID:c.subscriptionID+"\n"}]){
+for(const changed of [{origin:"https://other.example"},{circleID:id(11)},{memberID:id(12)},{subscriptionID:id(13)},{platform:"fcm"},{mode:"background-wakeup"},{audienceID:id(14)},{generation:id(15)},{origin:"https://delivery.example/"},{subscriptionID:c.subscriptionID+"\n"}]){
  await assert.rejects(old.open(ctx(changed),record),/Push protection unavailable/);negatives++;
 }
 for(const pos of [0,1,32,33,44,45,200,4158]){
@@ -146,6 +146,6 @@ const fcmSnap={context:fcm,protectedToken:await rotated.seal(fcm,token)};
 assert.equal(await dispatchAdmitted(fcmSnap,rotated,{apns:adapter,fcm:{...adapter,audienceID:fcm.audienceID}}),"accepted");assert.equal(calls,2);
 const env=new Proxy({},{get(){throw Error("unexpected storage lookup");}});
 const response=await worker.fetch(new Request(c.origin+"/v1/circles/"+c.circleID+"/push-subscriptions/"+c.subscriptionID,{method:"PUT",body:JSON.stringify(req),headers:{"Content-Type":"application/json"}}),env);
-assert.equal(response.status,501);assert.equal((await response.json()).code,"cda.reference_provider_incomplete");
-console.log("PASS CDA-PT-001: pinned Python/Node/Web Crypto envelope, "+roundTrips+" UTF-8/padding round trips, 32 randomized seals and generations, "+negatives+" context/ciphertext/token/key negatives, current-only rotation/rewrap, generation and mock APNs/FCM dispatch isolation; Worker fail-closed.");
+assert.equal(response.status,501);assert.equal((await response.json()).code,"circlepost.reference_provider_incomplete");
+console.log("PASS CP-PT-001: pinned Python/Node/Web Crypto envelope, "+roundTrips+" UTF-8/padding round trips, 32 randomized seals and generations, "+negatives+" context/ciphertext/token/key negatives, current-only rotation/rewrap, generation and mock APNs/FCM dispatch isolation; Worker fail-closed.");
 console.log("NOT_RUN actual secret custody, production rotation/RNG/restore, native adapters/error mapping, logging isolation, device/MLS and deployment qualification.");

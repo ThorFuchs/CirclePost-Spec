@@ -11,14 +11,14 @@ const MID=/^m1\.(0|[1-9][0-9]{0,11})\.[A-Za-z0-9_-]{21}[AQgw]$/;
 const LABEL="[a-z*][a-z0-9_.*-]*";
 const encoder=new TextEncoder();
 const records=new WeakMap();
-const unavailable=()=>deny(503,"provider_unavailable");
+const unavailable=()=>deny(503,"delivery_service_unavailable");
 const invalid=()=>deny(400,"invalid_request");
 const failed=()=>deny(401,"authentication_failed");
 function deny(status,code){
- return Object.freeze({kind:"denied",status,code:"cda."+code,headers:Object.freeze({"Cache-Control":"no-store",...(status===401?{"WWW-Authenticate":'CDA-Signature realm="cda-v1"'}:{})})});
+ return Object.freeze({kind:"denied",status,code:"circlepost."+code,headers:Object.freeze({"Cache-Control":"no-store",...(status===401?{"WWW-Authenticate":'CirclePost-Signature realm="circlepost-v1"'}:{})})});
 }
 const missing=()=>deny(404,"resource_not_found");
-const bad=()=>{throw Error("invalid CDA request");};
+const bad=()=>{throw Error("invalid CirclePost request");};
 const isID=v=>typeof v==="string"&&v.length===22&&ID.test(v);
 const eq=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
 const trimOWS=s=>s.replace(/^[ \t]+|[ \t]+$/g,"");
@@ -109,7 +109,7 @@ function collectHeaders(raw,host){
 }
 function getOne(map,name){const values=map.get(name);if(values?.length!==1)bad();return values[0];}
 function timestamp(s){
- // RFC Structured Fields integer syntax, then CDA exact nonnegative UTC domain.
+ // RFC Structured Fields integer syntax, then CirclePost exact nonnegative UTC domain.
  if(!/^-?[0-9]{1,15}$/.test(s)||/[^0-9-]/.test(s))bad();
  const n=Number(s);if(!Number.isSafeInteger(n)||n<0||n>MAX_TIME)bad();return n;
 }
@@ -119,9 +119,9 @@ function signatureParameters(value,route){
  // RFC 9421 canonical @signature-params, never sign a normalized URI.
  const prefix=new RegExp("^("+LABEL+")=\\(").exec(value);if(!prefix)bad();
  const label=prefix[1];let rest=value.slice(prefix[0].length);
- const components=['"@method"','"@target-uri"','"cda-member-id"'];
+ const components=['"@method"','"@target-uri"','"circlepost-member-id"'];
  if(withContent.has(route.kind))components.push('"content-digest";sf','"content-type"');
- if(route.kind==="append")components.push('"cda-message-id"');
+ if(route.kind==="append")components.push('"circlepost-message-id"');
  rest=rest.replace(/^ */,"");
  for(let i=0;i<components.length;i++){
   const comp=components[i];
@@ -132,15 +132,15 @@ function signatureParameters(value,route){
   }
   if(i<components.length-1){const space=/^ +/.exec(rest);if(!space)bad();rest=rest.slice(space[0].length);}
  }
- const tail=/^ *\); *created=(-?[0-9]{1,15}); *expires=(-?[0-9]{1,15}); *keyid="([A-Za-z0-9_-]{22})"; *nonce="([A-Za-z0-9_-]{22})"; *tag="cda-v1"$/.exec(rest);
+ const tail=/^ *\); *created=(-?[0-9]{1,15}); *expires=(-?[0-9]{1,15}); *keyid="([A-Za-z0-9_-]{22})"; *nonce="([A-Za-z0-9_-]{22})"; *tag="circlepost-v1"$/.exec(rest);
  if(!tail||tail[0]!==rest||!isID(tail[3])||!isID(tail[4]))bad();
  const createdAt=timestamp(tail[1]),expiresAt=timestamp(tail[2]);
- const params="("+components.join(" ")+");created="+createdAt+";expires="+expiresAt+';keyid="'+tail[3]+'";nonce="'+tail[4]+'";tag="cda-v1"';
+ const params="("+components.join(" ")+");created="+createdAt+";expires="+expiresAt+';keyid="'+tail[3]+'";nonce="'+tail[4]+'";tag="circlepost-v1"';
  return {label,createdAt,expiresAt,keyID:tail[3],nonce:tail[4],params};
 }
 function proofSyntax(map,route){
  for(const k of map.keys())if(["authorization","cookie","range","content-encoding","trailer"].includes(k)||k.startsWith("if-"))return invalid();
- for(const k of ["content-type","content-digest","content-length","transfer-encoding","cda-message-id"])if((map.get(k)?.length??0)>1)return invalid();
+ for(const k of ["content-type","content-digest","content-length","transfer-encoding","circlepost-message-id"])if((map.get(k)?.length??0)>1)return invalid();
  if(map.has("content-length")&&map.has("transfer-encoding"))return invalid();
  const bodyRequired=withContent.has(route.kind),cap=bodyRequired?(route.kind==="append"?65536:16384):0;
  let length=null;
@@ -154,17 +154,17 @@ function proofSyntax(map,route){
   if(map.get("content-type")?.[0]!== (route.kind==="append"?"application/octet-stream":"application/json"))return deny(415,"unsupported_media_type");
   if(length===0)return invalid();
  }else if(map.has("content-type")||map.has("content-digest")||map.has("transfer-encoding"))return invalid();
- if(route.kind!=="append"&&map.has("cda-message-id"))return invalid();
+ if(route.kind!=="append"&&map.has("circlepost-message-id"))return invalid();
  let messageID;
  if(route.kind==="append"){
-  messageID=map.get("cda-message-id")?.[0];const match=typeof messageID==="string"?MID.exec(messageID):null;
+  messageID=map.get("circlepost-message-id")?.[0];const match=typeof messageID==="string"?MID.exec(messageID):null;
   if(!match||match[0]!==messageID||Number(match[1])>MAX_TIME-86400)return invalid();
  }
  if(route.kind==="discovery")return {kind:"public",cap,length};
- const required=["cda-member-id","signature-input","signature"];
+ const required=["circlepost-member-id","signature-input","signature"];
  if(required.every(k=>!map.has(k)))return deny(401,"authentication_required");
  try{
-  const memberID=getOne(map,"cda-member-id");
+  const memberID=getOne(map,"circlepost-member-id");
   if(!isID(memberID)||(route.memberID!==undefined&&route.memberID!==memberID))bad();
   const parsed=signatureParameters(getOne(map,"signature-input"),route);
   if(route.kind==="rotation-confirm"&&route.keyID!==parsed.keyID)bad();
@@ -212,9 +212,9 @@ export function strictlyValidPublicKey(bytes){
  }catch{return false;}
 }
 function signatureBase(route,origin,p){
- const lines=['"@method": '+route.method,'"@target-uri": '+origin+route.target,'"cda-member-id": '+p.memberID];
+ const lines=['"@method": '+route.method,'"@target-uri": '+origin+route.target,'"circlepost-member-id": '+p.memberID];
  if(p.digest)lines.push('"content-digest";sf: sha-256=:'+b64(p.digest)+':','"content-type": '+p.contentType);
- if(route.kind==="append")lines.push('"cda-message-id": '+p.messageID);
+ if(route.kind==="append")lines.push('"circlepost-message-id": '+p.messageID);
  lines.push('"@signature-params": '+p.params);
  return encoder.encode(lines.join("\n"));
 }

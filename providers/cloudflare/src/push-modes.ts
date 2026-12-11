@@ -1,17 +1,17 @@
 /**
- * CDA-PM-001 pure APNs/FCM payload mapper.
+ * CP-PM-001 pure APNs/FCM payload mapper.
  * It does not perform HTTP, hold credentials, or implement a native adapter.
- * Config is trusted, deployment-pinned CDA-PT-001 audience configuration.
+ * Config is trusted, deployment-pinned CP-PT-001 audience configuration.
  */
 import type { NativeDispatchInput, Mode } from "./push-protection.ts";
 
 export const PUSH_HINT_TTL_SECONDS=3600;
-export const PUSH_EVENT="circle.activity" as const;
-export const ALERT_COLLAPSE_ID="cda-alert";
-export const WAKEUP_COLLAPSE_ID="cda-wakeup";
-export const ALERT_TITLE_KEY="CDA_ACTIVITY_TITLE";
-export const ALERT_BODY_KEY="CDA_ACTIVITY_BODY";
-export const ANDROID_CHANNEL_ID="cda_activity";
+export const PUSH_EVENT="circlepost.activity" as const;
+export const ALERT_COLLAPSE_ID="circlepost-alert";
+export const WAKEUP_COLLAPSE_ID="circlepost-wakeup";
+export const ALERT_TITLE_KEY="CIRCLEPOST_ACTIVITY_TITLE";
+export const ALERT_BODY_KEY="CIRCLEPOST_ACTIVITY_BODY";
+export const ANDROID_CHANNEL_ID="circlepost_activity";
 const ID=/^[A-Za-z0-9_-]{21}[AQgw]$/;
 const TOPIC=/^[A-Za-z0-9.-]{1,255}$/;
 const PROJECT=/^[a-z][a-z0-9-]{4,29}$/;

@@ -22,7 +22,7 @@ const T=formation.issuedAt+300;
 const MAX=Number.MAX_SAFE_INTEGER;
 function fromFixture(f) {
  const l=f.limits;
- return validateServiceOffer({origin:formation.providerOrigin,retentionSeconds:l.minimumRetentionSeconds,maxRetainedMessages:l.maxRetainedMessages,maxRetainedPayloadBytes:l.maxRetainedPayloadBytes,dataRequestsPerMemberPerMinute:l.dataRequestsPerMemberPerMinute,controlRequestsPerMemberPerMinute:l.controlRequestsPerMemberPerMinute,newAppendsPerMemberPerDay:l.newAppendsPerMemberPerDay,...f.namespaceCapacity});
+ return validateServiceOffer({origin:formation.deliveryOrigin,retentionSeconds:l.minimumRetentionSeconds,maxRetainedMessages:l.maxRetainedMessages,maxRetainedPayloadBytes:l.maxRetainedPayloadBytes,dataRequestsPerMemberPerMinute:l.dataRequestsPerMemberPerMinute,controlRequestsPerMemberPerMinute:l.controlRequestsPerMemberPerMinute,newAppendsPerMemberPerDay:l.newAppendsPerMemberPerDay,...f.namespaceCapacity});
 }
 const legacy=fromFixture(read("capabilities-core")),alternate=fromFixture(read("capabilities-core-configured-example"));
 assert.deepEqual(derivedOfferBounds(legacy),{liveNonces:3456,newAppendsPerCirclePerDay:960});
@@ -64,7 +64,7 @@ function append(db,seq,body,stored=T){
 }
 // Check the SQLite constraint error category, not an arbitrary trigger message.
 const reject=f=>assert.throws(f,e=>e?.code==="ERR_SQLITE_ERROR"&&e?.errstr==="constraint failed");
-const dir=mkdtempSync(join(tmpdir(),"cda-c01-"));let db;
+const dir=mkdtempSync(join(tmpdir(),"circlepost-c01-"));let db;
 let offerCount=0, mismatchCount=0, largeRows=0;
 try{
  // Small configured bounds and two admitted example configurations. No

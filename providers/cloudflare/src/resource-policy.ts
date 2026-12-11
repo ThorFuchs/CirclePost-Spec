@@ -1,5 +1,5 @@
 /**
- * CDA-RL-001 pure resource policy. No HTTP, storage or auth is wired here.
+ * CP-RL-001 pure resource policy. No HTTP, storage or auth is wired here.
  * Caller supplies current serialized state, trusted time and eligible proof.
  */
 import { checkedSecond, deadline, RETENTION_SECONDS, configuredRetention } from "./retention-policy.ts";
@@ -50,8 +50,8 @@ function count(n:number,max:number):number {
 }
 export function bodyDecision(bytes:number,append:boolean) {
   count(bytes,Number.MAX_SAFE_INTEGER);
-  if(append&&bytes===0)return {status:400,code:"cda.invalid_request"};
-  if(bytes>(append?LIMITS.maxMessageBytes:LIMITS.maxControlBodyBytes))return {status:413,code:"cda.payload_too_large"};
+  if(append&&bytes===0)return {status:400,code:"circlepost.invalid_request"};
+  if(bytes>(append?LIMITS.maxMessageBytes:LIMITS.maxControlBodyBytes))return {status:413,code:"circlepost.payload_too_large"};
   return {status:200};
 }
 export function ingressDecision(targetBytes:number,headerBytes:number){
@@ -86,10 +86,10 @@ export function proofAdmission(now:number,previous:MinuteUsage|undefined,lane:La
   if(previous){
     count(previous.minute,minute);count(previous.data,offer.dataRequestsPerMemberPerMinute);count(previous.control,offer.controlRequestsPerMemberPerMinute);
   }
-  if(nonceAlreadyAccepted)return {kind:"deny",status:401,code:"cda.nonce_replayed"};
+  if(nonceAlreadyAccepted)return {kind:"deny",status:401,code:"circlepost.nonce_replayed"};
   const current=previous?.minute===minute?previous:{minute,data:0,control:0};
   const ceiling=lane==="data"?offer.dataRequestsPerMemberPerMinute:offer.controlRequestsPerMemberPerMinute;
-  if(current[lane]>=ceiling)return {kind:"deny",status:429,code:"cda.rate_limited",retryAfter:60-now%60};
+  if(current[lane]>=ceiling)return {kind:"deny",status:429,code:"circlepost.rate_limited",retryAfter:60-now%60};
   return {kind:"admit",minute,data:current.data+(lane==="data"?1:0),control:current.control+(lane==="control"?1:0)};
 }
 /** Only call for genuinely new, valid IDs after trusted prefix expiry.
@@ -117,18 +117,18 @@ export function newAppendAdmission(now:number,previous:DayUsage|undefined,rows:r
     const row=rows[freedRows++];
     freedBytes+=BigInt(row.bytes);storageDelay=deadline(row.storedAt,offer.minimumRetentionSeconds)-now;
   }
-  if(storageDelay||dailyDelay)return {kind:"deny",status:429,code:storageDelay?"cda.circle_capacity":"cda.rate_limited",retryAfter:Math.max(storageDelay,dailyDelay)};
+  if(storageDelay||dailyDelay)return {kind:"deny",status:429,code:storageDelay?"circlepost.circle_capacity":"circlepost.rate_limited",retryAfter:Math.max(storageDelay,dailyDelay)};
   return {kind:"admit",day,appends:used+1,retainedMessages:rows.length+1,retainedPayloadBytes:Number(retainedBytes+BigInt(payloadBytes))};
 }
 export function keyBudget(existingRecords:number,genuinelyNew:boolean){
   count(existingRecords,LIMITS.maxLifetimeKeysPerMember);
-  return genuinelyNew&&existingRecords===LIMITS.maxLifetimeKeysPerMember?{status:409,code:"cda.key_budget_exhausted"}:{status:200};
+  return genuinelyNew&&existingRecords===LIMITS.maxLifetimeKeysPerMember?{status:409,code:"circlepost.key_budget_exhausted"}:{status:200};
 }
 export function pushBudget(existingID:string|undefined,newID:string,token:string){
   const bytes=new TextEncoder().encode(token).length;
-  if(bytes===0||/[\u0000-\u001f\u007f]/.test(token)||new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(new TextEncoder().encode(token))!==token)return {status:400,code:"cda.invalid_request"};
-  if(bytes>LIMITS.maxPushTokenBytes)return {status:413,code:"cda.payload_too_large"};
-  if(existingID!==undefined&&existingID!==newID)return {status:409,code:"cda.push_subscription_limit"};
+  if(bytes===0||/[\u0000-\u001f\u007f]/.test(token)||new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(new TextEncoder().encode(token))!==token)return {status:400,code:"circlepost.invalid_request"};
+  if(bytes>LIMITS.maxPushTokenBytes)return {status:413,code:"circlepost.payload_too_large"};
+  if(existingID!==undefined&&existingID!==newID)return {status:409,code:"circlepost.push_subscription_limit"};
   return {status:200};
 }
 // RL-001 §6: the only namespace ceiling is maxLiveCircles.
@@ -144,6 +144,6 @@ export function namespaceAdmission(ceilings:NamespaceCeilings,live:number,identi
   count(live,l);
   if(identity==="existing")return {kind:"existing"}; // caller checks authorized exact retry and reservation
   if(identity!=="new")throw new Error("invalid namespace identity");
-  if(live===l||!admissionAvailable)return {kind:"deny",status:503,code:"cda.provider_unavailable"};
+  if(live===l||!admissionAvailable)return {kind:"deny",status:503,code:"circlepost.delivery_service_unavailable"};
   return {kind:"reserve",live:live+1};
 }

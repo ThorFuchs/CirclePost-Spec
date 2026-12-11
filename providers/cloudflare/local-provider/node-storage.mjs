@@ -19,7 +19,7 @@ export function openStorage(file){
    }
   },
   transactionSync(fn){
-   const name="cda_sp"+depth;
+   const name="circlepost_sp"+depth;
    db.exec(depth===0?"BEGIN IMMEDIATE":"SAVEPOINT "+name);depth++;
    try{
     const result=fn();depth--;

@@ -1,11 +1,11 @@
-// CDA-MLS-001 *synthetic client policy witness*, not an MLS engine, wire
+// CP-MLS-001 *synthetic client policy witness*, not an MLS engine, wire
 // parser, crypto verification routine, SDK or durable storage implementation.
 // All "verified" metadata represents an already fully authenticated engine
 // result. Never use these booleans as a security boundary in production.
 import {createHash} from "node:crypto";
 import {isDeepStrictEqual as equal} from "node:util";
 export const PROFILE=Object.freeze({
- profile:"circle-mls-v1",protocolVersion:1,cipherSuite:1,
+ profile:"circlepost-mls-v1",protocolVersion:1,cipherSuite:1,
  cipherSuiteName:"MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519",
  wireFormat:2,credentialType:1,initialEpoch:"1",
  maxKeyPackageLifetimeSeconds:86400,maxMessageBytes:65536,
@@ -28,7 +28,7 @@ function messageID(v){
 }
 export function authenticatedData({origin:o,circleID,memberID,messageID:id,atHead}){
  require(origin(o)&&b64(circleID,16)&&b64(memberID,16)&&messageID(id),"invalid binding scope");
- require(dec(atHead)<U64,"reserved floor is not a predecessor");return Buffer.from(JSON.stringify(["CDA/1/MLS-log",o,circleID,memberID,id,atHead]),"utf8");
+ require(dec(atHead)<U64,"reserved floor is not a predecessor");return Buffer.from(JSON.stringify(["CirclePost/1/MLS-log",o,circleID,memberID,id,atHead]),"utf8");
 }
 export function validKeyPackageWindow({notBefore,notAfter,finalizationExpiresAt,now,clockTrusted}){
  return clockTrusted===true&&[notBefore,notAfter,finalizationExpiresAt,now].every(second)&&notBefore<=now&&now<notAfter&&notAfter<=finalizationExpiresAt&&notAfter-notBefore<=PROFILE.maxKeyPackageLifetimeSeconds;

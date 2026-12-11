@@ -3,7 +3,7 @@
 // admission adapter. This does not detect silent platform-domain rollback,
 // perform cryptographic verification or enforce actual runtime fencing.
 const kinds = new Set(["proof","operation","snapshot","maintenance","provision","retire","push-admit","push-result"]);
-const deny = () => ({kind:"deny",status:503,code:"cda.provider_unavailable"});
+const deny = () => ({kind:"deny",status:503,code:"circlepost.delivery_service_unavailable"});
 export function currentQualified(state,expected,kind){
  if(!state||!expected||!kinds.has(kind)||state.knownIncident!==false||state.currentStateQualified!==true||
     state.currentExecution!==true||state.clockTrusted!==true||state.namespaceCertain!==true)return deny();

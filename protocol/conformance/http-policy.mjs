@@ -1,18 +1,18 @@
 // AC-02 design oracle. Not a raw HTTP parser, cryptographic verifier,
 // production edge, actual runtime current-state/transaction implementation.
-export const CHALLENGE='CDA-Signature realm="cda-v1"';
+export const CHALLENGE='CirclePost-Signature realm="circlepost-v1"';
 const id=s=>typeof s==="string"&&s.length===22&&/^[A-Za-z0-9_-]{21}[AQgw]$/.test(s);
 const receipts=new Set(["receipts","delivery-receipts","read-receipts","endpoint-receipts","acknowledgements","acks","cursors","read-markers"]);
 const DEFAULT_R=7776000; // one regression offer, not a fixed contract
 const MAX_SECOND=253402300799;
 function uint64(s,head=false){return typeof s==="string"&&s.length<=20&&/^(0|[1-9][0-9]*)$/.test(s)&&s===s.trim()&&BigInt(s)<=(head?18446744073709551614n:18446744073709551615n);}
-const unavailable=()=>deny(503,"provider_unavailable");
+const unavailable=()=>deny(503,"delivery_service_unavailable");
 const invalid=()=>deny(400,"invalid_request");
 const unknown=()=>deny(401,"authentication_failed");
 const missing=()=>deny(404,"resource_not_found");
 const inactive=()=>deny(403,"authorization_key_inactive");
 const forbidden=()=>deny(403,"member_not_authorized");
-export function deny(status,code){return {kind:"deny",status,code:"cda."+code,headers:responseHeaders(status)};}
+export function deny(status,code){return {kind:"deny",status,code:"circlepost."+code,headers:responseHeaders(status)};}
 export function responseHeaders(status){return {"Cache-Control":"no-store",...(status===401?{"WWW-Authenticate":CHALLENGE}:{})};}
 const routes=[
  ["GET",["v1","capabilities"],"discovery"],
@@ -20,7 +20,7 @@ const routes=[
  ["PUT",["v1","formations",":formation"],"provision"],
  ["POST",["v1","formations",":formation","activation"],"activate"],
  ["POST",["v1","formations",":formation","formation-abort"],"abort"],
- // Optional CDA-CA-001 issuance; no CDA proof.
+ // Optional CP-CA-001 issuance; no CirclePost proof.
  ["POST",["v1","admission","tokens"],"admission-issue"],
  ["GET",["v1","circles",":circle","head"],"head"],
  ["POST",["v1","circles",":circle","messages"],"append"],
@@ -83,7 +83,7 @@ export function checkHeaders(op,headers,bodyBytes){
  for(const k of values.keys())if(["authorization","cookie","range","content-encoding","trailer"].includes(k)||k.startsWith("if-"))return invalid();
  // HTTP framing validation is external; duplicate length/type/digest rejected
  // conservatively, and proof duplicates get the uniform proof error.
- for(const k of ["content-type","content-digest","content-length","transfer-encoding","cda-message-id","cda-admission-token"])if((values.get(k)?.length??0)>1)return invalid();
+ for(const k of ["content-type","content-digest","content-length","transfer-encoding","circlepost-message-id","circlepost-admission-token"])if((values.get(k)?.length??0)>1)return invalid();
  if(values.has("content-length")&&values.has("transfer-encoding"))return invalid();
  if(values.has("content-length")&&(!/^(0|[1-9][0-9]*)$/.test(values.get("content-length")[0])||BigInt(values.get("content-length")[0])!==BigInt(bodyBytes)))return invalid();
  if(bodyOps.has(op)){
@@ -91,20 +91,20 @@ export function checkHeaders(op,headers,bodyBytes){
    if(values.get("content-type")?.[0]!== (op==="append"?"application/octet-stream":"application/json"))return deny(415,"unsupported_media_type");
    if(!bodyBytes)return invalid();
    if(op==="admission-issue"){
-     // CDA-CA-001 §4.1: no CDA proof fields and no Content-Digest requirement.
-     if(["cda-member-id","signature-input","signature","cda-admission-token"].some(k=>values.has(k)))return invalid();
+     // CP-CA-001 §4.1: no CirclePost proof fields and no Content-Digest requirement.
+     if(["circlepost-member-id","signature-input","signature","circlepost-admission-token"].some(k=>values.has(k)))return invalid();
      return {kind:"public"};
    }
    if(!values.has("content-digest"))return unknown();
  }else if(bodyBytes||values.has("content-type")||values.has("content-digest"))return invalid();
- if(op!=="append"&&values.has("cda-message-id"))return invalid();
- // CDA-CA-001 §3: only first provision/activation may carry an admission token.
- if(values.has("cda-admission-token")&&(!["provision","activate"].includes(op)||!ADMISSION_TOKEN.test(values.get("cda-admission-token")[0])))return invalid();
- if(op==="append"&&!values.has("cda-message-id"))return invalid();
+ if(op!=="append"&&values.has("circlepost-message-id"))return invalid();
+ // CP-CA-001 §3: only first provision/activation may carry an admission token.
+ if(values.has("circlepost-admission-token")&&(!["provision","activate"].includes(op)||!ADMISSION_TOKEN.test(values.get("circlepost-admission-token")[0])))return invalid();
+ if(op==="append"&&!values.has("circlepost-message-id"))return invalid();
  if(op==="discovery")return {kind:"public"};
- const required=["cda-member-id","signature-input","signature"];
+ const required=["circlepost-member-id","signature-input","signature"];
  if(required.every(k=>!values.has(k)))return deny(401,"authentication_required");
- if(required.some(k=>values.get(k)?.length!==1)||!id(values.get("cda-member-id")[0]))return unknown();
+ if(required.some(k=>values.get(k)?.length!==1)||!id(values.get("circlepost-member-id")[0]))return unknown();
  return {kind:"verify"}; // not proof verification
 }
 export function timeValid(proof,t){

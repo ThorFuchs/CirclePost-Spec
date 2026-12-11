@@ -5,7 +5,7 @@ import { decideClosure, createLeaveReceipt, validBodylessLeaveShape, LEAVE_RECEI
 import worker from "../providers/cloudflare/src/index.ts";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
 const fixture=async n=>read("protocol/fixtures/"+n+".json");
-const api=await read("specification/openapi/cda-v1.json"), p=await fixture("circle-provision-provider-regression");
+const api=await read("specification/openapi/circlepost-v1.json"), p=await fixture("circle-provision-provider-regression");
 // CDA-E04: the provision body carries no CircleID; the Provider assigns it.
 // Synthetic provider-assigned value, the one the leave-receipt fixtures carry.
 const CIRCLE_ID="AAECAwQFBgcICQoLDA0ODw";
@@ -34,7 +34,7 @@ for(const [schemaName,stateKey] of [["LogHead","state"],["MessagePage","stateAtR
   assert.deepEqual(c.then.required,["closedAt"]); assert.deepEqual(c.else.not.required,["closedAt"]);
 }
 for(const [path,methods] of Object.entries(api.paths)){
- // CDA-CA-001 admission tokens are not a Circle-scoped operation (no 410 lifecycle).
+ // CP-CA-001 admission tokens are not a Circle-scoped operation (no 410 lifecycle).
  if(path==="/v1/capabilities"||path==="/v1/admission/tokens"||path.endsWith("/head")||path.endsWith("/leave"))continue;
  for(const op of Object.values(methods))if(op.operationId&&op.operationId!=="fetchMessages")assert(op.responses["410"],op.operationId);
 }
@@ -78,7 +78,7 @@ check(departed,old,"leave",first.departedAt-1,"deny",503);
 check(departed,old,"leave",Number.NaN,"deny",503);
 check({...departed,receipt:undefined},old,"leave",now,"deny",404);
 check({...departed,receipt:{authorizingKeyID:key.keyID,value:{...first,memberID:"wrong"}}},old,"leave",now,"deny",404);
-const uri=p.providerOrigin+"/v1/circles/"+CIRCLE_ID+"/leave";
+const uri=p.deliveryOrigin+"/v1/circles/"+CIRCLE_ID+"/leave";
 assert(validBodylessLeaveShape(new Request(uri,{method:"POST"}),CIRCLE_ID));
 let shapeCases=0;
 for(const [target,options] of [[uri+"?x=1",{method:"POST"}],[uri+"?",{method:"POST"}],[uri+"/",{method:"POST"}],[uri,{method:"GET"}],[uri,{method:"POST",body:"x"}],[uri,{method:"POST",body:""}],...["Content-Type","Content-Digest","Content-Encoding"].map(h=>[uri,{method:"POST",headers:{[h]:"x"}}])]){
@@ -91,8 +91,8 @@ const publicKey=createPublicKey(privateKey);
 assert.equal(publicKey.export({format:"der",type:"spki"}).subarray(-32).toString("base64url"),key.publicKey);
 const nonce=Buffer.alloc(16,17).toString("base64url"), nextNonce=Buffer.alloc(16,18).toString("base64url");
 function base(method,target,who,keyID,nonce,created=now,expires=now+300){
- const params='("@method" "@target-uri" "cda-member-id");created='+created+';expires='+expires+';keyid="'+keyID+'";nonce="'+nonce+'";tag="cda-v1"';
- return ['"@method": '+method,'"@target-uri": '+target,'"cda-member-id": '+who,'"@signature-params": '+params].join("\n");
+ const params='("@method" "@target-uri" "circlepost-member-id");created='+created+';expires='+expires+';keyid="'+keyID+'";nonce="'+nonce+'";tag="circlepost-v1"';
+ return ['"@method": '+method,'"@target-uri": '+target,'"circlepost-member-id": '+who,'"@signature-params": '+params].join("\n");
 }
 const original=base("POST",uri,member,key.keyID,nonce), sig=sign(null,Buffer.from(original),privateKey);
 assert.equal(sig.length,64); assert(verify(null,Buffer.from(original),publicKey,sig));
@@ -101,6 +101,6 @@ const retry=base("POST",uri,member,key.keyID,nextNonce,now+1,now+301);
 const retrySig=sign(null,Buffer.from(retry),privateKey);assert(verify(null,Buffer.from(retry),publicKey,retrySig));assert(!sig.equals(retrySig));
 const env=new Proxy({},{get(){throw Error("unexpected storage lookup");}});
 const scaffold=await worker.fetch(new Request(uri,{method:"POST"}),env);
-assert.equal(scaffold.status,501);assert.equal((await scaffold.json()).code,"cda.reference_provider_incomplete");
-console.log("PASS CDA-CL-001: 4 closure fixtures, exact receipt/window and >2^53 finalHead, conditional snapshots, bodyless contract, "+cases+" policy decisions, "+shapeCases+" shape negatives, genuine Ed25519 Leave and fresh retry primitive (7 tampering negatives), Worker remains fail-closed.");
+assert.equal(scaffold.status,501);assert.equal((await scaffold.json()).code,"circlepost.reference_provider_incomplete");
+console.log("PASS CP-CL-001: 4 closure fixtures, exact receipt/window and >2^53 finalHead, conditional snapshots, bodyless contract, "+cases+" policy decisions, "+shapeCases+" shape negatives, genuine Ed25519 Leave and fresh retry primitive (7 tampering negatives), Worker remains fail-closed.");
 console.log("NOT_RUN full signature/HTTP dispatch, durable provider nonce/revocation/concurrency, client/MLS, backup and deployment qualification.");

@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
-const document = JSON.parse(await readFile(new URL("../specification/openapi/cda-v1.json", import.meta.url), "utf8"));
+const document = JSON.parse(await readFile(new URL("../specification/openapi/circlepost-v1.json", import.meta.url), "utf8"));
 const failures = [];
 if (document.openapi !== "3.1.0") failures.push("OpenAPI version must be 3.1.0");
-if (document.info?.version !== "0.1.0-draft.22") failures.push("OpenAPI draft version must be 0.1.0-draft.22");
+if (document.info?.version !== "0.1.0-draft.23") failures.push("OpenAPI draft version must be 0.1.0-draft.23");
 if (!document.paths || typeof document.paths !== "object") failures.push("Missing paths");
 const operationIDs = new Set(), schemas = document.components?.schemas ?? {};
 function resolveRef(ref) { if (!ref.startsWith("#/")) return undefined; return ref.slice(2).split("/").reduce((v,k)=>v&&Object.hasOwn(v,k)?v[k]:undefined,document); }
@@ -42,8 +42,8 @@ const rl=schemas.Capabilities?.properties?.limits;
 const variable={maxRetainedMessages:[1,9007199254740991],maxRetainedPayloadBytes:[65536,9007199254740991],dataRequestsPerMemberPerMinute:[1,187649984473769],controlRequestsPerMemberPerMinute:[1,187649984473769],newAppendsPerMemberPerDay:[1,1125899906842623],minimumRetentionSeconds:[86461,7776000]};
 if(rl?.properties?.maxMembers?.const!==8||rl?.properties?.maxMessageBytes?.const!==65536||!schemas.Capabilities?.required?.includes("namespaceCapacity")||Object.entries(variable).some(([k,[lo,hi]])=>{const p=rl?.properties?.[k];return p?.type!=="integer"||p.minimum!==lo||p.maximum!==hi||Object.hasOwn(p,"const");}))failures.push("Missing bounded configured resource profile");
 const pp=schemas.Capabilities?.properties?.push;
-if (pp?.properties?.tokenProtectionProfile?.const!=="cda-push-token-v1"||!pp?.allOf?.some(v=>v.then?.required?.includes("tokenProtectionProfile"))) failures.push("Missing conditional positive Push protection profile");
-if(pp?.properties?.targetProfile?.const!=="cda-native-target-v1"||!pp?.allOf?.some(v=>v.then?.required?.includes("targetProfile")&&v.else?.not?.anyOf?.some(q=>q.required?.includes("targetProfile")))) failures.push("Missing conditional positive native target profile");
+if (pp?.properties?.tokenProtectionProfile?.const!=="circlepost-push-token-v1"||!pp?.allOf?.some(v=>v.then?.required?.includes("tokenProtectionProfile"))) failures.push("Missing conditional positive Push protection profile");
+if(pp?.properties?.targetProfile?.const!=="circlepost-native-target-v1"||!pp?.allOf?.some(v=>v.then?.required?.includes("targetProfile")&&v.else?.not?.anyOf?.some(q=>q.required?.includes("targetProfile")))) failures.push("Missing conditional positive native target profile");
 if (!["generic-alert","background-wakeup"].every(m=>pp?.properties?.modes?.items?.enum?.includes(m)) ||
     !["generic-alert","background-wakeup"].every(m=>schemas.PushSubscription?.properties?.mode?.enum?.includes(m))) failures.push("Missing OI-08 V1 Push modes");
 // AC-01: conserve the existing canonical encodings, including unused bits.
@@ -66,14 +66,14 @@ for(const methods of Object.values(document.paths)) for(const op of Object.value
   for(const [status,r] of Object.entries(op.responses)){
     const response=r.$ref?document.components.responses[r.$ref.split("/").at(-1)]:r;
     if(response?.headers?.["Cache-Control"]?.schema?.const!=="no-store"||!response.headers["Cache-Control"].required) failures.push("Missing response no-store: "+op.operationId+" "+status);
-    if(status==="401"&&response?.headers?.["WWW-Authenticate"]?.schema?.const!=='CDA-Signature realm="cda-v1"') failures.push("Missing private challenge");
+    if(status==="401"&&response?.headers?.["WWW-Authenticate"]?.schema?.const!=='CirclePost-Signature realm="circlepost-v1"') failures.push("Missing private challenge");
   }
 }
 const atHead=document.paths["/v1/circles/{circleID}/messages"]?.post?.parameters?.find(p=>p.name==="atHead");
 if(atHead?.in!=="query"||atHead.required!==true||atHead.schema?.pattern!=="^(0|[1-9][0-9]*)$") failures.push("Missing conditional Append predecessor");
 if(schemas.Capabilities?.properties?.supportedCoreFeatures?.contains?.const!=="conditional-append") failures.push("Missing conditional Append capability");
 const schemes=document.components?.securitySchemes??{};
-if (!schemes["CDA-Member-ID"]||!schemes["Signature-Input"]||!schemes.Signature) failures.push("Missing CDA HTTP signature security schemes");
+if (!schemes["CirclePost-Member-ID"]||!schemes["Signature-Input"]||!schemes.Signature) failures.push("Missing CirclePost HTTP signature security schemes");
 if (schemes["CDA-Authorization"]) failures.push("Obsolete CDA-Authorization scheme must not be present");
 if (schemas.EndpointAuthorizationKey?.properties?.keyID?.pattern!=="^[A-Za-z0-9_-]{21}[AQgw]$") failures.push("KeyID must be a 128-bit canonical base64url identifier");
 if (schemas.EndpointAuthorizationKey?.properties?.algorithm?.const!=="ed25519") failures.push("Ed25519 must be pinned in key schema");
@@ -87,13 +87,13 @@ if (!document.paths["/v1/formations/{formationID}"]?.put || !document.paths["/v1
 if (!schemas.CircleStatus?.required?.includes("circleID")) failures.push("CircleStatus must return the provider CircleID");
 if (schemas.Capabilities?.properties?.namespaceCapacity?.properties?.maxLifetimeCircleIDs) failures.push("maxLifetimeCircleIDs removed by CDA-E04");
 const adm=document.paths["/v1/admission/tokens"]?.post;
-if (!adm || JSON.stringify(adm.security)!=="[]" || !schemas.AdmissionTokenRequest || !schemas.AdmissionTokenResponse || !schemas.Capabilities?.properties?.clientAdmission || schemas.Capabilities?.required?.includes("clientAdmission")) failures.push("Missing optional CDA-CA-001 admission contract");
-for (const name of ["formationProfile","formationID","providerOrigin","creatorMemberID","issuedAt","expiresAt","roster","formationContextCommitment","rosterCommitment"]) if (!schemas.CircleProvision?.required?.includes(name)) failures.push("Missing formation field "+name);
+if (!adm || JSON.stringify(adm.security)!=="[]" || !schemas.AdmissionTokenRequest || !schemas.AdmissionTokenResponse || !schemas.Capabilities?.properties?.clientAdmission || schemas.Capabilities?.required?.includes("clientAdmission")) failures.push("Missing optional CP-CA-001 admission contract");
+for (const name of ["formationProfile","formationID","deliveryOrigin","creatorMemberID","issuedAt","expiresAt","roster","formationContextCommitment","rosterCommitment"]) if (!schemas.CircleProvision?.required?.includes(name)) failures.push("Missing formation field "+name);
 if (!put||!confirm) failures.push("Missing two-phase authorization-key rotation operations");
 if (confirm?.requestBody) failures.push("Key rotation confirmation must be bodyless");
 if (document.paths["/v1/capabilities"]?.get?.security?.length!==0) failures.push("Capabilities discovery must remain public");
 const requiredSecurity=document.security?.[0]??{};
-for (const name of ["CDA-Member-ID","Signature-Input","Signature"]) if (!Object.hasOwn(requiredSecurity,name)) failures.push("Global protected-operation security missing "+name);
+for (const name of ["CirclePost-Member-ID","Signature-Input","Signature"]) if (!Object.hasOwn(requiredSecurity,name)) failures.push("Global protected-operation security missing "+name);
 if (document.components.parameters.ContentDigest?.schema?.pattern!=="^sha-256=:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=:$") failures.push("Content-Digest schema must require one canonical SHA-256 base64 value");
 if (failures.length) { for (const failure of failures) console.error("FAIL "+failure); process.exitCode=1; }
 else console.log("PASS OpenAPI 3.1; "+operationIDs.size+" unique operations; "+Object.keys(schemas).length+" schemas; refs, path parameters, auth headers and body digests validated.");

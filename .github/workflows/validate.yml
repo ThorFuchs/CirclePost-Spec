@@ -1,4 +1,4 @@
-name: CDA protocol and cryptographic fixture validation
+name: CirclePost protocol and cryptographic fixture validation
 
 on:
   pull_request:
@@ -23,21 +23,21 @@ jobs:
         run: |
           python3 -m pip install jsonschema==4.26.0 cryptography==46.0.4
           python3 -m pip freeze
-      - run: npm run conformance:design -- --out "$RUNNER_TEMP/cda-design.json"
-      - name: CDA-PC-001 code-pairing derivation vectors (design only)
-        run: python3 protocol/formation/pair-code/CDA-PC-001-check.py
+      - run: npm run conformance:design -- --out "$RUNNER_TEMP/circlepost-design.json"
+      - name: CP-PC-001 code-pairing derivation vectors (design only)
+        run: python3 protocol/formation/pair-code/CP-PC-001-check.py
       - name: Record report digest
         if: always()
         run: |
-          if [ -f "$RUNNER_TEMP/cda-design.json" ]; then
-            sha256sum "$RUNNER_TEMP/cda-design.json"
+          if [ -f "$RUNNER_TEMP/circlepost-design.json" ]; then
+            sha256sum "$RUNNER_TEMP/circlepost-design.json"
           fi
       - name: Preserve design evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cda-design-conformance
-          path: ${{ runner.temp }}/cda-design.json
+          name: circlepost-design-conformance
+          path: ${{ runner.temp }}/circlepost-design.json
           if-no-files-found: error
           retention-days: 30
 
@@ -49,31 +49,31 @@ jobs:
           fetch-depth: 0
       - name: Install hash-pinned publication renderer
         run: |
-          python3 -m venv "$RUNNER_TEMP/cda-pub-venv"
-          "$RUNNER_TEMP/cda-pub-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r specification/publication/requirements.txt
-          "$RUNNER_TEMP/cda-pub-venv/bin/python" -m pip install jsonschema==4.26.0
+          python3 -m venv "$RUNNER_TEMP/circlepost-pub-venv"
+          "$RUNNER_TEMP/circlepost-pub-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r specification/publication/requirements.txt
+          "$RUNNER_TEMP/circlepost-pub-venv/bin/python" -m pip install jsonschema==4.26.0
       - name: Build the consolidated baseline specification deterministically
         run: |
-          py="$RUNNER_TEMP/cda-pub-venv/bin/python"
-          "$py" scripts/build-specification.py --out "$RUNNER_TEMP/cda-specification"
-          "$py" scripts/build-specification.py --out "$RUNNER_TEMP/cda-specification-repeat"
-          diff -qr "$RUNNER_TEMP/cda-specification" "$RUNNER_TEMP/cda-specification-repeat"
-          sha256sum "$RUNNER_TEMP/cda-specification/index.html"
+          py="$RUNNER_TEMP/circlepost-pub-venv/bin/python"
+          "$py" scripts/build-specification.py --out "$RUNNER_TEMP/circlepost-specification"
+          "$py" scripts/build-specification.py --out "$RUNNER_TEMP/circlepost-specification-repeat"
+          diff -qr "$RUNNER_TEMP/circlepost-specification" "$RUNNER_TEMP/circlepost-specification-repeat"
+          sha256sum "$RUNNER_TEMP/circlepost-specification/index.html"
       - name: Validate the consolidated baseline structure
         run: |
-          "$RUNNER_TEMP/cda-pub-venv/bin/python" scripts/validate-baseline.py --publication "$RUNNER_TEMP/cda-specification" --out "$RUNNER_TEMP/cda-baseline"
+          "$RUNNER_TEMP/circlepost-pub-venv/bin/python" scripts/validate-baseline.py --publication "$RUNNER_TEMP/circlepost-specification" --out "$RUNNER_TEMP/circlepost-baseline"
       - name: Preserve baseline validation report
         uses: actions/upload-artifact@v4
         with:
-          name: cda-draft22-baseline
-          path: ${{ runner.temp }}/cda-baseline/
+          name: circlepost-draft23-baseline
+          path: ${{ runner.temp }}/circlepost-baseline/
           if-no-files-found: error
           retention-days: 30
       - name: Preserve private specification bundle
         uses: actions/upload-artifact@v4
         with:
-          name: cda-independent-specification
-          path: ${{ runner.temp }}/cda-specification/
+          name: circlepost-independent-specification
+          path: ${{ runner.temp }}/circlepost-specification/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30

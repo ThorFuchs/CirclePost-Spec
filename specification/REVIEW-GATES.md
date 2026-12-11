@@ -1,6 +1,6 @@
 # Integrated review and admission gates
 
-**Status:** Consolidated baseline, edition 0.1.0-draft.22 (2026-12-11), profile cda-formation-async-v1. The normative sources are frozen; semantic acceptance (Q2), security (Q3) and implementability/interoperability (Q4) review continue and can change the edition only through numbered errata ([errata/README.md](errata/README.md)). No independent acceptance or certification is implied. Earlier gate records are preserved under the Git tag `cda-history-draft21`.
+**Status:** Consolidated baseline, edition 0.1.0-draft.23 (2026-12-11), profile circlepost-formation-async-v1. The normative sources are frozen; semantic acceptance (Q2), security (Q3) and implementability/interoperability (Q4) review continue and can change the edition only through numbered errata ([errata/README.md](errata/README.md)). No independent acceptance or certification is implied. Earlier gate records are preserved under the Git tag `cda-history-draft21`.
 
 ## Current qualification track
 

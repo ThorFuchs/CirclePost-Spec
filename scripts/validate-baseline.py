@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded structural validation of the consolidated CDA baseline (edition draft.22): sources, schemas, fixtures, catalogue and publication. No provider execution, no conformance claim."""
+"""Bounded structural validation of the consolidated CirclePost baseline (edition draft.23): sources, schemas, fixtures, catalogue and publication. No provider execution, no conformance claim."""
 import argparse, copy, hashlib, json, re
 from collections import Counter
 from html.parser import HTMLParser
@@ -9,8 +9,8 @@ from jsonschema import Draft202012Validator, RefResolver
 
 P=argparse.ArgumentParser();P.add_argument('--publication',required=True,type=Path);P.add_argument('--out',required=True,type=Path);args=P.parse_args();ROOT=Path(__file__).resolve().parent.parent;PUB=args.publication
 J=lambda p:json.loads(p.read_bytes()); sha=lambda b:hashlib.sha256(b).hexdigest();r=lambda p:(ROOT/p).read_bytes();j=lambda p:J(ROOT/p)
-E=j('specification/publication/edition.json');M=j('protocol/conformance/manifest.json');A=j('specification/openapi/cda-v1.json');W=j('protocol/conformance/wire-contract.json');Q=j('protocol/conformance/qualification-status.json');F=j('specification/publication/requirement-families.json')['groups']
-EDITION='0.1.0-draft.22'
+E=j('specification/publication/edition.json');M=j('protocol/conformance/manifest.json');A=j('specification/openapi/circlepost-v1.json');W=j('protocol/conformance/wire-contract.json');Q=j('protocol/conformance/qualification-status.json');F=j('specification/publication/requirement-families.json')['groups']
+EDITION='0.1.0-draft.23'
 checks=[]
 def check(name,condition):
  if not condition:raise AssertionError(name)
@@ -22,7 +22,7 @@ check('no historical subtrees in the baseline',not any((ROOT/x).exists() for x i
 check('236 unique case identities and 5 retired IDs',len(M['cases'])==236 and len({x['id'] for x in M['cases']})==236 and len(M['retiredIDs'])==5 and not {x['id'] for x in M['cases']}&set(M['retiredIDs']) and Counter(x['suite'] for x in M['cases'])=={'core':167,'push':40,'client-mls':29})
 check('30 design suites present',len(M['designSuites'])==30 and all((ROOT/x['path']).is_file() for x in M['designSuites']))
 check('236 actual cases and 19 external probes NOT_RUN',Counter(x['id'] for x in Q['actualCaseResults'])==Counter(x['id'] for x in M['cases']) and all(x['status']=='NOT_RUN' and x['reason'] for x in Q['actualCaseResults']) and Q['externalProbes']=={'count':19,'status':'NOT_RUN'})
-rows=re.findall(r'^\| (CDA-[A-Z]\d{3}) \| (.*?) \| (.*?) \|\s*$',r('protocol/PROVIDER-CONFORMANCE.md').decode(),re.M)
+rows=re.findall(r'^\| (CP-[A-Z]\d{3}) \| (.*?) \| (.*?) \|\s*$',r('protocol/PROVIDER-CONFORMANCE.md').decode(),re.M)
 check('exact catalogue/manifest',len(rows)==236 and {i:(t,e) for i,t,e in rows}=={x['id']:(x['title'],x['expected']) for x in M['cases']})
 check('all 14 family case partitions',len(F)==14 and Counter(i for f in F for i in f['caseIDs'])==Counter(x['id'] for x in M['cases']))
 check('14 open review findings in OPEN-ISSUES',re.findall(r'^\| (AC-F\d{3}) \|',r('specification/OPEN-ISSUES.md').decode(),re.M)==[f'AC-F{i:03}' for i in range(1,15)])
@@ -41,8 +41,8 @@ codes=set();n=0
 for k,w in wops.items():
  o=ops[k];assert o['operationId']==w['id'];v=resolve(o['requestBody']) if 'requestBody' in o else {};content(v,w['request']);assert set(o['responses'])==set(w['responses'])
  for status,x in w['responses'].items():content(resolve(o['responses'][status]),x);codes.update((status,c) for c in x['codes']);n+=1
-errors=re.findall(r'^\| (\d{3}) \| (cda\.\w+) \|',r('protocol/ERROR-CODES.md').decode(),re.M)
-check('152 response projections and 36 error pairs (E03 adds 10 projections, 2 codes)',n==152 and len(codes)==36 and len(errors)==37 and set(errors)-codes=={('401','cda.authorization_key_unknown')} and codes<=set(errors))
+errors=re.findall(r'^\| (\d{3}) \| (circlepost\.\w+) \|',r('protocol/ERROR-CODES.md').decode(),re.M)
+check('152 response projections and 36 error pairs (E03 adds 10 projections, 2 codes)',n==152 and len(codes)==36 and len(errors)==37 and set(errors)-codes=={('401','circlepost.authorization_key_unknown')} and codes<=set(errors))
 # Full schema self-check, fixture/schema and semantic offer checks. No schema alone proves behavior.
 for s in A['components']['schemas'].values():Draft202012Validator.check_schema(s)
 res=RefResolver.from_schema(A);val=lambda schema,value:Draft202012Validator(A['components']['schemas'][schema],resolver=res).validate(value)

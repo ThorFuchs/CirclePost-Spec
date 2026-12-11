@@ -47,7 +47,7 @@ def seed(db,n=0,size=1,stored=None):
     with tx(db):
         db.execute("""INSERT INTO circle_meta(singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at)
           VALUES(1,'pending',?,?,?,?,?,?,?,'pending',?,?,?,?)""",
-          (PROVIDER_CIRCLE_ID,P["formationID"],P["formationProfile"],P["providerOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
+          (PROVIDER_CIRCLE_ID,P["formationID"],P["formationProfile"],P["deliveryOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
         for i,r in enumerate(P["roster"]):
             db.execute("INSERT INTO members VALUES (?,?,'active')",(M[i],K[i]))
             addkey(db,M[i],K[i],"active",base64.urlsafe_b64decode(r["authorizationKey"]["publicKey"]+"="))

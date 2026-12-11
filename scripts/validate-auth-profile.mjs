@@ -37,4 +37,4 @@ assert.equal(confirm(expired,"expired-key",now+3600),"expired");
 assert.equal(expired.keys.get("old-key").state,"active");assert.equal(expired.keys.get("expired-key").state,"expired");
 assert.equal(keyMayAuthorize(expired.keys.get("expired-key"),"confirm-rotation","expired-key"),false);
 assert.equal(keyMayAuthorize(expired.keys.get("old-key"),"append"),true);
-console.log("PASS CDA-AP-001 time/identifier boundaries and CDA-KL-001 two-phase rotation/expiry model.");
+console.log("PASS CP-AP-001 time/identifier boundaries and CP-KL-001 two-phase rotation/expiry model.");

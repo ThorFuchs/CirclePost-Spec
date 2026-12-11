@@ -1,17 +1,17 @@
-# CDA-CA-001 — Client admission for Circle creation
+# CP-CA-001 — Client admission for Circle creation
 
-**Status:** candidate optional profile of edition 0.1.0-draft.22. Nothing here is evidence of qualification. The design rationale is recorded in [RATIONALE.md](../RATIONALE.md); the errata in force are listed in [errata/README.md](../errata/README.md).
-**Profile identifier:** `cda-client-admission-v1`; optional feature `client-admission`.
-**Edition:** 0.1.0-draft.22 (provider-assigned CircleIDs, formation routes under `/v1/formations/{formationID}`).
+**Status:** candidate optional profile of edition 0.1.0-draft.23. Nothing here is evidence of qualification. The design rationale is recorded in [RATIONALE.md](../RATIONALE.md); the errata in force are listed in [errata/README.md](../errata/README.md).
+**Profile identifier:** `circlepost-client-admission-v1`; optional feature `client-admission`.
+**Edition:** 0.1.0-draft.23 (provider-assigned CircleIDs, formation routes under `/v1/formations/{formationID}`).
 
 The keywords MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119 and RFC 8174.
 
 ## 1. Purpose and non-goals
 
-This profile lets a provider restrict the creation of Circles, and optionally the activation of Memberships, to client software admitted by its operator. Its purpose is bounding namespace and storage abuse (CDA-RL-001 §6).
+This profile lets a provider restrict the creation of Circles, and optionally the activation of Memberships, to client software admitted by its operator. Its purpose is bounding namespace and storage abuse (CP-RL-001 §6).
 
 It is not:
-- a user account or a global identity (CDA-0001 §1.2);
+- a user account or a global identity (CP-0001 §1.2);
 - an authorization for any operation other than those in §5;
 - a confidentiality mechanism.
 
@@ -25,7 +25,7 @@ A provider that supports the profile adds `client-admission` to `supportedOption
 
 ```json
 "clientAdmission": {
-  "profile": "cda-client-admission-v1",
+  "profile": "circlepost-client-admission-v1",
   "required": ["provision"],
   "attesters": ["apple-app-attest", "android-key-attestation", "enrollment-token"],
   "tokenType": 2,
@@ -48,7 +48,7 @@ The fields:
 | `required` | Exactly `["provision"]` or `["provision","activation"]`. |
 | `attesters` | A nonempty subset of the attester names in §4.3. Which apps an attester accepts is operator configuration and is not advertised. |
 | `tokenType` | Exactly 2: RFC 9578 §6, Blind RSA 2048, RSABSSA-SHA384-PSS-Deterministic (RFC 9474). |
-| `issuerKeys` | Contains one or two keys, ordered by `notAfter`. `tokenKeyID` is SHA-256 of the DER SubjectPublicKeyInfo, as in RFC 9578 §6.5. `notAfter` is a CDA UTC second. A provider MUST NOT advertise more than two keys at once. This bounds the key-partitioning (tagging) of clients that RFC 9576 §6 describes. |
+| `issuerKeys` | Contains one or two keys, ordered by `notAfter`. `tokenKeyID` is SHA-256 of the DER SubjectPublicKeyInfo, as in RFC 9578 §6.5. `notAfter` is a CirclePost UTC second. A provider MUST NOT advertise more than two keys at once. This bounds the key-partitioning (tagging) of clients that RFC 9576 §6 describes. |
 | `issuance` | Contains positive safe integers. `requestsPerMinute` is the namespace-wide bound of §4.5. |
 | `newCirclesPerHour` | A positive safe integer: the namespace-wide bound on first provisions that are admitted per fixed UTC hour (floor(now/3600)). It applies in addition to `namespaceCapacity`. |
 
@@ -65,7 +65,7 @@ The token is the RFC 9577 §2.2 `Token` structure for token type 0x0002. Its fix
 
 The challenge is fixed per provider, so a client MAY obtain tokens before it needs them. The `challenge_digest` is SHA-256 over the encoded challenge. The `nonce` is 32 random bytes chosen by the client.
 
-On a request, the token is carried as `CDA-Admission-Token: <base64url Token, unpadded>`. The value is 472 characters for type 2 (354 bytes). The field is not a covered component of the CDA signature: the CDA-AP-001 §6 component list stays unchanged. It is a single-use bearer value, protected by TLS and the spent-token set. The field MUST NOT be sent in `Authorization` (CDA-AP-001 §13).
+On a request, the token is carried as `CirclePost-Admission-Token: <base64url Token, unpadded>`. The value is 472 characters for type 2 (354 bytes). The field is not a covered component of the CirclePost signature: the CP-AP-001 §6 component list stays unchanged. It is a single-use bearer value, protected by TLS and the spent-token set. The field MUST NOT be sent in `Authorization` (CP-AP-001 §13).
 
 ## 4. Issuance
 
@@ -74,9 +74,9 @@ On a request, the token is carried as `CDA-Admission-Token: <base64url Token, un
 `POST /v1/admission/tokens`:
 - `Content-Type: application/json`;
 - body ≤ `maxControlBodyBytes`;
-- no CDA proof.
+- no CirclePost proof.
 
-The CDA-AP-001 §13 ingress rules apply, except that the request carries no `CDA-Member-ID`, `Signature-Input` or `Signature`.
+The CP-AP-001 §13 ingress rules apply, except that the request carries no `CirclePost-Member-ID`, `Signature-Input` or `Signature`.
 
 Request body (canonical RFC 8785 JCS):
 
@@ -95,12 +95,12 @@ Request body (canonical RFC 8785 JCS):
 The request digest binds the evidence to this exact request:
 
 ```
-requestDigest = SHA-256(P("CIR/admission/1/issuance", {attester, issuedAt, tokenKeyID, blindedMessages}))
+requestDigest = SHA-256(P("CirclePost/admission/1/issuance", {attester, issuedAt, tokenKeyID, blindedMessages}))
 ```
 
-Here `P(label, v) = label ‖ 0x00 ‖ JCS(v)`, as in CDA-PC-001.
+Here `P(label, v) = label ‖ 0x00 ‖ JCS(v)`, as in CP-PC-001.
 
-`issuedAt` MUST be within the CDA-AP-001 signature time window of trusted provider time. The provider keeps each accepted `requestDigest` until the window has passed and rejects a repetition.
+`issuedAt` MUST be within the CP-AP-001 signature time window of trusted provider time. The provider keeps each accepted `requestDigest` until the window has passed and rejects a repetition.
 
 ### 4.2 Response
 
@@ -154,19 +154,19 @@ The provider stores per credential only its verification state and its daily iss
 
 Cheap checks come first: size, JSON shape, `issuedAt`, the replay digest and the global bound. Certificate-chain and signature verification follow.
 
-- More than `requestsPerMinute` issuance requests in the current UTC minute, across the namespace: `429 cda.rate_limited` with Retry-After.
-- More than `tokensPerCredentialPerDay` tokens for one credential in the UTC day: `429 cda.rate_limited` with Retry-After to the next UTC day. A request that would exceed the count is rejected whole.
-- Any evidence failure, an unknown `tokenKeyID`, an expired key or an unadvertised attester: `403 cda.admission_rejected`, without detail.
-- Malformed request: `400 cda.invalid_request`.
-- Uncertain state: `503 cda.provider_unavailable`.
+- More than `requestsPerMinute` issuance requests in the current UTC minute, across the namespace: `429 circlepost.rate_limited` with Retry-After.
+- More than `tokensPerCredentialPerDay` tokens for one credential in the UTC day: `429 circlepost.rate_limited` with Retry-After to the next UTC day. A request that would exceed the count is rejected whole.
+- Any evidence failure, an unknown `tokenKeyID`, an expired key or an unadvertised attester: `403 circlepost.admission_rejected`, without detail.
+- Malformed request: `400 circlepost.invalid_request`.
+- Uncertain state: `503 circlepost.delivery_service_unavailable`.
 
 ## 5. Redemption
 
 ### 5.1 Provisioning
 
-For a `PUT /v1/formations/{formationID}` that would perform a first provision (CDA-RL-001 §6):
+For a `PUT /v1/formations/{formationID}` that would perform a first provision (CP-RL-001 §6):
 
-1. After the creator proof and the descriptor are verified (CDA-AP-001 §15 steps 1–3), and before the live slot is reserved, the provider requires exactly one `CDA-Admission-Token`.
+1. After the creator proof and the descriptor are verified (CP-AP-001 §15 steps 1–3), and before the live slot is reserved, the provider requires exactly one `CirclePost-Admission-Token`.
 2. It verifies:
    - `token_type` = 2;
    - a currently advertised `token_key_id`;
@@ -175,13 +175,13 @@ For a `PUT /v1/formations/{formationID}` that would perform a first provision (C
 3. It checks that the nonce has not been spent and that the current `newCirclesPerHour` window has room.
 4. In the same transaction as the reservation and the generation of the CircleID, it inserts the nonce with `(token_key_id, nonce)` into the spent set and increments the window.
 
-Missing, malformed, invalid or spent tokens all return the single code `403 cda.admission_required`, so that the response is no oracle. A full `newCirclesPerHour` window returns `503 cda.provider_unavailable` with Retry-After to the next hour. A denial reserves nothing.
+Missing, malformed, invalid or spent tokens all return the single code `403 circlepost.admission_required`, so that the response is no oracle. A full `newCirclesPerHour` window returns `503 circlepost.delivery_service_unavailable` with Retry-After to the next hour. A denial reserves nothing.
 
-An identical authorized provision retry for a formation that already has a record (CDA-AP-001 §16) does not evaluate the field and consumes no token.
+An identical authorized provision retry for a formation that already has a record (CP-AP-001 §16) does not evaluate the field and consumes no token.
 
 ### 5.2 Activation
 
-If `required` contains `activation`, the same check applies to a Member's first accepted `POST /v1/formations/{formationID}/activation`, after its proof admission and before the activation is recorded. Retries of an already recorded activation do not evaluate the field. A failed check returns `403 cda.admission_required`. The proof admission stays consumed, as for every other later denial (CDA-RL-001 §3).
+If `required` contains `activation`, the same check applies to a Member's first accepted `POST /v1/formations/{formationID}/activation`, after its proof admission and before the activation is recorded. Retries of an already recorded activation do not evaluate the field. A failed check returns `403 circlepost.admission_required`. The proof admission stays consumed, as for every other later denial (CP-RL-001 §3).
 
 ### 5.3 Spent set
 
@@ -189,23 +189,23 @@ The spent set holds `(token_key_id, nonce)` until the key's `notAfter` plus 300 
 
 ## 6. Privacy requirements
 
-1. The provider MUST NOT record any association between issuance (credential, requestDigest, time, network address) and redemption (token nonce, CircleID). Logs follow CDA-0001 §5.8.
+1. The provider MUST NOT record any association between issuance (credential, requestDigest, time, network address) and redemption (token nonce, CircleID). Logs follow CP-0001 §5.8.
 2. Each key the provider advertises is used for all clients. Per-client keys are forbidden.
 3. A client keeps tokens per pinned origin and per local profile. It uses a separate attestation credential per local profile, so that profiles stay unlinkable (CSDK-LP-001).
-4. Admission adds no new identifier to CDA requests other than the single-use token.
+4. Admission adds no new identifier to CirclePost requests other than the single-use token.
 
 ## 7. Relation to other parts
 
-- Push: unchanged. Native push credentials are already bound to the operator's apps (CDA-0001 §7).
-- Envelope deployments that authenticate users or devices before the provider are outside this profile. They follow the non-normative [CDA-02B](../design-notes/CDA-02B-deployment-envelope.md).
-- All other CDA rules, limits and error orders stay as they are.
+- Push: unchanged. Native push credentials are already bound to the operator's apps (CP-0001 §7).
+- Envelope deployments that authenticate users or devices before the provider are outside this profile. They follow the non-normative [CP-02B](../design-notes/CP-02B-deployment-envelope.md).
+- All other CirclePost rules, limits and error orders stay as they are.
 
 ## 8. Limits of the guarantee
 
 - Attestation proves a genuine app on genuine hardware. It does not bound how many credentials one device can create.
 - Enrollment tokens can be passed on.
 - Issuance quotas and `newCirclesPerHour` bound the rate of abuse; they do not prevent it.
-- Pre-authentication network protection (CDA-RL-001 §3) remains mandatory, including for the issuance endpoint.
+- Pre-authentication network protection (CP-RL-001 §3) remains mandatory, including for the issuance endpoint.
 
 ## 9. Qualification
 

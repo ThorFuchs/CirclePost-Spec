@@ -1,136 +1,136 @@
 {
-  "document": "CDA-0001",
-  "title": "Circle Delivery API",
+  "document": "CP-0001",
+  "title": "CirclePost Protocol",
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
-  "edition": "0.1.0-draft.22",
+  "edition": "0.1.0-draft.23",
   "date": "2026-12-11",
-  "status": "CDA V1 consolidated baseline (edition draft.22, 2026-12-11): describes only the rules in force; history preserved under Git tag cda-history-draft21; changes only via numbered errata; not certified",
+  "status": "CirclePost V1 consolidated baseline (edition draft.23, 2026-12-11): describes only the rules in force; history preserved under Git tag cda-history-draft21; changes only via numbered errata; not certified",
   "apiNamespace": "/v1",
   "normativeFreeze": true,
   "certification": "NONE",
   "documents": [
     {
-      "id": "cda-0001",
-      "path": "specification/CDA-0001-circle-delivery-api.md",
+      "id": "cp-0001",
+      "path": "specification/CP-0001-circlepost-protocol.md",
       "scope": "core",
-      "title": "Circle Delivery API"
+      "title": "CirclePost Protocol"
     },
     {
-      "id": "cda-ap-001",
-      "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+      "id": "cp-ap-001",
+      "path": "specification/profiles/CP-AP-001-http-authentication.md",
       "scope": "core",
       "title": "HTTP authentication"
     },
     {
-      "id": "cda-kl-001",
-      "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+      "id": "cp-kl-001",
+      "path": "specification/profiles/CP-KL-001-authorization-key-lifecycle.md",
       "scope": "core",
       "title": "Authorization key lifecycle"
     },
     {
-      "id": "cda-fp-001",
-      "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+      "id": "cp-fp-001",
+      "path": "specification/profiles/CP-FP-001-circle-formation.md",
       "scope": "core-and-client",
       "title": "Formation and roster binding"
     },
     {
-      "id": "cda-pc-001",
-      "path": "specification/profiles/CDA-PC-001-direct-code-pairing.md",
+      "id": "cp-pc-001",
+      "path": "specification/profiles/CP-PC-001-direct-code-pairing.md",
       "scope": "client",
       "title": "Direct code pairing"
     },
     {
-      "id": "cda-cl-001",
-      "path": "specification/profiles/CDA-CL-001-circle-closure.md",
+      "id": "cp-cl-001",
+      "path": "specification/profiles/CP-CL-001-circle-closure.md",
       "scope": "core-and-client",
       "title": "Leave and terminal closure"
     },
     {
-      "id": "cda-rt-001",
-      "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+      "id": "cp-rt-001",
+      "path": "specification/profiles/CP-RT-001-retention-and-local-ownership.md",
       "scope": "core-and-client",
       "title": "Retention and local ownership"
     },
     {
-      "id": "cda-rl-001",
-      "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+      "id": "cp-rl-001",
+      "path": "specification/profiles/CP-RL-001-resource-limits.md",
       "scope": "core",
       "title": "Resource limits"
     },
     {
-      "id": "cda-ca-001",
-      "path": "specification/profiles/CDA-CA-001-client-admission.md",
+      "id": "cp-ca-001",
+      "path": "specification/profiles/CP-CA-001-client-admission.md",
       "scope": "optional-admission",
       "title": "Client admission for Circle creation"
     },
     {
-      "id": "cda-pt-001",
-      "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+      "id": "cp-pt-001",
+      "path": "specification/profiles/CP-PT-001-push-token-protection.md",
       "scope": "optional-push",
       "title": "Push token protection"
     },
     {
-      "id": "cda-pm-001",
-      "path": "specification/profiles/CDA-PM-001-push-modes.md",
+      "id": "cp-pm-001",
+      "path": "specification/profiles/CP-PM-001-push-modes.md",
       "scope": "optional-push",
       "title": "Push modes"
     },
     {
-      "id": "cda-mls-001",
-      "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
+      "id": "cp-mls-001",
+      "path": "specification/profiles/CP-MLS-001-circle-mls-profile.md",
       "scope": "client",
       "title": "Circle MLS profile"
     },
     {
-      "id": "cda-br-001",
-      "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+      "id": "cp-br-001",
+      "path": "specification/profiles/CP-BR-001-backup-and-recovery.md",
       "scope": "core",
       "title": "Backup and recovery"
     },
     {
-      "id": "cda-dr-001",
-      "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+      "id": "cp-dr-001",
+      "path": "specification/profiles/CP-DR-001-delivery-receipts-boundary.md",
       "scope": "core-and-client",
       "title": "Delivery receipts boundary"
     },
     {
-      "id": "cda-cf-001",
-      "path": "specification/profiles/CDA-CF-001-provider-conformance.md",
+      "id": "cp-cf-001",
+      "path": "specification/profiles/CP-CF-001-provider-conformance.md",
       "scope": "conformance",
       "title": "Conformance and evidence"
     },
     {
-      "id": "cda-errors",
+      "id": "circlepost-errors",
       "path": "protocol/ERROR-CODES.md",
       "scope": "core",
       "title": "Error code catalogue"
     },
     {
-      "id": "cda-tests",
+      "id": "circlepost-tests",
       "path": "protocol/PROVIDER-CONFORMANCE.md",
       "scope": "conformance",
       "title": "Conformance catalogue"
     },
     {
-      "id": "cda-security",
+      "id": "circlepost-security",
       "path": "security/THREAT-MODEL.md",
       "scope": "security",
       "title": "Threat model"
     },
     {
-      "id": "cda-issues",
+      "id": "circlepost-issues",
       "path": "specification/OPEN-ISSUES.md",
       "scope": "informative",
       "title": "Decision status"
     },
     {
-      "id": "cda-engine-qualification",
+      "id": "circlepost-engine-qualification",
       "path": "protocol/MLS-ENGINE-QUALIFICATION.md",
       "scope": "informative",
       "title": "MLS engine qualification plan"
     },
     {
-      "id": "cda-gates",
+      "id": "circlepost-gates",
       "path": "specification/REVIEW-GATES.md",
       "scope": "informative",
       "title": "Integrated review and admission gates"
@@ -332,7 +332,7 @@
       },
       {
         "id": "IANA-HTTP-AUTH",
-        "title": "HTTP Authentication Scheme Registry (private CDA-Signature is not registered)",
+        "title": "HTTP Authentication Scheme Registry (private CirclePost-Signature is not registered)",
         "url": "https://www.iana.org/assignments/http-authschemes/"
       },
       {
@@ -387,5 +387,5 @@
       }
     ]
   },
-  "publicationReview": "Consolidated baseline draft.22. Independent semantic, security and feasibility review open. No certification, public release or deployment."
+  "publicationReview": "Consolidated baseline draft.23. Independent semantic, security and feasibility review open. No certification, public release or deployment."
 }

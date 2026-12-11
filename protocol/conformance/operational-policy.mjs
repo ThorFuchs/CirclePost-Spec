@@ -1,6 +1,6 @@
 // B3 design: keep the existing scheduling/native-state model, not the
 // superseded external-authority acquisition/finalization mechanism.
-const denial=()=>({kind:"deny",status:503,code:"cda.provider_unavailable"});
+const denial=()=>({kind:"deny",status:503,code:"circlepost.delivery_service_unavailable"});
 const clone=x=>structuredClone(x);
 export function scheduleMaintenance({now,lastCleanup,deadlines,clockTrusted,currentStateQualified}){
  if(!clockTrusted||!currentStateQualified||![now,lastCleanup,...deadlines].every(v=>Number.isSafeInteger(v)&&v>=0)||now<lastCleanup||!Number.isSafeInteger(lastCleanup+86400))return denial();

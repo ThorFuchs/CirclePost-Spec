@@ -1,4 +1,4 @@
-"""CDA-RL-001 independent SQLite resource witness; not a deployed provider or cost proof."""
+"""CP-RL-001 independent SQLite resource witness; not a deployed provider or cost proof."""
 import base64
 import concurrent.futures
 import contextlib
@@ -47,7 +47,7 @@ def seed(db,n=0,size=1,stored=None):
     with tx(db):
         db.execute("""INSERT INTO circle_meta(singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at)
           VALUES(1,'pending',?,?,?,?,?,?,?,'pending',?,?,?,?)""",
-          (PROVIDER_CIRCLE_ID,P["formationID"],P["formationProfile"],P["providerOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
+          (PROVIDER_CIRCLE_ID,P["formationID"],P["formationProfile"],P["deliveryOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
         for i,r in enumerate(P["roster"]):
             db.execute("INSERT INTO members VALUES (?,?,'active')",(M[i],K[i]))
             addkey(db,M[i],K[i],"active",base64.urlsafe_b64decode(r["authorizationKey"]["publicKey"]+"="))
@@ -236,5 +236,5 @@ with tempfile.TemporaryDirectory() as tmp:
         assert append(db,0,mid(T+R-1,20005),b"n"*size,T+R-1)[0]==201
         assert facts(db)[3:5]==(2,2*size)
         check_counts(db);db.close()
-print("PASS CDA-RL-001 SQLite design witness: independent lanes and nonce atomicity, rotation does not reset quota, daily/retry accounting, 3 injected append rollbacks plus proof rollback, payload/roster/key/Push constraints, exact retained row/byte counters, 4 real two-connection last-slot contention cases, expiry reclaims capacity without early eviction.")
+print("PASS CP-RL-001 SQLite design witness: independent lanes and nonce atomicity, rotation does not reset quota, daily/retry accounting, 3 injected append rollbacks plus proof rollback, payload/roster/key/Push constraints, exact retained row/byte counters, 4 real two-connection last-slot contention cases, expiry reclaims capacity without early eviction.")
 print("NOT_RUN actual authenticated provider, namespace reservation coordinator, physical storage/cost, ingress/abuse and deployment qualification.")

@@ -40,10 +40,10 @@ export function decodeRelayObservation(bytes,origin){
    body:owned.length?new ReadableStream({start(c){c.enqueue(owned);c.close();}}):null};
  }});
 }
-export function relayProblem(status=503,code="cda.provider_unavailable"){
+export function relayProblem(status=503,code="circlepost.delivery_service_unavailable"){
  const headers={"Cache-Control":"no-store","Content-Type":"application/problem+json"};
  let title="Request denied.";
- if(status===401){headers["WWW-Authenticate"]='CDA-Signature realm="cda-v1"';title=code==="cda.authentication_required"?"Authentication required.":"Authentication failed.";}
+ if(status===401){headers["WWW-Authenticate"]='CirclePost-Signature realm="circlepost-v1"';title=code==="circlepost.authentication_required"?"Authentication required.":"Authentication failed.";}
  if(status===404)title="Resource not found.";
  if(status===503)title="Provider unavailable.";
  return new Response(JSON.stringify({type:"about:blank",title,status,code}),{status,headers});

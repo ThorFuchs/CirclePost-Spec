@@ -3,19 +3,19 @@
   "environment": "production",
   "deviceToken": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
   "headers": {
-    "apns-topic": "com.example.cda",
+    "apns-topic": "com.example.circlepost",
     "apns-push-type": "alert",
     "apns-priority": "5",
     "apns-expiration": "1796145600",
-    "apns-collapse-id": "cda-alert"
+    "apns-collapse-id": "circlepost-alert"
   },
   "payload": {
     "aps": {
       "alert": {
-        "title-loc-key": "CDA_ACTIVITY_TITLE",
-        "loc-key": "CDA_ACTIVITY_BODY"
+        "title-loc-key": "CIRCLEPOST_ACTIVITY_TITLE",
+        "loc-key": "CIRCLEPOST_ACTIVITY_BODY"
       }
     },
-    "event": "circle.activity"
+    "event": "circlepost.activity"
   }
 }

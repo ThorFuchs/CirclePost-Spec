@@ -20,7 +20,7 @@ const artifactKinds=new Set(["actual-execution","actual-observation","independen
 export const MAX_STATEMENT_BYTES=2*1024*1024,MAX_ARTIFACT_BYTES=8*1024*1024,MAX_TOTAL_BYTES=64*1024*1024;
 const parse=b=>strictJSON(b,{maxBytes:MAX_STATEMENT_BYTES,maxDepth:16,maxMembers:128,maxItems:4096});
 const signedBytes=(domain,b)=>Buffer.concat([Buffer.from(domain+"\0","ascii"),Buffer.from(b)]);
-export const EXEC_DOMAIN="CDA/1/executor-evidence",REVIEW_DOMAIN="CDA/1/reviewer-evidence";
+export const EXEC_DOMAIN="CirclePost/1/executor-evidence",REVIEW_DOMAIN="CirclePost/1/reviewer-evidence";
 function signature(publicPin,sig,domain,bytes){
  const key=b64url(publicPin,32,32),s=b64url(sig,64,64);
  const der=Buffer.concat([Buffer.from("302a300506032b6570032100","hex"),key]);

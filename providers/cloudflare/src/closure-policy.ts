@@ -1,5 +1,5 @@
 /**
- * CDA-CL-001 policy component; not wired into the fail-closed Worker.
+ * CP-CL-001 policy component; not wired into the fail-closed Worker.
  * Input proof is already cryptographically verified, fresh and nonce-consumed.
  * Call against the current serialized state/snapshot, never cached authorization.
  * This module grants no HTTP/DB access by itself.
@@ -46,8 +46,8 @@ export type Decision =
 
 export const LEAVE_RECEIPT_SECONDS = 86400;
 const deny = (status: 403 | 404 | 410 | 503, code: string): Decision => ({kind:"deny",status,code});
-const missing = () => deny(404,"cda.resource_not_found");
-const inactive = () => deny(403,"cda.authorization_key_inactive");
+const missing = () => deny(404,"circlepost.resource_not_found");
+const inactive = () => deny(403,"circlepost.authorization_key_inactive");
 
 export function validBodylessLeaveShape(request: Request, circleID: string): boolean {
   const url = new URL(request.url);
@@ -58,7 +58,7 @@ export function validBodylessLeaveShape(request: Request, circleID: string): boo
 
 export function decideClosure(scope: ClosureScope, proof: VerifiedProof, op: ClosureOperation, now: number, retentionSeconds?:number): Decision {
   if (proof.circleID!==scope.circleID || proof.memberID!==scope.memberID) return missing();
-  if (!Number.isSafeInteger(now) || now<0 || now>MAX_UTC_SECOND) return deny(503,"cda.provider_unavailable");
+  if (!Number.isSafeInteger(now) || now<0 || now>MAX_UTC_SECOND) return deny(503,"circlepost.delivery_service_unavailable");
   const current = scope.memberState==="active" && proof.keyState==="active" && scope.currentKeyID===proof.keyID;
   if (scope.state==="pending" || scope.formationOutcome!=="activated") {
     return op==="leave" ? inactive() : {kind:"defer"};
@@ -66,19 +66,19 @@ export function decideClosure(scope: ClosureScope, proof: VerifiedProof, op: Clo
   if (scope.state==="active") {
     if (op!=="leave") return {kind:"defer"};
     if(!current)return inactive();
-    try{closedAccessDeadline(now,retentionSeconds);}catch{return deny(503,"cda.provider_unavailable");}
+    try{closedAccessDeadline(now,retentionSeconds);}catch{return deny(503,"circlepost.delivery_service_unavailable");}
     return {kind:"depart"};
   }
   let cutoff: number;
   try { cutoff=closedAccessDeadline(scope.closedAt ?? -1,retentionSeconds); }
-  catch { return deny(503,"cda.provider_unavailable"); }
-  if (now < (scope.closedAt ?? -1)) return deny(503,"cda.provider_unavailable");
+  catch { return deny(503,"circlepost.delivery_service_unavailable"); }
+  if (now < (scope.closedAt ?? -1)) return deny(503,"circlepost.delivery_service_unavailable");
   if (scope.memberState==="departed") {
     const receipt=scope.receipt;
     if (op==="leave" && proof.keyState==="revoked" && receipt && proof.keyID===receipt.authorizingKeyID &&
         receipt.value.circleID===scope.circleID && receipt.value.memberID===scope.memberID &&
         receipt.value.closedAt===scope.closedAt && receipt.value.departedAt<cutoff) {
-      if (now<receipt.value.departedAt) return deny(503,"cda.provider_unavailable");
+      if (now<receipt.value.departedAt) return deny(503,"circlepost.delivery_service_unavailable");
       if (now<receipt.value.receiptExpiresAt) return {kind:"receipt",value:{...receipt.value}};
     }
     return missing();
@@ -86,8 +86,8 @@ export function decideClosure(scope: ClosureScope, proof: VerifiedProof, op: Clo
   if (now>=cutoff) return missing();
   if (!current) return inactive();
   if (op==="head" || op==="fetch") return {kind:"read"};
-  if (op==="leave") return now+LEAVE_RECEIPT_SECONDS<=MAX_UTC_SECOND?{kind:"depart"}:deny(503,"cda.provider_unavailable");
-  return deny(410,"cda.circle_closed");
+  if (op==="leave") return now+LEAVE_RECEIPT_SECONDS<=MAX_UTC_SECOND?{kind:"depart"}:deny(503,"circlepost.delivery_service_unavailable");
+  return deny(410,"circlepost.circle_closed");
 }
 
 export function createLeaveReceipt(circleID: string, memberID: string, closedAt: number, finalHead: string, departedAt: number): LeaveReceipt {

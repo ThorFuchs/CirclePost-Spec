@@ -4,7 +4,7 @@
  * Unknown/ambiguous responses cannot remove a subscription.
  */
 import type { NativeOutcome } from "./push-protection.ts";
-export const NATIVE_TARGET_PROFILE="cda-native-target-v1";
+export const NATIVE_TARGET_PROFILE="circlepost-native-target-v1";
 export const NATIVE_MAX_REPLY_BYTES=16384;
 export const NATIVE_TIMEOUT_MS=10000;
 type Reply={status:number;byteCount:number;body:unknown;authenticated:boolean;strictlyParsed:boolean};

@@ -1,10 +1,10 @@
-// Design-only readiness (CDA-FP-001 §§5.4.1, 5.6, 7.1) and product-boundary witness.
+// Design-only readiness (CP-FP-001 §§5.4.1, 5.6, 7.1) and product-boundary witness.
 // Real Ed25519 signatures; synthetic epoch/exporter state, NOT an MLS engine.
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const results = [];
-const P = 'cda-formation-async-v1';
+const P = 'circlepost-formation-async-v1';
 const b64 = b => Buffer.from(b).toString('base64url');
 const hash = b => b64(crypto.createHash('sha256').update(b).digest());
 const sha = s => crypto.createHash('sha256').update(s).digest();
@@ -16,7 +16,7 @@ const key = i => crypto.createPrivateKey({key:Buffer.concat([Buffer.from('302e02
 const pub = k => crypto.createPublicKey(k);
 const rawpub = k => crypto.createPublicKey(k).export({format:'der',type:'spki'}).subarray(-32);
 const id = (kind,i) => b64(sha('CIR-F03B3-'+kind+'-'+i).subarray(0,16));
-const pre = body => Buffer.concat([Buffer.from('CIR/async/1/sign/ready\0','ascii'),Buffer.from(jcs(body),'utf8')]);
+const pre = body => Buffer.concat([Buffer.from('CirclePost/formation/1/sign/ready\0','ascii'),Buffer.from(jcs(body),'utf8')]);
 function witness(g,mem) { // SIMULATION ONLY; deliberately NOT RFC 9420 MLS-Exporter.
   return b64(crypto.createHmac('sha256',g.syntheticEpochSecret).update('CIR-F03B3-SYNTHETIC/'+jcs({formationProfile:P,circleID:g.circleID,formationID:g.formationID,rosterCommitment:g.R,memberID:mem.memberID})).digest());
 }

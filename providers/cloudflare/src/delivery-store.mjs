@@ -14,7 +14,7 @@ const SCHEMA_VERSION="cda-draft21-e04-c02-r1";
 // Explicit logical retirement seal in the existing local registry. It is
 // NOT a schema upgrade, independent authority, timestamp or receipt.
 // All private tables must be empty; only migration metadata remains. There
-// is no CircleID tombstone (CDA-FP-001 §6.3): a sealed store is never a
+// is no CircleID tombstone (CP-FP-001 §6.3): a sealed store is never a
 // fresh-admission target because it is not empty, and the namespace never
 // reissues a CircleID (it releases the record and generates fresh IDs).
 const RETIRED_VERSION="cda-draft21-e04-c034-retired";
@@ -37,9 +37,9 @@ const MESSAGE_ID=/^m1\.(0|[1-9][0-9]{0,11})\.([A-Za-z0-9_-]{21}[AQgw])$/;
 const ID=/^[A-Za-z0-9_-]{21}[AQgw]$/;
 const DECIMAL=/^(0|[1-9][0-9]*)$/;
 const denied=(status,code,extra={})=>({kind:"denied",status,code,...extra});
-const unavailable=()=>denied(503,"cda.provider_unavailable");
-const unauthorized=()=>denied(401,"cda.authentication_failed");
-const signatureExpired=()=>denied(401,"cda.signature_expired");
+const unavailable=()=>denied(503,"circlepost.delivery_service_unavailable");
+const unauthorized=()=>denied(401,"circlepost.authentication_failed");
+const signatureExpired=()=>denied(401,"circlepost.signature_expired");
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
 function base64url(bytes){
  let binary="";for(const b of bytes)binary+=String.fromCharCode(b);
@@ -77,19 +77,19 @@ function storedSecond(v){
 }
 function decodeRotationBody(bytes){
  let value;
- try{value=strictJSON(bytes);}catch{return denied(400,"cda.invalid_request");}
+ try{value=strictJSON(bytes);}catch{return denied(400,"circlepost.invalid_request");}
  if(value===null||typeof value!=="object"||Array.isArray(value)||Object.keys(value).length!==2||
   !Object.hasOwn(value,"algorithm")||!Object.hasOwn(value,"publicKey")||
-  value.algorithm!=="ed25519"||typeof value.publicKey!=="string")return denied(400,"cda.invalid_request");
+  value.algorithm!=="ed25519"||typeof value.publicKey!=="string")return denied(400,"circlepost.invalid_request");
  // A valid representation and strict point precede
  // identity/material reuse, pending and budget diagnostics. No state leak.
  const raw=value.publicKey;
- if(raw.length!==43||!/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(raw))return denied(422,"cda.semantic_error");
+ if(raw.length!==43||!/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(raw))return denied(422,"circlepost.semantic_error");
  try{
   const key=Uint8Array.from(atob(raw.replace(/-/g,"+").replace(/_/g,"/")+"="),c=>c.charCodeAt(0));
-  if(key.length!==32||base64url(key)!==raw||!strictlyValidPublicKey(key))return denied(422,"cda.semantic_error");
+  if(key.length!==32||base64url(key)!==raw||!strictlyValidPublicKey(key))return denied(422,"circlepost.semantic_error");
   return {kind:"valid-key",key};
- }catch{return denied(422,"cda.semantic_error");}
+ }catch{return denied(422,"circlepost.semantic_error");}
 }
 // The two-field activation/abort body is a closed ASCII-only JCS object.
 // Full descriptor handling uses the separate pure formation validator.
@@ -162,10 +162,10 @@ function responseFor(r){
  if(r.kind==="denied"){
   const title=r.status===401?"Authentication failed.":r.status===503?"Provider unavailable.":"Request denied.";
   body={type:"about:blank",title,status:r.status,code:r.code};
-  if(r.code==="cda.authentication_required")body.title="Authentication required.";
-  if(r.code==="cda.resource_not_found")body.title="Resource not found.";
-  if(r.code==="cda.cursor_expired")Object.assign(body,{requestedCursor:r.requestedCursor,retentionFloor:r.retentionFloor,head:r.head});
-  if(r.status===401)headers["WWW-Authenticate"]='CDA-Signature realm="cda-v1"';
+  if(r.code==="circlepost.authentication_required")body.title="Authentication required.";
+  if(r.code==="circlepost.resource_not_found")body.title="Resource not found.";
+  if(r.code==="circlepost.cursor_expired")Object.assign(body,{requestedCursor:r.requestedCursor,retentionFloor:r.retentionFloor,head:r.head});
+  if(r.status===401)headers["WWW-Authenticate"]='CirclePost-Signature realm="circlepost-v1"';
   if(r.status===429)headers["Retry-After"]=String(int(r.retryAfter,1,7776000));
   headers["Content-Type"]="application/problem+json";
  }else{
@@ -231,11 +231,11 @@ export class DeliveryStore {
  #installEmptySchema(hash){
   if(this.#tables().length!==0)throw Error("reserved bootstrap is not empty");
   this.#exec(schemaSQL);
-  this.#exec("INSERT INTO cda_schema_migrations(version,schema_sha256,catalog_sql) VALUES (?,?,?)",SCHEMA_VERSION,hash,this.#catalog());
+  this.#exec("INSERT INTO circlepost_schema_migrations(version,schema_sha256,catalog_sql) VALUES (?,?,?)",SCHEMA_VERSION,hash,this.#catalog());
  }
  #registry(hash){
-  if(!this.#tables().includes("cda_schema_migrations"))throw Error("unversioned/legacy Circle schema");
-  const v=this.#one("SELECT version,schema_sha256,catalog_sql FROM cda_schema_migrations");
+  if(!this.#tables().includes("circlepost_schema_migrations"))throw Error("unversioned/legacy Circle schema");
+  const v=this.#one("SELECT version,schema_sha256,catalog_sql FROM circlepost_schema_migrations");
   if(v.schema_sha256!==hash||v.catalog_sql!==this.#catalog())throw Error("schema version or catalog drift");
   return v.version;
  }
@@ -244,7 +244,7 @@ export class DeliveryStore {
  }
  #retiredSeal(hash){
   if(this.#registry(hash)!==RETIRED_VERSION)return false;
-  const expected=["cda_schema_migrations",...RETIRE_PRIVATE_TABLES].sort();
+  const expected=["circlepost_schema_migrations",...RETIRE_PRIVATE_TABLES].sort();
   if(JSON.stringify(this.#tables())!==JSON.stringify(expected))throw Error("invalid retirement seal");
   for(const name of RETIRE_PRIVATE_TABLES)if(this.#rows("SELECT 1 FROM "+name+" LIMIT 1").length)throw Error("retired Circle retains live rows");
   return true;
@@ -305,7 +305,7 @@ export class DeliveryStore {
     if(facts.kind!=="local-provision-facts")return facts;
     if(this.#initialized||this.#tables().length!==0)return unavailable();
     const D=prepared.validated.descriptor,C=prepared.validated.formationContextCommitment,R=prepared.validated.rosterCommitment;
-    if(D.formationID!==this.#scope.formationID||D.providerOrigin!==this.#scope.offer.origin)return unauthorized();
+    if(D.formationID!==this.#scope.formationID||D.deliveryOrigin!==this.#scope.offer.origin)return unauthorized();
     // Fresh schema and the entire immutable state + first creator proof
     // are one native transaction; rollback leaves no partial Circle.
     this.#installEmptySchema(hash);
@@ -426,7 +426,7 @@ export class DeliveryStore {
      // and explicit seal are ONE native transaction. Keep only the empty
      // schema and static implementation registry; no CircleID survives.
      for(const name of RETIRE_PRIVATE_TABLES)this.#exec("DELETE FROM "+name);
-     this.#exec("UPDATE cda_schema_migrations SET version=? WHERE version=?",RETIRED_VERSION,SCHEMA_VERSION);
+     this.#exec("UPDATE circlepost_schema_migrations SET version=? WHERE version=?",RETIRED_VERSION,SCHEMA_VERSION);
      if(!this.#retiredSeal(hash))throw Error("retirement seal not committed");
      return {kind:"retirement-sealed",circleID:this.#scope.circleID,origin:this.#scope.offer.origin};
     });
@@ -573,7 +573,7 @@ export class DeliveryStore {
   const raw=this.#storedFormationBytes(),D=snapshot.descriptor;
   if(!bytesEqual(asBytes(raw.descriptorJCS),snapshot.descriptorJCS)||raw.C!==snapshot.formationContextCommitment||
      raw.R!==snapshot.rosterCommitment||meta.rosterCommitment!==snapshot.rosterCommitment||
-     meta.circleID!==this.#scope.circleID||meta.origin!==D.providerOrigin||meta.creatorMemberID!==D.creatorMemberID||
+     meta.circleID!==this.#scope.circleID||meta.origin!==D.deliveryOrigin||meta.creatorMemberID!==D.creatorMemberID||
      meta.formationID!==D.formationID||meta.formationIssuedAt!==D.issuedAt||meta.formationExpiresAt!==D.expiresAt||
      this.#one("SELECT formation_profile AS profile FROM circle_meta WHERE singleton=1").profile!==D.formationProfile)
    throw Error("stored immutable formation facts changed");
@@ -648,8 +648,8 @@ export class DeliveryStore {
     if(!member)throw Error("initial key disappeared at expiry");
    }else{
     if(!formationOperation(op.kind)||member.memberState!=="pending"||member.keyState!=="pending"||member.initialKeyID!==proof.keyID)
-     return denied(403,"cda.authorization_key_inactive");
-    if(op.kind==="provision"&&proof.memberID!==meta.creatorMemberID)return denied(403,"cda.member_not_authorized");
+     return denied(403,"circlepost.authorization_key_inactive");
+    if(op.kind==="provision"&&proof.memberID!==meta.creatorMemberID)return denied(403,"circlepost.member_not_authorized");
     return {kind:"eligible",authorizationClass:"pending-"+op.kind,meta};
    }
   }
@@ -667,15 +667,15 @@ export class DeliveryStore {
        now<=meta.formationExpiresAt+FORMATION_TERMINAL_GRACE&&(op.kind!=="provision"||proof.memberID===meta.creatorMemberID)&&
        this.#formationMatches(meta,op,formationSnapshot))
      return {kind:"eligible",authorizationClass:"formation-terminal-"+meta.formationOutcome+"-"+op.kind,meta};
-    return denied(404,"cda.resource_not_found");
+    return denied(404,"circlepost.resource_not_found");
    }
    if(member.memberState==="departed"){
     const receipt=op.kind==="leave"?this.#leaveReceipt(meta,proof.memberID):null;
     if(receipt&&receipt.departedAt>now)throw Error("future committed departure");
     return receipt&&member.keyState==="revoked"&&receipt.keyID===proof.keyID&&now<receipt.receiptExpiresAt
-     ?{kind:"eligible",authorizationClass:"leave-receipt",receipt}:denied(404,"cda.resource_not_found");
+     ?{kind:"eligible",authorizationClass:"leave-receipt",receipt}:denied(404,"circlepost.resource_not_found");
    }
-   if(now>=retentionDeadline(meta.closedAt,this.#scope.offer))return denied(404,"cda.resource_not_found");
+   if(now>=retentionDeadline(meta.closedAt,this.#scope.offer))return denied(404,"circlepost.resource_not_found");
   }
   // Only the exact matching replacement key can confirm. Pending, expired
   // error-only and confirmed retry are separate authorization classes.
@@ -689,14 +689,14 @@ export class DeliveryStore {
     return {kind:"eligible",authorizationClass:"rotation-confirm-expired",rotation:r};
    if(r?.state==="confirmed"&&member.keyState==="active"&&r.newState==="active"&&r.oldState==="retired"&&r.confirmedAt<=now)
     return {kind:"eligible",authorizationClass:"rotation-confirm-retry",rotation:r};
-   return denied(403,member.keyState==="active"?"cda.member_not_authorized":"cda.authorization_key_inactive");
+   return denied(403,member.keyState==="active"?"circlepost.member_not_authorized":"circlepost.authorization_key_inactive");
   }
-  if(member.memberState!=="active"||member.keyState!=="active")return denied(403,"cda.authorization_key_inactive");
-  if(meta.circleState==="closed"&&!["head","fetch","leave"].includes(op.kind))return denied(410,"cda.circle_closed");
-  if(meta.circleState!=="active"&&meta.circleState!=="closed")return denied(403,"cda.member_not_authorized");
+  if(member.memberState!=="active"||member.keyState!=="active")return denied(403,"circlepost.authorization_key_inactive");
+  if(meta.circleState==="closed"&&!["head","fetch","leave"].includes(op.kind))return denied(410,"circlepost.circle_closed");
+  if(meta.circleState!=="active"&&meta.circleState!=="closed")return denied(403,"circlepost.member_not_authorized");
   if(meta.circleState==="active"&&formationOperation(op.kind)){
-   if(op.kind==="activate"&&member.initialKeyID!==proof.keyID)return denied(403,"cda.member_not_authorized");
-   if(op.kind==="provision"&&(member.initialKeyID!==proof.keyID||proof.memberID!==meta.creatorMemberID))return denied(403,"cda.member_not_authorized");
+   if(op.kind==="activate"&&member.initialKeyID!==proof.keyID)return denied(403,"circlepost.member_not_authorized");
+   if(op.kind==="provision"&&(member.initialKeyID!==proof.keyID||proof.memberID!==meta.creatorMemberID))return denied(403,"circlepost.member_not_authorized");
    this.#formationFacts(meta,now);
    return {kind:"eligible",authorizationClass:"active-"+op.kind,meta};
   }
@@ -757,7 +757,7 @@ export class DeliveryStore {
   // operation only by the Provider-assigned CircleID.
   if(!this.#routeScope(scope)||Object.hasOwn(scope,"formationID")!==formationOperation(request.route.kind))return unauthorized();
   if(!["head","fetch","append","leave","rotation-register","rotation-confirm","activate","abort","provision"].includes(request.route.kind))return unavailable();
-  let op;try{op=cloneOperation({...request.route,messageID:request.messageID,payload:request.body});}catch{return denied(400,"cda.invalid_request");}
+  let op;try{op=cloneOperation({...request.route,messageID:request.messageID,payload:request.body});}catch{return denied(400,"circlepost.invalid_request");}
   const proof=Object.freeze({...scope,nonce:request.nonce,createdAt:request.createdAt,expiresAt:request.expiresAt,publicKey:new Uint8Array(request.publicKey)});
   let formationSnapshot;
   if(formationOperation(op.kind)){
@@ -781,10 +781,10 @@ export class DeliveryStore {
    // uses the integer expiry index; a backlog is availability denial, not eviction.
    this.#exec(STORAGE_QUERIES.pruneNonce,now,STORAGE_BATCH_ROWS);
    if(this.#rows(STORAGE_QUERIES.expiredNonce,now).length)return unavailable();
-   if(this.#rows("SELECT 1 AS found FROM request_nonces WHERE member_id=? AND key_id=? AND nonce=?",proof.memberID,proof.keyID,proof.nonce).length)return denied(401,"cda.nonce_replayed");
+   if(this.#rows("SELECT 1 AS found FROM request_nonces WHERE member_id=? AND key_id=? AND nonce=?",proof.memberID,proof.keyID,proof.nonce).length)return denied(401,"circlepost.nonce_replayed");
    const data=w.minute===minute?w.data:0,control=w.minute===minute?w.control:0;
    const controlLane=controlOperation(op.kind);
-   if((controlLane?control:data)>=(controlLane?meta.controlRequestsPerMemberPerMinute:meta.dataRequestsPerMemberPerMinute))return denied(429,"cda.rate_limited",{retryAfter:60-now%60});
+   if((controlLane?control:data)>=(controlLane?meta.controlRequestsPerMemberPerMinute:meta.dataRequestsPerMemberPerMinute))return denied(429,"circlepost.rate_limited",{retryAfter:60-now%60});
    this.#exec("INSERT INTO request_nonces(member_id,key_id,nonce,expires_at,consumed_at) VALUES (?,?,?,?,?)",proof.memberID,proof.keyID,proof.nonce,proof.expiresAt,now);
    this.#exec("UPDATE member_resource_windows SET minute_bucket=?,data_count=?,control_count=? WHERE member_id=?",minute,data+(controlLane?0:1),control+(controlLane?1:0),proof.memberID);
    return {kind:"admitted",authorizationClass:eligible.authorizationClass};
@@ -806,7 +806,7 @@ export class DeliveryStore {
   this.#advanceTime(now);
   const eligible=this.#classify(meta,record.proof,record.operation,member,now,record.formationSnapshot);
   if(eligible.kind!=="eligible")return {denial:eligible};
-  if(record.authorizationClass!==eligible.authorizationClass)return {denial:denied(403,"cda.member_not_authorized")};
+  if(record.authorizationClass!==eligible.authorizationClass)return {denial:denied(403,"circlepost.member_not_authorized")};
   const currentMeta=eligible.meta??meta;
   if(!this.#auditStep(currentMeta))return {denial:unavailable()};
   // Leave and earned receipt do not read payload or expose a live floor.
@@ -897,22 +897,22 @@ export class DeliveryStore {
     // and current/terminal class have already been rechecked at both cuts.
     // Malformed representation is 400. A different canonical closed-shape
     // body from an authorized live creator is 409, not a fresh admission.
-    if(!r.operation.canonicalShape)return denied(400,"cda.invalid_request");
-    if(!this.#formationMatches(m,r.operation,r.formationSnapshot))return denied(409,"cda.circle_conflict");
+    if(!r.operation.canonicalShape)return denied(400,"circlepost.invalid_request");
+    if(!this.#formationMatches(m,r.operation,r.formationSnapshot))return denied(409,"circlepost.circle_conflict");
     if(m.circleState!=="closed")return this.#formationResponse(m,now,200);
    }else{
-    if(!r.operation.binding)return denied(400,"cda.invalid_request");
-    if(!this.#formationMatches(m,r.operation,r.formationSnapshot))return denied(409,"cda.roster_commitment_conflict");
+    if(!r.operation.binding)return denied(400,"circlepost.invalid_request");
+    if(!this.#formationMatches(m,r.operation,r.formationSnapshot))return denied(409,"circlepost.roster_commitment_conflict");
    }
    if(m.circleState==="closed"){
     if(m.formationOutcome==="aborted"&&kind==="abort"&&m.formationAbortMemberID===r.proof.memberID)
      return this.#formationResponse(m,now,200);
-    if(m.formationOutcome==="aborted")return denied(410,"cda.formation_aborted");
-    if(m.formationOutcome==="expired")return denied(410,"cda.formation_expired");
+    if(m.formationOutcome==="aborted")return denied(410,"circlepost.formation_aborted");
+    if(m.formationOutcome==="expired")return denied(410,"circlepost.formation_expired");
     throw Error("unexpected terminal formation class");
    }
    if(m.circleState==="active"){
-    if(kind==="abort")return denied(409,"cda.formation_already_active");
+    if(kind==="abort")return denied(409,"circlepost.formation_already_active");
     return this.#formationResponse(m,now,200);
    }
    if(m.circleState!=="pending"||now>=m.formationExpiresAt)throw Error("unqualified pending operation");
@@ -960,11 +960,11 @@ export class DeliveryStore {
    }
    if(this.#rows("SELECT 1 AS found FROM member_authorization_keys WHERE member_id=? AND key_id=? LIMIT 1",memberID,newKeyID).length||
       this.#rows("SELECT 1 AS found FROM member_authorization_keys WHERE public_key=? LIMIT 1",key).length)
-    return denied(409,"cda.authorization_key_rotation_conflict");
+    return denied(409,"circlepost.authorization_key_rotation_conflict");
    if(this.#rows("SELECT 1 AS found FROM authorization_key_rotations WHERE member_id=? AND rotation_state='pending' LIMIT 1",memberID).length)
-    return denied(409,"cda.authorization_key_rotation_pending");
+    return denied(409,"circlepost.authorization_key_rotation_pending");
    const used=int(this.#one("SELECT count(*) AS n FROM member_authorization_keys WHERE member_id=?",memberID).n,1,MAX_LIFETIME_KEYS);
-   if(used===MAX_LIFETIME_KEYS)return denied(409,"cda.key_budget_exhausted");
+   if(used===MAX_LIFETIME_KEYS)return denied(409,"circlepost.key_budget_exhausted");
    if(c.now>MAX_UTC_SECOND-ROTATION_SECONDS)return unavailable();
    this.#exec("INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) VALUES (?,?,'ed25519',?,'pending',?)",memberID,newKeyID,key,String(c.now));
    this.#exec("INSERT INTO authorization_key_rotations(member_id,new_key_id,old_key_id,rotation_state,created_at,expires_at) VALUES (?,?,?,'pending',?,?)",memberID,newKeyID,oldKeyID,String(c.now),String(c.now+ROTATION_SECONDS));
@@ -981,7 +981,7 @@ export class DeliveryStore {
    const c=this.#currentOperation(r);if(c.denial)return c.denial;
    const row=c.rotation;
    if(!row||row.newKeyID!==r.proof.keyID||row.memberID!==r.proof.memberID)throw Error("missing rotation confirmation binding");
-   if(r.authorizationClass==="rotation-confirm-expired")return denied(410,"cda.authorization_key_rotation_expired");
+   if(r.authorizationClass==="rotation-confirm-expired")return denied(410,"circlepost.authorization_key_rotation_expired");
    if(r.authorizationClass==="rotation-confirm-retry")return this.#rotationResponse(row,200);
    if(r.authorizationClass!=="rotation-confirm-pending"||row.oldState!=="active"||row.newState!=="pending"||c.now>=row.expiresAt)throw Error("incoherent confirmation class");
    // Unique active-key index forces retirement before activation. Both
@@ -1050,8 +1050,8 @@ export class DeliveryStore {
   return this.#cut(()=>{
    const c=this.#currentOperation(r);if(c.denial)return c.denial;const m=c.meta,op=r.operation;
    const h=seq(m.headSequence),f=seq(m.retentionFloor,MAX_FLOOR),after=seq(op.after,MAX_FLOOR);
-   if(after>h)return denied(400,"cda.cursor_ahead");
-   if(after+1n<f)return denied(410,"cda.cursor_expired",{requestedCursor:op.after,retentionFloor:m.retentionFloor,head:m.headSequence});
+   if(after>h)return denied(400,"circlepost.cursor_ahead");
+   if(after+1n<f)return denied(410,"circlepost.cursor_expired",{requestedCursor:op.after,retentionFloor:m.retentionFloor,head:m.headSequence});
    // First read bounded metadata; fetch BLOBs only for the selected prefix.
    const metadata=this.#metadataAfter(op.after,op.pageLimit);
    if(BigInt(metadata.length)!==(h-after<BigInt(op.pageLimit)?h-after:BigInt(op.pageLimit)))throw Error("missing retained snapshot metadata");
@@ -1105,16 +1105,16 @@ export class DeliveryStore {
    if(existing.length>1)throw Error("duplicate MessageID");
    if(existing.length){
     const row=existing[0];
-    if(!bytesEqual(asBytes(row.payload),payload)||seq(op.atHead)!==seq(row.sequence)-1n)return denied(409,"cda.message_id_conflict");
+    if(!bytesEqual(asBytes(row.payload),payload)||seq(op.atHead)!==seq(row.sequence)-1n)return denied(409,"circlepost.message_id_conflict");
     if(row.digest!==digest)throw Error("incoherent retained digest");
     return {kind:"append-retry",status:200,messageID:op.messageID,sequence:row.sequence,payloadDigest:{algorithm:"sha-256",value:digest},storedAt:isoSecond(row.storedAt)};
    }
    const t=issued(op.messageID);
-   if(t>now+FUTURE_CREATED_SECONDS)return denied(400,"cda.invalid_request");
-   if(now>=t+FIRST_ADMISSION_SECONDS)return denied(410,"cda.message_id_expired");
+   if(t>now+FUTURE_CREATED_SECONDS)return denied(400,"circlepost.invalid_request");
+   if(now>=t+FIRST_ADMISSION_SECONDS)return denied(410,"circlepost.message_id_expired");
    const head=seq(m.headSequence),predecessor=seq(op.atHead);
-   if(predecessor<head)return denied(409,"cda.head_changed");
-   if(predecessor>head)return denied(400,"cda.invalid_request");
+   if(predecessor<head)return denied(409,"circlepost.head_changed");
+   if(predecessor>head)return denied(400,"circlepost.invalid_request");
    // Retained exact retries are already classified; only new admissions
    // promise another retention window or assign a new sequence.
    if(head>=MAX_SEQUENCE||now>MAX_UTC_SECOND-m.retentionSeconds)return unavailable();
@@ -1122,7 +1122,7 @@ export class DeliveryStore {
    const day=Math.floor(now/86400);int(u.day,0,day);int(u.appends,0,m.newAppendsPerMemberPerDay);
    const used=u.day===day?u.appends:0,dailyDelay=used>=m.newAppendsPerMemberPerDay?86400-now%86400:0;
    const storageDelay=this.#capacityDelay(m,now,payload.length);
-   if(storageDelay||dailyDelay)return denied(429,storageDelay?"cda.circle_capacity":"cda.rate_limited",{retryAfter:Math.max(storageDelay,dailyDelay)});
+   if(storageDelay||dailyDelay)return denied(429,storageDelay?"circlepost.circle_capacity":"circlepost.rate_limited",{retryAfter:Math.max(storageDelay,dailyDelay)});
    const next=(head+1n).toString();
    this.#exec("UPDATE member_resource_windows SET day_bucket=?,new_appends=? WHERE member_id=?",day,used+1,r.proof.memberID);
    this.#exec("INSERT INTO messages(sequence,sender_member_id,message_id,payload,payload_sha256,stored_at) VALUES (?,?,?,?,?,?)",next,r.proof.memberID,op.messageID,payload,digest,now);

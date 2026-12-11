@@ -1,9 +1,9 @@
 {
   "document": "CIR wire admission semantic index",
   "status": "REVIEW_CANDIDATE_NOT_EXECUTABLE_SCHEMA_OR_PRODUCT_CONFORMANCE",
-  "profile": "cda-formation-async-v1",
-  "edition": "0.1.0-draft.22",
-  "normativeAuthority": "specification/profiles/CDA-FP-001-circle-formation.md §§2.3,3.2.1,4.1.1,5.1,6; CDA-AP-001 §§8,15–16; CDA-MLS-001 §2; CDA-RT-001 §5. This index does not supersede them; reconcile any inconsistency before admission.",
+  "profile": "circlepost-formation-async-v1",
+  "edition": "0.1.0-draft.23",
+  "normativeAuthority": "specification/profiles/CP-FP-001-circle-formation.md §§2.3,3.2.1,4.1.1,5.1,6; CP-AP-001 §§8,15–16; CP-MLS-001 §2; CP-RT-001 §5. This index does not supersede them; reconcile any inconsistency before admission.",
   "shapeLibraries": {
     "F02A": {
       "path": "cir-f02a/CIR-F02A-wire-schema.json",
@@ -49,7 +49,7 @@
         "credentialBundle.formationSigningKey"
       ],
       "initialSigningRoles": [
-        "CDA",
+        "CirclePost",
         "MLS",
         "formation"
       ],
@@ -60,7 +60,7 @@
         "S": "unsigned little endian scalar strictly below L",
         "L": "7237005577332262213973186563042994240857116359379907606001950938285454250989",
         "verifyAgainst": "pinned authorized formation signer",
-        "unchangedPreimage": "CIR/async/1/sign/<type> ASCII || NUL || JCS_UTF8(body)",
+        "unchangedPreimage": "CirclePost/formation/1/sign/<type> ASCII || NUL || JCS_UTF8(body)",
         "fields": [
           "invite.signature",
           "accept.signature",
@@ -145,7 +145,7 @@
     },
     "activeRetry": "existing exact scope/current initial key rule independent of E; HTTP time still applies",
     "terminalReceipt": "now<=E+300 inclusive; no receipt admission E+301; retain admitted nonces through their signature expiry",
-    "abort": "Exact authority and time matrix CDA-FP-001 §5.2.1; bound signers only, no relay or prebinding abort; unknown/conflicting context permits bounded safety halt only."
+    "abort": "Exact authority and time matrix CP-FP-001 §5.2.1; bound signers only, no relay or prebinding abort; unknown/conflicting context permits bounded safety halt only."
   },
   "qualification": {
     "shapeSchemaChanges": 0,
@@ -160,7 +160,7 @@
   },
   "state": {
     "status": "CIR-F03B-2_CORRECTION_CANDIDATE",
-    "authority": "CDA-FP-001 §§3.5,4.1,5.2.1,5.3.1,5.5,6.2.1,6.3–6.4; prose authoritative; index is not executable state machine.",
+    "authority": "CP-FP-001 §§3.5,4.1,5.2.1,5.3.1,5.5,6.2.1,6.3–6.4; prose authoritative; index is not executable state machine.",
     "exposureFlags": [
       "RExp",
       "PExp",
@@ -220,18 +220,18 @@
   },
   "assurance": {
     "status": "CIR-F03B-3_REVIEW_CANDIDATE",
-    "authority": "CDA-FP-001 §5.4.1 and §5.6, CDA-MLS-001 §2, independent review required",
+    "authority": "CP-FP-001 §5.4.1 and §5.6, CP-MLS-001 §2, independent review required",
     "goal": "conditional honest-client local authenticated epoch/context agreement, NOT individual MLS secret possession or global consensus",
     "exporter": {
       "standard": "RFC9420-8.5",
-      "label": "CIR/async/1/readiness",
+      "label": "CirclePost/formation/1/readiness",
       "context": "JCS_UTF8(F02A exporterContext exactly profile/formationID/rosterCommitment/claimed MemberID)",
       "length": 32,
       "fromActualVerifiedEpoch": 1,
       "groupWideDerivation": true,
       "exclusivePerMemberProof": false,
       "forbiddenUse": [
-        "CDA transport",
+        "CirclePost transport",
         "ordinary MLS log",
         "diagnostic",
         "encryption key",
@@ -250,8 +250,8 @@
       "G01 full intended binding",
       "G02 verified real epoch1 MLS",
       "G03 complete distinct signed readiness",
-      "own CDA confirmation exposed",
-      "matching authenticated CDA Active",
+      "own CirclePost confirmation exposed",
+      "matching authenticated CirclePost Active",
       "not stopped, conflicting or closed"
     ],
     "threatAssumptions": [
@@ -260,7 +260,7 @@
       "noncollusion and uncompromised signer keys",
       "actual MLS validation",
       "qualified native nonrollback persistence",
-      "conforming single-descriptor CDA"
+      "conforming single-descriptor CirclePost"
     ],
     "negative": [
       "missing/duplicate signer",

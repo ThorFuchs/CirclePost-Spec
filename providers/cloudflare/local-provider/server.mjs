@@ -29,7 +29,7 @@ const MAX_BODY=65536+16384;
 /** Frozen F1 discovery fixture; the offer is derived from it, never defaulted. */
 export function loadCapabilities(file){
  const capabilities=JSON.parse(readFileSync(file,"utf8"));
- if(capabilities.protocol!=="CDA"||capabilities.push?.supported!==false)throw Error("unexpected capabilities fixture");
+ if(capabilities.protocol!=="CirclePost"||capabilities.push?.supported!==false)throw Error("unexpected capabilities fixture");
  return capabilities;
 }
 export function offerFrom(capabilities,origin){
@@ -45,7 +45,7 @@ export function offerFrom(capabilities,origin){
 function problemResponse(status,code){
  const titles={401:"Authentication failed.",404:"Resource not found.",503:"Provider unavailable."};
  const headers={"Cache-Control":"no-store","Content-Type":"application/problem+json"};
- if(status===401)headers["WWW-Authenticate"]='CDA-Signature realm="cda-v1"';
+ if(status===401)headers["WWW-Authenticate"]='CirclePost-Signature realm="circlepost-v1"';
  return new Response(JSON.stringify({type:"about:blank",title:titles[status]??"Request denied.",status,code}),{status,headers});
 }
 const deniedResponse=r=>problemResponse(r.status,r.code);
@@ -54,7 +54,7 @@ function jsonResponse(status,body){
 }
 
 /**
- * Creates the harness. `origin` is the external CDA origin the clients pin;
+ * Creates the harness. `origin` is the external CirclePost origin the clients pin;
  * `dir` holds one SQLite file per Circle plus the namespace file. `restart()`
  * drops every execution and storage handle and reopens from the files, like a
  * provider process restart; nothing in memory survives it.
@@ -107,7 +107,7 @@ export function createProvider({origin,dir,capabilities,clock=()=>Math.floor(Dat
 
  async function existing(id,formationID,raw){
   const c=circleStore(id,formationID);
-  try{await c.store.openExisting();}catch{c.store=null;return problemResponse(503,"cda.provider_unavailable");}
+  try{await c.store.openExisting();}catch{c.store=null;return problemResponse(503,"circlepost.delivery_service_unavailable");}
   const response=await c.store.handleExistingRequest(raw);
   if(response.status===503)c.store=null;
   return response;
@@ -119,9 +119,9 @@ export function createProvider({origin,dir,capabilities,clock=()=>Math.floor(Dat
   if(classified.kind!=="route")return deniedResponse(classified);
   const route=classified.route;
   if(route.kind==="discovery")return jsonResponse(200,capabilities);
-  if(route.kind==="push-register"||route.kind==="push-unregister")return problemResponse(404,"cda.resource_not_found");
+  if(route.kind==="push-register"||route.kind==="push-unregister")return problemResponse(404,"circlepost.resource_not_found");
   const ns=await openNamespace();
-  if(!ns)return problemResponse(503,"cda.provider_unavailable");
+  if(!ns)return problemResponse(503,"circlepost.delivery_service_unavailable");
   const formationRoute=route.formationID!==undefined;
   const found=formationRoute?ns.lookupFormation(route.formationID):ns.lookupCircle(route.circleID);
   if(found.kind!==(formationRoute?"namespace-formation":"namespace-circle")){namespace=null;return deniedResponse(found);}
@@ -138,8 +138,8 @@ export function createProvider({origin,dir,capabilities,clock=()=>Math.floor(Dat
    return deniedResponse(result);
   }
   // No key can be resolved for a formation or Circle without a current record.
-  if(found.phase==="absent")return problemResponse(401,"cda.authentication_failed");
-  return problemResponse(503,"cda.provider_unavailable");
+  if(found.phase==="absent")return problemResponse(401,"circlepost.authentication_failed");
+  return problemResponse(503,"circlepost.delivery_service_unavailable");
  }
 
  function close(){
@@ -180,9 +180,9 @@ export function listen(provider,{port=0,host="127.0.0.1",log=()=>{}}={}){
   let response;
   try{
    const raw=await rawFromNode(req,provider,listenAuthorities);
-   response=raw?await provider.handle(raw):problemResponse(413,"cda.payload_too_large");
+   response=raw?await provider.handle(raw):problemResponse(413,"circlepost.payload_too_large");
   }catch{
-   response=problemResponse(503,"cda.provider_unavailable");
+   response=problemResponse(503,"circlepost.delivery_service_unavailable");
   }
   const body=Buffer.from(await response.arrayBuffer());
   // Wire-level observation only: method, target, status and problem code.
@@ -203,11 +203,11 @@ export function listen(provider,{port=0,host="127.0.0.1",log=()=>{}}={}){
 }
 
 /**
- * Test control on a separate loopback listener; never part of the CDA
+ * Test control on a separate loopback listener; never part of the CirclePost
  * surface. POST /clock {"advanceSeconds":n} moves the harness clock forward
  * (retention and closure deadlines are evaluated against it); POST /restart
  * drops every execution and reopens storage. Requests are serialized with the
- * CDA listener only by Node's single thread: callers quiesce first.
+ * CirclePost listener only by Node's single thread: callers quiesce first.
  */
 export function listenControl({restart,advance,now},{port=0,host="127.0.0.1",log=()=>{}}={}){
  const server=createServer(async(req,res)=>{
@@ -235,8 +235,8 @@ export function listenControl({restart,advance,now},{port=0,host="127.0.0.1",log
 // /var -> /private/var link, and import.meta.url names the resolved file.
 if(process.argv[1]&&import.meta.url===pathToFileURL(realpathSync(process.argv[1])).href){
  const arg=name=>{const i=process.argv.indexOf("--"+name);return i>0?process.argv[i+1]:undefined;};
- const origin=arg("origin")??"https://provider.example:8443";
- const dir=arg("dir")??mkdtempSync(join(tmpdir(),"cda-s04-"));
+ const origin=arg("origin")??"https://delivery.example:8443";
+ const dir=arg("dir")??mkdtempSync(join(tmpdir(),"circlepost-s04-"));
  const capabilities=loadCapabilities(arg("capabilities")??new URL("../../../protocol/fixtures/capabilities-core.json",import.meta.url));
  let offset=0;
  const now=()=>Math.floor(Date.now()/1000)+offset;
@@ -249,7 +249,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(realpathSync(process.argv[1]
   control="http://127.0.0.1:"+c.port;
  }
  // One machine-readable line for the client harness, then serve.
- console.log(JSON.stringify({kind:"cda-s04-local-provider",origin,listen:"http://127.0.0.1:"+port,
+ console.log(JSON.stringify({kind:"circlepost-s04-local-provider",origin,listen:"http://127.0.0.1:"+port,
   ...(control?{control}:{}),dir,conformance:"NOT_RUN",deployment:"NONE"}));
  const stop=()=>{provider.close();process.exit(0);};
  process.on("SIGINT",stop);process.on("SIGTERM",stop);

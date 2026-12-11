@@ -1,7 +1,7 @@
 // C03.4A/B1 local namespace coordinator. One per origin.
 // The coordinator holds only CURRENT records: FormationID -> provider-generated
 // CircleID and a reservation phase. No tombstone, no lifetime ledger and no
-// permanent per-ID record (CDA-RL-001 §6, CDA-FP-001 §6.1/§6.3). No MemberID,
+// permanent per-ID record (CP-RL-001 §6, CP-FP-001 §6.1/§6.3). No MemberID,
 // key, request bytes, roster, payload or per-operation ticket in persistent
 // namespace storage. Private internal first-provision entry only.
 import {validateServiceOffer,MAX_UTC_SECOND} from "./service-offer.mjs";
@@ -175,7 +175,7 @@ export class NamespaceAdmission {
    // path (stored creator key only); never a second reservation.
    if(this.#byFormation(facts.formationID)!==null)return firstUnauthorized();
    if(m.live_count>=m.max_live)return firstUnavailable();
-   // CDA-FP-001 §6.1: generate the CircleID inside the reservation cut,
+   // CP-FP-001 §6.1: generate the CircleID inside the reservation cut,
    // distinct from every CircleID in current records.
    let circleID=null;
    for(let i=0;i<CIRCLE_ID_ATTEMPTS&&circleID===null;i++){

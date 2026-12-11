@@ -9,7 +9,7 @@ export const PROBES=[
 const GROUPS=["core","push","client-mls"];
 const digest=/^[a-f0-9]{64}$/;
 export function parseCatalogue(text){
- return text.split(/\r?\n/).filter(x=>/^\| CDA-[A-Z]\d{3} \|/.test(x)).map(line=>{
+ return text.split(/\r?\n/).filter(x=>/^\| CP-[A-Z]\d{3} \|/.test(x)).map(line=>{
    const parts=line.slice(1,-1).split(" | ").map(x=>x.trim());
    assert.equal(parts.length,3,"catalogue row shape");
    const [id,title,expected]=parts;return {id,title,expected};
@@ -24,7 +24,7 @@ export function validateManifest(m,catalogue){
  assert.equal(rows.length,236);
  assert.deepEqual(m.cases.map(({id,title,expected})=>({id,title,expected})),rows);
  assert.equal(new Set(m.cases.map(x=>x.id)).size,rows.length);
- assert.deepEqual(m.retiredIDs,["CDA-W001","CDA-W002","CDA-W003","CDA-W004","CDA-W005"]);
+ assert.deepEqual(m.retiredIDs,["CP-W001","CP-W002","CP-W003","CP-W004","CP-W005"]);
  assert(!m.cases.some(x=>m.retiredIDs.includes(x.id)));
  const ids=m.designSuites.map(x=>x.id);
  assert.equal(ids.length,30);assert.equal(new Set(ids).size,30);
@@ -34,7 +34,7 @@ export function validateManifest(m,catalogue){
    assert.equal(x.runtime==="node",x.path.endsWith(".mjs"));
  }
  for(const x of m.cases){
-   const expected=x.id.startsWith("CDA-F1")||x.id.startsWith("CDA-M")?"client-mls":/^CDA-[PT]/.test(x.id)?"push":"core";
+   const expected=x.id.startsWith("CP-F1")||x.id.startsWith("CP-M")?"client-mls":/^CP-[PT]/.test(x.id)?"push":"core";
    assert.equal(x.suite,expected);
    assert(["provider-http","instrumented-provider","independent-review","native-integration","client-integration"].includes(x.evidenceRequired));
    assert(Array.isArray(x.relatedDesignSuites));assert(x.relatedDesignSuites.every(id=>ids.includes(id)));
@@ -52,7 +52,7 @@ export function caseResults(manifest,mode,probes){
  const lookup=new Map(probes.map(p=>[p.id,p]));
  return manifest.cases.map(c=>{
    if(mode==="design")return {...notRun(c.id,"design evidence is not normative provider/client case execution"),suite:c.suite};
-   const probeID=c.id==="CDA-G001"?"discovery":c.automatedProbe;
+   const probeID=c.id==="CP-G001"?"discovery":c.automatedProbe;
    const p=probeID?lookup.get(probeID):undefined;
    // AC-05: even a successful mapped probe is a partial observation, not
    // independent accepted case evidence. Transport failure is not proof of

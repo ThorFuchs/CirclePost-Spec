@@ -16,7 +16,7 @@ A = HERE.parent / 'cir-f02a'
 spec = importlib.util.spec_from_file_location('f02a', A / 'CIR-F02A-check.py')
 a = importlib.util.module_from_spec(spec); spec.loader.exec_module(a)
 P = a.P
-FMT = 'cir-oob-v1'
+FMT = 'circlepost-oob-v1'
 L = C.CDLL(ctypes.util.find_library('crypto'))
 V, S, Z = C.c_void_p, C.c_char_p, C.c_size_t
 class Suite(C.Structure):
@@ -79,7 +79,7 @@ def need(x):
     if not x: raise ValueError('semantic witness rejected')
 def fields(x,*names): need(type(x) is dict and set(x)==set(names))
 def info(scope,recipient,hint,eid):
-    return a.pre('CIR/async/1/hpke-info',dict(format=FMT,formationProfile=P,**scope,recipientMemberID=recipient,recipientKeyDigest=hint,envelopeID=eid))
+    return a.pre('CirclePost/formation/1/hpke-info',dict(format=FMT,formationProfile=P,**scope,recipientMemberID=recipient,recipientKeyDigest=hint,envelopeID=eid))
 def hint(pk): return a.digest(a.unb(pk))
 def wrap(body,signer,pk,scope,seed):
     record=a.sign(body,signer); pt=a.raw(record); need(len(pt)<=262144)
@@ -106,24 +106,24 @@ def pair_check(q1,q2,recs,accept,attest,M,invite,Aid,Bid,I,H):
     need(q1['type']=='pair-qr-init' and q2['type']=='pair-qr-response' and q1['creatorMemberID']==Aid and q2['memberID']==Bid and Aid!=Bid)
     need(q1['formationSigningKey']==M['initiatorFormationSigningKey'] and q1['recipientKey']==M['initiatorRecipientKey'])
     need(q1['slotID']==q2['slotID']==invite['body']['slotID'] and q1['expiresAt']<=min(invite['body']['expiresAt'],M['humanExpiresAt']))
-    need(q1['intendedManifestCommitment']==I and a.h('CIR/async/1/intended-manifest',M)==I)
-    need(q1['invitationCommitment']==a.h('CIR/async/1/invitation',invite))
-    need(q2['q1Commitment']==a.h('CIR/async/1/qr-init',q1) and q2['sessionID']==q1['sessionID'])
-    q=a.h('CIR/async/1/pair-qr',dict(q1=q1,q2=q2));p=[x['body']['payload'] for x in recs]
+    need(q1['intendedManifestCommitment']==I and a.h('CirclePost/formation/1/intended-manifest',M)==I)
+    need(q1['invitationCommitment']==a.h('CirclePost/formation/1/invitation',invite))
+    need(q2['q1Commitment']==a.h('CirclePost/formation/1/qr-init',q1) and q2['sessionID']==q1['sessionID'])
+    q=a.h('CirclePost/formation/1/pair-qr',dict(q1=q1,q2=q2));p=[x['body']['payload'] for x in recs]
     need([x['body']['kind'] for x in recs]==['pair-challenge','pair-response','pair-confirm'])
     need([(x['body']['signerMemberID'],x['body']['recipientMemberID']) for x in recs]==[(Aid,Bid),(Bid,Aid),(Aid,Bid)])
     need(all(x['qrCommitment']==q for x in p))
     need(p[0]['manifest']==M and p[0]['invitation']==invite)
-    need(p[1]['challengeCommitment']==a.h('CIR/async/1/transfer',recs[0]) and p[1]['echo']==p[0]['challenge'])
-    need(p[2]['responseCommitment']==a.h('CIR/async/1/transfer',recs[1]) and p[2]['echo']==p[1]['challenge'])
-    t=a.h('CIR/async/1/pair-transcript',dict(qrCommitment=q,challengeCommitment=a.h('CIR/async/1/transfer',recs[0]),responseCommitment=a.h('CIR/async/1/transfer',recs[1]),confirmCommitment=a.h('CIR/async/1/transfer',recs[2])))
+    need(p[1]['challengeCommitment']==a.h('CirclePost/formation/1/transfer',recs[0]) and p[1]['echo']==p[0]['challenge'])
+    need(p[2]['responseCommitment']==a.h('CirclePost/formation/1/transfer',recs[1]) and p[2]['echo']==p[1]['challenge'])
+    t=a.h('CirclePost/formation/1/pair-transcript',dict(qrCommitment=q,challengeCommitment=a.h('CirclePost/formation/1/transfer',recs[0]),responseCommitment=a.h('CirclePost/formation/1/transfer',recs[1]),confirmCommitment=a.h('CirclePost/formation/1/transfer',recs[2])))
     b=accept['body']; bundle={k:b[k] for k in ('authorizationKey','mlsSignatureKey','formationSigningKey','recipientKey')};bundle['memberID']=b['signerMemberID']
     need(q2['formationSigningKey']==b['formationSigningKey'] and q2['recipientKey']==b['recipientKey'])
-    need(q2['credentialCommitment']==a.h('CIR/async/1/pair-credentials',bundle))
+    need(q2['credentialCommitment']==a.h('CirclePost/formation/1/pair-credentials',bundle))
     need(b['slotID']==q1['slotID'] and b['signerMemberID']==Bid and b['intendedManifestCommitment']==I and b['invitationCommitment']==q1['invitationCommitment'] and b['pairingTranscriptDigest']==t)
     need(H<=b['acceptedAt']<q1['expiresAt'] and attest['body']['boundAt']>=b['acceptedAt'] and attest['body']['boundAt']<q1['expiresAt'])
     at=attest['body'];need(at['signerMemberID']==Aid and at['memberID']==Bid and at['slotID']==b['slotID'] and at['intendedManifestCommitment']==I)
-    need(at['acceptanceCommitment']==a.h('CIR/async/1/acceptance',accept))
+    need(at['acceptanceCommitment']==a.h('CirclePost/formation/1/acceptance',accept))
     return t
 
 def reject(fn):
@@ -137,20 +137,20 @@ def main():
     _,g=a.graph(2,schema);M=g['manifest'];I=g['boundRoster']['intendedManifestCommitment'];scope={k:M[k] for k in ('formationID',)};H=M['humanIssuedAt']
     A0=M['creatorMemberID'];bb=next(b for b in g['boundRoster']['bindings'] if b['invitation'] is not None);inv=bb['invitation'];old=bb['acceptance']['body'];B0=old['signerMemberID']
     ka,kb=a.ed('formation-sign',0),a.ed('formation-sign',1);ska,skb=a.seed('recipient',0),a.seed('recipient',1);pka,pkb=M['initiatorRecipientKey'],old['recipientKey']
-    q1=dict(type='pair-qr-init',formationProfile=P,**scope,sessionID=a.id_('test-pair-session',0),slotID=old['slotID'],intendedManifestCommitment=I,invitationCommitment=a.h('CIR/async/1/invitation',inv),creatorMemberID=A0,formationSigningKey=M['initiatorFormationSigningKey'],recipientKey=pka,expiresAt=H+1800)
+    q1=dict(type='pair-qr-init',formationProfile=P,**scope,sessionID=a.id_('test-pair-session',0),slotID=old['slotID'],intendedManifestCommitment=I,invitationCommitment=a.h('CirclePost/formation/1/invitation',inv),creatorMemberID=A0,formationSigningKey=M['initiatorFormationSigningKey'],recipientKey=pka,expiresAt=H+1800)
     bundle={k:old[k] for k in ('authorizationKey','mlsSignatureKey','formationSigningKey','recipientKey')};bundle['memberID']=B0
-    q2=dict(type='pair-qr-response',formationProfile=P,**scope,sessionID=q1['sessionID'],slotID=q1['slotID'],q1Commitment=a.h('CIR/async/1/qr-init',q1),memberID=B0,formationSigningKey=old['formationSigningKey'],recipientKey=pkb,credentialCommitment=a.h('CIR/async/1/pair-credentials',bundle))
-    q=a.h('CIR/async/1/pair-qr',dict(q1=q1,q2=q2));chA=a.b64(a.seed('public-challenge',0));chB=a.b64(a.seed('public-challenge',1));envs=[];recs=[];infos=[]
+    q2=dict(type='pair-qr-response',formationProfile=P,**scope,sessionID=q1['sessionID'],slotID=q1['slotID'],q1Commitment=a.h('CirclePost/formation/1/qr-init',q1),memberID=B0,formationSigningKey=old['formationSigningKey'],recipientKey=pkb,credentialCommitment=a.h('CirclePost/formation/1/pair-credentials',bundle))
+    q=a.h('CirclePost/formation/1/pair-qr',dict(q1=q1,q2=q2));chA=a.b64(a.seed('public-challenge',0));chB=a.b64(a.seed('public-challenge',1));envs=[];recs=[];infos=[]
     def message(i,kind,payload,fromA):
         src,dst,k,pk,sk,spk=(A0,B0,ka,pkb,skb,a.pub(ka)) if fromA else (B0,A0,kb,pka,ska,a.pub(kb))
         body=dict(type='transfer',formationProfile=P,**scope,signerMemberID=src,recipientMemberID=dst,recipientKeyDigest=hint(pk),envelopeID=a.id_('test-envelope',i),intendedManifestCommitment=I,issuedAt=H+i,expiresAt=q1['expiresAt'],kind=kind,payload=payload)
         env=wrap(body,k,pk,scope,a.seed('public-hpke-ephemeral',i));rec=unwrap(env,scope,dst,sk,src,spk,I,H+i)
         assert rec==a.sign(body,k);envs.append(env);recs.append(rec);infos.append(a.b64(info(scope,dst,env['recipientKeyDigest'],env['envelopeID'])));return rec
     x=message(1,'pair-challenge',dict(qrCommitment=q,challenge=chA,manifest=M,invitation=inv),True)
-    y=message(2,'pair-response',dict(qrCommitment=q,challengeCommitment=a.h('CIR/async/1/transfer',x),echo=chA,challenge=chB),False)
-    z=message(3,'pair-confirm',dict(qrCommitment=q,responseCommitment=a.h('CIR/async/1/transfer',y),echo=chB),True)
-    t=a.h('CIR/async/1/pair-transcript',dict(qrCommitment=q,challengeCommitment=a.h('CIR/async/1/transfer',x),responseCommitment=a.h('CIR/async/1/transfer',y),confirmCommitment=a.h('CIR/async/1/transfer',z)))
-    accept=a.sign(dict(old,pairingTranscriptDigest=t,acceptedAt=H+4),kb);attest=a.sign(dict(bb['attestation']['body'],acceptanceCommitment=a.h('CIR/async/1/acceptance',accept),boundAt=H+5),ka)
+    y=message(2,'pair-response',dict(qrCommitment=q,challengeCommitment=a.h('CirclePost/formation/1/transfer',x),echo=chA,challenge=chB),False)
+    z=message(3,'pair-confirm',dict(qrCommitment=q,responseCommitment=a.h('CirclePost/formation/1/transfer',y),echo=chB),True)
+    t=a.h('CirclePost/formation/1/pair-transcript',dict(qrCommitment=q,challengeCommitment=a.h('CirclePost/formation/1/transfer',x),responseCommitment=a.h('CirclePost/formation/1/transfer',y),confirmCommitment=a.h('CirclePost/formation/1/transfer',z)))
+    accept=a.sign(dict(old,pairingTranscriptDigest=t,acceptedAt=H+4),kb);attest=a.sign(dict(bb['attestation']['body'],acceptanceCommitment=a.h('CirclePost/formation/1/acceptance',accept),boundAt=H+5),ka)
     a.valid(schema,'accept',accept);a.valid(schema,'attest',attest);a.verify(accept,kb);a.verify(attest,ka)
     message(4,'acceptance',accept,False);message(5,'attestation',attest,True)
     assert pair_check(q1,q2,recs[:3],accept,attest,M,inv,A0,B0,I,H)==t
@@ -173,7 +173,7 @@ def main():
     mutations=[('wrong-qr-link',lambda q1,q2,r,ac,at:q2.update(q1Commitment=a.digest(b'bad'))),('wrong-challenge-echo',lambda q1,q2,r,ac,at:r[1]['body']['payload'].update(echo=a.digest(b'bad'))),('wrong-confirm-echo',lambda q1,q2,r,ac,at:r[2]['body']['payload'].update(echo=a.digest(b'bad'))),('wrong-credential-bundle',lambda q1,q2,r,ac,at:q2.update(credentialCommitment=a.digest(b'bad'))),('qr-key-substitution',lambda q1,q2,r,ac,at:q2.update(formationSigningKey=q1['formationSigningKey'])),('wrong-transcript-in-acceptance',lambda q1,q2,r,ac,at:ac['body'].update(pairingTranscriptDigest=a.digest(b'bad'))),('late-binding',lambda q1,q2,r,ac,at:at['body'].update(boundAt=q1['expiresAt']))]
     for name,mut in mutations:
         v=copy.deepcopy([q1,q2,recs[:3],accept,attest]);mut(*v);reject(lambda:pair_check(*v,M,inv,A0,B0,I,H))
-    fixture=dict(status='REVIEW_ONLY_PUBLIC_TEST_KEYS_SYNTHETIC_MLS',rfc9180='A.1.1 sequence 0',qr1=q1,qr2=q2,qr1Text='CIR1:'+a.b64(a.raw(q1)),qr2Text='CIR1:'+a.b64(a.raw(q2)),transcriptCommitment=t,transfers=recs,envelopes=envs,infoBase64=infos,relay=dict(transfer=rr,envelope=relay,originalReady=r1),negativeIDs=list(negatives)+[x[0] for x in mutations])
+    fixture=dict(status='REVIEW_ONLY_PUBLIC_TEST_KEYS_SYNTHETIC_MLS',rfc9180='A.1.1 sequence 0',qr1=q1,qr2=q2,qr1Text='CP1:'+a.b64(a.raw(q1)),qr2Text='CP1:'+a.b64(a.raw(q2)),transcriptCommitment=t,transfers=recs,envelopes=envs,infoBase64=infos,relay=dict(transfer=rr,envelope=relay,originalReady=r1),negativeIDs=list(negatives)+[x[0] for x in mutations])
     # Same-ID replay gate model: accept only after successful authenticated unwrap.
     seen={}
     def admit(env):

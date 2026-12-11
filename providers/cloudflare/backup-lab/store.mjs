@@ -1,4 +1,4 @@
-// Isolated persistent SQLite backup lab (transport feasibility), not a CDA implementation.
+// Isolated persistent SQLite backup lab (transport feasibility), not a CirclePost implementation.
 // Trusted synthetic test inputs stand for already verified proof and trusted time.
 // No MLS, network auth, provider discovery, production recovery, or Push here.
 const DAY=86400, SKEW=60, MAX_TIME=253402300799;

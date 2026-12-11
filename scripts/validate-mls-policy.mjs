@@ -16,10 +16,10 @@ assert.equal(PROFILE.maxPastEpochs,0);assert.equal(PROFILE.maxSkippedGenerationK
 const core=await read("protocol/fixtures/capabilities-core.json");assert.equal(PROFILE.maxMessageBytes,core.limits.maxMessageBytes);
 assert.equal(PROFILE.maxKeyPackageLifetimeSeconds,core.limits.pendingFormationSeconds);
 assert.equal(manifest.cases.filter(c=>c.suite==="client-mls").length,29);
-assert.equal(manifest.cases.filter(c=>c.id.startsWith("CDA-M")&&c.evidenceRequired==="client-integration"&&!c.automatedProbe).length,22);
+assert.equal(manifest.cases.filter(c=>c.id.startsWith("CP-M")&&c.evidenceRequired==="client-integration"&&!c.automatedProbe).length,22);
 
 const id=n=>Buffer.alloc(16,n).toString("base64url"),key=n=>Buffer.alloc(32,n).toString("base64url");
-const origin="https://provider.example",circleID=id(99),formationID=id(98),A=id(1),B=id(2),C=id(3),D=id(4);
+const origin="https://delivery.example",circleID=id(99),formationID=id(98),A=id(1),B=id(2),C=id(3),D=id(4);
 const roster=[A,B,C,D].map((memberID,i)=>({memberID,mlsSignatureKey:key(i+20),cdaKey:key(i+40)}));
 const member=m=>roster.find(x=>x.memberID===m);
 const scope=m=>({origin,circleID,formationID,memberID:m});
@@ -27,7 +27,7 @@ const init=(m,rs=roster)=>createState(scope(m),rs);
 const time=1796200000;
 const msg=n=>"m1."+time+"."+id(n);
 let bindingNegatives=0,formationBounds=0,ratchetBounds=0;
-for(const change of [{origin:"http://provider.example"},{origin:origin+"/"},{origin:origin+":443"},{origin:"https://PROVIDER.example"},{circleID:id(99)+"="},{memberID:id(1).slice(0,21)+"B"},{messageID:"m1.01."+id(7)},{messageID:"m1.9007199254740992."+id(7)},{messageID:msg(7)+"\n"},{atHead:"01"},{atHead:"1\n"},{atHead:undefined}]){
+for(const change of [{origin:"http://delivery.example"},{origin:origin+"/"},{origin:origin+":443"},{origin:"https://PROVIDER.example"},{circleID:id(99)+"="},{memberID:id(1).slice(0,21)+"B"},{messageID:"m1.01."+id(7)},{messageID:"m1.9007199254740992."+id(7)},{messageID:msg(7)+"\n"},{atHead:"01"},{atHead:"1\n"},{atHead:undefined}]){
  assert.throws(()=>authenticatedData({...aadVector,...change}));bindingNegatives++;
 }
 for(const change of [{origin:"https://other.example"},{circleID:id(98)},{memberID:B},{messageID:msg(8)},{atHead:"9007199254740994"}]){
@@ -209,5 +209,5 @@ assert.deepEqual(head(closed,"1","closed"),closed);assert(head(closed,"2","close
 const emptyClosed=head(init(A),"0","closed");assert(!emptyClosed.liveSecrets);assert.equal(emptyClosed.cursor,"0");
 const abandoned=abandon(fakeOwn);assert.equal(abandoned.liveSecrets,false);assert.equal(retryBytes(abandoned),null);assert(abandoned.outcomes.some(o=>o.kind==="abandoned-uncertain"));
 assert.equal(process(abandoned,incoming,1).cursor,"0");
-console.log("PASS CDA-MLS-001 synthetic policy: exact suite/AAD fixture, "+bindingNegatives+" binding negatives/differences, "+formationBounds+" formation/lifetime bounds, "+ratchetBounds+" generation boundaries, "+competingOrders+" two-/four-peer competing-Commit orders, "+blockingCases+" blocking-entry cases; durable-preparation and receipt/echo model, conditional slot loss, eight-epoch offline catch-up, cancellation/in-flight echo, stale fail-closed, exact large cursor, sticky closure and drain.");
+console.log("PASS CP-MLS-001 synthetic policy: exact suite/AAD fixture, "+bindingNegatives+" binding negatives/differences, "+formationBounds+" formation/lifetime bounds, "+ratchetBounds+" generation boundaries, "+competingOrders+" two-/four-peer competing-Commit orders, "+blockingCases+" blocking-entry cases; durable-preparation and receipt/echo model, conditional slot loss, eight-epoch offline catch-up, cancellation/in-flight echo, stale fail-closed, exact large cursor, sticky closure and drain.");
 console.log("NOT_RUN actual RFC MLS cryptographic messages, KeyPackage/Welcome/epoch authenticator, engine vectors, native Swift/Kotlin integration, crash-safe native storage, secret erasure, independent interop/security qualification.");

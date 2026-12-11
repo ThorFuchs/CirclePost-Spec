@@ -2,13 +2,13 @@
 -- No live migration, provider enablement, or store upgrade; stores of other
 -- schema versions are discarded.
 -- circle_id is the Provider-assigned CircleID from the namespace record, never a
--- descriptor field. No CircleID tombstone or lifetime ceiling (CDA-FP-001 §6.3, RL-001 §6).
+-- descriptor field. No CircleID tombstone or lifetime ceiling (CP-FP-001 §6.3, RL-001 §6).
 -- Install in a native atomic initialization cut, not per request.
 -- All private operations still require the authenticated/qualified transaction
 -- policy; structural constraints are not authorization or actual conformance.
 -- Version registry is local implementation metadata, not protocol or authority state.
 -- Never use PRAGMA user_version on SQLite-backed Durable Objects.
-CREATE TABLE cda_schema_migrations (
+CREATE TABLE circlepost_schema_migrations (
   version TEXT PRIMARY KEY,
   schema_sha256 TEXT NOT NULL CHECK (length(schema_sha256)=64 AND schema_sha256 NOT GLOB '*[^0-9a-f]*'),
   catalog_sql TEXT NOT NULL
@@ -22,7 +22,7 @@ CREATE TABLE circle_meta (
   circle_state TEXT NOT NULL CHECK (circle_state IN ('pending', 'active', 'closed')),
   circle_id TEXT NOT NULL UNIQUE,
   formation_id TEXT NOT NULL,
-  formation_profile TEXT NOT NULL CHECK (formation_profile = 'cda-formation-async-v1'),
+  formation_profile TEXT NOT NULL CHECK (formation_profile = 'circlepost-formation-async-v1'),
   provider_origin TEXT NOT NULL,
   -- One immutable selected origin offer; no separate offer/authority table.
   retention_seconds INTEGER NOT NULL CHECK (typeof(retention_seconds)='integer' AND retention_seconds BETWEEN 86461 AND 7776000),
@@ -202,7 +202,7 @@ CREATE TABLE push_subscriptions (
 );
 
 -- Structural backstops only; transactional policy and proof verification are
--- still required by CDA-CL-001. Retention may delete messages/advance floor.
+-- still required by CP-CL-001. Retention may delete messages/advance floor.
 CREATE TRIGGER terminal_circle_immutable
 BEFORE UPDATE ON circle_meta
 WHEN OLD.circle_state='closed' AND (
@@ -232,7 +232,7 @@ BEGIN
   SELECT RAISE(ABORT, 'leave receipt is immutable');
 END;
 
--- CDA-RT-001 backstops. Atomic prefix planning, trusted time and safe retirement
+-- CP-RT-001 backstops. Atomic prefix planning, trusted time and safe retirement
 -- remain transaction-policy obligations. These do not prove physical erasure.
 CREATE TRIGGER retention_time_nonregression
 BEFORE UPDATE OF last_retention_second ON circle_meta
@@ -253,7 +253,7 @@ BEGIN
   SELECT RAISE(ABORT, 'retention floor must not regress');
 END;
 
--- CDA-RL-001 logical quota backstops. Application policy MUST first purge
+-- CP-RL-001 logical quota backstops. Application policy MUST first purge
 -- eligible rows, compute retry delay and verify authorization, namespace live slot and physical headroom.
 -- No quota trigger deletes an existing message or key.
 CREATE TRIGGER roster_capacity

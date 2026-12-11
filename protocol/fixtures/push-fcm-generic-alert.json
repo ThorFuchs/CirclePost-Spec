@@ -1,20 +1,20 @@
 {
   "mode": "generic-alert",
-  "projectID": "cda-synthetic-project",
+  "projectID": "circlepost-synthetic-project",
   "message": {
     "fid": "SYNTHETIC_FCM_FID_DO_NOT_USE",
     "data": {
-      "event": "circle.activity"
+      "event": "circlepost.activity"
     },
     "android": {
       "priority": "normal",
       "ttl": "3600s",
-      "restricted_package_name": "com.example.cda",
+      "restricted_package_name": "com.example.circlepost",
       "notification": {
-        "title_loc_key": "CDA_ACTIVITY_TITLE",
-        "body_loc_key": "CDA_ACTIVITY_BODY",
-        "tag": "cda-alert",
-        "channel_id": "cda_activity",
+        "title_loc_key": "CIRCLEPOST_ACTIVITY_TITLE",
+        "body_loc_key": "CIRCLEPOST_ACTIVITY_BODY",
+        "tag": "circlepost-alert",
+        "channel_id": "circlepost_activity",
         "notification_priority": "PRIORITY_LOW",
         "visibility": "PRIVATE"
       }

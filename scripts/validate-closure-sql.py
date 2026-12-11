@@ -1,4 +1,4 @@
-"""CDA-CL-001 independent SQLite design witness; NOT a Worker or production auth implementation."""
+"""CP-CL-001 independent SQLite design witness; NOT a Worker or production auth implementation."""
 import base64
 import concurrent.futures
 import contextlib
@@ -55,7 +55,7 @@ def seed(db,empty=False):
     with tx(db):
         db.execute("""INSERT INTO circle_meta(singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at)
                       VALUES(1,'pending',?,?,?,?,?,?,?,'pending',?,?,?,?)""",
-                   (PROVIDER_CIRCLE_ID,P["formationID"],P["formationProfile"],P["providerOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
+                   (PROVIDER_CIRCLE_ID,P["formationID"],P["formationProfile"],P["deliveryOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
         for i,r in enumerate(P["roster"]):
             m,k=MEMBERS[i],KEYS[i]
             db.execute("INSERT INTO members VALUES (?,?,'pending')",(m,k))
@@ -280,5 +280,5 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert b==403 and a[0]==200 and key_state(db,MEMBERS[0],PENDING[0])=="revoked"
                 check_closed(db,str(BIG))
             db.close()
-print("PASS CDA-CL-001 SQLite design witness: 7 injected rollback points (nonce preserved), immutable closure/receipts, all-key revocation, pending rotations/Push cancelled, later/last departures, strict receipt expiry, read-only gate, empty and >2^53 heads, ordered races and 12 real two-connection SQLite contention cases.")
+print("PASS CP-CL-001 SQLite design witness: 7 injected rollback points (nonce preserved), immutable closure/receipts, all-key revocation, pending rotations/Push cancelled, later/last departures, strict receipt expiry, read-only gate, empty and >2^53 heads, ordered races and 12 real two-connection SQLite contention cases.")
 print("NOT_RUN real Durable Object persistence/authentication/dispatch races, native Push, actual MLS/client and backup qualification.")

@@ -5,7 +5,7 @@ from jsonschema import Draft202012Validator, ValidationError
 from referencing import Registry, Resource
 HERE=pathlib.Path(__file__).resolve().parent
 A=HERE.parent/'cir-f02a'
-UA='urn:cir:review:f02a'; UB='urn:cir:review:f02b'; P='cda-formation-async-v1'; F='cir-oob-v1'
+UA='urn:circlepost:review:f02a'; UB='urn:circlepost:review:f02b'; P='circlepost-formation-async-v1'; F='circlepost-oob-v1'
 def a(n):return {'$ref':UA+'#/$defs/'+n}
 def b(n):return {'$ref':'#/$defs/'+n}
 def const(v):return {'const':v}
@@ -44,7 +44,7 @@ def main():
     def valid(n,x):Draft202012Validator({'$schema':s['$schema'],'$ref':UB+'#/$defs/'+n},registry=reg).validate(x)
     g=json.loads((HERE/'graphs-local.json').read_text());positives=[('qrInit',g['qr1']),('qrResponse',g['qr2'])]+[('transfer',v) for v in g['transfers']]+[('envelope',v) for v in g['envelopes']]+[('transfer',g['relay']['transfer']),('envelope',g['relay']['envelope'])]
     for i in g['infoBase64']:
-        raw=base64.urlsafe_b64decode(i+'='*((-len(i))%4));prefix,body=raw.split(b'\0',1);assert prefix==b'CIR/async/1/hpke-info';positives.append(('hpkeInfo',json.loads(body)))
+        raw=base64.urlsafe_b64decode(i+'='*((-len(i))%4));prefix,body=raw.split(b'\0',1);assert prefix==b'CirclePost/formation/1/hpke-info';positives.append(('hpkeInfo',json.loads(body)))
     for n,x in positives:valid(n,x)
     t=g['transfers'][0];e=g['envelopes'][0];q=g['qr1'];bad=[]
     for n,x,edit in [('transfer',t,lambda x:x['body'].update(kind='unknown')),('transfer',t,lambda x:x['body']['payload'].update(extra=1)),('transfer',t,lambda x:x['body'].pop('recipientMemberID')),('transfer',t,lambda x:x.update(signature='A')),('envelope',e,lambda x:x.update(format='legacy')),('envelope',e,lambda x:x.update(enc='A')),('envelope',e,lambda x:x.update(ciphertext='A'*349548)),('qrInit',q,lambda x:x.update(displayLabel='leak')),('qrInit',q,lambda x:x.pop('slotID'))]:

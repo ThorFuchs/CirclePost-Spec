@@ -21,7 +21,7 @@ d = {k: v for k, v in p.items() if k not in ('rosterCommitment', 'formationConte
 with db:
     db.execute('''INSERT INTO circle_meta(singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at)
                   VALUES(1,'pending',?,?,?,?,?,?,?,'pending',?,?,?,?)''',
-               (PROVIDER_CIRCLE_ID, p['formationID'], p['formationProfile'], p['providerOrigin'], p['creatorMemberID'], p['issuedAt'], p['expiresAt'], p['formationContextCommitment'], json.dumps(d, sort_keys=True, separators=(',', ':')).encode(), p['rosterCommitment'], str(p['issuedAt'])))
+               (PROVIDER_CIRCLE_ID, p['formationID'], p['formationProfile'], p['deliveryOrigin'], p['creatorMemberID'], p['issuedAt'], p['expiresAt'], p['formationContextCommitment'], json.dumps(d, sort_keys=True, separators=(',', ':')).encode(), p['rosterCommitment'], str(p['issuedAt'])))
     for member in p['roster']:
         m, k = member['memberID'], member['authorizationKey']
         db.execute("INSERT INTO members VALUES (?,?,'pending')", (m, k['keyID']))

@@ -32,7 +32,7 @@ try{
  console.log(run(process.execPath,[join(tmp,'CIR-F02A-graph-policy.mjs')]).trim());
  console.log(run(python,[resolve(root,'scripts/validate-successor-schemas.py'),join(tmp,'graphs-local.json')]).trim());
 } finally{rmSync(tmp,{recursive:true,force:true});}
-const api=json('specification/openapi/cda-v1.json');
+const api=json('specification/openapi/circlepost-v1.json');
 const fixture=json('protocol/fixtures/formation-async-v1.json'),p=json('protocol/fixtures/circle-provision.json'),reg=json('protocol/fixtures/circle-provision-provider-regression.json');
 const h=(label,o)=>createHash('sha256').update(label+'\0'+canonical(o)).digest('base64url');
 assert.deepEqual(p,fixture.provision);
@@ -41,19 +41,19 @@ assert.equal(read('protocol/fixtures/circle-provision.jcs.json').toString('utf8'
 for(const body of [p,reg]){
  validateNamed(api,'CircleProvision',body);
  const {formationContextCommitment:C,rosterCommitment:R,...D}=body;
- assert.equal(R,h('CDA/1/roster-commitment',{descriptor:D,formationContextCommitment:C}));
- assert.equal(D.formationProfile,'cda-formation-async-v1');
+ assert.equal(R,h('CirclePost/1/roster-commitment',{descriptor:D,formationContextCommitment:C}));
+ assert.equal(D.formationProfile,'circlepost-formation-async-v1');
 }
 assert.equal(reg.roster.length,3);
 assert.equal(reg.formationContextCommitment,createHash('sha256').update('CIR-F03B4 provider-only regression context; NOT MLS').digest('base64url'));
 // Real fresh RFC9421 Ed25519 primitive witnesses on the provision and confirmation.
-const b=syntheticCircle('https://provider.example',1796212800);
+const b=syntheticCircle('https://delivery.example',1796212800);
 const vectors=[[b.a,'PUT',b.path,b.provision],[b.a,'POST',b.path+'/activation',b.confirmation],[b.b,'POST',b.path+'/activation',b.confirmation],[b.b,'POST',b.path+'/formation-abort',b.confirmation]];
 for(const [member,method,path,body] of vectors){
  const bytes=Buffer.from(canonical(body));
- const req=signedRequest(b.D.providerOrigin,path,method,member,bytes,null,b.D.issuedAt);
+ const req=signedRequest(b.D.deliveryOrigin,path,method,member,bytes,null,b.D.issuedAt);
  const params=req.headers['Signature-Input'].slice(4);
- const base=['"@method": '+method,'"@target-uri": '+req.url,'"cda-member-id": '+member.memberID,'"content-digest";sf: '+req.headers['Content-Digest'],'"content-type": application/json','"@signature-params": '+params].join('\n');
+ const base=['"@method": '+method,'"@target-uri": '+req.url,'"circlepost-member-id": '+member.memberID,'"content-digest";sf: '+req.headers['Content-Digest'],'"content-type": application/json','"@signature-params": '+params].join('\n');
  const pk=createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),Buffer.from(member.authorizationKey.publicKey,'base64url')]),format:'der',type:'spki'});
  const sig=Buffer.from(req.headers.Signature.slice(5,-1),'base64');
  assert.equal(req.headers['Content-Digest'],'sha-256=:'+createHash('sha256').update(bytes).digest('base64')+':');

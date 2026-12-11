@@ -10,4 +10,4 @@ report=json.loads(r.stdout.splitlines()[-1])
 assert report['kind']=='LOCAL_SQLITE_DESIGN_SMOKE' and report['tests']==36 and len(report['passed'])==36
 assert report['rollbackBoundary']=={'flaggedBlocked':True,'silentRollbackRevivesOldKey':True,'qualification':'OBSERVED_LIMIT_NOT_SECURITY_PASS'}
 assert report['actualConformance']==report['cloudflareProduction']=='NOT_RUN'
-print('PASS B3 backup-sql bounded lab replay: current-state restart and explicit known-incident fail-stop; silent whole-domain rollback observed outside ratified fault model. Artificial tiny offer is a lab fixture, not an advertised CDA offer.')
+print('PASS B3 backup-sql bounded lab replay: current-state restart and explicit known-incident fail-stop; silent whole-domain rollback observed outside ratified fault model. Artificial tiny offer is a lab fixture, not an advertised CirclePost offer.')

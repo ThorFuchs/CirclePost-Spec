@@ -6,7 +6,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 cf="$(cd "$here/.." && pwd)"
 repo="$(cd "$cf/../.." && pwd)"
-stage="$(mktemp -d "${TMPDIR:-/tmp}/cda-s04-stage.XXXXXX")"
+stage="$(mktemp -d "${TMPDIR:-/tmp}/circlepost-s04-stage.XXXXXX")"
 mkdir -p "$stage/providers/cloudflare/src" "$stage/providers/cloudflare/local-provider" "$stage/protocol/fixtures"
 cp "$cf"/src/*.mjs "$stage/providers/cloudflare/src/"
 cp "$here"/*.mjs "$stage/providers/cloudflare/local-provider/"

@@ -1,4 +1,4 @@
-// CDA-BR-001 design oracle only. The authority/fence objects are synthetic
+// CP-BR-001 design oracle only. The authority/fence objects are synthetic
 // inputs; this module establishes neither independent durable authority,
 // cryptographic authentication, a distributed fence nor a Cloudflare restore.
 import {createHash} from "node:crypto";
@@ -14,7 +14,7 @@ function encode(x){
  req(x&&Object.getPrototypeOf(x)===Object.prototype);
  return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+encode(x[k])).join(",")+"}";
 }
-export function cutDigest(state){return createHash("sha256").update("CDA/BR/model-only\0"+encode(state),"utf8").digest("hex");}
+export function cutDigest(state){return createHash("sha256").update("CirclePost/BR/model-only\0"+encode(state),"utf8").digest("hex");}
 export function admitCandidate(authority,session,candidate,now){
  try{
    req(authority.phase==="quarantined"&&authority.independent===true&&authority.authenticated===true&&authority.namespaceLedgerCertain===true&&authority.noUnresolvedMutations===true);
@@ -25,7 +25,7 @@ export function admitCandidate(authority,session,candidate,now){
    req(second(now)&&second(authority.lastObservedSecond)&&now>=authority.lastObservedSecond&&session.clockTrusted===true);
    req(candidate.state.clock===authority.lastObservedSecond&&cutDigest(candidate.state)===authority.cutDigest);
    return {status:"candidate-only",fence:authority.fence,revision:authority.revision,preDigest:authority.cutDigest,now};
- }catch{return {status:"quarantine",code:"cda.provider_unavailable"};}
+ }catch{return {status:"quarantine",code:"circlepost.delivery_service_unavailable"};}
 }
 export function reconcileLog(state,now){
  req(second(now)&&second(state.clock)&&now>=state.clock);
@@ -59,10 +59,10 @@ export function releaseDecision(authority,session,admission,postState,release){
    req(release.revision===String(decimal(authority.revision)+1n)&&release.cutDigest===cutDigest(postState));
    req(second(postState.clock)&&postState.clock>=admission.now&&release.lastObservedSecond===postState.clock&&postState.pushSubscriptions.length===0&&postState.pendingDispatch.length===0);
    return {status:"release-model",fence:release.fence,revision:release.revision};
- }catch{return {status:"quarantine",code:"cda.provider_unavailable"};}
+ }catch{return {status:"quarantine",code:"circlepost.delivery_service_unavailable"};}
 }
 export function routeDecision({namespaceLedgerCertain,phase,currentFence,requestFence},operation){
- if(!namespaceLedgerCertain||phase!=="serving"||currentFence!==requestFence)return {status:503,code:"cda.provider_unavailable",maySelectSnapshot:false,mayMutate:false,mayDispatch:false};
+ if(!namespaceLedgerCertain||phase!=="serving"||currentFence!==requestFence)return {status:503,code:"circlepost.delivery_service_unavailable",maySelectSnapshot:false,mayMutate:false,mayDispatch:false};
  // Passing recovery gate is not proof of request authorization.
  return {status:"defer-to-normal-policy",operation};
 }

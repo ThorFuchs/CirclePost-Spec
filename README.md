@@ -1,12 +1,12 @@
-# Circle Delivery API (CDA)
+# CirclePost Protocol (CirclePost)
 
 **A REST protocol and reference provider for private, end-to-end encrypted Communication Circles.**
 
 | Item | Value |
 |---|---|
-| Edition | 0.1.0-draft.22, **consolidated baseline** (normative freeze; not a release candidate) |
+| Edition | 0.1.0-draft.23, **consolidated baseline** (normative freeze; not a release candidate) |
 | API namespace | `/v1` |
-| Profiles | formation `cda-formation-async-v1`, MLS `circle-mls-v1` (RFC 9420, suite 0x0001); optional client admission `cda-client-admission-v1` ([CDA-CA-001](specification/profiles/CDA-CA-001-client-admission.md)) |
+| Profiles | formation `circlepost-formation-async-v1`, MLS `circlepost-mls-v1` (RFC 9420, suite 0x0001); optional client admission `circlepost-client-admission-v1` ([CP-CA-001](specification/profiles/CP-CA-001-client-admission.md)) |
 | Change process | numbered, owner-approved [errata](specification/errata/README.md); breaking errata need a new edition |
 | Reference provider | CircleCloudflare: Worker + Durable Objects; ingress at the edge, without a separate gateway |
 | Client SDK | [Circle-SDK](https://github.com/ThorFuchs/Circle-SDK) |
@@ -14,9 +14,9 @@
 
 ## Where to read
 
-- [CDA-0001](specification/CDA-0001-circle-delivery-api.md): the normative protocol.
+- [CP-0001](specification/CP-0001-circlepost-protocol.md): the normative protocol.
 - The 14 [profiles](specification/profiles/).
-- [OpenAPI](specification/openapi/cda-v1.json).
+- [OpenAPI](specification/openapi/circlepost-v1.json).
 - The [conformance catalogue](protocol/PROVIDER-CONFORMANCE.md) and the [manifest](protocol/conformance/manifest.json).
 - The [threat model](security/THREAT-MODEL.md).
 - The [current gates](specification/REVIEW-GATES.md).
@@ -29,7 +29,7 @@
 - **Client admission.** Optional. Privacy Pass tokens are issued against App Attest, Android Key Attestation or an enrollment token.
 - **Durability.** Qualified current-state native durability, with fail-stop incident handling and configurable retention and resource offers.
 - **Not provided:** silent whole-domain rollback detection, historical production restore, automatic server resync and deployment.
-- **Deployment.** A non-normative deployment envelope is described in [CDA-02B](specification/design-notes/CDA-02B-deployment-envelope.md).
+- **Deployment.** A non-normative deployment envelope is described in [CP-02B](specification/design-notes/CP-02B-deployment-envelope.md).
 
 ## History
 
@@ -38,6 +38,6 @@ Earlier editions, decision records, reviews and the removed Go ingress gateway a
 ## Validate
 
     npm run validate
-    npm run conformance:design -- --out /tmp/cda-design.json
-    python3 scripts/build-specification.py --out /tmp/cda-spec
-    python3 scripts/validate-baseline.py --publication /tmp/cda-spec --out /tmp/cda-baseline
+    npm run conformance:design -- --out /tmp/circlepost-design.json
+    python3 scripts/build-specification.py --out /tmp/circlepost-spec
+    python3 scripts/validate-baseline.py --publication /tmp/circlepost-spec --out /tmp/circlepost-baseline

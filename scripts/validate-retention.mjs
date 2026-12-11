@@ -5,7 +5,7 @@ import { RETENTION_SECONDS as R, FIRST_ADMISSION_SECONDS as A, FUTURE_ISSUED_SEC
 import { decideClosure, createLeaveReceipt } from "../providers/cloudflare/src/closure-policy.ts";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
 const fixture=n=>read("protocol/fixtures/"+n+".json");
-const api=await read("specification/openapi/cda-v1.json"), schemas=api.components.schemas;
+const api=await read("specification/openapi/circlepost-v1.json"), schemas=api.components.schemas;
 assert.equal(R,90*86400); assert.equal(A,86400); assert.equal(S,60);
 const expected={policy:"time-based",minimumSeconds:R,maximumSeconds:R,firstAdmissionSeconds:A,maximumFutureIssuedSeconds:S};
 for(const name of ["capabilities-core","capabilities-push"]){
@@ -16,8 +16,8 @@ for(const [k,v] of Object.entries(expected)){const p=schemas.Capabilities.proper
 assert.equal(schemas.LogHead.properties.minimumRetentionSeconds.minimum,86461);assert.equal(schemas.LogHead.properties.minimumRetentionSeconds.maximum,R);
 assert.equal((await fixture("log-head-closed")).minimumRetentionSeconds,R);
 const post=api.paths["/v1/circles/{circleID}/messages"].post;
-assert(post.responses["400"]); assert(post.responses["410"].description.includes("cda.message_id_expired"));
-const pattern=new RegExp(post.parameters.find(x=>x.name==="CDA-Message-ID").schema.pattern);
+assert(post.responses["400"]); assert(post.responses["410"].description.includes("circlepost.message_id_expired"));
+const pattern=new RegExp(post.parameters.find(x=>x.name==="CirclePost-Message-ID").schema.pattern);
 for(const message of [await fixture("append-receipt"),...(await fixture("message-page")).messages]){
   assert(pattern.test(message.messageID));
   const issued=parseMessageID(message.messageID);
@@ -62,7 +62,7 @@ const all=planRetention(String(d),String(d),rows.slice(3),time+R+2,time+R+1,true
 assert.deepEqual(all.expiredSequences,[String(d)]);assert.equal(all.retentionFloor,String(d+1n));assert.equal(all.head,String(d));
 assert.equal(planRetention("0","1",[],time,0,true).retentionFloor,"1");
 assert.equal(planRetention(String(d),String(d+1n),[],time+R+3,time+R+2,true).head,String(d));
-assert.deepEqual(cursorDecision(String(a-1n),String(d),String(b)),{status:410,code:"cda.cursor_expired",requestedCursor:String(a-1n),retentionFloor:String(b),head:String(d)});
+assert.deepEqual(cursorDecision(String(a-1n),String(d),String(b)),{status:410,code:"circlepost.cursor_expired",requestedCursor:String(a-1n),retentionFloor:String(b),head:String(d)});
 assert.equal(cursorDecision(String(a),String(d),String(b)).status,200);
 assert.equal(cursorDecision(String(d),String(d),String(d+1n)).status,200);
 assert.equal(cursorDecision(String(d-1n),String(d),String(d+1n)).status,410);
@@ -99,7 +99,7 @@ assert(!canRetireClosed(receipt.receiptExpiresAt+300,cutoff,false,[],[receipt.re
 assert(canRetireClosed(receipt.receiptExpiresAt+301,cutoff,false,[],[receipt.receiptExpiresAt+300]));
 assert(!canRetireClosed(time+300,time,false,[],[],time+300));
 assert(canRetireClosed(time+301,time,false,[],[],time+300));
-console.log("PASS CDA-RT-001: 90-day configured example, "+idCases+" MessageID admission/retry cases, strict expiry/prefix and cursor boundaries beyond 2^53, invalid storage/clock negatives, closed-reader cutoff, earned receipt/nonce and formation grace.");
+console.log("PASS CP-RT-001: 90-day configured example, "+idCases+" MessageID admission/retry cases, strict expiry/prefix and cursor boundaries beyond 2^53, invalid storage/clock negatives, closed-reader cutoff, earned receipt/nonce and formation grace.");
 console.log("NOT_RUN actual Provider clock, maintenance alarms, authenticated dispatch, client durable MLS integration, backup/physical erasure and deployment qualification.");
 
 // Each selected stable offer uses the same expiry and idempotency contract.

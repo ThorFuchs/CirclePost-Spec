@@ -46,7 +46,7 @@ for(const patch of [
  x=>({...x,readArtifact:async()=>undefined})
 ]){await assert.rejects(verifyReviewPackage(patch(valid)));negatives++;}
 for(const statement of [
- s=>s.cases.pop(),s=>s.cases[1]=s.cases[0],s=>s.cases[0].caseID="CDA-X999",
+ s=>s.cases.pop(),s=>s.cases[1]=s.cases[0],s=>s.cases[0].caseID="CP-X999",
  s=>s.cases.find(c=>c.outcome==="PASS").outcome="NOT_SELECTED",
  s=>s.cases.find(c=>c.outcome==="NOT_SELECTED").outcome="PASS",
  s=>s.cases.find(c=>c.outcome==="NOT_SELECTED").evidenceIDs=[],

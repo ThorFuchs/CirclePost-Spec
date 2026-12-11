@@ -1,7 +1,7 @@
 {
-  "formationProfile": "cda-formation-async-v1",
+  "formationProfile": "circlepost-formation-async-v1",
   "formationID": "QEFCQ0RFRkdISUpLTE1OTw",
-  "providerOrigin": "https://provider.example",
+  "deliveryOrigin": "https://delivery.example",
   "creatorMemberID": "EBESExQVFhcYGRobHB0eHw",
   "issuedAt": 1796040000,
   "expiresAt": 1796126400,
@@ -32,5 +32,5 @@
     }
   ],
   "formationContextCommitment": "1fHp5XbF5QQ_ej5-1QRjKfgvujxjhNt3DdCWKBAexzo",
-  "rosterCommitment": "_jzKLvKqp0Qj0Ewgf8RX-YjxTq8YZawGmz0fiwDl_EE"
+  "rosterCommitment": "BC5qcY4VbYr3rh3H3tolpi02-UORwBBP8iytCPkiYi8"
 }

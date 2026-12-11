@@ -6,9 +6,9 @@ from referencing import Registry, Resource
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 def load(p): return json.loads((ROOT/p).read_text(encoding="utf-8"))
 def fixture(p): return load("protocol/fixtures/"+p+".json")
-api=load("specification/openapi/cda-v1.json")
+api=load("specification/openapi/circlepost-v1.json")
 schemes=api["components"]["schemas"]
-assert len(schemes)==17 # includes AdmissionTokenRequest/Response (CDA-CA-001)
+assert len(schemes)==17 # includes AdmissionTokenRequest/Response (CP-CA-001)
 for s in schemes.values(): Draft202012Validator.check_schema(s)
 registry=Registry() # No network retrieval.
 def rest(name,value):
@@ -21,7 +21,7 @@ rotation={k:rot[k] for k in ("memberID","oldKeyID","newKeyID","state","createdAt
 assert "circleID" not in p and "circleID" not in reg # CDA-E04: provider assigns the CircleID
 status=dict(circleID="AAECAwQFBgcICQoLDA0ODw",formationID=p["formationID"],rosterCommitment=p["rosterCommitment"],rosterSize=len(p["roster"]),confirmationsReceived=len(p["roster"]),expiresAt=p["expiresAt"],state="active",formationOutcome="activated")
 values={
-"Problem":{"type":"about:blank","title":"Synthetic","status":400,"code":"cda.invalid_request"},
+"Problem":{"type":"about:blank","title":"Synthetic","status":400,"code":"circlepost.invalid_request"},
 "CursorExpiredProblem":fixture("cursor-expired"),"Capabilities":fixture("capabilities-core"),
 "CircleProvision":p,"ActivationConfirmation":{"formationID":p["formationID"],"rosterCommitment":p["rosterCommitment"]},
 "CircleStatus":status,"LogHead":fixture("log-head-closed"),"AppendReceipt":fixture("append-receipt"),
@@ -41,7 +41,7 @@ def reject(fn):
 for k,v in values.items():
     reject(lambda k=k,v=v:rest(k,{**v,"unexpectedField":True}))
 reject(lambda:rest("CircleProvision",{**p,"circleID":"AAECAwQFBgcICQoLDA0ODw"})) # CDA-E04
-adm={"profile":"cda-client-admission-v1","required":["provision"],"attesters":["enrollment-token"],"tokenType":2,"issuerKeys":[{"tokenKeyID":p["rosterCommitment"],"publicKey":"MIIB","notAfter":1796126700}],"issuance":{"maxTokensPerRequest":8,"tokensPerCredentialPerDay":20,"requestsPerMinute":600},"newCirclesPerHour":1000}
+adm={"profile":"circlepost-client-admission-v1","required":["provision"],"attesters":["enrollment-token"],"tokenType":2,"issuerKeys":[{"tokenKeyID":p["rosterCommitment"],"publicKey":"MIIB","notAfter":1796126700}],"issuance":{"maxTokensPerRequest":8,"tokensPerCredentialPerDay":20,"requestsPerMinute":600},"newCirclesPerHour":1000}
 rest("Capabilities",{**values["Capabilities"],"clientAdmission":adm})
 reject(lambda:rest("Capabilities",{**values["Capabilities"],"clientAdmission":{**adm,"required":["activation"]}}))
 reject(lambda:rest("Capabilities",{**values["Capabilities"],"clientAdmission":{**adm,"issuerKeys":adm["issuerKeys"]*3}}))
@@ -49,13 +49,13 @@ reject(lambda:rest("AdmissionTokenRequest",{**values["AdmissionTokenRequest"],"b
 for n in (1,9):
     bad=copy.deepcopy(p);bad["roster"]=[p["roster"][0]]*n
     reject(lambda:rest("CircleProvision",bad))
-reject(lambda:rest("CircleProvision",{**p,"formationProfile":"cda-formation-v1"}))
-reject(lambda:rest("Capabilities",{**values["Capabilities"],"formationProfiles":["cda-formation-v1"]}))
+reject(lambda:rest("CircleProvision",{**p,"formationProfile":"circlepost-formation-v1"}))
+reject(lambda:rest("Capabilities",{**values["Capabilities"],"formationProfiles":["circlepost-formation-v1"]}))
 root="protocol/formation/"
 A=load(root+"cir-f02a/CIR-F02A-wire-schema.json")
 B=load(root+"cir-f02b/CIR-F02B-wire-schema.json")
 Draft202012Validator.check_schema(A);Draft202012Validator.check_schema(B)
-UA="urn:cir:review:f02a"; UB="urn:cir:review:f02b"
+UA="urn:circlepost:review:f02a"; UB="urn:circlepost:review:f02b"
 reg2=Registry().with_resource(UA,Resource.from_contents(A)).with_resource(UB,Resource.from_contents(B))
 def local(uri,n,v):
     Draft202012Validator({"$schema":A["$schema"],"$ref":uri+"#/$defs/"+n},registry=reg2).validate(v)
@@ -72,12 +72,12 @@ for g in graphs.values():
 g=graphs["2"]; v=load(root+"cir-f02b/CIR-F02B-vectors.json")
 def dec(s):return base64.urlsafe_b64decode(s+"="*((-len(s))%4))
 for key,name in (("qr1Text","qrInit"),("qr2Text","qrResponse")):
-    assert v[key].startswith("CIR1:")
-    local(UB,name,json.loads(dec(v[key][5:])))
+    assert v[key].startswith("CP1:")
+    local(UB,name,json.loads(dec(v[key][4:])))
 known=v["knownAnswer"]; local(UB,"envelope",known["envelope"])
 transfer=json.loads(dec(known["signedPlaintextBase64"]));local(UB,"transfer",transfer)
 prefix,info=dec(known["infoBase64"]).split(b"\0",1)
-assert prefix==b"CIR/async/1/hpke-info";local(UB,"hpkeInfo",json.loads(info))
+assert prefix==b"CirclePost/formation/1/hpke-info";local(UB,"hpkeInfo",json.loads(info))
 # Shape-only all-ten-kind probes. The altered wrappers below intentionally
 # DO NOT have valid signatures/HPKE/MLS bytes; cryptographic admission is separate.
 binding=next(x for x in g["boundRoster"]["bindings"] if x["invitation"] is not None)

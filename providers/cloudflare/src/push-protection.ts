@@ -1,9 +1,9 @@
 /**
- * CDA-PT-001 Web Crypto envelope design component. Not wired to the Worker
+ * CP-PT-001 Web Crypto envelope design component. Not wired to the Worker
  * or secret storage. Caller must qualify RNG, trusted scope/config and CAS.
  * No raw token, key bytes or native error is logged or put in a queue.
  */
-export const TOKEN_PROTECTION_PROFILE="cda-push-token-v1";
+export const TOKEN_PROTECTION_PROFILE="circlepost-push-token-v1";
 export const TOKEN_BYTES=4096, ENVELOPE_BYTES=4159, ROOT_BYTES=32;
 export const ROTATION_SECONDS=7776000;
 export type Platform="apns"|"fcm";
@@ -31,7 +31,7 @@ function contextValid(c:PushContext):boolean {
 }
 function aad(c:PushContext,v:number):Uint8Array {
   if(!contextValid(c)||!version(v))throw new Error("invalid Push protection context");
-  return te.encode(JSON.stringify(["CDA/1/push-token",c.origin,c.circleID,c.memberID,c.subscriptionID,c.platform,c.mode,c.audienceID,c.generation,v]));
+  return te.encode(JSON.stringify(["CirclePost/1/push-token",c.origin,c.circleID,c.memberID,c.subscriptionID,c.platform,c.mode,c.audienceID,c.generation,v]));
 }
 function validToken(token:string):Uint8Array {
   if(typeof token!=="string"||/[\u0000-\u001f\u007f]/.test(token))throw new Error("invalid Push token");
@@ -136,10 +136,10 @@ export function canRewrap(circleState:string,old:TokenSnapshot,current:TokenSnap
 }
 export type NativeOutcome="accepted"|"transient"|{kind:"invalid";platform:"fcm"}|{kind:"invalid";platform:"apns";invalidatedAtMs:number};
 export type DispatchOutcome=NativeOutcome|"skipped";
-export interface NativeDispatchInput {token:string;mode:Mode;event:Readonly<{event:"circle.activity"}>}
+export interface NativeDispatchInput {token:string;mode:Mode;event:Readonly<{event:"circlepost.activity"}>}
 export interface NativeAdapter {readonly audienceID:string;readonly modes:readonly Mode[];send(input:NativeDispatchInput):Promise<NativeOutcome>}
 export type Adapters=Readonly<Partial<Record<Platform,NativeAdapter>>>;
-const EVENT=Object.freeze({event:"circle.activity"} as const);
+const EVENT=Object.freeze({event:"circlepost.activity"} as const);
 /** Only call after a serialized current-generation admission. No real native
  * transport here; adapter credentials and endpoints are trusted static config.
  * No return of raw error or token. In-flight admission can outlive closure. */

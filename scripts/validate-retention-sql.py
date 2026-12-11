@@ -1,4 +1,4 @@
-"""CDA-RT-001 independent SQLite design witness; not deployed provider or erasure evidence."""
+"""CP-RT-001 independent SQLite design witness; not deployed provider or erasure evidence."""
 import base64
 import concurrent.futures
 import contextlib
@@ -45,7 +45,7 @@ def seed(db,circle_id=PROVIDER_CIRCLE_ID):
     with tx(db):
         db.execute("""INSERT INTO circle_meta(singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at)
           VALUES(1,'pending',?,?,?,?,?,?,?,'pending',?,?,?,?)""",
-          (circle_id,P["formationID"],P["formationProfile"],P["providerOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
+          (circle_id,P["formationID"],P["formationProfile"],P["deliveryOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
         for i,r in enumerate(P["roster"]):
             db.execute("INSERT INTO members VALUES (?,?,'pending')",(M[i],K[i]))
             db.execute("INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) VALUES (?,?,'ed25519',?,'pending',?)",(M[i],K[i],base64.urlsafe_b64decode(r["authorizationKey"]["publicKey"]+"="),str(T)))
@@ -268,5 +268,5 @@ with tempfile.TemporaryDirectory() as tmp:
         assert a in [(200,(head,str(BIG+1))),(200,(str(BIG+4),str(BIG+1)))]
         assert b==(201,(str(BIG+4),at))
         db=connect(path);assert facts(db)[2:4]==(str(BIG+4),str(BIG+1));assert len(rows(db))==4;db.close()
-print("PASS CDA-RT-001 SQLite design witness: exact 90-day per-message prefix expiry, >2^53 sequence, old ID non-resurrection, fresh admission, rejected cursor cleanup, 2 injected rollback points, clock/hole negatives, closure/last departure no reset, earned receipt and nonce grace, empty-store retirement without tombstone, retired CircleID absent and reused FormationID on a fresh CircleID, 8 two-connection contention cases.")
+print("PASS CP-RT-001 SQLite design witness: exact 90-day per-message prefix expiry, >2^53 sequence, old ID non-resurrection, fresh admission, rejected cursor cleanup, 2 injected rollback points, clock/hole negatives, closure/last departure no reset, earned receipt and nonce grace, empty-store retirement without tombstone, retired CircleID absent and reused FormationID on a fresh CircleID, 8 two-connection contention cases.")
 print("NOT_RUN authenticated provider, actual alarm/clock, local MLS, backup/restore and physical deletion qualification.")

@@ -1,4 +1,4 @@
-"""CDA-PT-001 SQLite design witness; synthetic envelopes, not native or secret-store qualification."""
+"""CP-PT-001 SQLite design witness; synthetic envelopes, not native or secret-store qualification."""
 import base64
 import concurrent.futures
 import contextlib
@@ -41,7 +41,7 @@ def seed(db):
     with tx(db):
         db.execute("""INSERT INTO circle_meta(singleton,circle_state,circle_id,formation_id,formation_profile,provider_origin,creator_member_id,formation_issued_at,formation_expires_at,formation_outcome,formation_context_commitment,formation_descriptor_jcs,roster_commitment,created_at)
           VALUES(1,'pending',?,?,?,?,?,?,?,'pending',?,?,?,?)""",
-          (PROVIDER_CIRCLE_ID,P["formationID"],P["formationProfile"],P["providerOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
+          (PROVIDER_CIRCLE_ID,P["formationID"],P["formationProfile"],P["deliveryOrigin"],P["creatorMemberID"],P["issuedAt"],P["expiresAt"],P["formationContextCommitment"],json.dumps(d,sort_keys=True,separators=(",",":")).encode(),P["rosterCommitment"],str(P["issuedAt"])))
         for i,r in enumerate(P["roster"]):
             db.execute("INSERT INTO members VALUES (?,?,'active')",(M[i],K[i]))
             db.execute("INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) VALUES (?,?,'ed25519',?,'active',?)",(M[i],K[i],base64.urlsafe_b64decode(r["authorizationKey"]["publicKey"]+"="),str(T)))
@@ -185,5 +185,5 @@ with tempfile.TemporaryDirectory() as tmp:
                 rejects(db,"INSERT INTO push_subscriptions VALUES (?,?, 'apns', ?, 'generic-alert', ?,?,2,?)",(S,M[0],E2,str(T),G2,A))
             assert not db.execute("PRAGMA foreign_key_check").fetchall()
             db.close()
-print("PASS CDA-PT-001 SQLite design witness: protected shape and owner boundaries, 3 injected rollback points, exact-envelope CAS, generation-preserving rewrap, stale callback denial, 15 real two-connection replacement/delete/closure races; no resurrection.")
+print("PASS CP-PT-001 SQLite design witness: protected shape and owner boundaries, 3 injected rollback points, exact-envelope CAS, generation-preserving rewrap, stale callback denial, 15 real two-connection replacement/delete/closure races; no resurrection.")
 print("NOT_RUN native token confidentiality at rest in deployment, actual secret rotation, dispatcher transactions, logs, native adapter and backup qualification.")

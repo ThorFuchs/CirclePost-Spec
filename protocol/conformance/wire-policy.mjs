@@ -5,7 +5,7 @@ export const MAX_SECOND=253402300799;
 export const MAX_SEQ=18446744073709551614n;
 export const MAX_U64=MAX_SEQ+1n;
 export const PAGE_BYTES=1048576,OTHER_BYTES=16384;
-const check=(x,message="invalid CDA representation")=>{if(!x)throw new Error(message);};
+const check=(x,message="invalid CirclePost representation")=>{if(!x)throw new Error(message);};
 const own=(o,k)=>Object.hasOwn(o,k);
 const obj=o=>o!==null&&typeof o==="object"&&!Array.isArray(o);
 const digits=s=>typeof s==="string"&&/^(0|[1-9][0-9]*)$/.test(s)&&s===s.trim();
@@ -76,7 +76,7 @@ export function strictJSON(bytes,{maxBytes=OTHER_BYTES,maxDepth=16,maxMembers=12
  }
  const result=value(1);ws();check(i===s.length,"trailing JSON");return result;
 }
-// Restricted evaluator for the exact keywords used in CDA OpenAPI component
+// Restricted evaluator for the exact keywords used in CirclePost OpenAPI component
 // schemas. It is intentionally not a general JSON Schema 2020-12 validator.
 // Reject unsupported keywords at inventory time, even in unselected branches.
 const annotations=new Set(["description","title","format","contentEncoding","default","example","examples","deprecated","readOnly","writeOnly"]);
@@ -167,7 +167,7 @@ export function validateNamed(api,name,v){
   check(48n*(BigInt(l.dataRequestsPerMemberPerMinute)+BigInt(l.controlRequestsPerMemberPerMinute))<=BigInt(Number.MAX_SAFE_INTEGER),"nonce capacity bound");
   check(8n*BigInt(l.newAppendsPerMemberPerDay)<=BigInt(Number.MAX_SAFE_INTEGER),"daily bound");
   check(l.maxRetainedPayloadBytes>=l.maxMessageBytes&&l.maxRetainedMessages>=1,"offer capacity");
-  // Only the live ceiling applies. CDA-CA-001 §2 couples the optional object to the feature.
+  // Only the live ceiling applies. CP-CA-001 §2 couples the optional object to the feature.
   const ca=v.clientAdmission,f=v.supportedOptionalFeatures.includes("client-admission");
   check(f===(ca!==undefined),"client-admission feature/object coupling");
   if(ca){
@@ -177,7 +177,7 @@ export function validateNamed(api,name,v){
   }
  }
  if(name==="CircleProvision"){
-  check(v.providerOrigin.length<=512&&new URL(v.providerOrigin).protocol==="https:"&&new URL(v.providerOrigin).origin===v.providerOrigin,"origin");
+  check(v.deliveryOrigin.length<=512&&new URL(v.deliveryOrigin).protocol==="https:"&&new URL(v.deliveryOrigin).origin===v.deliveryOrigin,"origin");
   check(v.expiresAt===v.issuedAt+86400&&v.expiresAt<=MAX_SECOND-601&&v.roster.some(x=>x.memberID===v.creatorMemberID),"formation deadline/creator");
   const ids=v.roster.map(x=>x.memberID),pub=v.roster.map(x=>x.authorizationKey.publicKey);
   check(ids.every((x,i)=>i===0||ids[i-1]<x)&&new Set(pub).size===pub.length,"roster order/key uniqueness");
@@ -194,7 +194,7 @@ export function validateNamed(api,name,v){
   scalar(v.token);check(Buffer.byteLength(v.token,"utf8")<=4096&&!/[\x00-\x1f\x7f]/.test(v.token),"token bytes");
   if(v.platform==="apns")check(/^(?:[0-9a-f]{2})+$/.test(v.token)&&v.token===v.token.trim(),"APNs hex");
  }
- if(name==="CursorExpiredProblem"||name==="Problem"&&v.code==="cda.cursor_expired")check(BigInt(v.requestedCursor)+1n<BigInt(v.retentionFloor)&&BigInt(v.retentionFloor)<=BigInt(v.head)+1n&&v.status===410,"cursor expired relation");
+ if(name==="CursorExpiredProblem"||name==="Problem"&&v.code==="circlepost.cursor_expired")check(BigInt(v.requestedCursor)+1n<BigInt(v.retentionFloor)&&BigInt(v.retentionFloor)<=BigInt(v.head)+1n&&v.status===410,"cursor expired relation");
  return v;
 }
 const features=x=>Array.isArray(x)&&x.length<=32&&new Set(x).size===x.length&&x.every(s=>typeof s==="string"&&s.length<=64&&/^[a-z][a-z0-9-]*$/.test(s)&&s===s.trim());
@@ -205,8 +205,8 @@ export function compatibility(data,fixture,edition,api){
  check(features(a)&&features(b)&&features(data.formationProfiles),"feature list");
  check(a.length===fixture.supportedCoreFeatures.length&&fixture.supportedCoreFeatures.every(v=>a.includes(v))&&!b.some(v=>a.includes(v)),"required features");
  check(equal(data.welcomeDelivery,{supported:false}),"bootstrap exclusion"); // fixed fields checked by the schema; stable offer checked at binding
- check(Number.isSafeInteger(data.namespaceCapacity.maxLiveCircles)&&data.formationProfiles.length===1&&data.formationProfiles[0]==="cda-formation-async-v1","capacity/profile");
- const p=data.push;if(p?.supported===true)check(b.includes("push")&&p.tokenProtectionProfile==="cda-push-token-v1"&&p.targetProfile==="cda-native-target-v1","positive push");
+ check(Number.isSafeInteger(data.namespaceCapacity.maxLiveCircles)&&data.formationProfiles.length===1&&data.formationProfiles[0]==="circlepost-formation-async-v1","capacity/profile");
+ const p=data.push;if(p?.supported===true)check(b.includes("push")&&p.tokenProtectionProfile==="circlepost-push-token-v1"&&p.targetProfile==="circlepost-native-target-v1","positive push");
  else check(!b.includes("push")&&(p===undefined||equal(p,{supported:false})),"negative push");
  return true;
 }
@@ -220,7 +220,7 @@ export function responseContract(api,contract,operation,status,media,v,{bytes,ca
  check(row,"undocumented operation/status");
  check(media===row.media,"media mismatch");
  check(Number.isSafeInteger(bytes)&&bytes>=0&&bytes<=(row.schema==="MessagePage"?PAGE_BYTES:OTHER_BYTES),"response byte limit");
- check(cacheControl==="no-store"&&(status===401?challenge==='CDA-Signature realm="cda-v1"':challenge==null),"cache/challenge");
+ check(cacheControl==="no-store"&&(status===401?challenge==='CirclePost-Signature realm="circlepost-v1"':challenge==null),"cache/challenge");
  if(status===429||status===503&&retryAfter!=null)check(typeof retryAfter==="string"&&/^[1-9][0-9]*$/.test(retryAfter)&&retryAfter.length<=12&&retryAfter===retryAfter.trim()&&Number(retryAfter)<=MAX_SECOND,"Retry-After");
  if(row.schema===null){check(bytes===0&&v===null,"bodyless success");return true;}
  check(bytes>0,"missing JSON");validateNamed(api,row.schema,v);

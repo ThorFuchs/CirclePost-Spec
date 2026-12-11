@@ -125,7 +125,7 @@ class Lab:
         except RuntimeError:return 'rollback'
     def counts(self):return self.db.execute('SELECT COALESCE(SUM(live),0),COUNT(*) FROM scopes').fetchone()
 
-with tempfile.TemporaryDirectory(prefix='cda-b3-sql-') as tmp:
+with tempfile.TemporaryDirectory(prefix='circlepost-b3-sql-') as tmp:
     for i,r in enumerate([86461,172800,604800,2592000,7776000]):
         path=Path(tmp)/f'offer-{i}.sqlite';lab=Lab(path);T=1800000000
         assert not lab.provision('aborted','init',r,65536,2,fail=True)
@@ -174,7 +174,7 @@ print('PASS B3 operational-sql: five configured R offers, atomic first proof/slo
 # R1: exercise cross-operation and exact-field substitution at every offer.
 # A denial must happen before the transaction (including expiry work), burn
 # the already-admitted proof, consume the token, and leave all state unchanged.
-with tempfile.TemporaryDirectory(prefix='cda-b4-r1-sql-') as tmp:
+with tempfile.TemporaryDirectory(prefix='circlepost-b4-r1-sql-') as tmp:
     pairs=0
     for i,r in enumerate([86461,172800,604800,2592000,7776000]):
         path=Path(tmp)/f'binding-{i}.sqlite';lab=Lab(path);T=1800000000

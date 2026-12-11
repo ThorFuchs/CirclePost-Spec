@@ -2,8 +2,8 @@
 -- No live migration or deployment.
 -- Design-only schema sketch for one Durable Object per Circle.
 -- Not applied by the current fail-closed scaffold.
--- V1 auth profile is defined in CDA-AP-001 / CDA-KL-001; this schema is design-only.
--- CDA-RT-001 fixes 90-day logical retention; CDA-PT-001 defines encrypted Push records. Backup/restore remains open.
+-- V1 auth profile is defined in CP-AP-001 / CP-KL-001; this schema is design-only.
+-- CP-RT-001 fixes 90-day logical retention; CP-PT-001 defines encrypted Push records. Backup/restore remains open.
 -- Sequence strings are not lexically sortable unless a separate order key is used;
 -- implementation MUST use exact numeric comparison / an order-preserving key, not raw text order.
 
@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS circle_meta (
   circle_state TEXT NOT NULL CHECK (circle_state IN ('pending', 'active', 'closed')),
   circle_id TEXT NOT NULL UNIQUE,
   formation_id TEXT NOT NULL,
-  formation_profile TEXT NOT NULL CHECK (formation_profile = 'cda-formation-async-v1'),
+  formation_profile TEXT NOT NULL CHECK (formation_profile = 'circlepost-formation-async-v1'),
   provider_origin TEXT NOT NULL,
   creator_member_id TEXT NOT NULL,
   formation_issued_at INTEGER NOT NULL CHECK (typeof(formation_issued_at)='integer' AND formation_issued_at BETWEEN 0 AND 253402213798),
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS formation_confirmations (
 -- Implementation MUST serialize final confirmation/activation, abort and expiry.
 -- Keep immutable formation metadata and initial public keys for the terminal
 -- receipt window. Logical retirement removes every Circle row; no CircleID
--- tombstone (CDA-E04, CDA-FP-001 §6.3). The Provider never reissues a CircleID.
+-- tombstone (CDA-E04, CP-FP-001 §6.3). The Provider never reissues a CircleID.
 
 CREATE TABLE IF NOT EXISTS authorization_key_rotations (
   member_id TEXT NOT NULL,
@@ -180,7 +180,7 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
 );
 
 -- Structural backstops only; transactional policy and proof verification are
--- still required by CDA-CL-001. Retention may delete messages/advance floor.
+-- still required by CP-CL-001. Retention may delete messages/advance floor.
 CREATE TRIGGER IF NOT EXISTS terminal_circle_immutable
 BEFORE UPDATE ON circle_meta
 WHEN OLD.circle_state='closed' AND (
@@ -210,7 +210,7 @@ BEGIN
   SELECT RAISE(ABORT, 'leave receipt is immutable');
 END;
 
--- CDA-RT-001 backstops. Atomic prefix planning, trusted time and safe retirement
+-- CP-RT-001 backstops. Atomic prefix planning, trusted time and safe retirement
 -- remain transaction-policy obligations. These do not prove physical erasure.
 CREATE TRIGGER IF NOT EXISTS retention_time_nonregression
 BEFORE UPDATE OF last_retention_second ON circle_meta
@@ -231,7 +231,7 @@ BEGIN
   SELECT RAISE(ABORT, 'retention floor must not regress');
 END;
 
--- CDA-RL-001 logical quota backstops. Application policy MUST first purge
+-- CP-RL-001 logical quota backstops. Application policy MUST first purge
 -- eligible rows, compute retry delay and verify authorization and reservations.
 -- No quota trigger deletes an existing message or key.
 CREATE TRIGGER IF NOT EXISTS roster_capacity

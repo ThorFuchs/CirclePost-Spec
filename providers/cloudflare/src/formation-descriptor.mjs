@@ -1,20 +1,20 @@
 // C03.3C.2: bounded, pure provider-facing formation descriptor validation.
 // No storage, proof verification, namespace reservation, or provision API.
 // C is an opaque commitment: validate its encoding, never inspect local MLS
-// context. Only D and C feed R, using the exact CDA-FP-001 §4.2 domain.
+// context. Only D and C feed R, using the exact CP-FP-001 §4.2 domain.
 import {strictJSON} from "./strict-json.mjs";
 import {strictlyValidPublicKey} from "./http-auth.mjs";
 import {MAX_UTC_SECOND} from "./service-offer.mjs";
 const encoder=new TextEncoder();
 // FP-001 §4.2: seven-field D; no client CircleID.
-const D_FIELDS=["creatorMemberID","expiresAt","formationID","formationProfile","issuedAt","providerOrigin","roster"];
+const D_FIELDS=["creatorMemberID","expiresAt","formationID","formationProfile","issuedAt","deliveryOrigin","roster"];
 const FULL_FIELDS=[...D_FIELDS,"formationContextCommitment","rosterCommitment"];
 const isObject=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
 const exactFields=(v,keys)=>isObject(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
-const denied=(status,code)=>Object.freeze({kind:"denied",status,code:"cda."+code});
+const denied=(status,code)=>Object.freeze({kind:"denied",status,code:"circlepost."+code});
 const invalid=()=>denied(400,"invalid_request");
 const semantic=()=>denied(422,"semantic_error");
-const unavailable=()=>denied(503,"provider_unavailable");
+const unavailable=()=>denied(503,"delivery_service_unavailable");
 const eq=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
 const isTime=v=>Number.isSafeInteger(v)&&v>=0&&v<=MAX_UTC_SECOND;
 function b64url(bytes){
@@ -52,7 +52,7 @@ function parseShape(bytes,full,initialSemanticSize=false){
  try{v=strictJSON(bytes);}catch{return null;}
  if(!exactFields(v,full?FULL_FIELDS:D_FIELDS)||
    typeof v.creatorMemberID!=="string"||typeof v.formationID!=="string"||
-   typeof v.providerOrigin!=="string"||v.formationProfile!=="cda-formation-async-v1"||
+   typeof v.deliveryOrigin!=="string"||v.formationProfile!=="circlepost-formation-async-v1"||
    !isTime(v.issuedAt)||!isTime(v.expiresAt)||!Array.isArray(v.roster)||(!initialSemanticSize&&(v.roster.length<2||v.roster.length>8))||
    (full&&(typeof v.formationContextCommitment!=="string"||typeof v.rosterCommitment!=="string")))return null;
  for(const member of v.roster){
@@ -75,7 +75,7 @@ export async function validateProvisionBody(bytes){
  if(full.roster.length<2||full.roster.length>8)return semantic();
  const D=Object.fromEntries(D_FIELDS.map(k=>[k,full[k]]));
  if(!decodeCanonical(D.formationID,16)||
-    !decodeCanonical(D.creatorMemberID,16)||!originValid(D.providerOrigin)||
+    !decodeCanonical(D.creatorMemberID,16)||!originValid(D.deliveryOrigin)||
     !decodeCanonical(full.formationContextCommitment,32)||!decodeCanonical(full.rosterCommitment,32)||
     D.expiresAt-D.issuedAt!==86400)return semantic();
  let prev="",creatorCount=0;const points=new Set();
@@ -87,7 +87,7 @@ export async function validateProvisionBody(bytes){
   prev=m.memberID;points.add(k.publicKey);
  }
  if(creatorCount!==1)return semantic();
- const preimage=encoder.encode("CDA/1/roster-commitment\0"+canonical({descriptor:D,formationContextCommitment:full.formationContextCommitment}));
+ const preimage=encoder.encode("CirclePost/1/roster-commitment\0"+canonical({descriptor:D,formationContextCommitment:full.formationContextCommitment}));
  let R;
  try{R=b64url(new Uint8Array(await crypto.subtle.digest("SHA-256",preimage)));}catch{return unavailable();}
  if(R!==full.rosterCommitment)return semantic();
@@ -115,7 +115,7 @@ export function firstProvisionFacts(validated,scope,now){
  if(!isTime(now))return unavailable();
  const D=validated.descriptor;
  const creator=D.roster.find(m=>m.memberID===D.creatorMemberID);
- if(scope?.origin!==D.providerOrigin||Object.hasOwn(scope,"circleID")||scope.formationID!==D.formationID||
+ if(scope?.origin!==D.deliveryOrigin||Object.hasOwn(scope,"circleID")||scope.formationID!==D.formationID||
     scope.memberID!==D.creatorMemberID||scope.keyID!==creator.authorizationKey.keyID)
   return denied(401,"authentication_failed");
  if(D.issuedAt>now)return semantic();
@@ -133,7 +133,7 @@ export function submittedCreatorCandidate(scope,bytes){
  let v;
  try{v=strictJSON(bytes);}catch{return null;}
  if(!isObject(v)||!Array.isArray(v.roster)||!isObject(scope)||Object.hasOwn(scope,"circleID")||Object.hasOwn(v,"circleID")||v.formationID!==scope.formationID||
-   v.providerOrigin!==scope.origin||v.creatorMemberID!==scope.memberID)return null;
+   v.deliveryOrigin!==scope.origin||v.creatorMemberID!==scope.memberID)return null;
  const matches=v.roster.filter(m=>isObject(m)&&m.memberID===scope.memberID);
  if(matches.length!==1)return null;
  const k=matches[0].authorizationKey;

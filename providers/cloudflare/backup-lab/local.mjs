@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {CircleLab} from './store.mjs';
 import {runSuite} from './suite.mjs';
-const dir=mkdtempSync(join(tmpdir(),'cda-w02-'));let dbs=new Map();
+const dir=mkdtempSync(join(tmpdir(),'circlepost-w02-'));let dbs=new Map();
 function close(){for(const db of dbs.values())db.close();dbs.clear();}
 const fileFor=scope=>join(dir,Buffer.from(scope).toString('hex')+'.sqlite');
 const driver={

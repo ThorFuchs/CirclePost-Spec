@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic, offline, independent CDA review edition.
+"""Build a deterministic, offline, independent CirclePost review edition.
 
 No second normative text is authored here. Render the complete source files,
 copy exact input bytes, assign stable section/case anchors, and hash the bundle.
@@ -121,14 +121,14 @@ def main():
     edition = js(PUB+"edition.json")
     families = js(PUB+"requirement-families.json")["groups"]
     manifest = js("protocol/conformance/manifest.json")
-    api = js("specification/openapi/cda-v1.json")
+    api = js("specification/openapi/circlepost-v1.json")
     version = edition["edition"]
     assert version == manifest["protocolVersion"] == api["info"]["version"] == js("package.json")["version"]
     assert edition["normativeFreeze"] is True and edition["certification"] == "NONE"
     for name in ("core", "push"):
         assert js("protocol/fixtures/capabilities-"+name+".json")["version"] == version
     docs = edition["documents"]
-    # Consolidated baseline draft.22: 21 documents, 14 profiles.
+    # Consolidated baseline draft.23: 21 documents, 14 profiles.
     assert len(docs) == 21 and len({d["id"] for d in docs}) == len(docs)
     assert len([d for d in docs if d["path"].startswith("specification/profiles/")]) == 14
     source_paths = tracked_sources()
@@ -173,7 +173,7 @@ def main():
             if tokens[i+1].type != "td_open" or tokens[i+2].type != "inline":
                 continue
             value = tokens[i+2].content.strip()
-            if re.fullmatch(r"CDA-[A-Z]\d{3}|AC-F\d{3}",value):
+            if re.fullmatch(r"CP-[A-Z]\d{3}|AC-F\d{3}",value):
                 anchor = value.lower()
                 if anchor in all_anchors:
                     raise ValueError(f"duplicate case/finding anchor {anchor}")
@@ -189,7 +189,7 @@ def main():
     ref_anchors = {r["id"]:"ref-"+r["id"].lower() for r in ref_items}
     assert len(ref_anchors) == len(ref_items)
     profile_ids = {d["id"].upper():d["id"] for d in docs if d["path"].startswith("specification/profiles/")}
-    reference_pattern = re.compile(r"\b(?:RFC \d{4}|CDA-[A-Z]{2,3}-\d{3})\b")
+    reference_pattern = re.compile(r"\b(?:RFC \d{4}|CP-[A-Z]{2,3}-\d{3})\b")
     def link_for(value):
         if value.startswith("RFC "):
             key = value.replace(" ","")
@@ -255,7 +255,7 @@ def main():
     toc=['<nav aria-label="Table of contents" id="toc"><h2>Table of contents</h2><ul><li><a href="#conformance-scope">Conformance scope</a></li><li><a href="#requirement-families">Requirement families and test crosswalk</a></li>']
     for doc in docs:
         headings=sections[doc["id"]]
-        toc.append(f'<li><details{" open" if doc["id"]=="cda-0001" else ""}><summary><a href="#{doc["id"]}">{H(doc["title"])}</a></summary><ul>')
+        toc.append(f'<li><details{" open" if doc["id"]=="cp-0001" else ""}><summary><a href="#{doc["id"]}">{H(doc["title"])}</a></summary><ul>')
         toc.extend(f'<li><a href="#{a}">{H(title)}</a></li>' for level,title,a in headings[1:])
         toc.append("</ul></details></li>")
     toc.append('<li><a href="#normative-references">Normative references</a></li><li><a href="#informative-references">Informative references</a></li></ul></nav>')
@@ -273,14 +273,14 @@ def main():
             bibliography.append(f'<dt id="{ref_anchors[ref["id"]]}">[{H(ref["id"])}]</dt><dd><a href="{H(ref["url"])}">{H(ref["title"])}</a></dd>')
         bibliography.append("</dl></section>")
     ops=sum(1 for path in api["paths"].values() for op in path.values() if isinstance(op,dict) and "operationId" in op)
-    assert ops==13 and len(api["components"]["schemas"])==17  # includes issueAdmissionTokens (CDA-CA-001)
+    assert ops==13 and len(api["components"]["schemas"])==17  # includes issueAdmissionTokens (CP-CA-001)
     doc_html=f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{H(edition["title"])} — {H(version)}</title><style>{STYLE}</style></head>
-<body><header><p class="kicker">CDA-0001 · Independent technical specification</p><h1>{H(edition["title"])}</h1><p class="subtitle">{H(edition["subtitle"])}</p>
-<dl class="meta"><dt>Edition</dt><dd>{H(version)}</dd><dt>Date</dt><dd>{H(edition["date"])}</dd><dt>Status</dt><dd>{H(edition["status"])}</dd><dt>Source commit</dt><dd><code>{H(commit)}</code></dd><dt>Source tree</dt><dd><code>{H(tree)}</code></dd><dt>API namespace</dt><dd><code>/v1</code></dd><dt>Companion artifacts</dt><dd><a href="source/specification/openapi/cda-v1.json">OpenAPI 3.1</a> · <a href="source/protocol/conformance/manifest.json">Conformance manifest</a> · <a href="publication-evidence.json">Source and build evidence</a></dd></dl>
-<section class="status" id="sotd"><strong>Status of this document.</strong> Consolidated baseline, edition draft.22 (2026-12-11). It describes only the rules in force; history is preserved under the Git tag cda-history-draft21. Normative content is fixed; changes only via numbered errata. It is not a W3C document, W3C Recommendation, IETF Internet-Draft or RFC and has no standards-body endorsement. <a href="#cda-issues--open-architecture-review-findings">Open architecture review findings</a> and independent security/interoperability review remain open and are resolved through errata. No Provider or native client certification. No public release or license grant is implied.</section>
-<p><strong>Abstract.</strong> CDA specifies a bounded, opaque HTTPS delivery service for small fixed-roster Circles. Pull is authoritative; optional native Push carries generic hints only. Circle-local keys authorize transport and MLS protects communication end to end. Long-term information ownership remains local.</p></header>
-{''.join(toc)}<main><section id="conformance-scope"><h2>Conformance scope</h2><p>The included main specification and candidate profiles define the reviewed contract at this revision. Core, optional Push, client/MLS, security and conformance scopes are identified per source; review and engine qualification materials are informative. BCP 14 applies to capitalized requirement terms. Existing examples, notes and implementation sketches do not by themselves establish conformance. The OpenAPI artifact expresses the wire shape; it does not replace behavioral/security requirements. Contradictions found after freeze F1 are resolved only by numbered errata; this publication does not resolve them by precedence.</p><p>13 API operations · 17 schemas · 236 catalogue cases (167 Core, 40 optional Push, 29 client/MLS) · 30 design suites. No design-only result establishes a normative Provider or client PASS.</p><p class="small">{H(edition["publicationReview"])}</p></section>{''.join(crosswalk)}{''.join(bodies)}{''.join(bibliography)}</main><footer>Generated from exact CDA sources at {H(commit)}. Independent specification publication; no external runtime dependencies. <a href="#toc">Table of contents</a></footer></body></html>
+<body><header><p class="kicker">CP-0001 · Independent technical specification</p><h1>{H(edition["title"])}</h1><p class="subtitle">{H(edition["subtitle"])}</p>
+<dl class="meta"><dt>Edition</dt><dd>{H(version)}</dd><dt>Date</dt><dd>{H(edition["date"])}</dd><dt>Status</dt><dd>{H(edition["status"])}</dd><dt>Source commit</dt><dd><code>{H(commit)}</code></dd><dt>Source tree</dt><dd><code>{H(tree)}</code></dd><dt>API namespace</dt><dd><code>/v1</code></dd><dt>Companion artifacts</dt><dd><a href="source/specification/openapi/circlepost-v1.json">OpenAPI 3.1</a> · <a href="source/protocol/conformance/manifest.json">Conformance manifest</a> · <a href="publication-evidence.json">Source and build evidence</a></dd></dl>
+<section class="status" id="sotd"><strong>Status of this document.</strong> Consolidated baseline, edition draft.23 (2026-12-11). It describes only the rules in force; history is preserved under the Git tag cda-history-draft21. Normative content is fixed; changes only via numbered errata. It is not a W3C document, W3C Recommendation, IETF Internet-Draft or RFC and has no standards-body endorsement. <a href="#circlepost-issues--open-architecture-review-findings">Open architecture review findings</a> and independent security/interoperability review remain open and are resolved through errata. No Provider or native client certification. No public release or license grant is implied.</section>
+<p><strong>Abstract.</strong> CirclePost specifies a bounded, opaque HTTPS delivery service for small fixed-roster Circles. Pull is authoritative; optional native Push carries generic hints only. Circle-local keys authorize transport and MLS protects communication end to end. Long-term information ownership remains local.</p></header>
+{''.join(toc)}<main><section id="conformance-scope"><h2>Conformance scope</h2><p>The included main specification and candidate profiles define the reviewed contract at this revision. Core, optional Push, client/MLS, security and conformance scopes are identified per source; review and engine qualification materials are informative. BCP 14 applies to capitalized requirement terms. Existing examples, notes and implementation sketches do not by themselves establish conformance. The OpenAPI artifact expresses the wire shape; it does not replace behavioral/security requirements. Contradictions found after freeze F1 are resolved only by numbered errata; this publication does not resolve them by precedence.</p><p>13 API operations · 17 schemas · 236 catalogue cases (167 Core, 40 optional Push, 29 client/MLS) · 30 design suites. No design-only result establishes a normative Provider or client PASS.</p><p class="small">{H(edition["publicationReview"])}</p></section>{''.join(crosswalk)}{''.join(bodies)}{''.join(bibliography)}</main><footer>Generated from exact CirclePost sources at {H(commit)}. Independent specification publication; no external runtime dependencies. <a href="#toc">Table of contents</a></footer></body></html>
 '''
     out.mkdir(parents=True)
     source_inventory=[]
@@ -293,7 +293,7 @@ def main():
     (out/"index.html").write_text(doc_html,encoding="utf-8")
     evidence={"schemaVersion":1,"edition":version,"gitCommit":commit,"gitTree":tree,"cleanCheckout":True,"normativeFreeze":edition["normativeFreeze"],"certification":"NONE","renderer":{"markdown-it-py":importlib.metadata.version("markdown-it-py"),"mdurl":importlib.metadata.version("mdurl")},"renderedDocuments":len(docs),"companionProfiles":len([d for d in docs if d["path"].startswith("specification/profiles/")]),"requirementFamilies":len(families),"catalogueCases":len(case_ids),"operations":ops,"schemas":len(api["components"]["schemas"]),"openReviewFindings":len(findings),"headings":sum(len(x) for x in sections.values()),"textConservation":"PASS","sources":source_inventory,"indexSHA256":sha((out/"index.html").read_bytes())}
     dump(out/"publication-evidence.json",evidence)
-    print(f"PASS CDA independent publication: {len(docs)} complete documents, {evidence['headings']} headings, {len(families)} families, {len(case_ids)} case IDs, {len(source_inventory)} exact source snapshots; {len(findings)} open review findings. SHA-256 {evidence['indexSHA256']}")
+    print(f"PASS CirclePost independent publication: {len(docs)} complete documents, {evidence['headings']} headings, {len(families)} families, {len(case_ids)} case IDs, {len(source_inventory)} exact source snapshots; {len(findings)} open review findings. SHA-256 {evidence['indexSHA256']}")
 
 if __name__=="__main__":
     main()

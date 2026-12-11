@@ -1,7 +1,7 @@
 {
   "status": "synthetic-crypto-vector-never-deploy",
   "context": {
-    "origin": "https://provider.example",
+    "origin": "https://delivery.example",
     "circleID": "AQEBAQEBAQEBAQEBAQEBAQ",
     "memberID": "AgICAgICAgICAgICAgICAg",
     "subscriptionID": "AwMDAwMDAwMDAwMDAwMDAw",
@@ -15,6 +15,6 @@
   "saltHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
   "ivHex": "404142434445464748494a4b",
   "syntheticToken": "synthetic-token-ä-01",
-  "expectedEnvelopeSHA256": "364014d0657e5f3c19f151d660537fcf4889a1552ee55eccfa9f7025daddf7ef",
+  "expectedEnvelopeSHA256": "9908166ba7061f7c22518586ed768b0071bf3a57cb1ccfbba2fcd9cc4c3514e4",
   "expectedEnvelopeBytes": 4159
 }

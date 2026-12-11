@@ -1,19 +1,19 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Circle Delivery API",
-    "version": "0.1.0-draft.22",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 defines physical formation, canonical roster commitments and activation/abort; the provider assigns the CircleID at the first admitted provision, formation provisioning, activation and abort are addressed by the client-chosen FormationID under /v1/formations/{formationID}, and all other operations use /v1/circles/{circleID}. Server-assisted formation is excluded; there is no Welcome resource. CDA-CL-001 defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001: stable configured per-message transport retention R, primary local ownership and bounded closed metadata. CDA-RL-001: fixed protocol bounds and configured resource offer, bounded namespace admission. CDA-PT-001: optional protected native tokens and isolated dispatch; optional Push targetProfile cda-native-target-v1 and narrow native boundary. CDA-PM-001 defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery and the qualified trusted-platform current-state and incident boundary; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. CDA-AP-001 defines canonical ingress, no-store, the private challenge and ordered eligibility/admission. Append is conditional on an authenticated predecessor, with Circle-local key continuity. Exact wire bounds and edition compatibility: see CDA-0001 Appendix G and protocol/conformance/wire-contract.json; unresolved review findings are recorded separately. CDA-CA-001: optional client admission adds the operation issueAdmissionTokens, the CDA-Admission-Token request header on first provision (and optionally first activation), the capabilities object clientAdmission and the problem codes cda.admission_required and cda.admission_rejected."
+    "title": "CirclePost Protocol",
+    "version": "0.1.0-draft.23",
+    "description": "CirclePost Core Delivery with optional CP-PUSH in the same /v1 namespace. Normative semantics are defined by CP-0001 and its authentication/key-lifecycle profiles. CP-FP-001 defines physical formation, canonical roster commitments and activation/abort; the provider assigns the CircleID at the first admitted provision, formation provisioning, activation and abort are addressed by the client-chosen FormationID under /v1/formations/{formationID}, and all other operations use /v1/circles/{circleID}. Server-assisted formation is excluded; there is no Welcome resource. CP-CL-001 defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CP-RT-001: stable configured per-message transport retention R, primary local ownership and bounded closed metadata. CP-RL-001: fixed protocol bounds and configured resource offer, bounded namespace admission. CP-PT-001: optional protected native tokens and isolated dispatch; optional Push targetProfile circlepost-native-target-v1 and narrow native boundary. CP-PM-001 defines generic-alert and background-wakeup native mapping. CP-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers handle exact opaque bytes; no MLS discovery or parsing. CP-BR-001 defines fail-closed recovery and the qualified trusted-platform current-state and incident boundary; CP-DR-001 excludes endpoint receipt/cursor resources and advertising. CP-AP-001 defines canonical ingress, no-store, the private challenge and ordered eligibility/admission. Append is conditional on an authenticated predecessor, with Circle-local key continuity. Exact wire bounds and edition compatibility: see CP-0001 Appendix G and protocol/conformance/wire-contract.json; unresolved review findings are recorded separately. CP-CA-001: optional client admission adds the operation issueAdmissionTokens, the CirclePost-Admission-Token request header on first provision (and optionally first activation), the capabilities object clientAdmission and the problem codes circlepost.admission_required and circlepost.admission_rejected."
   },
   "servers": [
     {
-      "url": "https://provider.example",
+      "url": "https://delivery.example",
       "description": "Example only; configure the selected provider origin."
     }
   ],
   "security": [
     {
-      "CDA-Member-ID": [],
+      "CirclePost-Member-ID": [],
       "Signature-Input": [],
       "Signature": []
     }
@@ -117,7 +117,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CP-AP-001). Not a signed component or authorization credential."
           }
         ]
       }
@@ -141,7 +141,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CP-AP-001). Not a signed component or authorization credential."
           },
           {
             "$ref": "#/components/parameters/AdmissionToken"
@@ -253,7 +253,7 @@
             }
           },
           "415": {
-            "description": "Unsupported CDA request media type (CDA-0001 section 8, cda.unsupported_media_type)",
+            "description": "Unsupported CirclePost request media type (CP-0001 section 8, circlepost.unsupported_media_type)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -316,7 +316,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "New Circle: verify creator proof against included key. Existing Circle: authenticate only against stored initial creator key; identical canonical body returns current status. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+        "description": "New Circle: verify creator proof against included key. Existing Circle: authenticate only against stored initial creator key; identical canonical body returns current status. Ordinary closure: an authenticated current reader receives 410 circlepost.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CP-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/formations/{formationID}/activation": {
@@ -338,7 +338,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CP-AP-001). Not a signed component or authorization credential."
           },
           {
             "$ref": "#/components/parameters/AdmissionToken"
@@ -450,7 +450,7 @@
             }
           },
           "415": {
-            "description": "Unsupported CDA request media type (CDA-0001 section 8, cda.unsupported_media_type)",
+            "description": "Unsupported CirclePost request media type (CP-0001 section 8, circlepost.unsupported_media_type)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -494,7 +494,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Independent initial Member confirmation of locally pinned formation. Distinct MemberIDs only; final confirmation and activation are atomic. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+        "description": "Independent initial Member confirmation of locally pinned formation. Distinct MemberIDs only; final confirmation and activation are atomic. Ordinary closure: an authenticated current reader receives 410 circlepost.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CP-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/head": {
@@ -513,7 +513,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CP-AP-001). Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -609,7 +609,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Current reader only. Closed state returns immutable final head and closedAt; retention floor may advance. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+        "description": "Current reader only. Closed state returns immutable final head and closedAt; retention floor may advance. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CP-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/messages": {
@@ -621,13 +621,13 @@
             "$ref": "#/components/parameters/CircleID"
           },
           {
-            "name": "CDA-Message-ID",
+            "name": "CirclePost-Message-ID",
             "in": "header",
             "required": true,
             "schema": {
               "type": "string",
               "pattern": "^m1\\.(0|[1-9][0-9]{0,11})\\.[A-Za-z0-9_-]{21}[AQgw]$",
-              "description": "m1.<safe UTC Unix second>.<canonical unpadded base64url of 16 random octets>. See CDA-RT-001 for first-admission window and retained retry.",
+              "description": "m1.<safe UTC Unix second>.<canonical unpadded base64url of 16 random octets>. See CP-RT-001 for first-admission window and retained retry.",
               "maxLength": 38
             }
           },
@@ -642,7 +642,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CP-AP-001). Not a signed component or authorization credential."
           },
           {
             "name": "atHead",
@@ -736,7 +736,7 @@
             "$ref": "#/components/responses/NotFound"
           },
           "409": {
-            "description": "cda.head_changed (absent fresh ID, stale predecessor) or cda.message_id_conflict (retained ID with different bytes or predecessor); no head disclosure or new append",
+            "description": "circlepost.head_changed (absent fresh ID, stale predecessor) or circlepost.message_id_conflict (retained ID with different bytes or predecessor); no head disclosure or new append",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -755,7 +755,7 @@
             }
           },
           "410": {
-            "description": "cda.circle_closed or cda.message_id_expired (absent retained entry and first-admission window elapsed)",
+            "description": "circlepost.circle_closed or circlepost.message_id_expired (absent retained entry and first-admission window elapsed)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -796,7 +796,7 @@
             }
           },
           "415": {
-            "description": "Unsupported CDA request media type (CDA-0001 section 8, cda.unsupported_media_type)",
+            "description": "Unsupported CirclePost request media type (CP-0001 section 8, circlepost.unsupported_media_type)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -840,7 +840,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Active Circle only, including identical idempotent retry. Closure wins over idempotency; an authenticated remaining reader receives 410. Configured stable logical retention; no expired MessageID may be re-admitted. Exact retained retries never refresh storedAt. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 atomic daily/retained quota; exact retained retries do not charge new-message budgets. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply. Mandatory predecessor CAS after retained retry and freshness classification, before quota. atHead ahead is 400; stale is 409 head_changed. Exact bytes/ID/predecessor never retargeted."
+        "description": "Active Circle only, including identical idempotent retry. Closure wins over idempotency; an authenticated remaining reader receives 410. Configured stable logical retention; no expired MessageID may be re-admitted. Exact retained retries never refresh storedAt. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CP-RL-001 atomic daily/retained quota; exact retained retries do not charge new-message budgets. CP-RL-001 pre-authentication bounds and per-Member proof-admission lane apply. Mandatory predecessor CAS after retained retry and freshness classification, before quota. atHead ahead is 400; stale is 409 head_changed. Exact bytes/ID/predecessor never retargeted."
       },
       "get": {
         "operationId": "fetchMessages",
@@ -880,7 +880,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CP-AP-001). Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -995,7 +995,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Authorized snapshot includes stateAtRead; closed pages carry original closedAt and frozen headAtRead. Retention gaps remain explicit. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+        "description": "Authorized snapshot includes stateAtRead; closed pages carry original closedAt and frozen headAtRead. Retention gaps remain explicit. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CP-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/leave": {
@@ -1014,7 +1014,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CP-AP-001). Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -1110,14 +1110,14 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Bodyless self-Leave. First accepted departure atomically closes and freezes the Circle; further current readers may relinquish their own access. Fresh exact departure-key receipt retry only before its strict deadline. No query or request content. See CDA-CL-001. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+        "description": "Bodyless self-Leave. First accepted departure atomically closes and freezes the Circle; further current readers may relinquish their own access. Fresh exact departure-key receipt retry only before its strict deadline. No query or request content. See CP-CL-001. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CP-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/push-subscriptions/{subscriptionID}": {
       "put": {
         "operationId": "registerPushSubscription",
         "summary": "Register or rotate a Circle-scoped native Push destination",
-        "x-cda-optional-capability": "push",
+        "x-circlepost-optional-capability": "push",
         "parameters": [
           {
             "$ref": "#/components/parameters/CircleID"
@@ -1145,7 +1145,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CP-AP-001). Not a signed component or authorization credential."
           }
         ],
         "requestBody": {
@@ -1240,7 +1240,7 @@
             }
           },
           "415": {
-            "description": "Unsupported CDA request media type (CDA-0001 section 8, cda.unsupported_media_type)",
+            "description": "Unsupported CirclePost request media type (CP-0001 section 8, circlepost.unsupported_media_type)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1259,7 +1259,7 @@
             }
           },
           "422": {
-            "description": "cda.push_configuration_unsupported: platform or mode not advertised",
+            "description": "circlepost.push_configuration_unsupported: platform or mode not advertised",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1306,12 +1306,12 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. One current subscription per Member; different ID conflicts. Token is at most 4096 UTF-8 bytes. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply. CDA-PT-001: no-store; only Member-owned subscription, no token echo or read, generation-safe replacement and deletion."
+        "description": " Ordinary closure: an authenticated current reader receives 410 circlepost.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. One current subscription per Member; different ID conflicts. Token is at most 4096 UTF-8 bytes. CP-RL-001 pre-authentication bounds and per-Member proof-admission lane apply. CP-PT-001: no-store; only Member-owned subscription, no token echo or read, generation-safe replacement and deletion."
       },
       "delete": {
         "operationId": "unregisterPushSubscription",
         "summary": "Remove a Circle-scoped Push destination",
-        "x-cda-optional-capability": "push",
+        "x-circlepost-optional-capability": "push",
         "parameters": [
           {
             "$ref": "#/components/parameters/CircleID"
@@ -1336,7 +1336,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CP-AP-001). Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -1431,7 +1431,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply. CDA-PT-001: no-store; only Member-owned subscription, no token echo or read, generation-safe replacement and deletion."
+        "description": " Ordinary closure: an authenticated current reader receives 410 circlepost.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CP-RL-001 pre-authentication bounds and per-Member proof-admission lane apply. CP-PT-001: no-store; only Member-owned subscription, no token echo or read, generation-safe replacement and deletion."
       }
     },
     "/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}": {
@@ -1459,7 +1459,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CP-AP-001). Not a signed component or authorization credential."
           }
         ],
         "requestBody": {
@@ -1568,7 +1568,7 @@
             }
           },
           "415": {
-            "description": "Unsupported CDA request media type (CDA-0001 section 8, cda.unsupported_media_type)",
+            "description": "Unsupported CirclePost request media type (CP-0001 section 8, circlepost.unsupported_media_type)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1631,7 +1631,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. After proof admission and current eligibility: strict control JSON, then public-key encoding and point validation; invalid key material returns 422 before reuse/pending/budget diagnostics. For valid material exact pending retry first, then reused ID/material conflict, then other pending rotation, then lifetime budget, then representable new expiry. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+        "description": " Ordinary closure: an authenticated current reader receives 410 circlepost.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. After proof admission and current eligibility: strict control JSON, then public-key encoding and point validation; invalid key material returns 422 before reuse/pending/budget diagnostics. For valid material exact pending retry first, then reused ID/material conflict, then other pending rotation, then lifetime budget, then representable new expiry. CP-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/circles/{circleID}/members/{memberID}/authorization-key-rotations/{newKeyID}/confirm": {
@@ -1656,7 +1656,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CP-AP-001). Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -1755,14 +1755,14 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": " Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
+        "description": " Ordinary closure: an authenticated current reader receives 410 circlepost.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CP-RL-001 pre-authentication bounds and per-Member proof-admission lane apply."
       }
     },
     "/v1/formations/{formationID}/formation-abort": {
       "post": {
         "operationId": "abortCircleFormation",
         "summary": "Abort a pending formation",
-        "description": "Any initial Member may abort the pending Circle. Terminal receipt retry is narrowly scoped to the matching formation and original aborting Member. No ordinary operations are authorized by revoked keys. Ordinary closure: an authenticated current reader receives 410 cda.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply.",
+        "description": "Any initial Member may abort the pending Circle. Terminal receipt retry is narrowly scoped to the matching formation and original aborting Member. No ordinary operations are authorized by revoked keys. Ordinary closure: an authenticated current reader receives 410 circlepost.circle_closed; no operation or retry success. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CP-RL-001 pre-authentication bounds and per-Member proof-admission lane apply.",
         "parameters": [
           {
             "$ref": "#/components/parameters/FormationID"
@@ -1778,7 +1778,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CP-AP-001). Not a signed component or authorization credential."
           }
         ],
         "requestBody": {
@@ -1868,7 +1868,7 @@
             }
           },
           "415": {
-            "description": "Unsupported CDA request media type (CDA-0001 section 8, cda.unsupported_media_type)",
+            "description": "Unsupported CirclePost request media type (CP-0001 section 8, circlepost.unsupported_media_type)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1917,7 +1917,7 @@
     "/v1/admission/tokens": {
       "post": {
         "operationId": "issueAdmissionTokens",
-        "summary": "Issue blind admission tokens against attester evidence (optional client-admission, CDA-CA-001 §4)",
+        "summary": "Issue blind admission tokens against attester evidence (optional client-admission, CP-CA-001 §4)",
         "security": [],
         "parameters": [
           {
@@ -1981,7 +1981,7 @@
             }
           },
           "403": {
-            "description": "Evidence, key or attester rejected (cda.admission_rejected)",
+            "description": "Evidence, key or attester rejected (circlepost.admission_rejected)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2106,17 +2106,17 @@
   },
   "components": {
     "securitySchemes": {
-      "CDA-Member-ID": {
+      "CirclePost-Member-ID": {
         "type": "apiKey",
         "in": "header",
-        "name": "CDA-Member-ID",
+        "name": "CirclePost-Member-ID",
         "description": "Circle-scoped MemberID. Identifier only; not a credential. It is covered by the RFC 9421 signature."
       },
       "Signature-Input": {
         "type": "apiKey",
         "in": "header",
         "name": "Signature-Input",
-        "description": "RFC 9421 Signature-Input; exactly one dictionary member with created, expires, keyid, nonce and tag=cda-v1. The signature label is not fixed. Ed25519 is pinned by CDA-AP-001; alg MUST be omitted."
+        "description": "RFC 9421 Signature-Input; exactly one dictionary member with created, expires, keyid, nonce and tag=circlepost-v1. The signature label is not fixed. Ed25519 is pinned by CP-AP-001; alg MUST be omitted."
       },
       "Signature": {
         "type": "apiKey",
@@ -2185,10 +2185,10 @@
           "maxLength": 22,
           "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
         },
-        "description": "Client-chosen FormationID (CDA-FP-001 §1). The provider generates the CircleID; a client never proposes one (CDA-FP-001 §6.1)."
+        "description": "Client-chosen FormationID (CP-FP-001 §1). The provider generates the CircleID; a client never proposes one (CP-FP-001 §6.1)."
       },
       "AdmissionToken": {
-        "name": "CDA-Admission-Token",
+        "name": "CirclePost-Admission-Token",
         "in": "header",
         "required": false,
         "schema": {
@@ -2197,7 +2197,7 @@
           "minLength": 472,
           "maxLength": 472
         },
-        "description": "CDA-CA-001 §3: unpadded base64url RFC 9577 Token, token type 0x0002 (354 octets). Required by an advertising provider on a first provision, and on a first activation when clientAdmission.required contains activation; never evaluated otherwise. Single-use bearer value; not a covered signature component; never in Authorization."
+        "description": "CP-CA-001 §3: unpadded base64url RFC 9577 Token, token type 0x0002 (354 octets). Required by an advertising provider on a first provision, and on a first activation when clientAdmission.required contains activation; never evaluated otherwise. Single-use bearer value; not a covered signature component; never in Authorization."
       }
     },
     "responses": {
@@ -2222,7 +2222,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "const": "CDA-Signature realm=\"cda-v1\""
+              "const": "CirclePost-Signature realm=\"circlepost-v1\""
             }
           }
         }
@@ -2433,7 +2433,7 @@
           "code": {
             "type": "string",
             "maxLength": 64,
-            "pattern": "^cda\\.[a-z][a-z0-9_]*$"
+            "pattern": "^circlepost\\.[a-z][a-z0-9_]*$"
           },
           "requestID": {
             "type": "string",
@@ -2463,7 +2463,7 @@
             "if": {
               "properties": {
                 "code": {
-                  "const": "cda.cursor_expired"
+                  "const": "circlepost.cursor_expired"
                 }
               },
               "required": [
@@ -2515,7 +2515,7 @@
             ],
             "properties": {
               "code": {
-                "const": "cda.cursor_expired"
+                "const": "circlepost.cursor_expired"
               },
               "requestedCursor": {
                 "type": "string",
@@ -2551,11 +2551,11 @@
         ],
         "properties": {
           "protocol": {
-            "const": "CDA"
+            "const": "CirclePost"
           },
           "version": {
             "type": "string",
-            "const": "0.1.0-draft.22",
+            "const": "0.1.0-draft.23",
             "maxLength": 32,
             "description": "Exact review edition; no implicit draft compatibility or release claim."
           },
@@ -2646,7 +2646,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "Eleven fixed protocol bounds and six stable configured service values; require 48*(data+control) <= 9007199254740991, checked 8*daily, qualified physical/resource bounds, and matching configured R. Cross-field requirements are semantic under CDA-RL/RT-001."
+            "description": "Eleven fixed protocol bounds and six stable configured service values; require 48*(data+control) <= 9007199254740991, checked 8*daily, qualified physical/resource bounds, and matching configured R. Cross-field requirements are semantic under CP-RL/RT-001."
           },
           "retention": {
             "type": "object",
@@ -2725,14 +2725,14 @@
                 },
                 "minItems": 1,
                 "uniqueItems": true,
-                "description": "Each advertised mode is supported on every advertised platform. V1 modes are generic-alert and background-wakeup; see CDA-PM-001.",
+                "description": "Each advertised mode is supported on every advertised platform. V1 modes are generic-alert and background-wakeup; see CP-PM-001.",
                 "maxItems": 2
               },
               "tokenProtectionProfile": {
-                "const": "cda-push-token-v1"
+                "const": "circlepost-push-token-v1"
               },
               "targetProfile": {
-                "const": "cda-native-target-v1",
+                "const": "circlepost-native-target-v1",
                 "description": "Direct APNs device token and registered FCM Firebase Installation ID (message.fid), no registration-token fallback."
               }
             },
@@ -2869,7 +2869,7 @@
             "description": "Exact formation profile for this edition; no implicit downgrade or fallback.",
             "maxItems": 1,
             "contains": {
-              "const": "cda-formation-async-v1"
+              "const": "circlepost-formation-async-v1"
             }
           },
           "namespaceCapacity": {
@@ -2900,7 +2900,7 @@
             ],
             "properties": {
               "profile": {
-                "const": "cda-client-admission-v1"
+                "const": "circlepost-client-admission-v1"
               },
               "required": {
                 "enum": [
@@ -2998,7 +2998,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "Optional CDA-CA-001 §2 object; present exactly when supportedOptionalFeatures contains client-admission."
+            "description": "Optional CP-CA-001 §2 object; present exactly when supportedOptionalFeatures contains client-admission."
           }
         },
         "additionalProperties": false,
@@ -3017,7 +3017,7 @@
         "required": [
           "formationProfile",
           "formationID",
-          "providerOrigin",
+          "deliveryOrigin",
           "creatorMemberID",
           "issuedAt",
           "expiresAt",
@@ -3027,7 +3027,7 @@
         ],
         "properties": {
           "formationProfile": {
-            "const": "cda-formation-async-v1"
+            "const": "circlepost-formation-async-v1"
           },
           "formationID": {
             "type": "string",
@@ -3036,7 +3036,7 @@
             "maxLength": 22,
             "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
           },
-          "providerOrigin": {
+          "deliveryOrigin": {
             "type": "string",
             "format": "uri",
             "description": "Exact canonical ASCII HTTPS origin; no path, trailing slash or default port.",
@@ -3053,13 +3053,13 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 253402300799,
-            "description": "Exact UTC Unix second F, committed finalization start after full qualified human roster. First verified admission requires F<=provider now<E and E-F=86400; no descriptor future-issued tolerance. HTTP signature time is separate. See CDA-FP-001 §3.2.1 and §6.1 for semantic admission and status precedence."
+            "description": "Exact UTC Unix second F, committed finalization start after full qualified human roster. First verified admission requires F<=provider now<E and E-F=86400; no descriptor future-issued tolerance. HTTP signature time is separate. See CP-FP-001 §3.2.1 and §6.1 for semantic admission and status precedence."
           },
           "expiresAt": {
             "type": "integer",
             "minimum": 0,
             "maximum": 253402300799,
-            "description": "Exact fixed finalization deadline E=F+86400. Strict new/pending admission cutoff; no sliding deadline. At first admission E+601 MUST be representable for terminal proof/nonce cleanup horizon. This is not an active-membership expiry or extended receipt window; see CDA-FP-001 §3.2.1 and §6.3."
+            "description": "Exact fixed finalization deadline E=F+86400. Strict new/pending admission cutoff; no sliding deadline. At first admission E+601 MUST be representable for terminal proof/nonce cleanup horizon. This is not an active-membership expiry or extended receipt window; see CP-FP-001 §3.2.1 and §6.3."
           },
           "roster": {
             "type": "array",
@@ -3148,7 +3148,7 @@
             "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
             "minLength": 22,
             "maxLength": 22,
-            "description": "Provider-generated CircleID (16 CSPRNG octets, CDA-FP-001 §6.1). Returned by provision and activation; the client pins it, and a different value later for the same FormationID is a sticky conflict."
+            "description": "Provider-generated CircleID (16 CSPRNG octets, CP-FP-001 §6.1). Returned by provision and activation; the client pins it, and a different value later for the same FormationID is a sticky conflict."
           },
           "state": {
             "enum": [
@@ -3185,7 +3185,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 253402300799,
-            "description": "Immutable original finalization deadline E, equal to the pinned provision descriptor; no renewal. Already activated outcome is not expired by E. Exact UTC Unix-second domain, CDA-FP-001 §6.4 and CDA-0001 Appendix G."
+            "description": "Immutable original finalization deadline E, equal to the pinned provision descriptor; no renewal. Already activated outcome is not expired by E. Exact UTC Unix-second domain, CP-FP-001 §6.4 and CP-0001 Appendix G."
           },
           "formationOutcome": {
             "enum": [
@@ -3251,7 +3251,7 @@
             }
           }
         ],
-        "description": "confirmationsReceived counts distinct members and cannot exceed rosterSize; active requires confirmationsReceived == rosterSize. See CDA-FP-001 for cross-field semantics."
+        "description": "confirmationsReceived counts distinct members and cannot exceed rosterSize; active requires confirmationsReceived == rosterSize. See CP-FP-001 for cross-field semantics."
       },
       "LogHead": {
         "type": "object",
@@ -3331,7 +3331,7 @@
           "messageID": {
             "type": "string",
             "pattern": "^m1\\.(0|[1-9][0-9]{0,11})\\.[A-Za-z0-9_-]{21}[AQgw]$",
-            "description": "m1.<safe UTC Unix second>.<canonical unpadded base64url of 16 random octets>. See CDA-RT-001 for first-admission window and retained retry.",
+            "description": "m1.<safe UTC Unix second>.<canonical unpadded base64url of 16 random octets>. See CP-RT-001 for first-admission window and retained retry.",
             "maxLength": 38
           },
           "sequence": {
@@ -3383,7 +3383,7 @@
           "messageID": {
             "type": "string",
             "pattern": "^m1\\.(0|[1-9][0-9]{0,11})\\.[A-Za-z0-9_-]{21}[AQgw]$",
-            "description": "m1.<safe UTC Unix second>.<canonical unpadded base64url of 16 random octets>. See CDA-RT-001 for first-admission window and retained retry.",
+            "description": "m1.<safe UTC Unix second>.<canonical unpadded base64url of 16 random octets>. See CP-RT-001 for first-admission window and retained retry.",
             "maxLength": 38
           },
           "senderMemberID": {
@@ -3512,14 +3512,14 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096,
-            "description": "Opaque nonempty well-formed Unicode, exact 1..4096 UTF-8 bytes, no C0 controls or DEL, no normalization. Never echoed or retrievable. Native validation is platform-specific. Under targetProfile cda-native-target-v1, apns is canonical lowercase hexadecimal platform device token, fcm is FCM-registered Firebase Installation ID; no FCM registration token or fallback. Native validation and registration qualification are behavioral."
+            "description": "Opaque nonempty well-formed Unicode, exact 1..4096 UTF-8 bytes, no C0 controls or DEL, no normalization. Never echoed or retrievable. Native validation is platform-specific. Under targetProfile circlepost-native-target-v1, apns is canonical lowercase hexadecimal platform device token, fcm is FCM-registered Firebase Installation ID; no FCM registration token or fallback. Native validation and registration qualification are behavioral."
           },
           "mode": {
             "enum": [
               "generic-alert",
               "background-wakeup"
             ],
-            "description": "Exactly one advertised mode for this subscription; changing mode creates a new generation. See CDA-PM-001."
+            "description": "Exactly one advertised mode for this subscription; changing mode creates a new generation. See CP-PM-001."
           }
         },
         "additionalProperties": false
@@ -3761,11 +3761,11 @@
           },
           "evidence": {
             "type": "object",
-            "description": "Attester-specific evidence (CDA-CA-001 §4.3); validated by the attester, not by this schema."
+            "description": "Attester-specific evidence (CP-CA-001 §4.3); validated by the attester, not by this schema."
           }
         },
         "additionalProperties": false,
-        "description": "Canonical RFC 8785 JCS body. requestDigest = SHA-256(P(\"CIR/admission/1/issuance\", {attester, issuedAt, tokenKeyID, blindedMessages})) binds the evidence (CDA-CA-001 §4.1)."
+        "description": "Canonical RFC 8785 JCS body. requestDigest = SHA-256(P(\"CirclePost/admission/1/issuance\", {attester, issuedAt, tokenKeyID, blindedMessages})) binds the evidence (CP-CA-001 §4.1)."
       },
       "AdmissionTokenResponse": {
         "type": "object",
