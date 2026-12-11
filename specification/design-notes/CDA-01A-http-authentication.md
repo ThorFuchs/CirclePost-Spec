@@ -1,11 +1,10 @@
 # CDA-01A — HTTP Endpoint Authentication Design Study
 
-**Status:** Historical non-normative options study; superseded by finalized CDA-AP-001 and CDA-KL-001  
-**Related issue:** OI-01  
-**Related specification:** CDA-0001, Sections 1.1, 2, 4 and 5  
-**Date:** 2026-11-30
+**Status:** Non-normative design note explaining the choice of HTTP endpoint authentication  
+**Related issue:** OI-01 (resolved)  
+**Related specification:** CDA-0001, Sections 1.1, 2, 4 and 5
 
-> This document preserves the original options analysis. The Ed25519 direction and CDA V1 wire/key-lifecycle defaults are now finalized normatively in [CDA-AP-001](../profiles/CDA-AP-001-http-authentication.md) and [CDA-KL-001](../profiles/CDA-KL-001-authorization-key-lifecycle.md). This historical note MUST NOT be used as the current implementation contract.
+> This note explains the options considered for CDA HTTP endpoint authentication and why Ed25519 HTTP Message Signatures are used. The normative wire and key-lifecycle rules are in [CDA-AP-001](../profiles/CDA-AP-001-http-authentication.md) and [CDA-KL-001](../profiles/CDA-KL-001-authorization-key-lifecycle.md). This note MUST NOT be used as an implementation contract.
 
 ## 1. Problem statement
 
@@ -43,7 +42,7 @@ The HTTP authorization key is not an MLS credential and MUST NOT be treated as p
 
 The CDA Provider routes and stores opaque MLS messages. It does not become the MLS Authentication Service merely because it verifies an HTTP request signature.
 
-The initial KeyPackage / Welcome bootstrap path is a separate formation and MLS Delivery Service question. OI-02 and the Welcome issues must specify whether initial keying material is exchanged out of band during pairing or delivered through CDA. This note does not silently introduce a global key directory.
+The initial KeyPackage / Welcome bootstrap is a separate formation question. Initial keying material is exchanged out of band during formation (CDA-FP-001); CDA V1 provides no server-assisted bootstrap (CDA-0001 Section 6.6). This note does not introduce a global key directory.
 
 ## 3. Candidate mechanisms
 
@@ -142,30 +141,28 @@ The private key remains on the endpoint.
 
 The authorization key pair MUST be logically separate from the MLS credential signing key pair. The two keys serve different protocol domains and have different compromise and rotation lifecycles.
 
-The Circle Formation Profile (OI-02) must bind the public authorization key to the Member's confirmed roster entry. The Provider must not independently assert a human identity or issue an MLS identity credential.
+The Circle Formation Profile (CDA-FP-001) binds the public authorization key to the Member's confirmed roster entry. The Provider does not independently assert a human identity or issue an MLS identity credential.
 
 ### 4.3 Proposed request fields
 
-The proposed HTTP fields are:
+The HTTP fields are:
 
 - CDA-Member-ID: Circle-scoped MemberID;
 - Content-Digest: RFC 9530 digest of the exact HTTP content bytes;
 - Signature-Input: RFC 9421 signature metadata and covered components;
 - Signature: RFC 9421 signature value.
 
-The previous placeholder CDA-Authorization header is superseded by Signature-Input and Signature.
-
 The MemberID header is not secret. It selects a candidate roster entry; it does not grant access.
 
 ### 4.4 Proposed signature coverage
 
-The signature MUST cover at least:
+The covered components and their order are fixed by CDA-AP-001:
 
 - @method;
 - @target-uri;
 - cda-member-id;
-- content-digest;
-- content-type whenever the request carries a content type.
+- for a request with HTTP content, content-digest (with the `sf` parameter) followed by content-type;
+- for Append only, cda-message-id.
 
 The @target-uri component binds the authority, path (including CircleID) and query string. A deployment must ensure that proxy routing does not silently change the target URI used for verification.
 
@@ -181,25 +178,23 @@ The Ed25519 algorithm is fixed by the Circle-local authorization-key record. The
 
 ### 4.5 Content digest
 
-Every request carrying HTTP content MUST carry Content-Digest using SHA-256. Bodyless requests do not need a content digest.
+Every request carrying HTTP content MUST carry Content-Digest using SHA-256. A bodyless request carries no Content-Digest and no Content-Type.
 
 The Provider must recompute the digest from the received HTTP content bytes and compare it with the supplied field. It must also verify the HTTP Message Signature over the digest field.
-
-CDA does not require a Content-Digest field for a request with no HTTP content.
 
 The RFC 9530 HTTP field uses Structured Fields byte-sequence serialization, i.e. standard Base64 between colons (for example `sha-256=:...:`). CDA JSON receipt fields use unpadded base64url for the same digest bytes. These encodings MUST NOT be confused.
 
 ### 4.6 Replay protection
 
-The proposed profile uses:
+The profile uses:
 
 - created and expires to bound signature validity;
 - a fresh random nonce for every signed request;
 - a Provider-side replay cache scoped to CircleID, MemberID, keyID and nonce.
 
-A nonce is consumed only after signature verification succeeds. The Provider retains the nonce until the signature can no longer be valid, including clock-skew margin.
+A nonce is consumed only after signature verification succeeds. The Provider retains the replay record through the signature's `expires` time.
 
-Exact maximum signature age and clock-skew tolerance remain open parameters. Candidate values for review are a maximum five-minute validity window and at most one minute of future clock skew; these are not approved requirements.
+CDA-AP-001 fixes a maximum signature lifetime and age of 300 seconds, at most 60 seconds of future `created` tolerance and strict expiry without grace period.
 
 A client retry after a lost response must create a new nonce and a new HTTP signature.
 
@@ -209,11 +204,9 @@ An exact replay of a previously accepted signature nonce is rejected.
 
 ### 4.7 Key rotation
 
-The profile should allow multiple key IDs per Member during a bounded transition period.
+Rotation is two-phase (CDA-KL-001): the current active key registers a new public key, which becomes active only after it proves possession in a confirmation request; the old key is then retired. A pending replacement expires 3600 seconds after registration.
 
-A normal rotation should be authorized by the current key and register a new public key. If the current key is lost, the replacement path must require an out-of-band Circle re-verification or a new Circle formation; the Provider must not invent an identity recovery mechanism.
-
-The exact rotation endpoint, overlap period and lost-key recovery remain open until OI-02 is designed.
+If the current key is lost, the Member establishes a new Circle through out-of-band formation, unless an already committed rotation can be completed with its retained pending key (CDA-KL-001 section 4). The Provider does not invent an identity recovery mechanism.
 
 ## 5. Security consequences
 
@@ -238,13 +231,13 @@ This is a deliberate trust trade-off, not an implementation detail.
 
 ## 6. Accepted architectural direction
 
-Use RFC 9421 HTTP Message Signatures with Ed25519, plus RFC 9530 Content-Digest, using a dedicated authorization key pair per Circle membership. The user explicitly accepted this direction on 2026-11-30.
+Use RFC 9421 HTTP Message Signatures with Ed25519, plus RFC 9530 Content-Digest, using a dedicated authorization key pair per Circle membership.
 
 This preserves accountless operation, no global identity provider, no global public-key directory, Circle-local key binding through physical/out-of-band pairing, no shared authorization secret held by the Provider, and a standard cross-platform HTTP signature format.
 
 ## 7. Status after OI-01 resolution
 
-OI-01 is resolved for CDA V1. The normative HTTP signature and key lifecycle rules are maintained in CDA-AP-001 and CDA-KL-001. OI-02 remains open for the exact QR transcript, canonical roster commitment and mutual public-key binding. Cross-platform private-key custody remains a client implementation qualification.
+OI-01 is resolved for CDA V1: the normative rules are CDA-AP-001 and CDA-KL-001, the roster binding of the public key is CDA-FP-001, and cross-platform private-key custody is a client implementation qualification.
 
 ## References
 
@@ -254,5 +247,5 @@ OI-01 is resolved for CDA V1. The normative HTTP signature and key lifecycle rul
 - RFC 9420 — The Messaging Layer Security (MLS) Protocol.
 - RFC 8032 — Edwards-Curve Digital Signature Algorithm (EdDSA).
 
-End of CDA-01A design study.
+End of CDA-01A design note.
 

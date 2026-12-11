@@ -3,7 +3,7 @@
   "info": {
     "title": "Circle Delivery API",
     "version": "0.1.0-draft.22",
-    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 candidate defines physical formation, canonical roster commitments and activation/abort. CDA-D03 candidate excludes server-assisted formation; no Welcome resource. CDA-CL-001 candidate defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001 candidate: stable configured per-message transport retention R, primary local ownership and bounded closed metadata. CDA-RL-001 candidate: fixed protocol bounds and configured resource offer, bounded namespace admission. CDA-PT-001 candidate: optional protected native tokens and isolated dispatch. CDA-PM-001 candidate defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers continue to handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. Existing append and leave receipts unchanged. AC-01 aligns existing canonical encoding and media-type contracts; unresolved review findings are recorded separately. No new operation or schema. AC-02 defines raw ingress, no-store, private challenge and ordered eligibility/admission; no new operation/schema. AC-03 introduces mandatory conditional Append, authenticated predecessor and Circle-local key continuity before first V1 release. CR-W02: qualified trusted-platform current-state and incident boundary; optional Push targetProfile cda-native-target-v1 and narrow native boundary. No new operation or schema. AC-05 exact wire bounds and edition compatibility; see Appendix G and protocol/conformance/wire-contract.json. draft.21 (CDA-E04): the provider assigns the CircleID at the first admitted provision; formation provisioning, activation and abort are addressed by the client-chosen FormationID under /v1/formations/{formationID}; all other operations stay under /v1/circles/{circleID}. CDA-E03/CDA-CA-001: optional client admission adds the operation issueAdmissionTokens, the CDA-Admission-Token request header on first provision (and optionally first activation), the capabilities object clientAdmission and the problem codes cda.admission_required and cda.admission_rejected."
+    "description": "CDA Core Delivery with optional CDA-PUSH in the same /v1 namespace. Normative semantics are defined by CDA-0001 and its authentication/key-lifecycle profiles. CDA-FP-001 defines physical formation, canonical roster commitments and activation/abort; the provider assigns the CircleID at the first admitted provision, formation provisioning, activation and abort are addressed by the client-chosen FormationID under /v1/formations/{formationID}, and all other operations use /v1/circles/{circleID}. Server-assisted formation is excluded; there is no Welcome resource. CDA-CL-001 defines terminal fixed-roster closure, immutable receipts and remaining read-only access. CDA-RT-001: stable configured per-message transport retention R, primary local ownership and bounded closed metadata. CDA-RL-001: fixed protocol bounds and configured resource offer, bounded namespace admission. CDA-PT-001: optional protected native tokens and isolated dispatch; optional Push targetProfile cda-native-target-v1 and narrow native boundary. CDA-PM-001 defines generic-alert and background-wakeup native mapping. CDA-MLS-001 defines a client-only MLS 1.0 suite 0x0001 profile. Providers handle exact opaque bytes; no MLS discovery or parsing. CDA-BR-001 defines fail-closed recovery and the qualified trusted-platform current-state and incident boundary; CDA-DR-001 excludes endpoint receipt/cursor resources and advertising. CDA-AP-001 defines canonical ingress, no-store, the private challenge and ordered eligibility/admission. Append is conditional on an authenticated predecessor, with Circle-local key continuity. Exact wire bounds and edition compatibility: see CDA-0001 Appendix G and protocol/conformance/wire-contract.json; unresolved review findings are recorded separately. CDA-CA-001: optional client admission adds the operation issueAdmissionTokens, the CDA-Admission-Token request header on first provision (and optionally first activation), the capabilities object clientAdmission and the problem codes cda.admission_required and cda.admission_rejected."
   },
   "servers": [
     {
@@ -117,7 +117,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
           }
         ]
       }
@@ -141,7 +141,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
           },
           {
             "$ref": "#/components/parameters/AdmissionToken"
@@ -338,7 +338,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
           },
           {
             "$ref": "#/components/parameters/AdmissionToken"
@@ -513,7 +513,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -642,7 +642,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
           },
           {
             "name": "atHead",
@@ -840,7 +840,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "description": "Active Circle only, including identical idempotent retry. Closure wins over idempotency; an authenticated remaining reader receives 410. Configured stable logical retention; no expired MessageID may be re-admitted. Exact retained retries never refresh storedAt. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 atomic daily/retained quota; exact retained retries do not charge new-message budgets. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply. AC-03: mandatory predecessor CAS after retained retry and freshness classification, before quota. atHead ahead is 400; stale is 409 head_changed. Exact bytes/ID/predecessor never retargeted."
+        "description": "Active Circle only, including identical idempotent retry. Closure wins over idempotency; an authenticated remaining reader receives 410. Configured stable logical retention; no expired MessageID may be re-admitted. Exact retained retries never refresh storedAt. After closed-resource retirement, ordinary access is unavailable (404); prior Leave receipt window is separate. CDA-RL-001 atomic daily/retained quota; exact retained retries do not charge new-message budgets. CDA-RL-001 pre-authentication bounds and per-Member proof-admission lane apply. Mandatory predecessor CAS after retained retry and freshness classification, before quota. atHead ahead is 400; stale is 409 head_changed. Exact bytes/ID/predecessor never retargeted."
       },
       "get": {
         "operationId": "fetchMessages",
@@ -880,7 +880,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -1014,7 +1014,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -1145,7 +1145,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
           }
         ],
         "requestBody": {
@@ -1336,7 +1336,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -1459,7 +1459,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
           }
         ],
         "requestBody": {
@@ -1656,7 +1656,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
           }
         ],
         "responses": {
@@ -1778,7 +1778,7 @@
               "type": "string",
               "const": "no-store, no-cache"
             },
-            "description": "AC-02 client request cache bypass. Not a signed component or authorization credential."
+            "description": "Client request cache bypass (CDA-AP-001). Not a signed component or authorization credential."
           }
         ],
         "requestBody": {
@@ -2185,7 +2185,7 @@
           "maxLength": 22,
           "description": "Canonical unpadded base64url of 16 octets; decode and re-encode required."
         },
-        "description": "Client-chosen FormationID (CDA-FP-001 §1). The provider generates the CircleID; a client never proposes one (CDA-E04)."
+        "description": "Client-chosen FormationID (CDA-FP-001 §1). The provider generates the CircleID; a client never proposes one (CDA-FP-001 §6.1)."
       },
       "AdmissionToken": {
         "name": "CDA-Admission-Token",
@@ -2733,7 +2733,7 @@
               },
               "targetProfile": {
                 "const": "cda-native-target-v1",
-                "description": "AC-04: direct APNs device token and registered FCM Firebase Installation ID (message.fid), no legacy fallback."
+                "description": "Direct APNs device token and registered FCM Firebase Installation ID (message.fid), no registration-token fallback."
               }
             },
             "additionalProperties": false,
@@ -2866,7 +2866,7 @@
               "maxLength": 64
             },
             "uniqueItems": true,
-            "description": "Exact successor formation profile for this candidate edition; no implicit downgrade or legacy fallback.",
+            "description": "Exact formation profile for this edition; no implicit downgrade or fallback.",
             "maxItems": 1,
             "contains": {
               "const": "cda-formation-async-v1"
@@ -2885,7 +2885,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "Static deployment ceiling, not occupancy; includes in-flight reservations. No lifetime CircleID ceiling: the provider generates CircleIDs and keeps no per-ID record after retirement (CDA-E04)."
+            "description": "Static deployment ceiling, not occupancy; includes in-flight reservations. No lifetime CircleID ceiling: the provider generates CircleIDs and keeps no per-ID record after retirement."
           },
           "clientAdmission": {
             "type": "object",
@@ -3148,7 +3148,7 @@
             "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
             "minLength": 22,
             "maxLength": 22,
-            "description": "Provider-generated CircleID (16 CSPRNG octets, CDA-E04). Returned by provision and activation; the client pins it, and a different value later for the same FormationID is a sticky conflict."
+            "description": "Provider-generated CircleID (16 CSPRNG octets, CDA-FP-001 §6.1). Returned by provision and activation; the client pins it, and a different value later for the same FormationID is a sticky conflict."
           },
           "state": {
             "enum": [
@@ -3512,7 +3512,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096,
-            "description": "Opaque nonempty well-formed Unicode, exact 1..4096 UTF-8 bytes, no C0 controls or DEL, no normalization. Never echoed or retrievable. Native validation is platform-specific. Under targetProfile cda-native-target-v1, apns is canonical lowercase hexadecimal platform device token, fcm is FCM-registered Firebase Installation ID; no legacy registration token or fallback. Native validation and registration qualification are behavioral."
+            "description": "Opaque nonempty well-formed Unicode, exact 1..4096 UTF-8 bytes, no C0 controls or DEL, no normalization. Never echoed or retrievable. Native validation is platform-specific. Under targetProfile cda-native-target-v1, apns is canonical lowercase hexadecimal platform device token, fcm is FCM-registered Firebase Installation ID; no FCM registration token or fallback. Native validation and registration qualification are behavioral."
           },
           "mode": {
             "enum": [

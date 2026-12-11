@@ -1,21 +1,23 @@
 # CDA-02B — Blueprint: a provider behind an access envelope
 
-**Status:** Non-normative deployment blueprint. Not part of the CDA specification and not a conformance statement. Related: [CDA-D15](../decisions/CDA-D15-client-admission.md) §7, [CDA-D14](../decisions/CDA-D14-edge-ingress-without-gateway.md), CDA-AP-001 §13.
+**Status:** Non-normative deployment blueprint. Not part of the CDA specification and not a conformance statement. Related: CDA-AP-001 §13, CDA-CA-001; design rationale in [RATIONALE.md](../RATIONALE.md).
 
 ## 1. When to use it
+
+The reference provider runs entirely at the edge: one Cloudflare Worker with Durable Objects on a Custom Domain, with no separate ingress gateway. It authorizes and executes on one verifier view (CDA-AP-001 §13). An envelope is optional and sits in front of this edge deployment.
 
 CDA itself is accountless, and every client may use an open provider. An operator who wants to restrict access by other means than the client admission profile (CDA-CA-001) can put an **envelope** in front of the provider. Typical cases:
 - user management or single sign-on;
 - a company network;
 - a closed beta;
-- reuse of an existing API gateway.
+- reuse of an existing access proxy.
 
 The envelope authenticates at its own hop. To CDA it is invisible: "Proxy authentication at its own hop is not a CDA credential" (CDA-AP-001 §13). The provider and the Circle protocol stay unchanged. CA-001 can be combined with an envelope but is not needed for one.
 
 ## 2. Rules that keep CDA working
 
 1. **No `Authorization` and no `Cookie` towards the provider.** CDA rejects both on assigned requests with 400 (CDA-AP-001 §13). The envelope credential travels in its own header (for example `X-Envelope-Token`), as a TLS client certificate, or is consumed at the edge and not forwarded.
-2. **No rewriting on the CDA host** (D14 §2, item 4):
+2. **No rewriting on the CDA host** (CDA-AP-001 §13):
    - no path or query rewrite;
    - no transform rules;
    - no header changes to CDA fields;
@@ -29,18 +31,18 @@ The envelope authenticates at its own hop. To CDA it is invisible: "Proxy authen
 
 ## 3. Privacy consequence
 
-The envelope knows a user or device identity for every request, and it sees the CircleID in the path. It can therefore link Circles to accounts. **That linkage is the operator's responsibility and lies outside the CDA guarantees** (CDA-0001 §1.2, E01). Operators who want admission without linkage use CA-001.
+The envelope knows a user or device identity for every request, and it sees the CircleID in the path. It can therefore link Circles to accounts. **That linkage is the operator's responsibility and lies outside the CDA guarantees** (CDA-0001 §1.2). Operators who want admission without linkage use CA-001.
 
 ## 4. Patterns
 
 ### 4.1 Cloudflare Access (Zero Trust) in front of a Worker provider
 
-- **App only (shared secret per app build):** an Access policy of type Service Auth with a service token. The client sends `CF-Access-Client-Id` and `CF-Access-Client-Secret` on every request. The secret is as strong as a static key in the binary (D15 §4, A).
+- **App only (shared secret per app build):** an Access policy of type Service Auth with a service token. The client sends `CF-Access-Client-Id` and `CF-Access-Client-Secret` on every request. The secret is as strong as a static key in the binary.
 - **Per user:** an identity provider login in the app. The app then sends the Access JWT as a header, not as a cookie: native clients must not send `CF_Authorization` cookies, and the Circle SDK switches cookies off (`URLSessionConfiguration.ephemeral`, `httpShouldSetCookies = false`).
 - **Edge:** Access validates at the edge and forwards `Cf-Access-Jwt-Assertion` to the Worker. CDA ignores that field.
-- **Configuration:** no transform rules on the CDA host, as in D14.
+- **Configuration:** no transform rules on the CDA host (rule 2).
 
-Not yet tried: whether Access forwards cookies or the service-token headers to the Worker. This must be checked in a real deployment before relying on it.
+Unverified: whether Access forwards cookies or the service-token headers to the Worker. This must be checked in a real deployment before relying on it.
 
 ### 4.2 Reverse proxy with OIDC or JWT
 
