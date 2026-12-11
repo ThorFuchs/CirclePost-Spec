@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stages the S04 local provider harness with exactly the candidate sources of
+# Stages the local provider harness with exactly the candidate sources of
 # this checkout and @noble/curves 2.4.0 (the only runtime dependency) in a new
 # temporary directory, and prints that directory. Nothing is deployed.
 set -euo pipefail
