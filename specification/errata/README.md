@@ -1,10 +1,28 @@
-# CDA errata (post-freeze F1)
+# CDA errata
 
-Normative changes after [Frozen Baseline F1](../decisions/CDA-F1-baseline-freeze.md) are recorded here as `CDA-E<nn>-<slug>.md`: exact old/new text, reason, classification (editorial / clarification / breaking), owner approval, and the commit that changes all affected sources, OpenAPI and fixtures together.
+The consolidated baseline is edition **0.1.0-draft.22**. Every normative change to it is recorded here as `CDA-E<nn>-<slug>.md`, with:
 
-| Erratum | Classification | Affects | Status |
-|---|---|---|---|
-| [CDA-E01](CDA-E01-local-profiles-are-not-identities.md) local profiles are not identities | clarification | CDA-0001 §1.2 | IN FORCE 2026-12-11 |
-| [CDA-E02](CDA-E02-direct-code-pairing.md) direct code pairing | breaking (additive), edition unchanged (Option A) | CDA-FP-001 §3.3–3.5, §5.6; new CDA-PC-001 | IN FORCE 2026-12-11 |
-| [CDA-E03](CDA-E03-client-admission.md) optional client admission for Circle creation ([D15](../decisions/CDA-D15-client-admission.md), profile [CDA-CA-001](../profiles/CDA-CA-001-client-admission.md)) | additive within draft.21, optional profile, builds on E04 | CDA-0001 §3.2, §4.2, §4.3, §8, App. G.3; CDA-AP-001 §13, §15; CDA-RL-001 §3; OpenAPI; new CDA-CA-001 | IN FORCE 2026-12-11 |
-| [CDA-E04](CDA-E04-provider-assigned-circle-ids.md) provider-assigned CircleIDs; formationID is the client scope | breaking, new edition 0.1.0-draft.21 | CDA-0001 §§3.2, 4.1–4.3, 8, App. G; CDA-FP-001 §§1–6; CDA-MLS-001 §2; CDA-AP-001; CDA-RL-001; CDA-RT-001; CDA-BR-001; PC-001 vectors; threat model; OpenAPI, schemas, fixtures, conformance | IN FORCE 2026-12-11 |
+- the exact old and new text;
+- the reason;
+- the classification (editorial, clarification or breaking);
+- the owner approval;
+- the commit that changes all affected sources, OpenAPI and fixtures together.
+
+A breaking erratum needs a new edition.
+
+## Incorporated errata
+
+Errata E01–E04 are part of the draft.22 text. Their original records are preserved under the Git tag `cda-history-draft21` (see [HISTORY.md](../../HISTORY.md)). The design rationale is summarized in [RATIONALE.md](../RATIONALE.md).
+
+| Erratum | Content | Where it now lives |
+|---|---|---|
+| CDA-E01 | Local profiles are client state and are not identities | CDA-0001 §1.2 |
+| CDA-E02 | Direct code pairing | [CDA-PC-001](../profiles/CDA-PC-001-direct-code-pairing.md), CDA-FP-001 |
+| CDA-E03 | Optional client admission | [CDA-CA-001](../profiles/CDA-CA-001-client-admission.md), CDA-0001, CDA-AP-001, CDA-RL-001, OpenAPI |
+| CDA-E04 | Provider-assigned CircleIDs; the FormationID is the client scope | CDA-0001, CDA-FP-001, CDA-MLS-001 and the dependent profiles, OpenAPI, schemas, fixtures |
+
+## Errata on draft.22
+
+| Erratum | Classification | Status |
+|---|---|---|
+| [CDA-E05](CDA-E05-consolidated-baseline.md) consolidated baseline | editorial; new edition 0.1.0-draft.22 | IN FORCE 2026-12-11 |
