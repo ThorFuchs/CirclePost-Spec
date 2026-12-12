@@ -1,0 +1,9 @@
+# Portable formation schema and design recipes
+
+The F02A/B schemas, vectors and witnesses in this directory are design-only, public-test-seed, synthetic MLS artifacts. Their semantics are specified in [CP-FP-001](../../spec/profiles/CP-FP-001-circle-formation.md). The design suite regenerates and checks the formation graph/shape and selected primitive/model witnesses; it is not a complete native-library HPKE run. Use a disposable scratch copy of both adjacent directories; no product evidence, no production keys.
+
+The [wire admission semantic index](wire-admission-contract.json) maps the closed F02A/B schema fields to precise MLS binary preimages, key admission and time rules in CP-FP-001. The generators and fixtures are deliberately synthetic where MLS values appear. They are not positive witnesses for actual canonical key admission, exact RFC objects or trusted-time admission. The design suite executes shape/schema validation; actual native/engine/HPKE and strict semantic parser qualification remain NOT_RUN. The `models/` directory holds bounded design models for advisory stop, replay and activation rendezvous (`cir-f03b2`) and for readiness assurance (`cir-f03b3`); they are not product evidence.
+
+The client never knows a CircleID during formation; the FormationID is the client-side scope. The manifest, the six signed record bodies, Q1/Q2, the protected-transfer body and `hpkeInfo`, the readiness `exporterContext` and the seven-field Delivery Service routing descriptor D contain no `circleID`. The MLS `group_id` equals the FormationID. The Delivery Service generates the CircleID at the first admitted provision. The F02A/B schemas, vectors and two-member graph, the CP-PC-001 vectors and the formation/provision fixtures are produced by the repository generators with fixed domain-separation labels and public test seeds.
+
+Earlier design records are preserved under the Git tag `cda-history-draft21`.

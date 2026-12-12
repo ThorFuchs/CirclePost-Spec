@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import { createHash, createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
+import { readFile } from "node:fs/promises";
+const fixture=JSON.parse(await readFile(new URL("../test-vectors/fixtures/http-signature-request.json",import.meta.url),"utf8"));
+const request=fixture.request, headers=request.headers, payload=Buffer.from(request.contentBytesHex,"hex");
+const digestBase64=createHash("sha256").update(payload).digest("base64");
+assert.equal(headers["Content-Digest"],"sha-256=:"+digestBase64+":","Content-Digest must match exact request content");
+const seed=Buffer.from(fixture.testPrivateSeedHex,"hex"); assert.equal(seed.length,32);
+const pkcs8Prefix=Buffer.from("302e020100300506032b657004220420","hex");
+const privateKey=createPrivateKey({key:Buffer.concat([pkcs8Prefix,seed]),format:"der",type:"pkcs8"});
+const publicDer=createPublicKey(privateKey).export({format:"der",type:"spki"}), publicRaw=publicDer.subarray(publicDer.length-32);
+assert.equal(publicRaw.toString("base64url"),fixture.publicKeyRawBase64url);
+const signatureInput=headers["Signature-Input"], separator=signatureInput.indexOf("="); assert.ok(separator>0);
+const label=signatureInput.slice(0,separator), paramsValue=signatureInput.slice(separator+1);
+assert.equal(paramsValue,fixture.signatureParamsValue); assert.match(label,/^[A-Za-z*][A-Za-z0-9_.*-]*$/);
+const signatureMatch=headers.Signature.match(/^([A-Za-z*][A-Za-z0-9_.*-]*)=:([A-Za-z0-9+/]+={0,2}):$/);
+assert.ok(signatureMatch); assert.equal(signatureMatch[1],label);
+const signatureBytes=Buffer.from(signatureMatch[2],"base64"); assert.equal(signatureBytes.length,64);
+const base=["\"@method\": "+request.method,"\"@target-uri\": "+request.targetURI,"\"circlepost-member-id\": "+headers["CirclePost-Member-ID"],"\"content-digest\";sf: "+headers["Content-Digest"],"\"content-type\": "+headers["Content-Type"],"\"circlepost-message-id\": "+headers["CirclePost-Message-ID"],"\"@signature-params\": "+paramsValue].join("\n");
+assert.equal(base,fixture.signatureBase);
+const publicKey=createPublicKey(privateKey);
+assert.equal(verify(null,Buffer.from(base,"ascii"),publicKey,signatureBytes),true);
+assert.deepEqual(sign(null,Buffer.from(base,"ascii"),privateKey),signatureBytes);
+for (const [name,changed] of [["method",base.replace("\"@method\": POST","\"@method\": GET")],["target URI",base.replace(request.targetURI,request.targetURI+"?tampered=1")],["MemberID",base.replace("\"circlepost-member-id\": member-a","\"circlepost-member-id\": member-b")],["Content-Digest",base.replace(headers["Content-Digest"],"sha-256=:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=:")],["Content-Type",base.replace("application/octet-stream","application/json")],["CirclePost-Message-ID",base.replace("message-000000000001","message-000000000002")],["signature expiry",base.replace("expires=1796040300","expires=1796040301")]]) { assert.notEqual(changed,base); assert.equal(verify(null,Buffer.from(changed,"ascii"),publicKey,signatureBytes),false,"Tampering must invalidate signature: "+name); }
+const changedPayload=Buffer.from(payload); changedPayload[0]^=0xff;
+assert.notEqual(createHash("sha256").update(changedPayload).digest("base64"),digestBase64);
+console.log("PASS RFC 9421 Ed25519 vector; RFC 9530 digest; method, target, MemberID, digest, content-type, MessageID and expiry tampering rejected.");

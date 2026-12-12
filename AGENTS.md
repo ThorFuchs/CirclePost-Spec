@@ -6,19 +6,19 @@ Maintain the CirclePost Protocol: a small, interoperable, provider-neutral REST 
 
 ## Source of truth
 
-- Normative protocol: `specification/CP-0001-circlepost-protocol.md` and the 14 profiles in `specification/profiles/`.
-- Machine-readable API: `specification/openapi/circlepost-v1.json`.
-- Design rationale (informative): `specification/RATIONALE.md`.
-- Open issues and open architecture review findings: `specification/OPEN-ISSUES.md`.
-- Delivery Service behavior: `protocol/PROVIDER-CONFORMANCE.md` (conformance catalogue).
-- Threat model: `security/THREAT-MODEL.md`.
-- Edition inventory: `specification/publication/edition.json`; history index: `HISTORY.md`.
+- Normative protocol: `spec/CP-0001-circlepost-protocol.md` and the 14 profiles in `spec/profiles/`.
+- Machine-readable API: `schemas/openapi/circlepost-v1.json`.
+- Design rationale (informative): `spec/RATIONALE.md`.
+- Open issues and open architecture review findings: `spec/OPEN-ISSUES.md`.
+- Delivery Service behavior: `conformance/CATALOGUE.md` (conformance catalogue).
+- Threat model: `spec/THREAT-MODEL.md`.
+- Edition inventory: `tools/publication/edition.json`; history index: `HISTORY.md`.
 
 When documents disagree, do not silently infer precedence. Record the inconsistency and update the normative specification, OpenAPI and fixtures together.
 
 ## Consolidated baseline draft.23
 
-The root is the consolidated baseline, edition 0.1.0-draft.23. It describes only what applies now. Everything before it (decision records, review records, errata texts CDA-E01–CDA-E04, the removed Go ingress gateway, research harnesses) is preserved under the immutable Git tag `cda-history-draft21`; read it with `git show cda-history-draft21:<path>` and never restore it into the tree. Do not edit normative sources, OpenAPI, catalogue, manifest or fixtures except through a numbered, owner-approved erratum in `specification/errata/` that changes all affected artifacts together; breaking errata need a new edition. Review findings, implementation discoveries and interop evidence become erratum proposals, never silent edits. The normative freeze is not certification; never promote design evidence to actual PASS.
+The root is the consolidated baseline, edition 0.1.0-draft.23. It describes only what applies now. Everything before it (decision records, review records, errata texts CDA-E01–CDA-E04, the removed Go ingress gateway, research harnesses) is preserved under the immutable Git tag `cda-history-draft21`; read it with `git show cda-history-draft21:<path>` and never restore it into the tree. Do not edit normative sources, OpenAPI, catalogue, manifest or fixtures except through a numbered, owner-approved erratum in `spec/errata/` that changes all affected artifacts together; breaking errata need a new edition. Review findings, implementation discoveries and interop evidence become erratum proposals, never silent edits. The normative freeze is not certification; never promote design evidence to actual PASS.
 
 ## Non-negotiable boundaries
 
@@ -44,7 +44,7 @@ The root is the consolidated baseline, edition 0.1.0-draft.23. It describes only
 - Identifiers: the Delivery Service generates the CircleID (16 CSPRNG octets) at the first admitted provision; clients never propose one, pin the returned value and treat a different one as a sticky conflict. Formation routes are `/v1/formations/{formationID}`; the FormationID is the MLS group_id. No tombstones, no lifetime CircleID ceiling.
 - CP-PC-001 (direct code pairing) is an alternative direct device observation: a short single-use code bound to Q1/Q2 by CPace, one online guess per code, SAS confirmation. Client capability `circlepost-pair-code-v1`. A relayed QR text or code is never a direct observation. Local profiles are client state, never sent to the Delivery Service, and not identities.
 - CP-CA-001 (optional client admission): single-use Privacy Pass tokens (RFC 9578 type 2) on first provision (optionally first activation), never per request; issuance at `POST /v1/admission/tokens` without CirclePost proof; no linkage between issuance and redemption.
-- OI-01 is resolved for CirclePost V1. Normative contracts: `specification/profiles/CP-AP-001-http-authentication.md` and `specification/profiles/CP-KL-001-authorization-key-lifecycle.md`.
+- OI-01 is resolved for CirclePost V1. Normative contracts: `spec/profiles/CP-AP-001-http-authentication.md` and `spec/profiles/CP-KL-001-authorization-key-lifecycle.md`.
 - V1 requires 128-bit random keyID and nonce (canonical unpadded base64url, 22 chars), max 300-second signature age/lifetime, max 60-second future-created tolerance, strict expiry, atomic replay-cache insertion and two-phase key rotation with 3600-second pending expiry.
 - RFC 9421 signature label is not fixed; require exactly one matching Signature-Input/Signature dictionary entry and `tag="circlepost-v1"`. The `alg` parameter is omitted.
 
@@ -77,4 +77,4 @@ The accepted Ed25519 authentication architecture is not to be reopened as an HMA
 - HTTP authorization (CP-AP-001): authorize and execute on one verifier view; scheme/authority from configuration; reject non-canonical verifier-view targets and commas in security field values; no ingress gateway and no rewrite rules on CirclePost hosts. All CirclePost responses no-store, 401 fixed private challenge, exact scoped proof/time/lifecycle rechecks before nonce admission and mutation.
 - Append continuity: every Append uses the immutable signed predecessor; no retargeting or automatic uncertain resubmission; the receiver validates the predecessor in MLS AAD. Circle-local public-key material is immutable and unique across lifetime records.
 - Wire: bounded exact UInt64 sequence, reserved floor, representable UTC time, strict decoded duplicate-free JSON and bounded response bytes. No implicit edition fallback, unknown mandatory features or evidence promotion.
-- Publication: update canonical Markdown sources, not generated HTML; preserve the 21 documents (CP-0001 plus 14 profiles and supporting documents), 235 catalogue IDs, 13 operations and 17 schemas. Keep review findings open until explicitly resolved. Rebuild with `scripts/build-specification.py` and validate with `scripts/validate-baseline.py`. No public release, license change or deployment from publication CI.
+- Publication: update canonical Markdown sources, not generated HTML; preserve the 21 documents (CP-0001 plus 14 profiles and supporting documents), 235 catalogue IDs, 13 operations and 17 schemas. Keep review findings open until explicitly resolved. Rebuild with `tools/build-specification.py` and validate with `tools/validate-baseline.py`. No public release, license change or deployment from publication CI.
