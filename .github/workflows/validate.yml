@@ -58,10 +58,13 @@ jobs:
           "$py" tools/build-specification.py --out "$RUNNER_TEMP/circlepost-specification"
           "$py" tools/build-specification.py --out "$RUNNER_TEMP/circlepost-specification-repeat"
           diff -qr "$RUNNER_TEMP/circlepost-specification" "$RUNNER_TEMP/circlepost-specification-repeat"
-          sha256sum "$RUNNER_TEMP/circlepost-specification/index.html"
+          sha256sum "$RUNNER_TEMP/circlepost-specification/index.html" "$RUNNER_TEMP/circlepost-specification/all.html" "$RUNNER_TEMP/circlepost-specification/index.json"
       - name: Validate the consolidated baseline structure
         run: |
           "$RUNNER_TEMP/circlepost-pub-venv/bin/python" tools/validate-baseline.py --publication "$RUNNER_TEMP/circlepost-specification" --out "$RUNNER_TEMP/circlepost-baseline"
+      - name: Assemble the versioned documentation site (not deployed)
+        run: |
+          "$RUNNER_TEMP/circlepost-pub-venv/bin/python" tools/build-site.py --out "$RUNNER_TEMP/circlepost-site"
       - name: Preserve baseline validation report
         uses: actions/upload-artifact@v4
         with:
@@ -74,6 +77,14 @@ jobs:
         with:
           name: circlepost-independent-specification
           path: ${{ runner.temp }}/circlepost-specification/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve assembled site (private artifact, not deployed)
+        uses: actions/upload-artifact@v4
+        with:
+          name: circlepost-site
+          path: ${{ runner.temp }}/circlepost-site/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30

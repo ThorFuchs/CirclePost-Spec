@@ -4,7 +4,27 @@ The CirclePost specification is published as a W3C-style, standards-oriented HTM
 
 ## Source and edition
 
-The Markdown documents are the authoritative source text. `edition.json` identifies edition 0.1.0-draft.23 and its 21 documents: the main body, 14 profiles, the normative error, conformance and threat-model documents, and three informative documents (open issues, MLS engine qualification plan, review gates), with a provisional external reference classification. The builder renders full documents (no summaries or parallel normative rewrite), retains the exact source files and machine-readable contracts in the bundle, assigns stable document/numbered section anchors and case IDs, and provides a table of contents, status, scope and categorized references. `requirement-families.json` maps each of the 236 catalogue cases exactly once into 14 stable requirement families. This is a coverage index, not complete one-to-one traceability of every normative obligation; AC-F014 remains open. Any conflicting requirement is a review blocker, not silently overridden by the HTML renderer.
+The Markdown documents are the authoritative source text. `edition.json` identifies edition 0.1.0-draft.23 and its 21 documents: the main body, 14 profiles, the normative error, conformance and threat-model documents, and three informative documents (open issues, MLS engine qualification plan, review gates), with a provisional external reference classification. The builder renders full documents (no summaries or parallel normative rewrite), retains the exact source files and machine-readable contracts in the bundle, assigns stable document/numbered section anchors and case IDs, and provides a table of contents, status, scope and categorized references. `requirement-families.json` maps each of the 235 catalogue cases exactly once into 14 stable requirement families. This is a coverage index, not complete one-to-one traceability of every normative obligation; AC-F014 remains open. Any conflicting requirement is a review blocker, not silently overridden by the HTML renderer.
+
+## Output
+
+`tools/build-specification.py` writes one edition bundle, flat and with relative links only:
+
+| File | Content |
+|---|---|
+| `index.html` | overview: edition, freeze, status, documents grouped by scope, conformance scope |
+| `<document-id>.html` | one page per edition document (21), with document navigation and section list |
+| `<note-id>.html` | rationale, design notes, errata and freeze records, history and repository notes |
+| `api.html` | HTTP API reference rendered from the OpenAPI document (informative view of a normative artifact) |
+| `all.html` | all 21 documents, requirement-family crosswalk and references on one page |
+| `families.html`, `references.html`, `downloads.html` | crosswalk, bibliography, artifact table |
+| `index.json` | machine-readable index (schema version 1): documents, notes and artifacts with path, role, media type, status (`frozen`, `derived`, `informative`) and SHA-256 |
+| `publication-evidence.json` | source commit and tree, renderer versions, hashes of every page and source snapshot |
+| `source/` | exact source snapshots, including the complete `test-vectors/` tree so that `SHA256SUMS` verifies inside the bundle |
+
+Rendering only adds navigation and links: every page keeps the rendered text of its Markdown source (text conservation is checked), and every internal link and anchor is checked by `validate-baseline.py`. Markdown links between sources become links between pages.
+
+`tools/build-site.py` assembles the versioned site from the editions in `site.json`: `editions/<edition>/`, `latest/`, `editions.json`, `index.html`, `404.html`. The current edition is built from the checkout; older editions from their release tag with their own builder.
 
 ## Reproduce
 
@@ -20,7 +40,7 @@ diff -qr /tmp/circlepost-spec /tmp/circlepost-spec-repeat
 /tmp/circlepost-spec-venv/bin/python tools/validate-baseline.py --publication /tmp/circlepost-spec --out /tmp/circlepost-baseline
 ```
 
-The two builds must be identical. `validate-baseline.py` checks the sources, schemas, fixtures, catalogue and the built publication, and writes `validation-report.json` to its new `--out` directory. Open `index.html` in the output directory. Keep the bundled source directory alongside it for links and exact-version review. Every output directory must be new. No external runtime scripts, remote CSS or network calls are required to read the HTML. The dependency installation is build-only; no runtime Delivery Service dependency. GitHub Actions runs the same steps in a separate publication job. Artifacts remain in the private repository; nothing is deployed or published publicly.
+The two builds must be identical. `validate-baseline.py` checks the sources, schemas, fixtures, catalogue and the built publication, and writes `validation-report.json` to its new `--out` directory. Open `index.html` (or `all.html`) in the output directory. Keep the bundled source directory alongside it for links and exact-version review. Every output directory must be new. No external runtime scripts, remote CSS or network calls are required to read the HTML. The dependency installation is build-only; no runtime Delivery Service dependency. GitHub Actions runs the same steps in a separate publication job and also assembles the site. A release tag `cp-*` attaches the bundle to a GitHub release (`.github/workflows/release.yml`). GitHub Pages deployment (`.github/workflows/pages.yml`) stays off until the owner sets the repository variable `CIRCLEPOST_PAGES` to `enabled`; while the repository is private, artifacts and releases stay private.
 
 ## Review discipline
 

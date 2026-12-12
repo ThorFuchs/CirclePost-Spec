@@ -1,0 +1,68 @@
+name: CirclePost documentation site
+
+# Prepared for GitHub Pages. Deployment stays off until the owner makes the
+# repository public, enables Pages (Settings > Pages > Source: GitHub Actions)
+# and sets the repository variable CIRCLEPOST_PAGES to "enabled".
+# Until then the job only builds the site and keeps it as a workflow artifact.
+on:
+  # After a successful edition release (a release made with the Actions token
+  # does not itself trigger workflows), or by hand.
+  workflow_run:
+    workflows: ["CirclePost edition release"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # The released commit, not whatever main holds now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Install hash-pinned publication renderer
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r tools/publication/requirements.txt
+          "$RUNNER_TEMP/venv/bin/python" -m pip install jsonschema==4.26.0
+      - name: Assemble the versioned site
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" tools/build-site.py --out "$RUNNER_TEMP/site"
+          edition=$(jq -r .edition tools/publication/edition.json)
+          "$RUNNER_TEMP/venv/bin/python" tools/validate-baseline.py --publication "$RUNNER_TEMP/site/editions/$edition" --out "$RUNNER_TEMP/validation"
+      - name: Keep the site as a workflow artifact
+        if: ${{ vars.CIRCLEPOST_PAGES != 'enabled' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: circlepost-site
+          path: ${{ runner.temp }}/site/
+          include-hidden-files: true
+          retention-days: 30
+      - name: Upload the Pages artifact
+        if: ${{ vars.CIRCLEPOST_PAGES == 'enabled' }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site/
+
+  deploy:
+    needs: build
+    if: ${{ vars.CIRCLEPOST_PAGES == 'enabled' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

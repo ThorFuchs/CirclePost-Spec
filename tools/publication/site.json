@@ -1,0 +1,7 @@
+{
+  "comment": "Editions published on the documentation site. The current checkout's edition is always built; older editions are built from their release tag with that tag's own builder. latest names the edition served at /latest/.",
+  "latest": "0.1.0-draft.23",
+  "editions": [
+    {"edition": "0.1.0-draft.23", "freeze": "F2", "tag": "cp-f2"}
+  ]
+}

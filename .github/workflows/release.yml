@@ -1,0 +1,68 @@
+name: CirclePost edition release
+
+# A release tag (cp-*) on an owner-approved edition or freeze produces a GitHub
+# release with the edition bundle. In a private repository the release is
+# private. Nothing is deployed; the documentation site is a separate workflow.
+on:
+  push:
+    tags: ['cp-*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # create the release
+      id-token: write        # build provenance (public repositories only)
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install hash-pinned publication renderer
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r tools/publication/requirements.txt
+          "$RUNNER_TEMP/venv/bin/python" -m pip install jsonschema==4.26.0
+      - name: Build and validate the edition bundle
+        id: build
+        run: |
+          py="$RUNNER_TEMP/venv/bin/python"
+          edition=$(jq -r .edition tools/publication/edition.json)
+          freeze=$(jq -r .freeze.id tools/publication/edition.json)
+          name="circlepost-spec-${edition}-${GITHUB_REF_NAME}"
+          "$py" tools/build-specification.py --out "$RUNNER_TEMP/$name"
+          "$py" tools/validate-baseline.py --publication "$RUNNER_TEMP/$name" --out "$RUNNER_TEMP/validation"
+          mkdir "$RUNNER_TEMP/assets"
+          tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/assets/$name.tar.gz" "$name"
+          cp "$RUNNER_TEMP/$name/index.json" "$RUNNER_TEMP/assets/$name-index.json"
+          cp "$RUNNER_TEMP/$name/source/schemas/openapi/circlepost-v1.json" "$RUNNER_TEMP/assets/circlepost-v1-${edition}.openapi.json"
+          cp "$RUNNER_TEMP/validation/validation-report.json" "$RUNNER_TEMP/assets/$name-validation-report.json"
+          (cd "$RUNNER_TEMP/assets" && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+          {
+            echo "edition=$edition"; echo "freeze=$freeze"; echo "name=$name"
+          } >> "$GITHUB_OUTPUT"
+      - name: Build provenance (public repositories only)
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ runner.temp }}/assets/*
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EDITION: ${{ steps.build.outputs.edition }}
+          FREEZE: ${{ steps.build.outputs.freeze }}
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          CirclePost Protocol, edition **${EDITION}**, frozen baseline **${FREEZE}** (tag \`${GITHUB_REF_NAME}\`, commit \`${GITHUB_SHA}\`).
+
+          - \`*.tar.gz\`: the complete edition bundle. Open \`index.html\`; \`all.html\` holds all documents on one page; \`index.json\` lists every artifact with SHA-256.
+          - \`*-index.json\`, the OpenAPI document and the validation report are also attached individually.
+          - \`SHA256SUMS\` covers all attached files.
+
+          Not a certification. All catalogue cases are NOT_RUN; independent review gates remain open (spec/REVIEW-GATES.md).
+          NOTES
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/assets/* --verify-tag --prerelease \
+            --title "CirclePost Protocol ${EDITION} (${FREEZE})" --notes-file "$RUNNER_TEMP/notes.md"

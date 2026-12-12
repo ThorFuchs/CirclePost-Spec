@@ -1,6 +1,6 @@
 # History index
 
-The tree describes only the consolidated baseline, edition 0.1.0-draft.22 ([CDA-E05](specification/errata/CDA-E05-consolidated-baseline.md)). Everything before it is preserved, unchanged, in Git:
+The tree describes only the current edition, 0.1.0-draft.23, frozen baseline F2 ([CP-F2](spec/errata/CP-F2-frozen-baseline.md)); the consolidation into a baseline that describes only the rules in force was [CDA-E05](spec/errata/CDA-E05-consolidated-baseline.md) (draft.22). Everything before it is preserved, unchanged, in Git:
 
 | Reference | Value |
 |---|---|

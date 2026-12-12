@@ -4,6 +4,11 @@
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
   "edition": "0.1.0-draft.23",
   "date": "2026-12-11",
+  "freeze": {
+    "id": "F2",
+    "date": "2026-12-12",
+    "record": "spec/errata/CP-F2-frozen-baseline.md"
+  },
   "status": "CirclePost V1 frozen baseline F2 (edition draft.23, frozen 2026-12-12): describes only the rules in force; history preserved under Git tag cda-history-draft21; changes only via numbered errata; not certified",
   "apiNamespace": "/v1",
   "normativeFreeze": true,
@@ -377,5 +382,6 @@
       }
     ]
   },
-  "publicationReview": "Consolidated baseline draft.23. Independent semantic, security and feasibility review open. No certification, public release or deployment."
+  "publicationReview": "Consolidated baseline draft.23. Independent semantic, security and feasibility review open. No certification, public release or deployment.",
+  "abstract": "CirclePost specifies a bounded, opaque HTTPS delivery service for small fixed-roster Circles. Pull is authoritative; optional native Push carries generic hints only. Circle-local keys authorize transport and MLS protects communication end to end. Long-term information ownership remains local."
 }

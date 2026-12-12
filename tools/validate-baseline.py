@@ -95,26 +95,54 @@ reject('reject Head mismatch',lambda f:None,head={**head,'minimumRetentionSecond
 fixtures={'append-receipt.json':'AppendReceipt','circle-provision.json':'CircleProvision','circle-provision.jcs.json':'CircleProvision','circle-provision-provider-regression.json':'CircleProvision','cursor-expired.json':'CursorExpiredProblem','leave-receipt-first.json':'LeaveReceipt','leave-receipt-later.json':'LeaveReceipt','log-head-closed.json':'LogHead','message-page-closed.json':'MessagePage','message-page.json':'MessagePage','push-subscription-request.json':'PushSubscription'}
 # Rotation lifecycle fixtures are synthetic state-model records, not wire instances. Preserve, do not misclassify.
 for fn,s in fixtures.items():val(s,j('test-vectors/fixtures/'+fn));checks.append('schema fixture '+fn)
-# Publication exact custody and internal link/anchor consistency.
-pe=J(PUB/'publication-evidence.json');html=(PUB/'index.html').read_text();check('publication text conservation and hash',pe['edition']==E['edition'] and pe['textConservation']=='PASS' and pe['indexSHA256']==sha(html.encode()) and pe['renderedDocuments']==21 and pe['openReviewFindings']==14 and pe['normativeFreeze'] is True and pe['certification']=='NONE')
+# Publication exact custody, page inventory, artifact index and internal link/anchor consistency.
+pe=J(PUB/'publication-evidence.json')
+check('publication evidence: edition, freeze, text conservation',pe['schemaVersion']==2 and pe['edition']==E['edition'] and pe['freeze']==E['freeze']['id'] and pe['textConservation']=='PASS' and pe['renderedDocuments']==21 and pe['openReviewFindings']==14 and pe['normativeFreeze'] is True and pe['certification']=='NONE')
 for x in pe['sources']:
  b=r(x['path']);assert len(b)==x['bytes'] and sha(b)==x['sha256'] and (PUB/'source'/x['path']).read_bytes()==b
 checks.append('all published source snapshots exact')
+pages={x['path']:x for x in pe['pages']}
+html_files=sorted(str(p.relative_to(PUB)) for p in PUB.glob('*.html'))
+check('page inventory exact and hashed',sorted(pages)==html_files and all(sha((PUB/n).read_bytes())==x['sha256'] for n,x in pages.items()) and pe['indexSHA256']==pages['index.html']['sha256'] and pe['allInOneSHA256']==pages['all.html']['sha256'])
+check('one page per edition document plus overview, API, downloads, families, references, all-in-one',{d['id']+'.html' for d in E['documents']}|{'index.html','all.html','api.html','downloads.html','families.html','references.html'}<=set(pages))
+idx_bytes=(PUB/'index.json').read_bytes();idx=json.loads(idx_bytes)
+check('index.json hashed and consistent with the edition',sha(idx_bytes)==pe['indexJSONSHA256'] and idx['schemaVersion']==1 and idx['edition']==E['edition'] and idx['freeze']==E['freeze'] and idx['certification']=='NONE' and [d['id'] for d in idx['documents']]==[d['id'] for d in E['documents']])
+for a in idx['artifacts']+[d['source'] for d in idx['documents']+idx['notes']]:
+ b=(PUB/a['path']).read_bytes();assert sha(b)==a['sha256'] and b==r(a['sourcePath']),a['path']
+for d in idx['documents']+idx['notes']:assert d['html'] in pages,d['html']
+check('index.json artifacts and document sources exact',{a['sourcePath'] for a in idx['artifacts']}>={'schemas/openapi/circlepost-v1.json','schemas/error-codes.json','schemas/requirements.json','conformance/manifest.json','conformance/wire-contract.json','test-vectors/SHA256SUMS'})
+sums=[l.split('  ',1) for l in (PUB/'source/test-vectors/SHA256SUMS').read_text().splitlines() if l.strip()]
+check('test-vector checksums verify inside the bundle',sums and all(sha((PUB/'source/test-vectors'/f).read_bytes())==h for h,f in sums))
 class Inspect(HTMLParser):
- def __init__(self):super().__init__(convert_charrefs=True);self.ids=[];self.hrefs=[];self.docs=[]
+ def __init__(self):super().__init__(convert_charrefs=True);self.ids=[];self.hrefs=[];self.docs=[];self.notes=[]
  def handle_starttag(self,t,a):
-  a=dict(a);assert t not in ('script','iframe','object','embed','img','link') and not any(k.startswith('on') for k in a)
+  a=dict(a);assert t not in ('script','iframe','object','embed','img','link','form','base') and not any(k.startswith('on') for k in a)
   if 'id' in a:self.ids.append(a['id'])
   if 'href' in a:self.hrefs.append(a['href'])
   if t=='section' and 'data-source' in a:self.docs.append(a['data-source'])
-p=Inspect();p.feed(html);ids=set(p.ids);check('all publication anchors unique and current documents exact',len(ids)==len(p.ids) and p.docs==[d['path'] for d in E['documents']] and {a for f in F for a in f['anchors']}<=ids)
-for href in p.hrefs:
- u=urlsplit(href)
- if u.scheme:assert u.scheme in ('http','https')
- elif u.path:q=(PUB/unquote(u.path)).resolve();assert q.is_relative_to(PUB.resolve()) and q.is_file(),href
- else:assert unquote(u.fragment) in ids,href
-checks.append('all internal publication links resolved')
+  if t=='section' and 'data-note' in a:self.notes.append(a['data-note'])
+parsed={}
+for n in pages:
+ p=Inspect();p.feed((PUB/n).read_text());parsed[n]=p
+ assert len(set(p.ids))==len(p.ids),n
+checks.append(f'anchors unique on each of {len(parsed)} pages')
+allp=parsed['all.html']
+check('all.html: every document in edition order, family anchors present',allp.docs==[d['path'] for d in E['documents']] and {a for f in F for a in f['anchors']}<=set(allp.ids))
+check('each document page carries exactly its document',all(parsed[d['id']+'.html'].docs==[d['path']] for d in E['documents']))
+n_links=0
+for n,p in parsed.items():
+ for href in p.hrefs:
+  u=urlsplit(href);n_links+=1
+  assert not u.path.startswith('@@'),(n,href)
+  if u.scheme:assert u.scheme in ('http','https'),(n,href);continue
+  target=n if not u.path else unquote(u.path)
+  q=(PUB/target).resolve();assert q.is_relative_to(PUB.resolve()) and q.is_file(),(n,href)
+  if u.path.startswith('source/') and u.path.endswith('.md'):
+   src=u.path[len('source/'):]
+   assert n=='downloads.html' or src in p.docs+p.notes or src not in {d['source']['sourcePath'] for d in idx['documents']+idx['notes']},('rendered page exists for',n,href)
+  if u.fragment and target.endswith('.html'):assert unquote(u.fragment) in set(parsed[target].ids),(n,href)
+checks.append(f'all {n_links} links on {len(parsed)} pages resolve; Markdown sources with a rendered page are linked as pages')
 args.out.mkdir(parents=True,exist_ok=False)
-out={'edition':E['edition'],'status':'PASS_BOUNDED_BASELINE_STRUCTURE_CHECKS','checks':checks,'checkCount':len(checks),'actualConformance':'NOT_RUN','independentReview':'OPEN','certification':'NONE','publicationIndexSHA256':pe['indexSHA256']}
+out={'edition':E['edition'],'status':'PASS_BOUNDED_BASELINE_STRUCTURE_CHECKS','checks':checks,'checkCount':len(checks),'actualConformance':'NOT_RUN','independentReview':'OPEN','certification':'NONE','publicationIndexSHA256':pe['indexSHA256'],'publicationAllInOneSHA256':pe['allInOneSHA256'],'indexJSONSHA256':pe['indexJSONSHA256']}
 (args.out/'validation-report.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
 print(json.dumps({'edition':E['edition'],'checks':len(checks)},indent=2))

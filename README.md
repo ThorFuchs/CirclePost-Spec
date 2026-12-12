@@ -14,6 +14,8 @@
 
 ## Where to read
 
+The Markdown files below are the normative source. The same text is published as a rendered edition: one page per document with navigation, an HTTP API reference generated from the OpenAPI document, all documents on one page, and a machine-readable `index.json`. Each release tag attaches the rendered edition as a bundle (see [Publication](#publication)).
+
 - [CP-0001](spec/CP-0001-circlepost-protocol.md): the normative protocol.
 - The 14 [profiles](spec/profiles/).
 - [OpenAPI](schemas/openapi/circlepost-v1.json).
@@ -39,9 +41,25 @@
 | `schemas/` | OpenAPI and the derived registers `error-codes.json` and `requirements.json` ([README](schemas/README.md)) |
 | `test-vectors/` | fixtures and formation vectors, with `SHA256SUMS` |
 | `conformance/` | catalogue, manifest, design suites, qualification status and the platform-neutral reference models in `conformance/model/` |
-| `tools/` | validators, register and publication builder, conformance runner ([design suites](tools/DESIGN-SUITES.md)) |
+| `tools/` | validators, register, edition and site builders, conformance runner ([design suites](tools/DESIGN-SUITES.md)) |
 
-Each edition tag is published with a release bundle: the rendered documents, schemas, vectors and checksums.
+## Publication
+
+| Output | Content | Built by |
+|---|---|---|
+| Edition bundle | `index.html` (overview), one page per document, `api.html`, `all.html`, `downloads.html`, `index.json` (every artifact with role, media type, status and SHA-256), `publication-evidence.json`, exact sources under `source/` | `tools/build-specification.py` |
+| Documentation site | `editions/<edition>/` (fixed address per edition), `latest/`, `editions.json`; editions listed in `tools/publication/site.json` | `tools/build-site.py` |
+| Release | tag `cp-*` (for example `cp-f2`): GitHub release with the bundle as `.tar.gz`, `index.json`, the OpenAPI document, the validation report and `SHA256SUMS` | `.github/workflows/release.yml` |
+| GitHub Pages | the documentation site; **prepared, switched off** | `.github/workflows/pages.yml` |
+
+Machine consumers start at `index.json` of an edition (or `editions.json` of the site), pin the edition and verify every file against its SHA-256; test vectors also against `test-vectors/SHA256SUMS`.
+
+To switch on GitHub Pages once the repository is public: Settings → Pages → Source "GitHub Actions"; then set the repository variable `CIRCLEPOST_PAGES` to `enabled`. The next release, or a manual run of the workflow, deploys the site. Before that, the workflow only builds the site as a private artifact.
+
+Build locally (clean checkout, publication renderer from `tools/publication/requirements.txt`):
+
+    python3 tools/build-specification.py --out /tmp/circlepost-edition   # open /tmp/circlepost-edition/index.html
+    python3 tools/build-site.py --out /tmp/circlepost-site
 
 ## History
 
@@ -53,3 +71,4 @@ The project was called Circle Delivery API (CDA) up to edition 0.1.0-draft.22; [
     npm run conformance:design -- --out /tmp/circlepost-design.json
     python3 tools/build-specification.py --out /tmp/circlepost-spec
     python3 tools/validate-baseline.py --publication /tmp/circlepost-spec --out /tmp/circlepost-baseline
+    python3 tools/build-site.py --out /tmp/circlepost-site
