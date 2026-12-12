@@ -13,6 +13,8 @@ Maintain the CirclePost Protocol: a small, interoperable, provider-neutral REST 
 - Delivery Service behavior: `conformance/CATALOGUE.md` (conformance catalogue).
 - Threat model: `spec/THREAT-MODEL.md`.
 - Edition inventory: `tools/publication/edition.json`; history index: `HISTORY.md`.
+- Layout: `spec/` (normative text), `schemas/` (OpenAPI and derived registers), `test-vectors/` (fixtures and vectors with `SHA256SUMS`), `conformance/` (catalogue, manifest, design suites, reference models in `conformance/model/`), `tools/` (validators and builders). This repository contains no Delivery Service; implementations live in CirclePost-Server, CirclePost-Cloudflare and CirclePost-SDK.
+- Derived files: `schemas/error-codes.json`, `schemas/requirements.json` and `test-vectors/SHA256SUMS` are regenerated with `python3 tools/build-registers.py`, never edited by hand.
 
 When documents disagree, do not silently infer precedence. Record the inconsistency and update the normative specification, OpenAPI and fixtures together.
 

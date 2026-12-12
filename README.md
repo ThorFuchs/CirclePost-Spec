@@ -31,13 +31,25 @@
 - **Not provided:** silent whole-domain rollback detection, historical production restore, automatic server resync and deployment.
 - **Deployment.** A non-normative deployment envelope is described in [CP-02B](spec/design-notes/CP-02B-deployment-envelope.md).
 
+## Repository layout
+
+| Directory | Content |
+|---|---|
+| `spec/` | CP-0001, the 14 profiles, design notes, errata, rationale, open issues, review gates, threat model, error codes, MLS engine qualification |
+| `schemas/` | OpenAPI and the derived registers `error-codes.json` and `requirements.json` ([README](schemas/README.md)) |
+| `test-vectors/` | fixtures and formation vectors, with `SHA256SUMS` |
+| `conformance/` | catalogue, manifest, design suites, qualification status and the platform-neutral reference models in `conformance/model/` |
+| `tools/` | validators, register and publication builder, conformance runner ([design suites](tools/DESIGN-SUITES.md)) |
+
+Each edition tag is published with a release bundle: the rendered documents, schemas, vectors and checksums.
+
 ## History
 
 The project was called Circle Delivery API (CDA) up to edition 0.1.0-draft.22; [CP-E01](spec/errata/CP-E01-circlepost-rename.md) maps the old identifiers to the new ones. Earlier editions, decision records, reviews and the removed Go ingress gateway are preserved under the Git tag `cda-history-draft21`; see [HISTORY.md](HISTORY.md). No earlier design PASS is a PASS of this baseline.
 
 ## Validate
 
-    npm run validate
+    npm run validate                 # includes tools/build-registers.py --check
     npm run conformance:design -- --out /tmp/circlepost-design.json
     python3 tools/build-specification.py --out /tmp/circlepost-spec
     python3 tools/validate-baseline.py --publication /tmp/circlepost-spec --out /tmp/circlepost-baseline

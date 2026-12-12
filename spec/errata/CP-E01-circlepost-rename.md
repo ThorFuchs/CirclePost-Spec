@@ -107,7 +107,11 @@ Each edition tag publishes a release bundle with the rendered documents, schemas
 - The RFC 9421 signature label in the request vector and probes is `sig` (the label is not a CirclePost identity, CP-0001 §5).
 - Example hosts use `delivery.example`.
 - Historical identifiers stay as they are: the errata CDA-E01–CDA-E06, decision records (CDA-D…, CDA-AC…, CIR-D…), the freeze record CDA-F1, the review model names CIR-F02A/F02B/F03B and the Git tag `cda-history-draft21`.
-- The repository restructuring of §6 is carried out after the repositories are renamed.
+- The repository restructuring of §6 was carried out after the owner renamed the repositories (2026-12-12):
+  - The 30 design suites stay in the specification repository. They run against platform-neutral reference models in `conformance/model/`: the policy models, the SQL storage model, a fail-closed route model (`route-model.ts`) and a copy of the backup lab. These are executable parts of the specification, not a Delivery Service. The Worker and Durable Object checks moved to the CirclePost-Cloudflare tests.
+  - The route model answers unimplemented `/v1` routes with `501 circlepost.reference_model_incomplete`, an implementation diagnostic outside the client error contract.
+  - `schemas/error-codes.json`, `schemas/requirements.json` and `test-vectors/SHA256SUMS` are derived by `tools/build-registers.py` and checked by `npm run validate` and the baseline validator.
+  - The formation wire schemas stay next to their vectors in `test-vectors/formation/`. The `$id` scheme `https://circlepost.org/schemas/0.1/…` is introduced once the domain is secured; until then schema identity is the path in this repository at an edition tag.
 
 ## 7. Not changed
 
