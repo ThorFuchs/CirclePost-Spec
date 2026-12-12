@@ -74,7 +74,7 @@ def tracked_sources():
         p = PurePosixPath(path)
         # Explicit publishing boundary: documentation, schema and synthetic
         # fixtures only. No operational databases, secrets or provider code.
-        if (path.startswith(("spec/", "schemas/", "test-vectors/", "conformance/"))
+        if (path.startswith(("spec/", "schemas/", "test-vectors/", "conformance/", "tools/publication/"))
                 and p.suffix in (".md", ".json", ".txt")
                 and not any(part.startswith(".") for part in p.parts)):
             selected.append(path)
