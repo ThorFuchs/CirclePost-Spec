@@ -156,7 +156,7 @@ Cheap checks come first: size, JSON shape, `issuedAt`, the replay digest and the
 
 - More than `requestsPerMinute` issuance requests in the current UTC minute, across the namespace: `429 circlepost.rate_limited` with Retry-After.
 - More than `tokensPerCredentialPerDay` tokens for one credential in the UTC day: `429 circlepost.rate_limited` with Retry-After to the next UTC day. A request that would exceed the count is rejected whole.
-- Any evidence failure, an unknown `tokenKeyID`, an expired key or an unadvertised attester: `403 circlepost.admission_rejected`, without detail.
+- Any evidence failure, an unknown `tokenKeyID`, an expired key, an unadvertised attester, an `issuedAt` outside the window of §4.1 or a repeated `requestDigest`: `403 circlepost.admission_rejected`, without detail.
 - Malformed request: `400 circlepost.invalid_request`.
 - Uncertain state: `503 circlepost.delivery_service_unavailable`.
 
@@ -181,11 +181,11 @@ An identical authorized provision retry for a formation that already has a recor
 
 ### 5.2 Activation
 
-If `required` contains `activation`, the same check applies to a Member's first accepted `POST /v1/formations/{formationID}/activation`, after its proof admission and before the activation is recorded. Retries of an already recorded activation do not evaluate the field. A failed check returns `403 circlepost.admission_required`. The proof admission stays consumed, as for every other later denial (CP-RL-001 §3).
+If `required` contains `activation`, the same check applies to a Member's first accepted `POST /v1/formations/{formationID}/activation`, after its proof admission and before the activation is recorded. The nonce is inserted into the same spent set as in §5.1, in the same transaction that records the activation. A Delivery Service that cannot perform this insertion atomically with recording the activation MUST NOT advertise `activation` in `required`. Retries of an already recorded activation do not evaluate the field. A failed check returns `403 circlepost.admission_required`. The proof admission stays consumed, as for every other later denial (CP-RL-001 §3).
 
 ### 5.3 Spent set
 
-The spent set holds `(token_key_id, nonce)` until the key's `notAfter` plus 300 seconds. After that, tokens of that key are rejected anyway. Its size is bounded by the tokens issued per key period. Uncertainty about the spent set is `503`, never acceptance.
+The spent set is one set per Delivery Service namespace, shared by provisioning and activation. It holds `(token_key_id, nonce)` until the key's `notAfter` plus 300 seconds. After that, tokens of that key are rejected anyway. Its size is bounded by the tokens issued per key period. Uncertainty about the spent set is `503`, never acceptance.
 
 ## 6. Privacy requirements
 
@@ -209,9 +209,9 @@ The spent set holds `(token_key_id, nonce)` until the key's `notAfter` plus 300 
 
 ## 9. Qualification
 
-No vectors, implementation or device evidence yet: all NOT_RUN. Planned in Circle-SDK S14b:
-- token vectors against RFC 9578 test vectors;
-- issuance and redemption in the Swift development Delivery Service and the Node harness;
+All catalogue evidence is NOT_RUN. Implementations exist in CirclePost-SDK (Swift and Kotlin clients), CirclePost-Server (provision and activation) and the CirclePost-Cloudflare local harness (provision only). Their development interop runs are implementation evidence, not conformance. Open:
+- token vectors against RFC 9578 test vectors as catalogue evidence;
 - App Attest on a physical iPhone;
 - Key Attestation on an Android device;
-- the enrollment-token path on Linux.
+- a qualified run of the enrollment-token path;
+- activation redemption on the Cloudflare deployment, which needs §5.2 atomicity.

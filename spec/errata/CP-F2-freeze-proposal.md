@@ -1,8 +1,8 @@
-# CP-F2: Freeze proposal for edition 0.1.0-draft.23
+# CP-F2: Frozen baseline F2 (edition 0.1.0-draft.23)
 
-**Status:** PROPOSED, 2026-12-12. Not in force. Awaiting owner decision.
+**Status:** IN FORCE, 2026-12-12. Owner approval: "Perfekt, F2 freigegeben, CA-001 einfrieren, CP-E02 annehmen" (2026-12-12). CP-CA-001 is frozen as an optional profile (§4 option 1); CP-E02 is part of F2.
 
-**Requested decision.** Freeze edition **0.1.0-draft.23**, with [CP-E02](CP-E02-client-admission-clarifications.md) if it is approved, as frozen baseline **F2**. F2 replaces F1 (edition 0.1.0-draft.20, owner freeze 2026-12-09) as the target for SDKs and Delivery Services. The edition identifier stays unchanged; "F2" names the freeze, as "F1" did.
+**Decision.** Freeze edition **0.1.0-draft.23**, with [CP-E02](CP-E02-client-admission-clarifications.md) if it is approved, as frozen baseline **F2**. F2 replaces F1 (edition 0.1.0-draft.20, owner freeze 2026-12-09) as the target for SDKs and Delivery Services. The edition identifier stays unchanged; "F2" names the freeze, as "F1" did.
 
 ## 1. Why now
 
@@ -30,9 +30,12 @@ Derived registers (`schemas/error-codes.json`, `schemas/requirements.json`, `tes
 | CDA-E05 | editorial; edition draft.22 | Consolidated baseline |
 | CDA-E06 | editorial | Nine-field provision body |
 | CP-E01 | breaking; edition draft.23 | CirclePost name, Delivery Service role, provider-neutral text |
-| CP-E02 (proposed) | clarification and editorial | Client admission error codes, activation atomicity, qualification text |
+| CP-E02 | clarification and editorial | Client admission error codes, activation atomicity, qualification text |
 
-## 4. Owner choice: CP-CA-001
+## 4. CP-CA-001
+
+Decided 2026-12-12: option 1.
+
 
 - **Option 1 (recommended): freeze CP-CA-001 as an optional profile.** Its text is frozen like every other profile. A Delivery Service that does not advertise `circlepost-client-admission-v1` is unaffected. Two server implementations and two clients exist, and the open evidence (App Attest, Android Key Attestation) does not block the text. Later findings go through errata.
 - **Option 2: keep CP-CA-001 out of F2** as a candidate that may still change without the erratum procedure. Then the 403 codes `circlepost.admission_required` and `circlepost.admission_rejected`, the header `CirclePost-Admission-Token`, the `clientAdmission` capability and the `issueAdmissionTokens` operation are also unfrozen.
@@ -74,9 +77,9 @@ Unchanged from F1:
 - App Attest on a physical iPhone and Key Attestation on Android: not run.
 - Name and domain check before any publication (owner action).
 
-## 9. On approval
+## 9. Applied with approval
 
-In one commit:
+In the approval commit:
 
 - this record: status IN FORCE with the owner's words and date;
 - CP-E02 applied, if approved;

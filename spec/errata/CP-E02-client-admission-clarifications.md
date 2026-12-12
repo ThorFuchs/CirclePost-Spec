@@ -1,6 +1,6 @@
 # CP-E02: Client admission – issuance error codes, activation atomicity, qualification text
 
-**Status:** PROPOSED, 2026-12-12. Not in force. Awaiting owner decision.
+**Status:** IN FORCE, 2026-12-12. Owner approval: "Perfekt, F2 freigegeben, CA-001 einfrieren, CP-E02 annehmen" (2026-12-12), all three points; §1 with 403.
 
 **Classification:** clarification (§§1–2) and editorial (§3). No wire change: no new field, header, route, status code or problem code. Edition stays **0.1.0-draft.23**.
 
@@ -82,8 +82,6 @@ The client action ("Do not retry unchanged; report to the user or operator") sta
 
 Both existing Delivery Service implementations already behave as §§1–2 require. A client sees no new code. No edition change.
 
-## 6. Owner decision requested
+## 6. Owner decision
 
-- §1: accept 403 `circlepost.admission_rejected` (recommended), or prefer the 400 alternative.
-- §2: accept the atomicity rule.
-- §3: accept the editorial update.
+Accepted on 2026-12-12: §1 with `403 circlepost.admission_rejected`, §2 and §3 as proposed.

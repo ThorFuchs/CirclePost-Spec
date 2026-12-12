@@ -4,7 +4,7 @@
 
 | Item | Value |
 |---|---|
-| Edition | 0.1.0-draft.23, **consolidated baseline** (normative freeze; not a release candidate) |
+| Edition | 0.1.0-draft.23, **frozen baseline F2** (normative freeze 2026-12-12; not a release candidate) |
 | API namespace | `/v1` |
 | Profiles | formation `circlepost-formation-async-v1`, MLS `circlepost-mls-v1` (RFC 9420, suite 0x0001); optional client admission `circlepost-client-admission-v1` ([CP-CA-001](spec/profiles/CP-CA-001-client-admission.md)) |
 | Change process | numbered, owner-approved [errata](spec/errata/README.md); breaking errata need a new edition |

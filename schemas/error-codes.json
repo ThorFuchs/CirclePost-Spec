@@ -10,7 +10,7 @@
         403
       ],
       "meaning": [
-        "Optional CP-CA-001: issuance evidence (attestation, assertion or enrollment token) was rejected; no detail"
+        "Optional CP-CA-001: issuance evidence (attestation, assertion or enrollment token), key, attester, issuedAt window or request freshness was rejected; no detail"
       ],
       "clientBehavior": [
         "Do not retry unchanged; report to the user or operator"

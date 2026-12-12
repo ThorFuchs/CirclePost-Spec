@@ -4,7 +4,7 @@
   "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
   "edition": "0.1.0-draft.23",
   "date": "2026-12-11",
-  "status": "CirclePost V1 consolidated baseline (edition draft.23, 2026-12-11): describes only the rules in force; history preserved under Git tag cda-history-draft21; changes only via numbered errata; not certified",
+  "status": "CirclePost V1 frozen baseline F2 (edition draft.23, frozen 2026-12-12): describes only the rules in force; history preserved under Git tag cda-history-draft21; changes only via numbered errata; not certified",
   "apiNamespace": "/v1",
   "normativeFreeze": true,
   "certification": "NONE",
