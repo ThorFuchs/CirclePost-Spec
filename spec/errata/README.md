@@ -33,3 +33,10 @@ Errata CDA-E01–CDA-E04 are part of the text since draft.22; the document names
 | Erratum | Classification | Status |
 |---|---|---|
 | [CP-E01](CP-E01-circlepost-rename.md) CirclePost name, Delivery Service role, provider-neutral specification | breaking; new edition 0.1.0-draft.23 | IN FORCE 2026-12-11 |
+| [CP-E02](CP-E02-client-admission-clarifications.md) client admission: issuance error codes, activation atomicity, qualification text | clarification and editorial; edition unchanged | PROPOSED 2026-12-12 |
+
+## Freeze proposals
+
+| Record | Content | Status |
+|---|---|---|
+| [CP-F2](CP-F2-freeze-proposal.md) | Freeze edition 0.1.0-draft.23 as frozen baseline F2, replacing F1 (draft.20) | PROPOSED 2026-12-12 |
