@@ -58,7 +58,7 @@ jobs:
           "$py" tools/build-specification.py --out "$RUNNER_TEMP/circlepost-specification"
           "$py" tools/build-specification.py --out "$RUNNER_TEMP/circlepost-specification-repeat"
           diff -qr "$RUNNER_TEMP/circlepost-specification" "$RUNNER_TEMP/circlepost-specification-repeat"
-          sha256sum "$RUNNER_TEMP/circlepost-spec/index.html"
+          sha256sum "$RUNNER_TEMP/circlepost-specification/index.html"
       - name: Validate the consolidated baseline structure
         run: |
           "$RUNNER_TEMP/circlepost-pub-venv/bin/python" tools/validate-baseline.py --publication "$RUNNER_TEMP/circlepost-specification" --out "$RUNNER_TEMP/circlepost-baseline"
@@ -73,7 +73,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: circlepost-independent-specification
-          path: ${{ runner.temp }}/circlepost-spec/
+          path: ${{ runner.temp }}/circlepost-specification/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30

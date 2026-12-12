@@ -1,0 +1,1790 @@
+{
+  "schemaVersion": 1,
+  "edition": "0.1.0-draft.23",
+  "source": [
+    "conformance/manifest.json",
+    "tools/publication/requirement-families.json"
+  ],
+  "note": "Derived register of conformance cases; not a statement of passed evidence.",
+  "retiredIDs": [
+    "CP-W001",
+    "CP-W002",
+    "CP-W003",
+    "CP-W004",
+    "CP-W005",
+    "CP-B011"
+  ],
+  "families": [
+    {
+      "id": "REQ-DISCOVERY",
+      "title": "Version and discovery",
+      "anchors": [
+        "cp-0001--3",
+        "cp-0001--appendix-g"
+      ]
+    },
+    {
+      "id": "REQ-AUTH",
+      "title": "Scoped authorization and key lifecycle",
+      "anchors": [
+        "cp-0001--5",
+        "cp-ap-001",
+        "cp-kl-001",
+        "cp-ap-001--13",
+        "cp-ap-001--14",
+        "cp-ap-001--15",
+        "cp-ap-001--16",
+        "cp-kl-001--8"
+      ]
+    },
+    {
+      "id": "REQ-FORMATION",
+      "title": "Formation and fixed roster",
+      "anchors": [
+        "cp-0001--4",
+        "cp-fp-001"
+      ]
+    },
+    {
+      "id": "REQ-BOOTSTRAP",
+      "title": "Out-of-band bootstrap boundary",
+      "anchors": [
+        "cp-0001--6-6",
+        "cp-fp-001--3",
+        "cp-fp-001--4"
+      ]
+    },
+    {
+      "id": "REQ-APPEND",
+      "title": "Opaque append and receipt",
+      "anchors": [
+        "cp-0001--6-1",
+        "cp-0001--6-3",
+        "cp-rt-001--3"
+      ]
+    },
+    {
+      "id": "REQ-RETENTION",
+      "title": "Pull, snapshots and bounded retention",
+      "anchors": [
+        "cp-0001--6-2",
+        "cp-0001--6-4",
+        "cp-0001--6-5",
+        "cp-rt-001"
+      ]
+    },
+    {
+      "id": "REQ-CLOSURE",
+      "title": "Terminal closure and own receipt",
+      "anchors": [
+        "cp-0001--6-7",
+        "cp-cl-001"
+      ]
+    },
+    {
+      "id": "REQ-LIMITS",
+      "title": "Resource bounds and admission",
+      "anchors": [
+        "cp-0001--9",
+        "cp-rl-001",
+        "cp-0001--appendix-g"
+      ]
+    },
+    {
+      "id": "REQ-PUSH",
+      "title": "Optional Push security",
+      "anchors": [
+        "cp-0001--7",
+        "cp-pt-001"
+      ]
+    },
+    {
+      "id": "REQ-PUSH-MODES",
+      "title": "Native mode mapping",
+      "anchors": [
+        "cp-pm-001",
+        "cp-pt-001--6",
+        "cp-pm-001--6"
+      ]
+    },
+    {
+      "id": "REQ-MLS",
+      "title": "Client cryptographic profile and local state",
+      "anchors": [
+        "cp-mls-001",
+        "circlepost-engine-qualification",
+        "cp-mls-001--9",
+        "cp-mls-001--10"
+      ]
+    },
+    {
+      "id": "REQ-RECOVERY",
+      "title": "No security rollback",
+      "anchors": [
+        "cp-br-001",
+        "cp-br-001--2"
+      ]
+    },
+    {
+      "id": "REQ-RECEIPTS",
+      "title": "No endpoint receipt extension",
+      "anchors": [
+        "cp-dr-001"
+      ]
+    },
+    {
+      "id": "REQ-EVIDENCE",
+      "title": "Independent evidence and scope custody",
+      "anchors": [
+        "cp-cf-001--6"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "CP-G001",
+      "suite": "core",
+      "family": "REQ-DISCOVERY",
+      "title": "Public capability discovery",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G002",
+      "suite": "core",
+      "family": "REQ-DISCOVERY",
+      "title": "Core feature declaration",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G003",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Provision Circle",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G004",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Identical provisioning retry",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G005",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Same FormationID, different provisioning body",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G006",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Activation confirmations",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G007",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Mismatched roster commitment",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G008",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Fixed roster",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G009",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Missing authorization",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A001",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Circle-local authorization key",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A002",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Key lookup scope",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-A003",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Private-key custody",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-A004",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Algorithm pinning",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A005",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "MLS key separation",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-A006",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Signature entry parsing",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A007",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Signature component order",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A008",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Content digest validation",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A009",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Bodyless request profile",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A010",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Signature time boundary",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-A011",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "KeyID and nonce encoding",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A012",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Nonce replay",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A013",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Concurrent nonce race",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-A014",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Idempotent signed retry",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A015",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Bootstrap proof of possession",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A016",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Pending initial key scope",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A017",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Rotation registration",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A018",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Rotation idempotency",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A019",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Pending-key restriction",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A020",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Rotation confirmation",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-A021",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Rotation expiry",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-A022",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Old-key retirement",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A023",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Lost-key recovery",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-A024",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "KeyID non-reuse",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-A025",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Member leave",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G010",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Invalid/replayed request proof",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G011",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Unknown MemberID",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G012",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Member from Circle A accesses Circle B",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G013",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "CircleID without credential",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G014",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Credential scope",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G015",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Append valid opaque bytes",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G016",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Append receipt",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G017",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Identical append retry",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G018",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Same MessageID, different bytes",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G019",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Concurrent appends",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-G020",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Delivery Service byte preservation",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G021",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Delivery Service opacity",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-G022",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Append to pending Circle",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G023",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Append to closed Circle",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G024",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Initial cursor 0",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G025",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Exclusive cursor",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G026",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Repeated fetch",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G027",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Concurrent append during pagination",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-G028",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Empty log",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G029",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Cursor exactly before retention floor",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-G030",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Cursor with missing range",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-G031",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Cursor ahead of head",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G032",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Sequence values above 2^53",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-G033",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Retention guarantee",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-G034",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Retention does not renumber",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-R001",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Discovery",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-R002",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Per-message boundary",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-R003",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Prefix purge",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-R004",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Cursor boundary",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-R005",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Dedup after purge",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-R006",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Fresh ID admission",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-R007",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Clock and races",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-R008",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Last departure and closed retirement",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-R009",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Local ownership",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-R010",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Quotas and maintenance",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-R011",
+      "suite": "core",
+      "family": "REQ-RETENTION",
+      "title": "Restart and known incident",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-W006",
+      "suite": "core",
+      "family": "REQ-BOOTSTRAP",
+      "title": "Negative capability marker",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-W007",
+      "suite": "core",
+      "family": "REQ-BOOTSTRAP",
+      "title": "Unassigned Welcome route",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-W008",
+      "suite": "core",
+      "family": "REQ-BOOTSTRAP",
+      "title": "No bootstrap side effects",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-W009",
+      "suite": "core",
+      "family": "REQ-BOOTSTRAP",
+      "title": "No client fallback",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-W010",
+      "suite": "core",
+      "family": "REQ-BOOTSTRAP",
+      "title": "Delivery Service opacity",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-Q001",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Discovery and input bounds",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-Q002",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Message and Fetch bounds",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-Q003",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Request lanes",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-Q004",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Retry and failure accounting",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-Q005",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Daily append budget",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-Q006",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Storage admission",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-Q007",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Concurrent quota race",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-Q008",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Lifecycle isolation",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-Q009",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Metadata bounds",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-Q010",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Namespace admission and service-generated CircleID",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-Q011",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Overload and non-disclosure",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-Q012",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Physical qualification",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-G035",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Member leaves",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G036",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Remaining Member fetch",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G037",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Append after leave",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G038",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Leaver cannot fetch after revocation",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-G039",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Local copies",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-L001",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Bodyless self-Leave",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-L002",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Atomic first closure",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-L003",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Append/Leave race",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-L004",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Two Leaves",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-L005",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Read and retirement matrix",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-L006",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Lost response",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-L007",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Rotation/Leave race",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-L008",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Read/closure race",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-L009",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Retention and closure",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-L010",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Push suppression",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-L011",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Crash/rollback",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-L012",
+      "suite": "core",
+      "family": "REQ-CLOSURE",
+      "title": "Terminal client state",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-P001",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Delivery Service without Push",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P002",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Push registration",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P003",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Circle scoping",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P004",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Token rotation",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P005",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Unregister",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P006",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Generic payload",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P007",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Push coalescing",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P008",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Push failure",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P009",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Push accepted by APNs/FCM",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P010",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Push permission denied",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P011",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Stale native token",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P012",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Metadata review",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-P013",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Mode discovery",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P014",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Generic alert privacy",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P015",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Background wake-up privacy",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P016",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "APNs mapping",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P017",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "FCM mapping",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P018",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Coalescing isolation",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P019",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Foreground and tap behavior",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-P020",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Permission and capability",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P021",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Delayed/duplicate/reordered hints",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-P022",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Expiration",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P023",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Android stable API",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P024",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "User-visible settings",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-T001",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Discovery and registration",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-T002",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Authenticated encryption",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-T003",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Scope binding",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-T004",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Equality and length leakage",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-T005",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Root key custody and rotation",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-T006",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Generation and stale callbacks",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-T007",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Dispatch boundary",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-T008",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Lifecycle and isolation",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-T009",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Token failure and compromise",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-T010",
+      "suite": "push",
+      "family": "REQ-PUSH",
+      "title": "Native qualification",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-F001",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Canonical descriptor and hash",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-F002",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Duplicate or reordered entries",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-F003",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Bootstrap scope",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-F004",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Immutable provisioning retry",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-F005",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Fresh proof",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-F006",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Distinct confirmations",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-F007",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Unanimous atomic activation",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-F008",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Pending gate",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-F009",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Abort/expiry",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-F010",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Terminal retry",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-F011",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Deadline",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-F012",
+      "suite": "core",
+      "family": "REQ-FORMATION",
+      "title": "Malicious metadata",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-F101",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Direct QR verification",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-F102",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Invitation scope",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-F103",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Actual KeyPackage validation",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-F104",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Actual MLS Welcome and tree",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-F105",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Epoch authenticator",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-F106",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Crash and local abort",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-F107",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Native interop",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M001",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Version, suite and encoding",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M002",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Credential and signing-key continuity",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M003",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "KeyPackage lifecycle",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M004",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Authenticated transport binding",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M005",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Private log message framing",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M006",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Self-update only",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M007",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Competing epoch changes",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M008",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Stale, future and missing log entries",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M009",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Outbox and generation durability",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M010",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Atomic local integration",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M011",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Ratchet limits and epoch erasure",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M012",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Closure and loss recovery",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M013",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Independent engine and native interoperability",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-B001",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Logical versus physical deletion",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-B002",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Current execution boundary",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B003",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Qualified current state",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B004",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Terminal state and keys",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B005",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Replay and admission",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B006",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Log continuity",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B007",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Trusted time and expiry",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B008",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Namespace continuity and CircleID generation",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B009",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Push incident handling",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B010",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Fail-closed incident handling",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B012",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Independent evidence",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-E001",
+      "suite": "core",
+      "family": "REQ-RECEIPTS",
+      "title": "No receipt capability",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-E002",
+      "suite": "core",
+      "family": "REQ-RECEIPTS",
+      "title": "Unassigned receipt paths",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-E003",
+      "suite": "core",
+      "family": "REQ-RECEIPTS",
+      "title": "Local cursor only",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-E004",
+      "suite": "core",
+      "family": "REQ-RECEIPTS",
+      "title": "Receipt evidence boundary",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-E005",
+      "suite": "core",
+      "family": "REQ-RECEIPTS",
+      "title": "Opaque application acknowledgement",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-E006",
+      "suite": "core",
+      "family": "REQ-RECEIPTS",
+      "title": "Client presentation and uncertainty",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-H001",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Universal response cache policy",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-H002",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Cache bypass across intermediaries",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-H003",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Fixed private HTTP challenge",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-H004",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Uniform invalid-proof denial",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-H005",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Verifier-view ingress",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-H006",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Canonical route and query grammar",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-H007",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Bounded header and body framing",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-H008",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Admission-time proof freshness",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-H009",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Operation-time freshness and state",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-H010",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Historical formation and Leave proofs",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-H011",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Historical rotation expiry",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-H012",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "State/role/proof decision coverage",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-C001",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Signed conditional Append",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-C002",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Atomic predecessor comparison",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-C003",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Conditional Append retry and conflict precedence",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-C004",
+      "suite": "core",
+      "family": "REQ-APPEND",
+      "title": "Conditional transaction conservation",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-C005",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Lifetime Circle-local public-key uniqueness",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-C006",
+      "suite": "core",
+      "family": "REQ-AUTH",
+      "title": "Rotation material continuity",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-M014",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Offline local intent",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M015",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Immutable prepared predecessor",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M016",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Successor-slot reconciliation",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M017",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Offline retry and generation safety",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M018",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Closure, gaps and contradictory evidence",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M019",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Actual offline native interoperability",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-B013",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Trusted-platform fault model",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B014",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Native durable operation boundaries",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B015",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Uncertain operation outcome",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B016",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Maintenance scheduling",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-B017",
+      "suite": "core",
+      "family": "REQ-RECOVERY",
+      "title": "Production operational isolation",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-M020",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Native operational-state backup boundary",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-P025",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Native target profile",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P026",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Narrow native capability",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-P027",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Conservative native error classification",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-P028",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Current-generation native invalidation",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-P029",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Bounded optional reconciliation",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-P030",
+      "suite": "push",
+      "family": "REQ-PUSH-MODES",
+      "title": "Actual platform registration and loss",
+      "evidenceRequired": "native-integration"
+    },
+    {
+      "id": "CP-V001",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Strict wire JSON",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-V002",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Exact sequence domain",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-V003",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "UTC and deadline domain",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-V004",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Canonical payload encoding and byte limits",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-V005",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Bounded page and snapshot",
+      "evidenceRequired": "instrumented-provider"
+    },
+    {
+      "id": "CP-V006",
+      "suite": "core",
+      "family": "REQ-DISCOVERY",
+      "title": "Exact edition compatibility",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-V007",
+      "suite": "core",
+      "family": "REQ-DISCOVERY",
+      "title": "Discovery feature contract",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-V008",
+      "suite": "core",
+      "family": "REQ-LIMITS",
+      "title": "Operation status and schema contract",
+      "evidenceRequired": "provider-http"
+    },
+    {
+      "id": "CP-V009",
+      "suite": "core",
+      "family": "REQ-EVIDENCE",
+      "title": "Evidence provenance and custody",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-V010",
+      "suite": "core",
+      "family": "REQ-EVIDENCE",
+      "title": "Evidence coverage and independent review",
+      "evidenceRequired": "independent-review"
+    },
+    {
+      "id": "CP-M021",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Native exact wire compatibility",
+      "evidenceRequired": "client-integration"
+    },
+    {
+      "id": "CP-M022",
+      "suite": "client-mls",
+      "family": "REQ-MLS",
+      "title": "Native scoped evidence",
+      "evidenceRequired": "client-integration"
+    }
+  ]
+}

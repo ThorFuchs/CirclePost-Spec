@@ -1,0 +1,433 @@
+{
+  "schemaVersion": 1,
+  "edition": "0.1.0-draft.23",
+  "source": "spec/ERROR-CODES.md",
+  "note": "Derived register; spec/ERROR-CODES.md is normative.",
+  "codes": [
+    {
+      "code": "circlepost.admission_rejected",
+      "httpStatus": [
+        403
+      ],
+      "meaning": [
+        "Optional CP-CA-001: issuance evidence (attestation, assertion or enrollment token) was rejected; no detail"
+      ],
+      "clientBehavior": [
+        "Do not retry unchanged; report to the user or operator"
+      ]
+    },
+    {
+      "code": "circlepost.admission_required",
+      "httpStatus": [
+        403
+      ],
+      "meaning": [
+        "Optional CP-CA-001: the admission token for a first provision or gated activation is missing, malformed, invalid or spent; uniform for all"
+      ],
+      "clientBehavior": [
+        "Discard that token; retry once with a fresh token only if the operation certainly did not take effect; otherwise report admission rejected"
+      ]
+    },
+    {
+      "code": "circlepost.authentication_failed",
+      "httpStatus": [
+        401
+      ],
+      "meaning": [
+        "Proof is malformed, partial, unknown-scope or does not verify with the exact Circle-local Ed25519 key; uniform body for all"
+      ],
+      "clientBehavior": [
+        "Stop retry loop; investigate credential/state"
+      ]
+    },
+    {
+      "code": "circlepost.authentication_required",
+      "httpStatus": [
+        401
+      ],
+      "meaning": [
+        "Required proof is absent"
+      ],
+      "clientBehavior": [
+        "Obtain/restore Circle-scoped credential"
+      ]
+    },
+    {
+      "code": "circlepost.authorization_key_inactive",
+      "httpStatus": [
+        403
+      ],
+      "meaning": [
+        "The resolved authorization key is not active"
+      ],
+      "clientBehavior": [
+        "Use only an eligible current-key rotation or fresh Circle under CP-KL-001; CR-02 lost-key reattachment is excluded"
+      ]
+    },
+    {
+      "code": "circlepost.authorization_key_rotation_conflict",
+      "httpStatus": [
+        409
+      ],
+      "meaning": [
+        "Used membership keyID or previously recorded Circle-local authorization public key"
+      ],
+      "clientBehavior": [
+        "Only after the bounded JSON and public-key validation in CP-KL-001 §3.1, for 409 circlepost.authorization_key_rotation_conflict the catalogue MUST distinguish a genuinely new registration using an already used keyID within the membership or an already recorded authorization public key within the Circle (any Member or lifetime key state) from the exact still-pending same-member/keyID/public-key retry permitted by CP-KL-001. A client MUST NOT resolve a conflict by merely relabeling reused key material, overwrite a record, or infer the identity or state of the conflicting key. Reconcile under current authorization and existing pending-rotation and lifetime-budget rules; if an eligible new rotation is chosen, use a fresh never-used keyID and fresh independent qualified Ed25519 key pair. No new recovery path or status code."
+      ]
+    },
+    {
+      "code": "circlepost.authorization_key_rotation_expired",
+      "httpStatus": [
+        410
+      ],
+      "meaning": [
+        "Pending replacement key expired before confirmation"
+      ],
+      "clientBehavior": [
+        "An eligible new rotation requires the current authorized key, a fresh never-used keyID and a fresh independent qualified Ed25519 key pair, subject to pending-rotation and lifetime-budget rules. Do not reuse expired key material; if current authority is unavailable or the budget is exhausted, use the existing fresh-Circle rule in CP-KL-001."
+      ]
+    },
+    {
+      "code": "circlepost.authorization_key_rotation_pending",
+      "httpStatus": [
+        409
+      ],
+      "meaning": [
+        "This Circle membership already has a pending key rotation"
+      ],
+      "clientBehavior": [
+        "Complete or allow the existing rotation to expire"
+      ]
+    },
+    {
+      "code": "circlepost.authorization_key_unknown",
+      "httpStatus": [
+        401
+      ],
+      "meaning": [
+        "Reserved legacy diagnostic; MUST NOT be emitted by draft.20 or draft.21"
+      ],
+      "clientBehavior": [
+        "Handle as generic invalid proof if encountered in an older draft"
+      ]
+    },
+    {
+      "code": "circlepost.circle_capacity",
+      "httpStatus": [
+        429
+      ],
+      "meaning": [
+        "New Append would exceed retained row or raw-payload byte budget"
+      ],
+      "clientBehavior": [
+        "Respect Retry-After; never replace the MessageID automatically or assume delivery"
+      ]
+    },
+    {
+      "code": "circlepost.circle_closed",
+      "httpStatus": [
+        410
+      ],
+      "meaning": [
+        "Authenticated remaining reader requested an operation disallowed after ordinary closure, including Append/rotation retry"
+      ],
+      "clientBehavior": [
+        "Stop write/rotation/Push retries; reconcile retained history via Pull or form a new Circle"
+      ]
+    },
+    {
+      "code": "circlepost.circle_conflict",
+      "httpStatus": [
+        409
+      ],
+      "meaning": [
+        "The FormationID already has a current record with different provisioning content"
+      ],
+      "clientBehavior": [
+        "Do not overwrite; enter sticky safety halt and start a fresh formation (new FormationID)"
+      ]
+    },
+    {
+      "code": "circlepost.cursor_ahead",
+      "httpStatus": [
+        400
+      ],
+      "meaning": [
+        "Cursor is greater than the current log head"
+      ],
+      "clientBehavior": [
+        "Reconcile local cursor; do not silently clamp"
+      ]
+    },
+    {
+      "code": "circlepost.cursor_expired",
+      "httpStatus": [
+        410
+      ],
+      "meaning": [
+        "Requested log range is no longer retained"
+      ],
+      "clientBehavior": [
+        "Treat history as incomplete; do not silently continue MLS state"
+      ]
+    },
+    {
+      "code": "circlepost.delivery_service_unavailable",
+      "httpStatus": [
+        503
+      ],
+      "meaning": [
+        "Delivery Service unavailable, recovery scope quarantined, unable to reserve capacity, or optional Push protection unavailable for this operation (Core remains independent)"
+      ],
+      "clientBehavior": [
+        "Respect Retry-After if supplied; bounded backoff; namespace lifetime exhaustion may require Delivery Service operator action"
+      ]
+    },
+    {
+      "code": "circlepost.feature_unavailable",
+      "httpStatus": [
+        501
+      ],
+      "meaning": [
+        "Optional capability is not implemented"
+      ],
+      "clientBehavior": [
+        "Use the Core Pull path or another Delivery Service"
+      ]
+    },
+    {
+      "code": "circlepost.formation_aborted",
+      "httpStatus": [
+        410
+      ],
+      "meaning": [
+        "Matching formation terminated by abort"
+      ],
+      "clientBehavior": [
+        "Reconcile the eligible exact terminal proof and apply CP-FP-001 §5.5 custody/non-reuse rules; restart only as a fresh Circle"
+      ]
+    },
+    {
+      "code": "circlepost.formation_already_active",
+      "httpStatus": [
+        409
+      ],
+      "meaning": [
+        "Formation abort is no longer permitted for the exact matched active commitment"
+      ],
+      "clientBehavior": [
+        "ActiveReported only; retain local stop/custody; validate authorized ordinary access before an explicit Leave if requested (CP-FP-001 §§5.5, 6.3)"
+      ]
+    },
+    {
+      "code": "circlepost.formation_expired",
+      "httpStatus": [
+        410
+      ],
+      "meaning": [
+        "Signed formation deadline reached"
+      ],
+      "clientBehavior": [
+        "Distinguish first-provision expiry (no remote-history proof) from an eligible matching terminal result; retain unresolved custody under CP-FP-001 §§5.5, 6.2.1, 6.3; no reuse"
+      ]
+    },
+    {
+      "code": "circlepost.head_changed",
+      "httpStatus": [
+        409
+      ],
+      "meaning": [
+        "Absent fresh MessageID names a predecessor below the current head; no append"
+      ],
+      "clientBehavior": [
+        "Pull and durably verify exact successor-slot evidence before preparing another attempt; no blind retry with a changed predecessor"
+      ]
+    },
+    {
+      "code": "circlepost.invalid_request",
+      "httpStatus": [
+        400,
+        414,
+        431
+      ],
+      "meaning": [
+        "Malformed request or invalid parameter (including malformed or too-far-future MessageID)",
+        "Original request target exceeds bounded ingress",
+        "Original header occurrences exceed bounded ingress"
+      ],
+      "clientBehavior": [
+        "Correct request; do not retry unchanged",
+        "Correct request"
+      ]
+    },
+    {
+      "code": "circlepost.key_budget_exhausted",
+      "httpStatus": [
+        409
+      ],
+      "meaning": [
+        "Lifetime key-record budget reached; a new registration would exceed it"
+      ],
+      "clientBehavior": [
+        "Keep current key; form new Circle if rotation needed; do not retry indefinitely"
+      ]
+    },
+    {
+      "code": "circlepost.member_not_authorized",
+      "httpStatus": [
+        403
+      ],
+      "meaning": [
+        "Authenticated Member is not allowed to perform this operation"
+      ],
+      "clientBehavior": [
+        "Do not retry without a valid authorization change"
+      ]
+    },
+    {
+      "code": "circlepost.message_id_conflict",
+      "httpStatus": [
+        409
+      ],
+      "meaning": [
+        "Same retained sender-scoped MessageID was reused with different bytes or predecessor"
+      ],
+      "clientBehavior": [
+        "Stop and reconcile; never retarget a prepared record"
+      ]
+    },
+    {
+      "code": "circlepost.message_id_expired",
+      "httpStatus": [
+        410
+      ],
+      "meaning": [
+        "No retained matching Append exists and its MessageID first-admission window has ended"
+      ],
+      "clientBehavior": [
+        "Stop automatic retries; reconcile retained Pull/local state; never silently replace the ID"
+      ]
+    },
+    {
+      "code": "circlepost.nonce_replayed",
+      "httpStatus": [
+        401
+      ],
+      "meaning": [
+        "The HTTP signature nonce was already accepted"
+      ],
+      "clientBehavior": [
+        "Do not replay the same signed request; create a fresh nonce"
+      ]
+    },
+    {
+      "code": "circlepost.payload_too_large",
+      "httpStatus": [
+        413
+      ],
+      "meaning": [
+        "Message exceeds advertised maximum"
+      ],
+      "clientBehavior": [
+        "Reduce payload or use another qualified transfer mechanism"
+      ]
+    },
+    {
+      "code": "circlepost.push_configuration_unsupported",
+      "httpStatus": [
+        422
+      ],
+      "meaning": [
+        "Requested platform or mode is not advertised for this Push deployment"
+      ],
+      "clientBehavior": [
+        "Use an advertised platform/mode or Pull only"
+      ]
+    },
+    {
+      "code": "circlepost.push_subscription_limit",
+      "httpStatus": [
+        409
+      ],
+      "meaning": [
+        "A different active Push subscription already exists for this Member"
+      ],
+      "clientBehavior": [
+        "Update the existing ID or unregister it before creating another"
+      ]
+    },
+    {
+      "code": "circlepost.rate_limited",
+      "httpStatus": [
+        429
+      ],
+      "meaning": [
+        "Per-Member proof-admission lane or daily new-append allowance exhausted"
+      ],
+      "clientBehavior": [
+        "Respect Retry-After; use fresh signature/nonce and original MessageID on eligible retry"
+      ]
+    },
+    {
+      "code": "circlepost.resource_not_found",
+      "httpStatus": [
+        404
+      ],
+      "meaning": [
+        "Circle or resource is unknown, intentionally undiscoverable, the former Welcome or reserved receipt/cursor path is unassigned in V1, or closed-resource ordinary access has expired"
+      ],
+      "clientBehavior": [
+        "Treat as unavailable; never fall back to service-assisted bootstrap; a lost Leave response alone does not establish departure"
+      ]
+    },
+    {
+      "code": "circlepost.roster_commitment_conflict",
+      "httpStatus": [
+        409
+      ],
+      "meaning": [
+        "Member confirmed a different roster commitment"
+      ],
+      "clientBehavior": [
+        "Enter sticky safety halt; do not adopt replacement context; reconcile or explicitly restart with a fresh formation under CP-FP-001"
+      ]
+    },
+    {
+      "code": "circlepost.semantic_error",
+      "httpStatus": [
+        422
+      ],
+      "meaning": [
+        "Request shape is valid but violates a protocol invariant"
+      ],
+      "clientBehavior": [
+        "Correct semantic content; do not retry unchanged. For key registration after applicable proof admission and current eligibility recheck, invalid public-key encoding or point takes precedence over key reuse, pending rotation and lifetime budget diagnostics (CP-KL-001 §3.1)."
+      ]
+    },
+    {
+      "code": "circlepost.signature_expired",
+      "httpStatus": [
+        401
+      ],
+      "meaning": [
+        "HTTP signature is outside the accepted time window"
+      ],
+      "clientBehavior": [
+        "Create a fresh signature; check clock and profile limits"
+      ]
+    },
+    {
+      "code": "circlepost.unsupported_media_type",
+      "httpStatus": [
+        415
+      ],
+      "meaning": [
+        "Content-Type is unsupported"
+      ],
+      "clientBehavior": [
+        "Use the media type defined by CirclePost"
+      ]
+    }
+  ]
+}
