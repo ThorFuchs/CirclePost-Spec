@@ -1,8 +1,8 @@
 # CP-E03: CP-PC-001 uses CPace-Ristretto255-SHA512
 
-**Status:** PROPOSED, 2026-12-14. Owner approval of the direction: SDK-D18 question 2, option (a), "Approve all recommendations" (2026-12-14). The erratum itself is not yet in force; it needs the owner's acceptance of this record.
+**Status:** IN FORCE, 2026-12-14. Owner approval: "Accept, keep draft.23" (2026-12-14), after approving the direction in SDK-D18 question 2, option (a).
 
-**Classification:** revision of a candidate companion profile (CP-PC-001 PC-6, as PC-6 itself requires for a different PAKE choice). No Delivery Service impact: no route, schema, status code, problem code, fixture or catalogue case changes. Client-to-client only. Proposed edition: unchanged, **0.1.0-draft.23** (owner decision, see §4).
+**Classification:** revision of a candidate companion profile (CP-PC-001 PC-6, as PC-6 itself requires for a different PAKE choice). No Delivery Service impact: no route, schema, status code, problem code, fixture or catalogue case changes. Client-to-client only. Edition unchanged: **0.1.0-draft.23** (owner decision, §4).
 
 **Origin:** implementation finding in CirclePost-SDK, [SDK-D18](https://github.com/ThorFuchs/circlepost-sdk/blob/main/docs/decisions/SDK-D18-s15b-session-formation-pairing.md) (S15b, code pairing in the Rust core).
 
