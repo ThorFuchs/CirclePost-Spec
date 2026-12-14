@@ -1,6 +1,6 @@
 # CP-PC-001 — Direct code pairing
 
-**Status:** candidate companion profile of edition 0.1.0-draft.23 (errata in force: [errata/README.md](../errata/README.md)). Client capability `circlepost-pair-code-v1`. Nothing here is evidence of qualification. All cryptographic choices are candidates until library qualification and independent review.
+**Status:** candidate companion profile of edition 0.1.0-draft.23 (errata in force: [errata/README.md](../errata/README.md); CP-E03 changes PC-6). Client capability `circlepost-pair-code-v1`. Nothing here is evidence of qualification. All cryptographic choices are candidates until library qualification and independent review.
 **Design vectors:** [CP-PC-001-vectors.json](../../test-vectors/formation/pair-code/CP-PC-001-vectors.json), checked by `test-vectors/formation/pair-code/CP-PC-001-check.py` (derivations only; synthetic CPace inputs).
 **Scope:** an alternative to the two direct QR observations of CP-FP-001 §3.3–§3.4 for one initiator–invitee pairing. Everything from CP-FP-001 §3.5 onwards (challenge, response, confirm, acceptance, attestation, finalization, Delivery Service contract) is unchanged, except the derivation of Q in §5.
 **Delivery Service impact:** none. Code pairing is client-to-client. No CirclePost route, schema or Delivery Service behavior changes.
@@ -27,7 +27,7 @@ The 40-bit password gives an attacker at most one online guess per code with suc
 
 ## 3. PAKE
 
-- **PC-6:** The PAKE is CPace (CFRG, draft-irtf-cfrg-cpace) with the X25519 group and SHA-512 (`CPace-X25519-SHA512`), as a candidate. An implementation MUST use an admitted library that passes the published test vectors. A different balanced PAKE (for example SPAKE2, RFC 9382) MAY replace it only through a revision of this profile, never by negotiation.
+- **PC-6:** The PAKE is CPace (CFRG, draft-irtf-cfrg-cpace) with the ristretto255 group and SHA-512 (`CPace-Ristretto255-SHA512`), as a candidate. An implementation MUST use an admitted library that passes the published ristretto255 test vectors of the draft. A different group or a different balanced PAKE (for example SPAKE2, RFC 9382) MAY replace it only through a revision of this profile, never by negotiation.
 - **PC-7:** CPace inputs:
   - PRS (password) = the 5 password octets decoded from `PPPPPPPP`;
   - CI (channel identifier) = the ASCII octets `CirclePost/code/1/channel` ‖ nameplate value (2 octets, big-endian, upper bit zero);
@@ -50,6 +50,7 @@ All code-pairing messages are JCS objects carried by the device-to-device carrie
 | C2 | Initiator → invitee | `pair-code-2` | codeSessionID, ya (CPace share, base64url), q1 (exact Q1 text), tagI |
 | C3 | Invitee → initiator | `pair-code-3` | codeSessionID, q2 (exact Q2 text), tagV |
 
+- `ya` and `yb` are canonical unpadded base64url of exactly 32 octets. A receiver MUST reject a share that is not a canonical ristretto255 encoding or that decodes to the identity element.
 - In messages, `nameplate` is the 3-character nameplate text (`NNN`, canonical alphabet).
 - `T = H("CirclePost/code/1/transcript", {nameplate, codeSessionID, ya, yb})`, all four as they appear in the messages.
 - `tagI = base64url(HMAC-SHA-256(kI, P("CirclePost/code/1/tag-initiator", {t:T, q1:Q1})))`.
@@ -82,7 +83,7 @@ Rules:
 - Against an active carrier attacker: at most one online guess per code (PC-4), probability 2^-40. Detected failures are reported (PC-5).
 - Against someone who sees the code before it is used: they can race the intended invitee. The sas check (PC-15) and the intended invitee's failed attempt reveal it. With QR the same person would need to place their device in front of the initiator's camera.
 - Code pairing does not change anything about colluding humans, civil identity or forwarded secrets (CP-FP-001 §3.3).
-- Open qualification items: CPace library admission and test vectors, constant-time comparison, carrier robustness, usability of 13-character entry, measured failure rates. Until then this profile is a design candidate only.
+- Open qualification items: CPace library admission against the draft's ristretto255 test vectors, constant-time comparison, carrier robustness, usability of 13-character entry, measured failure rates. Until then this profile is a design candidate only.
 
 ## 8. Capability
 
