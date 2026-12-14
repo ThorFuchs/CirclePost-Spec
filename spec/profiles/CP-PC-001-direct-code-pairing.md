@@ -1,6 +1,6 @@
 # CP-PC-001 — Direct code pairing
 
-**Status:** candidate companion profile of edition 0.1.0-draft.23 (errata in force: [errata/README.md](../errata/README.md); CP-E03 changes PC-6). Client capability `circlepost-pair-code-v1`. Nothing here is evidence of qualification. All cryptographic choices are candidates until library qualification and independent review.
+**Status:** candidate companion profile of edition 0.1.0-draft.23 (errata in force: [errata/README.md](../errata/README.md); CP-E03 changes PC-6, CP-E04 fixes the CPace setting in PC-7). Client capability `circlepost-pair-code-v1`. Nothing here is evidence of qualification. All cryptographic choices are candidates until library qualification and independent review.
 **Design vectors:** [CP-PC-001-vectors.json](../../test-vectors/formation/pair-code/CP-PC-001-vectors.json), checked by `test-vectors/formation/pair-code/CP-PC-001-check.py` (derivations only; synthetic CPace inputs).
 **Scope:** an alternative to the two direct QR observations of CP-FP-001 §3.3–§3.4 for one initiator–invitee pairing. Everything from CP-FP-001 §3.5 onwards (challenge, response, confirm, acceptance, attestation, finalization, Delivery Service contract) is unchanged, except the derivation of Q in §5.
 **Delivery Service impact:** none. Code pairing is client-to-client. No CirclePost route, schema or Delivery Service behavior changes.
@@ -28,11 +28,13 @@ The 40-bit password gives an attacker at most one online guess per code with suc
 ## 3. PAKE
 
 - **PC-6:** The PAKE is CPace (CFRG, draft-irtf-cfrg-cpace) with the ristretto255 group and SHA-512 (`CPace-Ristretto255-SHA512`), as a candidate. An implementation MUST use an admitted library that passes the published ristretto255 test vectors of the draft. A different group or a different balanced PAKE (for example SPAKE2, RFC 9382) MAY replace it only through a revision of this profile, never by negotiation.
-- **PC-7:** CPace inputs:
+- **PC-7:** CPace runs in the initiator-responder setting of the draft (`transcript_ir`). CPace party A is the **invitee**, which speaks first (its share is `yb` in C1); party B is the **initiator** (its share is `ya` in C2). The wire names `ya`/`yb` are CirclePost's and do not follow the CPace letters. CPace inputs:
   - PRS (password) = the 5 password octets decoded from `PPPPPPPP`;
   - CI (channel identifier) = the ASCII octets `CirclePost/code/1/channel` ‖ nameplate value (2 octets, big-endian, upper bit zero);
   - sid = the 16-octet `codeSessionID` announced with the nameplate (§4);
-  - ADa / ADb = `"CirclePost/code/1/initiator"` / `"CirclePost/code/1/invitee"`.
+  - ADa (invitee) = `"CirclePost/code/1/invitee"`, ADb (initiator) = `"CirclePost/code/1/initiator"`.
+
+  Hence `ISK = SHA-512(lv_cat("CPaceRistretto255_ISK", sid, K) ‖ lv_cat(yb, ADa) ‖ lv_cat(ya, ADb))`.
 - **PC-8:** From the CPace intermediate session key ISK derive with HKDF-SHA-256 (RFC 5869; IKM = ISK, salt = sid, info = the ASCII label):
   - `kI = HKDF(ISK, "CirclePost/code/1/confirm-initiator", 32)`;
   - `kV = HKDF(ISK, "CirclePost/code/1/confirm-invitee", 32)`;
