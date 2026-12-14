@@ -35,7 +35,7 @@ Errata CDA-E01–CDA-E04 are part of the text since draft.22; the document names
 | [CP-E01](CP-E01-circlepost-rename.md) CirclePost name, Delivery Service role, provider-neutral specification | breaking; new edition 0.1.0-draft.23 | IN FORCE 2026-12-11 |
 | [CP-E02](CP-E02-client-admission-clarifications.md) client admission: issuance error codes, activation atomicity, qualification text | clarification and editorial; edition unchanged | IN FORCE 2026-12-12 |
 | [CP-E03](CP-E03-cpace-ristretto255.md) CP-PC-001 uses CPace-Ristretto255-SHA512 | candidate profile revision; edition unchanged | IN FORCE 2026-12-14 |
-| [CP-E04](CP-E04-cpace-roles.md) CP-PC-001 fixes the CPace setting: initiator-responder, invitee is party A | clarification; edition unchanged (proposed) | PROPOSED 2026-12-14 |
+| [CP-E04](CP-E04-cpace-roles.md) CP-PC-001 fixes the CPace setting: initiator-responder, invitee is party A | clarification; edition unchanged | IN FORCE 2026-12-14 |
 
 ## Freeze records
 

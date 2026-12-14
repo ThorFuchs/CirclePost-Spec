@@ -1,8 +1,8 @@
 # CP-E04: CP-PC-001 fixes the CPace setting and roles
 
-**Status:** PROPOSED, 2026-12-14. Owner direction approved 2026-12-14 ("pakery + Initiator-Responder", SDK decision card); the text below awaits the owner's acceptance.
+**Status:** IN FORCE, 2026-12-14. Owner approval: "Ja, absolut. Ich folge deiner Empfehlung." (2026-12-14: accept, keep draft.23), after choosing the direction "pakery + Initiator-Responder" on the SDK decision card.
 
-**Classification:** clarification of a candidate companion profile (CP-PC-001 PC-7). No Delivery Service impact: no route, schema, status code, problem code, fixture or catalogue case changes. Client-to-client only. Recommended edition: unchanged, **0.1.0-draft.23** (§4).
+**Classification:** clarification of a candidate companion profile (CP-PC-001 PC-7). No Delivery Service impact: no route, schema, status code, problem code, fixture or catalogue case changes. Client-to-client only. Edition unchanged: **0.1.0-draft.23** (owner decision, §4).
 
 **Origin:** implementation finding in CirclePost-SDK, [SDK-D19](https://github.com/ThorFuchs/circlepost-sdk/blob/main/docs/decisions/SDK-D19-cpace-admission-code-pairing.md) (S15b-2, CPace library admission).
 
