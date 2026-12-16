@@ -1,0 +1,140 @@
+{
+  "status": "REVIEW_MODEL_ONLY_NOT_PRODUCT_CONFORMANCE",
+  "total": 26,
+  "cases": [
+    {
+      "id": "unknown-valid",
+      "expected": "halt-not-adopt",
+      "observed": "halt-not-adopt"
+    },
+    {
+      "id": "unknown-not-bound",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "unknown-outside",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "unknown-future",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "unknown-expired",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "unknown-excess-window",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "unknown-overlong",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "unknown-active",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "unknown-relay",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "unknown-no-F",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "foreground-reentry-preserves-deadline",
+      "expected": "wait",
+      "observed": "wait"
+    },
+    {
+      "id": "at-retry-deadline",
+      "expected": "eligible",
+      "observed": "eligible"
+    },
+    {
+      "id": "deadline-beyond-E",
+      "expected": "block",
+      "observed": "block"
+    },
+    {
+      "id": "episode-budget",
+      "expected": "block",
+      "observed": "block"
+    },
+    {
+      "id": "durable-total-budget",
+      "expected": "block",
+      "observed": "block"
+    },
+    {
+      "id": "matching-current",
+      "expected": "integrate",
+      "observed": "integrate"
+    },
+    {
+      "id": "old-flight",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "duplicate-integrated",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "invalid-response",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "after-terminal",
+      "expected": "ignore",
+      "observed": "ignore"
+    },
+    {
+      "id": "regress-after-active",
+      "expected": "conflict-halt",
+      "observed": "conflict-halt"
+    },
+    {
+      "id": "active-error-not-full",
+      "expected": "report-only",
+      "observed": "report-only"
+    },
+    {
+      "id": "first-provision-expiry-not-history",
+      "expected": "no-new-admission-not-history",
+      "observed": "no-new-admission-not-history"
+    },
+    {
+      "id": "active-abort-exact",
+      "expected": "formation_already_active",
+      "observed": "formation_already_active"
+    },
+    {
+      "id": "active-abort-conflict",
+      "expected": "roster_commitment_conflict",
+      "observed": "roster_commitment_conflict"
+    },
+    {
+      "id": "active-abort-no-proof",
+      "expected": "normal-denial",
+      "observed": "normal-denial"
+    }
+  ],
+  "limitations": [
+    "No actual transport, cryptographic verification, provider transaction or durable clock executed.",
+    "Unknown context and response classifications are directed examples with authenticated input abstracted."
+  ]
+}

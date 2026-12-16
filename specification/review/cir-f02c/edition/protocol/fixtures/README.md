@@ -1,0 +1,3 @@
+# Candidate fixture inventory
+
+The capability fixtures reflect 0.1.0-draft.19, the singleton cda-formation-async-v1 and eight-Member limits; the candidate provision fixture derives from F02A's two-Member synthetic graph and expected commitment checkpoints. circle-provision.jcs.json is the restricted canonical ASCII serialization (747 bytes, no newline). No new signed HTTP or actual MLS proof is asserted. The old formation-v1.json is deliberately excluded from this candidate; it remains in the pinned root baseline. Unchanged fixtures preserve post-formation/auth/retention/push/closure contract examples. Full candidate schema, raw-byte and behavioral harness qualification remains open.

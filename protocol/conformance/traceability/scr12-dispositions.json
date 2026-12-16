@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "review": "Q2-SCR-12",
+  "status": "BOUNDED_FORMATION_SCHEMA_SUPPORTING_CONTRACT_REVIEW_CANDIDATE",
+  "baseline": {
+    "commit": "3feb9034d0d1bfc1a88ff064b8ee14c81baff61e",
+    "tree": "d4c3dce67d239cacd265e92e2c4e6bb2ed48c0ff",
+    "scr11PolicySHA256": "f3b6bd3ec721eca8866e126b470bdb41436964d18d99850e0fba61b378101fe0",
+    "priorQualificationSHA256": "a4987a1301b55e5510379de01a20b3d0add6240afe8487dc2919bb26b853c90d",
+    "priorReviewGatesSHA256": "eee63e46a76de758d2dc2a3e240b21ec5df378ea5f6c6d3f486e8db0bff7bf35"
+  },
+  "documents": {
+    "SEC": {
+      "path": "security/THREAT-MODEL.md",
+      "sha256": "04a471a20d17ae3f399074e3ad85c82d1a38a14c2f10658a4bbfe24563788d3d",
+      "lines": 115
+    },
+    "ERR": {
+      "path": "protocol/ERROR-CODES.md",
+      "sha256": "3b90c5895b7e2bd34b6f50f45b4e5f4252180950d3e407db8545d82a0b458f07",
+      "lines": 47
+    },
+    "TEST": {
+      "path": "protocol/PROVIDER-CONFORMANCE.md",
+      "sha256": "4c405a36cd6120c724935d72964f576cf4699815126d6d0a0699b0ddf674ddeb",
+      "lines": 330
+    }
+  },
+  "securityLineRationale": {
+    "24": "Provider opacity and separate local MLS validation; common-log trust is conditional, not a proof against equivocation.",
+    "55": "TLS and MLS protect distinct boundaries; provider stores exact opaque bytes only.",
+    "59": "Circle ID is not a bearer credential; scoped Ed25519, independent MLS key and actual OI-02 authorization qualification required.",
+    "63": "Atomic bytes/sequence, receipts as transport evidence; malicious equivocation remains outside V1 consistency guarantee.",
+    "67": "Fresh proof and exact scoped idempotency; transport repetition is not semantic integration.",
+    "71": "Report logical retention gap explicitly; distinguish ahead cursor and authorized snapshot; no MLS continuation through missing Commit.",
+    "75": "Fixed generic Push, sensitive routing metadata, no metadata anonymity.",
+    "79": "Enforce advertised byte/row/rate bounds without truncation; physical capacity not proved.",
+    "83": "No protection of decrypted copies on compromised endpoint and no remote erasure.",
+    "87": "Local atomicity insufficient for provider rollback/equivocation proof; no V1 transparency claim.",
+    "103": "All following are independent production gates, not achieved signoff.",
+    "104": "Actual QR and roster binding still required.",
+    "105": "Actual platform Ed25519 and native key storage.",
+    "106": "Admitted MLS implementation, version/suite and independent review.",
+    "107": "Durable native rotation and crash recovery.",
+    "108": "Actual provider storage, atomic replay, logs, backup and root custody.",
+    "109": "Actual native adapter and sensitive token handling.",
+    "110": "Actual negative and cross-platform conformance.",
+    "111": "Independent crypto/security acceptance separate.",
+    "115": "Direct initiator trust and independently bound MLS/readiness; HPKE Base alone insufficient; no human consent/provider MLS claims; actual key/custody/replay and collusion limitations.",
+    "119": "No provider bootstrap endpoint; generic unassigned denial before lookup; real out-of-band validation and no opaque inspection claims.",
+    "123": "First self-Leave terminates communication, immutable receipt exception, no MLS removal or recall; races/retention and sticky closure.",
+    "127": "Exact logical expiry not physical erase or client event time; nonreuse, tombstone, trusted time and restore separation.",
+    "131": "Fixed resource and proof envelopes, reservation and no silent eviction; no actual cost or availability claim.",
+    "135": "Randomized scoped protection and exact-generation lifecycle; at-rest threat boundary; distinguish optional-only and shared authority failure (F021).",
+    "139": "Fixed nonurgent generic modes and app-wide collapse; Pull authoritative, OS limits and no identity or delivery inference.",
+    "143": "Hash-bound scoped evidence; no design-only or partial reports establish deployed security, real isolated probes and independent review.",
+    "147": "Authenticated MLS origin/position and fixed epoch policy; gap, stale, equivocation and endpoint compromise limitations; no rollback/reuse.",
+    "151": "Independently fenced current complete cut; cleanup and quarantine separate, permanent reservations, no physical or human-delivery inference.",
+    "155": "Historical AC review points, no independent security acceptance.",
+    "159": "Bounded raw ingress, fixed challenge, no-store, exact privacy/order and actual edge qualification; expiry gate F018.",
+    "163": "Conditional Append and cryptographic binding; no prior generation restoration, strict public key continuity and actual engine/custody gates.",
+    "167": "Independent Core authority, finalization and quarantine; optional Push-only failure separation, actual egress/device/backup gates.",
+    "171": "Exact representation, edition, two signed evidence roles and all scope cells; no production parser or independence inferred.",
+    "175": "Canonical key encoding distinct from validated points; complete MLS objects and exact epoch state; strict time domains and actual engine evidence.",
+    "179": "Advisory stop, monotone exposure, retained evidence, exact activation and one-use package; no liveness or automatic Leave guarantee.",
+    "183": "Shared exporter not exclusive member proof; pinned signer, full ready set, nonrollback context and real engine required.",
+    "185": "No new mailbox/batch contract, native transfer counts are design, no CR02 recovery or device expansion."
+  },
+  "errorCodeRationale": {
+    "400:cda.invalid_request": "Generic malformed input and bounded parameter syntax, AP/RT gates; no inference of state from claimed ID.",
+    "400:cda.cursor_ahead": "Fetch ahead before arithmetic; Append ahead uses its own invalid-request contract.",
+    "401:cda.authentication_required": "All required proof fields absent; no implied scope existence.",
+    "401:cda.authentication_failed": "Uniform partial/malformed/unknown/failed proof; claimed timestamp never earns expiry diagnostic (F018).",
+    "401:cda.signature_expired": "Verified exact scoped proof and qualified authority/time only; operation-time recheck and spent-proof conservation (F018).",
+    "401:cda.nonce_replayed": "Eligible proof already consumed; no second charge or operation.",
+    "401:cda.authorization_key_unknown": "Reserved historical code, never emitted in draft.19.",
+    "403:cda.authorization_key_inactive": "Known verified noncurrent key; narrow historical proof exceptions and closure/cutoff gates precede generic inference.",
+    "403:cda.member_not_authorized": "Verified but wrong role/operation or changed authorization class; no admission bypass.",
+    "404:cda.resource_not_found": "Nondisclosing unassigned/cutoff or ineligible departed path; does not establish remote departure or erasure.",
+    "409:cda.circle_conflict": "Existing immutable scope conflict; no overwrite or alternate submitted key.",
+    "409:cda.roster_commitment_conflict": "Sticky mismatch; no adoption of replacement context.",
+    "409:cda.message_id_conflict": "Retained sender-scoped exact ID with changed bytes/predecessor; no retarget.",
+    "409:cda.head_changed": "Fresh absent ID stale predecessor, no automatic replacement without exact verified successor evidence (F017).",
+    "409:cda.authorization_key_rotation_pending": "Different fresh registration blocked while pending; exact retry and historical proof distinct.",
+    "409:cda.key_budget_exhausted": "Lifetime 64 records, initial included; existing current key not revoked.",
+    "409:cda.push_subscription_limit": "Other active subscription ID; same-ID replacement/authorized delete only.",
+    "422:cda.push_configuration_unsupported": "Supported optional feature, unadvertised combination; F019 gates precede feature result.",
+    "409:cda.authorization_key_rotation_conflict": "Any lifetime ID/material conflict, pending exact retry exception; client guidance too narrow (F020).",
+    "410:cda.authorization_key_rotation_expired": "Exact retained expired matching proof while active; no successful activation, closure takes precedence.",
+    "409:cda.formation_already_active": "Matching authorized active abort only reports active; local stop remains sticky.",
+    "410:cda.formation_aborted": "Exact eligible terminal formation proof, original grace and nonreuse; no activation.",
+    "410:cda.formation_expired": "Separate initial expiry from historical matching terminal result; custody unresolved absent evidence.",
+    "410:cda.message_id_expired": "Absent stale ID, not a retained retry or proof of nonacceptance; reconcile.",
+    "410:cda.cursor_expired": "Logical gap; exact floor/head shape, no silent MLS skip.",
+    "410:cda.circle_closed": "Known remaining current reader before cutoff for forbidden route; not all proofs, no new authority.",
+    "413:cda.payload_too_large": "Exact applicable byte ceiling; no truncate or allocate.",
+    "414:cda.invalid_request": "Bound raw target before lookup; generic ingress.",
+    "431:cda.invalid_request": "Bound raw header occurrences before lookup; generic ingress.",
+    "415:cda.unsupported_media_type": "Exact assigned content media/framing, no inference of resource state.",
+    "422:cda.semantic_error": "Verified applicable proof and semantic violation; ordering retained.",
+    "429:cda.rate_limited": "Proof lane or qualified daily allowance, separate cuts and fresh proof; no refund.",
+    "429:cda.circle_capacity": "Qualified logical retained row/bytes full; F013 mandatory fail-closed 503 precedence.",
+    "501:cda.feature_unavailable": "Assigned Push after prior authorization/authority/lifecycle/admission gates (F019); optional absence not bypass.",
+    "503:cda.provider_unavailable": "Generic authority/time/physical failure or optional-only failure; no quota-derived Retry-After from unqualified state (F013)."
+  },
+  "errorParagraphRationale": {
+    "5": "Problem media and HTTP status versus protocol code; exact wire allowlist per operation.",
+    "54": "AC02 challenge, no-store and nondisclosure precedence.",
+    "56": "AC04 generic shared authority failure and optional-only isolation.",
+    "58": "AC05 exact per-route inventory and response bounds; unknown response cannot resolve mutation.",
+    "47": "Scaffold-only diagnostic is not an admitted Core code.",
+    "51": "Problem required fields, safe diagnostics and closed disclosure scope."
+  },
+  "conformanceLineRationale": {
+    "5": "Mandatory selected Core and explicitly selected Push scope, behavioral evidence and independent acceptance, not mere HTTP success.",
+    "102": "Actual clock, storage, backup and authenticated provider evidence separate from policy/SQL.",
+    "106": "Retired IDs are permanently excluded, not available for reuse.",
+    "116": "Bootstrap exclusion needs actual negative routing and isolation, not only local schema/fixture checks.",
+    "135": "Distributed reservation and physical resource qualification remains actual.",
+    "164": "Closure atomicity and real authenticated provider evidence remain distinct.",
+    "211": "Actual platform mode, secrets and adapters remain unqualified.",
+    "215": "Evidence record summary is supplemental; CF and signed verifier contract are authoritative for exact required fields/cells.",
+    "216": "Exact provider/build identity, not display name alone.",
+    "217": "Exact edition, no cross-edition substitution.",
+    "218": "Exact harness identity and provenance.",
+    "219": "Current environment/configuration, scope and native device facts as applicable.",
+    "220": "Hash-bind exact fixture bytes.",
+    "221": "Preserve underlying actual evidence and separately reviewed results, not just success.",
+    "222": "Retain reasons and explicit NOT_RUN/NOT_SELECTED for all required cells under F011.",
+    "224": "Catalogue/manifest synchronization; design, execution, reviewed evidence and certification separate.",
+    "228": "Provider behavioral gates require actual execution.",
+    "245": "Client/engine gates remain NOT_RUN.",
+    "257": "Synthetic MLS inputs and real primitive signatures do not qualify native/engine/provider.",
+    "261": "Client MLS scope, not additional Provider HTTP behavior.",
+    "279": "Synthetic ordered state is not engine interop evidence.",
+    "283": "Selected recovery/receipt scope includes actual client and optional Push conditions.",
+    "308": "Actual ingress/intermediary/provider transaction, no scaffold promotion.",
+    "327": "Real MLS, durable native state, validated points and provider isolation required.",
+    "346": "External authority/fence and native device gates, no model promotion.",
+    "365": "Actual parser, serialization and reviewed native execution remain required.",
+    "384": "Historical F02C migration and case inventory, not current edition qualification.",
+    "388": "Historical F03B-1 expectation refinements; primitive/model only.",
+    "392": "Historical F03B-2 expectation and state model, no product pass.",
+    "396": "Historical F03B-3 refinements, synthetic exporter, CR02 blocked.",
+    "398": "Q1 design evidence is historical. Current A023 was subsequently refined by F014; proposed F022 separates old and current expectations."
+  },
+  "schemaRationale": {
+    "formation-a-schema": {
+      "id": "16-octet canonical ID lexical shape, entropy and uniqueness remain semantic.",
+      "digest": "32-octet lexical shape shared by hashes and keys; decoded key point/admission checks separate.",
+      "signature": "64-octet canonical lexical signature; strict R/S and authorized pinned signer required.",
+      "time": "Representable whole UTC seconds only; relational deadlines, original event time and trusted clock separate.",
+      "revision": "Shape permits 1..32; offer revision exactly 1 under current single-offer state rule; not permission to renew.",
+      "origin": "Bounded lexical HTTPS shape; canonical origin equality/normalization and no redirects are additional.",
+      "label": "Scalar/length shape only; NFC, UTF-8 byte limit and presentation policy separately validated.",
+      "profile": "Exact formation profile; no negotiation or downgrade.",
+      "authorizationKey": "Closed Ed25519 public key record; validity, lifetime uniqueness and possession not established by shape.",
+      "slot": "Closed intended human slot; unique slot, local label/privacy binding separate.",
+      "manifest": "Fixed roster and suite/version, bounded 2..8 slots; commitment, ordering, uniqueness and human window require semantic validation.",
+      "inviteBody": "Exact scoped signed invitation and generation fields; current session, original validity and replay checks additional.",
+      "acceptBody": "Closed acceptance and four key roles; initiator-only null pairing fields, pinned context and distinct admitted keys separate.",
+      "attestBody": "Initiator binding to signed acceptance and slot; valid signer, time and commitment equality separate.",
+      "startBody": "One frozen finalization context F/E; exact bound roster and original trusted time required.",
+      "offerBody": "Signed offer fields and digest; one revision 1, exact package and no renewal despite broad shape bound.",
+      "readyBody": "Pinned original Member signer and context, shared exporter witness is not exclusive or human proof.",
+      "binding": "Nullable invitation only in applicable initiator branch; acceptance/attestation signatures and complete association required.",
+      "boundRoster": "Bounded complete frozen roster; exact unique intended slots, identity/key uniqueness and digest equality required.",
+      "member": "Public provider routing member shape, no MLS secret or private context.",
+      "descriptor": "Provider routing descriptor only; exact origin, 2..8 roster, F/E horizon and commitment required.",
+      "selection": "Exact member and offer digest; complete unique selected noncreator set, no offer replacement.",
+      "transcript": "Private locally derived exact epoch-1 binding; group ID=CircleID, complete offers/Welcome/GroupContext and raw authenticator verified, no CDA transfer.",
+      "outerCommitment": "Binding routing descriptor and private formation context commitment; recompute rather than trust arbitrary claim.",
+      "exporterContext": "Purpose-limited group derived context, signer/member binding separate; no exclusive proof.",
+      "invite": "Closed body/signature envelope bound to the exact inviteBody root; JCS bytes, domain-separated signature and pinned signer verified independently.",
+      "accept": "Closed body/signature envelope bound to the exact acceptBody root; JCS bytes, domain-separated signature and pinned signer verified independently.",
+      "attest": "Closed body/signature envelope bound to the exact attestBody root; JCS bytes, domain-separated signature and pinned signer verified independently.",
+      "start": "Closed body/signature envelope bound to the exact startBody root; JCS bytes, domain-separated signature and pinned signer verified independently.",
+      "offer": "Closed body/signature envelope bound to the exact offerBody root; JCS bytes, domain-separated signature and pinned signer verified independently.",
+      "ready": "Closed body/signature envelope bound to the exact readyBody root; JCS bytes, domain-separated signature and pinned signer verified independently."
+    },
+    "formation-b-schema": {
+      "qrInit": "Closed first direct QR scope, pins creator temporary keys and invitation/session/time; no unauthenticated trust from shape.",
+      "qrResponse": "Exact Q1 causal binding and member credentials; independently check direct trust and canonical admitted keys.",
+      "credentialBundle": "Closed role-separated keys, point validity/uniqueness and local custody required.",
+      "hpkeInfo": "Exact pinned recipient/scope/context binding; JCS and admitted HPKE suite/keys separate.",
+      "envelope": "Closed recipient hint/id/enc/ciphertext, lexical limits; decoded octet bounds, canonical pad bits, HPKE and pinned recipient checks mandatory.",
+      "pairChallenge": "Direct challenge with exact manifest/invitation; verify causal links, pinned signer, current pairing window.",
+      "pairResponse": "Exact prior commitment and echo/challenge; actual direct proof and replay/phase gates separate.",
+      "pairConfirm": "Exact response echo and QR commitment; no relay and no implicit member binding.",
+      "finalizationStart": "Exact bound roster and signed start; one frozen context and no substitution.",
+      "keyPackageOffer": "Signed offer and whole MLSMessage binary bound by exact decoded digest/engine verification, one-use custody.",
+      "initialGroup": "Bounded 1..7 selected packages, whole Welcome, exact group/formation/roster commitments; complete selection lock and real epoch state required.",
+      "abort": "Closed two nullable commitments; null/context/authorized bound-signer/phase/time predicates remain semantic; not provider closure.",
+      "transferBody": "Exactly ten discriminated kinds with closed common scope, exact kind/payload correspondence; sender authority, recipient, time, replay, state and no relay/fallback separately enforced.",
+      "transfer": "Closed signed transfer; exact JCS preimage and authorized pinned signer, HPKE Base alone insufficient."
+    }
+  },
+  "schemaPins": {
+    "formation-a-schema": {
+      "sha256": "759f5bf7fe1bf155cea374de8b61f51628239f0cde680ed613ca9f07b7111995",
+      "leaves": 350
+    },
+    "formation-b-schema": {
+      "sha256": "2159f9b05692d22216c27b91391c175f4b95892b8478716c5de9e6fd46468a1f",
+      "leaves": 453
+    }
+  },
+  "caseWitnesses": {
+    "CDA-G024": "Initial after=0 with floor=1, nonempty first retained row; after purge distinguish cursor-expired, no invented missing sequence.",
+    "CDA-G025": "Exclusive cursor across page sizes and final head; exact UInt64 strings, no skipped row or overrun.",
+    "CDA-G026": "Repeated authorized Fetch before expiry; same retained data absent concurrent changes, no deletion/receipt/retention extension.",
+    "CDA-G027": "Append and expiry concurrent with selected read snapshot; consistent head/floor/page state, no mixed cut; completion of prior authorized snapshot distinct.",
+    "CDA-G028": "Empty initial head=0/floor=1 and empty after expiry with floor=head+1 including reserved maximum; preserve immutable head.",
+    "CDA-G029": "Exact floor-1 then first retained row; test floor-2 gap and empty floor=head+1.",
+    "CDA-G030": "after below floor-1 returns 410 with exact requestedCursor/floor/head after authorization; no invented gap on empty or ahead.",
+    "CDA-G031": "after>head checked before successor arithmetic, full UInt64 and reserved floor, exact 400 cursor_ahead.",
+    "CDA-G032": "Real parser/storage/serializer values 2^53±1 and UInt64 boundary; no rounding or numeric JSON representation.",
+    "CDA-G033": "Exact per-message 7776000s E-1/E/E+1; no read/retry/close extension or early eviction; physical cleanup separately.",
+    "CDA-G034": "Prefix purge preserves immutable original sequence and head, floor advances; no internal hole repair or sequence reuse.",
+    "CDA-V001": "Actual raw streaming UTF-8/framing; decoded duplicate keys including escapes; BOM/surrogate/numeric/depth/array/member boundaries before allocation.",
+    "CDA-V002": "Assign max-1 only, reserved empty floor; exact retained retry even when exhausted, no overflow/reset, actual serializer.",
+    "CDA-V003": "Actual Gregorian leap/day/year checks, malformed UTC forms, trusted time and checked E+601/retention/receipt horizons; no clamp.",
+    "CDA-V004": "Actual canonical decoded/reencoded payload and bounds; pad-bit aliases, stream sizes, cache/framing and empty bodyless success.",
+    "CDA-V005": "Actual maximal contiguous row+byte prefix, first row fits, huge digit-length clamp, exact head/floor/next/hasMore and atomic snapshot.",
+    "CDA-V008": "All 12 assigned operation/status pairs and generic ingress; actual parser, Problem cross-field conditions, no unexpected bodies/headers or unknown status-code inference."
+  },
+  "findings": [
+    {
+      "id": "SCR-F020",
+      "classification": "ROTATION_CONFLICT_FRESH_KEY_MATERIAL_NOT_ONLY_IDENTIFIER",
+      "sourceRefs": [
+        {
+          "path": "protocol/ERROR-CODES.md",
+          "excerpt": "A keyID was reused with different public key material or conflicts with an existing key"
+        },
+        {
+          "path": "protocol/ERROR-CODES.md",
+          "excerpt": "Generate a new 128-bit keyID"
+        },
+        {
+          "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+          "excerpt": "Reused keyID or public key returns 409 cda.authorization_key_rotation_conflict, before checking a different pending rotation and the lifetime key budget."
+        }
+      ],
+      "finding": "Error catalogue describes a rotation conflict principally as keyID reuse and suggests changing only keyID. CDA-KL-001 also rejects reuse of any recorded authorization public key across the entire Circle lifetime, including another Member. Changing only the identifier can repeatedly fail and mislead the client into attempting to reuse private material.",
+      "proposedText": "For 409 cda.authorization_key_rotation_conflict, the catalogue MUST distinguish a genuinely new registration using an already used keyID within the membership or an already recorded authorization public key within the Circle (any Member or lifetime key state) from the exact still-pending same-member/keyID/public-key retry permitted by CDA-KL-001. A client MUST NOT resolve a conflict by merely relabeling reused key material, overwrite a record, or infer the identity or state of the conflicting key. Reconcile under current authorization and existing pending-rotation and lifetime-budget rules; if an eligible new rotation is chosen, use a fresh never-used keyID and fresh independent qualified Ed25519 key pair. No new recovery path or status code.",
+      "caseIDs": [
+        "CDA-A018",
+        "CDA-A024",
+        "CDA-C005",
+        "CDA-C006"
+      ],
+      "witnesses": [
+        "Different new ID with previously recorded public material, or previously used ID with fresh material: same 409, no disclosure or mutation.",
+        "Exact retained still-pending registration retry keeps original result/deadline even at budget; no additional record.",
+        "Fresh independently generated key pair/ID remains subject to existing proof, pending and lifetime-budget gates."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR-F021",
+      "classification": "OPTIONAL_PUSH_FAILURE_VERSUS_SHARED_AUTHORITY_QUARANTINE",
+      "sourceRefs": [
+        {
+          "path": "security/THREAT-MODEL.md",
+          "excerpt": "Push failures must not affect Core; no native mode/credential/restore qualification or production claim follows from design witnesses."
+        },
+        {
+          "path": "security/THREAT-MODEL.md",
+          "excerpt": "Core independence from Push; not independence from required Core authority."
+        },
+        {
+          "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+          "excerpt": "Uncertainty in the shared authority, fence or committed logical cut, including uncertainty arising in a Push operation, MUST follow CDA-BR-001 quarantine and fail-closed rules for the affected scope."
+        }
+      ],
+      "finding": "The security threat model OI-07 has an unconditional Push-failure independence statement; its own AC-04 paragraph and PT distinguish optional-only failure from uncertainty in shared current-cut authority. A Push-originated shared failure must not be hidden by classifying it as optional.",
+      "proposedText": "Core remains independent of optional-only Push protection, native adapter, credential or delivery failure when required Core state, trusted time and shared current-cut authority remain qualified. Any uncertainty affecting shared current authority, execution fence, trustworthy time or the committed logical cut, including uncertainty discovered during a Push operation, MUST follow CDA-BR-001 fail-closed quarantine for the affected scope. Preserve SCR-F015 administrative reconciliation boundaries and never roll back an already committed Append because of optional Push failure; no automatic recovery, re-dispatch or unqualified service continuation. No new wire operation or production security claim.",
+      "caseIDs": [
+        "CDA-P008",
+        "CDA-T009",
+        "CDA-B014",
+        "CDA-B015"
+      ],
+      "witnesses": [
+        "Native adapter only fails with fully qualified common state: preserve Core and original durable Append outcome.",
+        "Push operation reveals uncertain fence or committed cut: no new protected operation/dispatch; quarantine affected scope.",
+        "Qualified administrative reconciliation alone does not reopen service; prior Append and reservation/terminal facts stay intact."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    },
+    {
+      "id": "SCR-F022",
+      "classification": "HISTORICAL_Q1_CATALOGUE_ASSERTION_VERSUS_CURRENT_Q2_MIGRATION",
+      "sourceRefs": [
+        {
+          "path": "protocol/PROVIDER-CONFORMANCE.md",
+          "excerpt": "The 31 revised case expectations and historical baseline are preserved; Q2 has not changed case IDs or expectations."
+        },
+        {
+          "path": "protocol/PROVIDER-CONFORMANCE.md",
+          "excerpt": "| CDA-A023 | Lost-key recovery | Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires fresh CircleID/MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CDA-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED. |"
+        }
+      ],
+      "finding": "The Q1 evidence paragraph accurately described the early Q2 baseline but now reads as a current assertion. SCR08 integrated the ratified A023 expectation refinement while retaining all case identities. Preserve the historical Q1 claim and explicitly identify the current migration, rather than rewriting the old Q1 evidence.",
+      "proposedText": "The 31 revised expectations and their Q1 baseline remain historical and immutable. Q2 conserves all 236 active and five retired case IDs; the current CDA-A023 expectation was explicitly refined in SCR08 by the SCR-F014 owner ratification and exact catalogue/manifest migration. Refer to the current hash-bound migration and qualification records for the effective expectation. Do not infer changed case identities, actual execution, independent acceptance, or a revision of historical Q1 evidence.",
+      "caseIDs": [
+        "CDA-A023"
+      ],
+      "witnesses": [
+        "Historical Q1 report and original case expectation remain immutable.",
+        "Current manifest/catalogue both carry the authorized A023 expectation; all other case identities conserved.",
+        "Neither historical nor new expected text establishes actual PASS."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    }
+  ],
+  "gate": {
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
+  }
+}

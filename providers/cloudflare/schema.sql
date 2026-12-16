@@ -1,3 +1,4 @@
+-- draft.19 design schema only. No live migration or deployment.
 -- Design-only schema sketch for one Durable Object per Circle.
 -- Not applied by the current fail-closed scaffold.
 -- V1 auth profile is defined in CDA-AP-001 / CDA-KL-001; this schema is design-only.
@@ -10,11 +11,11 @@ CREATE TABLE IF NOT EXISTS circle_meta (
   circle_state TEXT NOT NULL CHECK (circle_state IN ('pending', 'active', 'closed')),
   circle_id TEXT NOT NULL UNIQUE,
   formation_id TEXT NOT NULL,
-  formation_profile TEXT NOT NULL CHECK (formation_profile = 'cda-formation-v1'),
+  formation_profile TEXT NOT NULL CHECK (formation_profile = 'cda-formation-async-v1'),
   provider_origin TEXT NOT NULL,
   creator_member_id TEXT NOT NULL,
-  formation_issued_at INTEGER NOT NULL CHECK (typeof(formation_issued_at)='integer' AND formation_issued_at BETWEEN 0 AND 253402214399),
-  formation_expires_at INTEGER NOT NULL CHECK (typeof(formation_expires_at)='integer' AND formation_expires_at BETWEEN 86400 AND 253402300799 AND formation_expires_at - formation_issued_at = 86400),
+  formation_issued_at INTEGER NOT NULL CHECK (typeof(formation_issued_at)='integer' AND formation_issued_at BETWEEN 0 AND 253402213798),
+  formation_expires_at INTEGER NOT NULL CHECK (typeof(formation_expires_at)='integer' AND formation_expires_at BETWEEN 86400 AND 253402300198 AND formation_expires_at - formation_issued_at = 86400),
   formation_outcome TEXT NOT NULL CHECK (formation_outcome IN ('pending','activated','aborted','expired')),
   formation_abort_member_id TEXT,
   formation_context_commitment TEXT NOT NULL,
@@ -246,7 +247,7 @@ END;
 -- No quota trigger deletes an existing message or key.
 CREATE TRIGGER IF NOT EXISTS roster_capacity
 BEFORE INSERT ON members
-WHEN (SELECT count(*) FROM members)>=4
+WHEN (SELECT count(*) FROM members)>=8
 BEGIN
   SELECT RAISE(ABORT, 'roster capacity');
 END;

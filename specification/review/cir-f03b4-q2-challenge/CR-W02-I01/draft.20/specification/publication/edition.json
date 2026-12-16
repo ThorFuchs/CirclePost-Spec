@@ -1,0 +1,391 @@
+{
+  "document": "CDA-0001",
+  "title": "Circle Delivery API",
+  "subtitle": "A REST Protocol for Private, End-to-End Encrypted Communication Circles",
+  "edition": "0.1.0-draft.20",
+  "date": "2026-12-05",
+  "status": "CR-W02-I01 / CR-W04-R1 successor review candidate — not frozen or product-qualified",
+  "apiNamespace": "/v1",
+  "normativeFreeze": false,
+  "certification": "NONE",
+  "documents": [
+    {
+      "id": "cda-0001",
+      "path": "specification/CDA-0001-circle-delivery-api.md",
+      "scope": "core",
+      "title": "Circle Delivery API"
+    },
+    {
+      "id": "cda-ap-001",
+      "path": "specification/profiles/CDA-AP-001-http-authentication.md",
+      "scope": "core",
+      "title": "HTTP authentication"
+    },
+    {
+      "id": "cda-kl-001",
+      "path": "specification/profiles/CDA-KL-001-authorization-key-lifecycle.md",
+      "scope": "core",
+      "title": "Authorization key lifecycle"
+    },
+    {
+      "id": "cda-fp-001",
+      "path": "specification/profiles/CDA-FP-001-circle-formation.md",
+      "scope": "core-and-client",
+      "title": "Formation and roster binding"
+    },
+    {
+      "id": "cda-cl-001",
+      "path": "specification/profiles/CDA-CL-001-circle-closure.md",
+      "scope": "core-and-client",
+      "title": "Leave and terminal closure"
+    },
+    {
+      "id": "cda-rt-001",
+      "path": "specification/profiles/CDA-RT-001-retention-and-local-ownership.md",
+      "scope": "core-and-client",
+      "title": "Retention and local ownership"
+    },
+    {
+      "id": "cda-rl-001",
+      "path": "specification/profiles/CDA-RL-001-resource-limits.md",
+      "scope": "core",
+      "title": "Resource limits"
+    },
+    {
+      "id": "cda-pt-001",
+      "path": "specification/profiles/CDA-PT-001-push-token-protection.md",
+      "scope": "optional-push",
+      "title": "Push token protection"
+    },
+    {
+      "id": "cda-pm-001",
+      "path": "specification/profiles/CDA-PM-001-push-modes.md",
+      "scope": "optional-push",
+      "title": "Push modes"
+    },
+    {
+      "id": "cda-mls-001",
+      "path": "specification/profiles/CDA-MLS-001-circle-mls-profile.md",
+      "scope": "client",
+      "title": "Circle MLS profile"
+    },
+    {
+      "id": "cda-br-001",
+      "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+      "scope": "core",
+      "title": "Backup and recovery"
+    },
+    {
+      "id": "cda-dr-001",
+      "path": "specification/profiles/CDA-DR-001-delivery-receipts-boundary.md",
+      "scope": "core-and-client",
+      "title": "Delivery receipts boundary"
+    },
+    {
+      "id": "cda-cf-001",
+      "path": "specification/profiles/CDA-CF-001-provider-conformance.md",
+      "scope": "conformance",
+      "title": "Conformance and evidence"
+    },
+    {
+      "id": "cda-errors",
+      "path": "protocol/ERROR-CODES.md",
+      "scope": "core",
+      "title": "Error code catalogue"
+    },
+    {
+      "id": "cda-tests",
+      "path": "protocol/PROVIDER-CONFORMANCE.md",
+      "scope": "conformance",
+      "title": "Conformance catalogue"
+    },
+    {
+      "id": "cda-security",
+      "path": "security/THREAT-MODEL.md",
+      "scope": "security",
+      "title": "Threat model"
+    },
+    {
+      "id": "ac-01",
+      "path": "specification/review/AC-01-architecture-review.md",
+      "scope": "informative",
+      "title": "Architecture review and open findings"
+    },
+    {
+      "id": "cda-issues",
+      "path": "specification/OPEN-ISSUES.md",
+      "scope": "informative",
+      "title": "Decision status"
+    },
+    {
+      "id": "cda-engine-qualification",
+      "path": "protocol/MLS-ENGINE-QUALIFICATION.md",
+      "scope": "informative",
+      "title": "MLS engine qualification plan"
+    },
+    {
+      "id": "cir-formation-crosswalk",
+      "path": "protocol/conformance/formation-crosswalk.md",
+      "scope": "conformance",
+      "title": "Formation requirements and witness crosswalk"
+    },
+    {
+      "id": "cir-f02c-gates",
+      "path": "specification/REVIEW-GATES.md",
+      "scope": "informative",
+      "title": "Integrated review and admission gates"
+    }
+  ],
+  "references": {
+    "normative": [
+      {
+        "id": "RFC2119",
+        "title": "Key words for use in RFCs to Indicate Requirement Levels",
+        "url": "https://www.rfc-editor.org/rfc/rfc2119"
+      },
+      {
+        "id": "RFC8174",
+        "title": "Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words",
+        "url": "https://www.rfc-editor.org/rfc/rfc8174"
+      },
+      {
+        "id": "RFC9110",
+        "title": "HTTP Semantics",
+        "url": "https://www.rfc-editor.org/rfc/rfc9110"
+      },
+      {
+        "id": "RFC9457",
+        "title": "Problem Details for HTTP APIs",
+        "url": "https://www.rfc-editor.org/rfc/rfc9457"
+      },
+      {
+        "id": "RFC9421",
+        "title": "HTTP Message Signatures",
+        "url": "https://www.rfc-editor.org/rfc/rfc9421"
+      },
+      {
+        "id": "RFC9530",
+        "title": "Digest Fields",
+        "url": "https://www.rfc-editor.org/rfc/rfc9530"
+      },
+      {
+        "id": "RFC8941",
+        "title": "Structured Field Values for HTTP (as referenced by RFC 9421)",
+        "url": "https://www.rfc-editor.org/rfc/rfc8941"
+      },
+      {
+        "id": "RFC8032",
+        "title": "Edwards-Curve Digital Signature Algorithm (EdDSA)",
+        "url": "https://www.rfc-editor.org/rfc/rfc8032"
+      },
+      {
+        "id": "RFC8785",
+        "title": "JSON Canonicalization Scheme (JCS)",
+        "url": "https://www.rfc-editor.org/rfc/rfc8785"
+      },
+      {
+        "id": "RFC6454",
+        "title": "The Web Origin Concept",
+        "url": "https://www.rfc-editor.org/rfc/rfc6454"
+      },
+      {
+        "id": "RFC4648",
+        "title": "The Base16, Base32, and Base64 Data Encodings",
+        "url": "https://www.rfc-editor.org/rfc/rfc4648"
+      },
+      {
+        "id": "RFC3339",
+        "title": "Date and Time on the Internet: Timestamps",
+        "url": "https://www.rfc-editor.org/rfc/rfc3339"
+      },
+      {
+        "id": "RFC9420",
+        "title": "The Messaging Layer Security (MLS) Protocol",
+        "url": "https://www.rfc-editor.org/rfc/rfc9420"
+      },
+      {
+        "id": "RFC9180",
+        "title": "Hybrid Public Key Encryption",
+        "url": "https://www.rfc-editor.org/rfc/rfc9180"
+      },
+      {
+        "id": "RFC5246",
+        "title": "The Transport Layer Security (TLS) Protocol Version 1.2",
+        "url": "https://www.rfc-editor.org/rfc/rfc5246"
+      },
+      {
+        "id": "RFC8446",
+        "title": "The Transport Layer Security (TLS) Protocol Version 1.3",
+        "url": "https://www.rfc-editor.org/rfc/rfc8446"
+      },
+      {
+        "id": "RFC5869",
+        "title": "HMAC-based Extract-and-Expand Key Derivation Function (HKDF)",
+        "url": "https://www.rfc-editor.org/rfc/rfc5869"
+      },
+      {
+        "id": "SP800-38D",
+        "title": "Recommendation for Block Cipher Modes of Operation: GCM and GMAC",
+        "url": "https://csrc.nist.gov/pubs/sp/800/38/d/final"
+      },
+      {
+        "id": "IANA-MLS",
+        "title": "Messaging Layer Security registry",
+        "url": "https://www.iana.org/assignments/mls"
+      },
+      {
+        "id": "OAS31",
+        "title": "OpenAPI Specification 3.1.0",
+        "url": "https://spec.openapis.org/oas/v3.1.0"
+      },
+      {
+        "id": "RFC9111",
+        "title": "HTTP Caching",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111"
+      },
+      {
+        "id": "RFC8259",
+        "title": "The JavaScript Object Notation (JSON) Data Interchange Format",
+        "url": "https://www.rfc-editor.org/rfc/rfc8259.html"
+      },
+      {
+        "id": "RFC7493",
+        "title": "The I-JSON Message Format",
+        "url": "https://www.rfc-editor.org/rfc/rfc7493.html"
+      },
+      {
+        "id": "JSONSCHEMA202012",
+        "title": "JSON Schema Draft 2020-12",
+        "url": "https://json-schema.org/draft/2020-12/"
+      },
+      {
+        "id": "RFC7748",
+        "title": "Elliptic Curves for Security",
+        "url": "https://www.rfc-editor.org/rfc/rfc7748"
+      }
+    ],
+    "informative": [
+      {
+        "id": "RFC9750",
+        "title": "The Messaging Layer Security (MLS) Architecture",
+        "url": "https://www.rfc-editor.org/rfc/rfc9750"
+      },
+      {
+        "id": "RFC6973",
+        "title": "Privacy Considerations for Internet Protocols",
+        "url": "https://www.rfc-editor.org/rfc/rfc6973"
+      },
+      {
+        "id": "RFC3552",
+        "title": "Guidelines for Writing RFC Text on Security Considerations",
+        "url": "https://www.rfc-editor.org/rfc/rfc3552"
+      },
+      {
+        "id": "RFC9651",
+        "title": "Structured Field Values for HTTP (obsoletes RFC 8941; compatibility review)",
+        "url": "https://www.rfc-editor.org/rfc/rfc9651"
+      },
+      {
+        "id": "RFC7322",
+        "title": "RFC Style Guide",
+        "url": "https://www.rfc-editor.org/rfc/rfc7322"
+      },
+      {
+        "id": "W3C-DOC-TYPES",
+        "title": "Types of documents W3C publishes",
+        "url": "https://www.w3.org/standards/types/"
+      },
+      {
+        "id": "RESPEC",
+        "title": "ReSpec Documentation (editorial model)",
+        "url": "https://respec.org/docs/"
+      },
+      {
+        "id": "W3C-SEC-PRIV",
+        "title": "Self-Review Questionnaire: Security and Privacy",
+        "url": "https://www.w3.org/TR/security-privacy-questionnaire/"
+      },
+      {
+        "id": "APNS",
+        "title": "Sending notification requests to APNs",
+        "url": "https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns"
+      },
+      {
+        "id": "FCM",
+        "title": "FCM HTTP v1 REST message resource",
+        "url": "https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages"
+      },
+      {
+        "id": "FCM-COLLAPSE",
+        "title": "FCM collapsible and non-collapsible messages",
+        "url": "https://firebase.google.com/docs/cloud-messaging/customize-messages/collapsible-message-types"
+      },
+      {
+        "id": "CF-PITR",
+        "title": "Cloudflare Durable Objects SQLite storage API",
+        "url": "https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/"
+      },
+      {
+        "id": "MLS-VECTORS",
+        "title": "MLS implementation interoperability and test vector repository (not pinned or executed)",
+        "url": "https://github.com/mlswg/mls-implementations"
+      },
+      {
+        "id": "IANA-HTTP-AUTH",
+        "title": "HTTP Authentication Scheme Registry (private CDA-Signature is not registered)",
+        "url": "https://www.iana.org/assignments/http-authschemes/"
+      },
+      {
+        "id": "CF-ALARMS",
+        "title": "Cloudflare Durable Object alarms",
+        "url": "https://developers.cloudflare.com/durable-objects/api/alarms/"
+      },
+      {
+        "id": "FCM-ANDROID",
+        "title": "FirebaseMessaging Android registration via FID",
+        "url": "https://firebase.google.com/docs/reference/android/com/google/firebase/messaging/FirebaseMessaging"
+      },
+      {
+        "id": "FCM-ERRORS",
+        "title": "FCM HTTP v1 error codes",
+        "url": "https://firebase.google.com/docs/cloud-messaging/error-codes"
+      },
+      {
+        "id": "APNS-ERRORS",
+        "title": "Handling notification responses from APNs",
+        "url": "https://developer.apple.com/documentation/usernotifications/handling-notification-responses-from-apns"
+      },
+      {
+        "id": "APNS-BACKGROUND",
+        "title": "Pushing background updates to your App",
+        "url": "https://developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app"
+      },
+      {
+        "id": "GROOVE-2007",
+        "title": "Microsoft Office Groove 2007 — decentralized workspaces and encrypted store-and-forward relay (MSDN Magazine, May 2007)",
+        "url": "https://learn.microsoft.com/en-us/archive/msdn-magazine/2007/may/help-teams-collaborate-with-web-services-and-groove-2007"
+      },
+      {
+        "id": "GROOVE-PROTOCOLS",
+        "title": "Microsoft Groove and SharePoint Workspace system — Protocol Summary [MS-GRVPROT]",
+        "url": "https://learn.microsoft.com/en-us/openspecs/office_protocols/ms-grvprot/e6f46063-56dd-46f6-a5d3-bf2bc206aa33"
+      },
+      {
+        "id": "NOTES-REPLICATION",
+        "title": "Lotus Notes architecture (continued in HCL Notes) — local replicas and replication",
+        "url": "https://help.hcl-software.com/notes/14.5.1/client/rep_create_replica_local_t.html"
+      },
+      {
+        "id": "NOTES-CONFLICTS",
+        "title": "Lotus Notes architecture (continued in HCL Notes) — replication and save conflicts",
+        "url": "https://help.hcl-software.com/notes/12.0.2/client/rep_save_conflicts_t.html"
+      },
+      {
+        "id": "LOCAL-FIRST-2019",
+        "title": "Kleppmann et al., Local-First Software: You Own Your Data, in spite of the Cloud (Onward! 2019)",
+        "url": "https://www.inkandswitch.com/essay/local-first/"
+      }
+    ]
+  },
+  "publicationReview": "W04-R1 owner-ratified rotation clarifications, exact candidate tree binding; historical draft.19/SCR14 and pre-W04 draft.20 source/evidence preserved by Git identity. Independent semantic/security/feasibility acceptance open. No certification, freeze, public release or deployment."
+}

@@ -1,0 +1,13 @@
+{
+  "circleID": "AAECAwQFBgcICQoLDA0ODw",
+  "memberID": "EBESExQVFhcYGRobHB0eHw",
+  "oldKeyID": "AAECAwQFBgcICQoLDA0ODw",
+  "newKeyID": "MDEyMzQ1Njc4OTo7PD0-Pw",
+  "state": "expired",
+  "oldKeyState": "active",
+  "newKeyState": "expired",
+  "createdAt": "2026-11-30T12:00:00Z",
+  "expiresAt": "2026-11-30T13:00:00Z",
+  "expiredAt": "2026-11-30T13:00:01Z",
+  "oldKeyRemainsActive": true
+}

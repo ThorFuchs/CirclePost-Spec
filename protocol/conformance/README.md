@@ -1,6 +1,6 @@
 # CDA conformance runner
 
-This is the OI-09 review candidate, not an official certification program. Use a clean checkout of the exact reviewed harness revision with Node 22, Python 3 (SQLite) and Git. No credentials or dependencies are installed by the runner.
+This is the OI-09 review candidate, not an official certification program. Use a clean checkout of the exact reviewed harness revision with Node 22, Python 3 (SQLite) and Git. No credentials or dependencies are installed by the runner. For the successor formation design suite install Python jsonschema==4.26.0 and cryptography==46.0.4 in a separate environment; use Node 22 and Git. CI records resolved dependency versions.
 
 ## Local design evidence (no network)
 
@@ -8,7 +8,7 @@ This is the OI-09 review candidate, not an official certification program. Use a
 npm run conformance:design -- --out /tmp/cda-design.json
 ```
 
-Executes all 16 previous validators (11 Node, five SQLite/Python), the harness self-test and the MLS policy design witness and three backup/receipt-boundary witnesses (30 total). Exit 0 means the design commands passed; it never means a Provider is conformant. The report inventories 236 normative cases, all NOT_RUN in design mode. The local real Worker must fail the public discovery self-test; a synthetic test double exercises runner branches only. The output path must not already exist. The design report captures bounded synthetic command output and hashes, including warnings; no live request body is logged.
+Executes the 30 preserved design-suite identities using the successor manifest and harness 0.1.7; the formation suite now checks asynchronous F02A graphs and all 15 named REST/ten transfer shape variants via Draft 2020-12, fresh HTTP primitive witnesses and recorded F03B-2/3 models. These do not replace the real MLS/HPKE/native/persistent-state gates. Exit 0 means the design commands passed; it never means a Provider is conformant. The report inventories 236 normative cases, all NOT_RUN in design mode. The local real Worker must fail the public discovery self-test; a synthetic test double exercises runner branches only. The output path must not already exist. The design report captures bounded synthetic command output and hashes, including warnings; no live request body is logged.
 
 ## Portable provider probes
 
@@ -26,12 +26,14 @@ Provider mode exit 1 = an observed probe failed; exit 2 = no observed failure, b
 
 Preserve the report with its exact harness Git commit/tree, dirty status, manifest hash, fixture/source inventories, tool versions, timestamps, build/configuration binding and independent reviewer evidence. No unverified external PASS ingestion. A dirty checkout or unverifiable target binding is not release evidence. CI uploads the design report as a workflow artifact. All 236 catalogue IDs are checked against the manifest; retired W001–W005 are never reused. Full actual provider certification remains open until all applicable gates pass and are independently reviewed.
 
-The 13 OI-10 CDA-M001–M013 cases are separate client/MLS integration gates, never promoted by the model. The report inventories 20 client/MLS cases in all. See CDA-MLS-001 and the native engine qualification plan; no engine is selected or executed here.
+The 13 OI-10 CDA-M001–M013 cases are separate client/MLS integration gates, never promoted by the model. The integrated draft.19 report inventories 29 client/MLS cases in all (7 formation, 22 MLS/offline/native integration). See CDA-MLS-001 and the native engine qualification plan; no engine is selected or executed here.
 
-AC-02: raw ingress and admission policy design witness is not actual HTTP parser, cache, proxy or transaction evidence. The 12 new gates remain NOT_RUN in design mode.
+Historical AC-02: raw ingress and admission policy design witness is not actual HTTP parser, cache, proxy or transaction evidence. The 12 new gates remain NOT_RUN in design mode.
 
-AC-03 adds signed conditional append, offline intent and lifetime Circle-local key uniqueness. The 212-case edition retains 13 requirement families; old unconditional drafts are not interoperable. Two additional design witnesses (pure continuity policy and actual local SQLite transactions) do not qualify production behavior.
+Historical AC-03 added signed conditional append, offline intent and lifetime Circle-local key uniqueness. The 212-case edition retains 13 requirement families; old unconditional drafts are not interoperable. Two additional design witnesses (pure continuity policy and actual local SQLite transactions) do not qualify production behavior.
 
-AC-04 adds operational-policy, operational-sql and native-response design suites. The 224-case inventory separates actual Core (157), optional Push (40) and native client/MLS (27). The two-store witness does not establish independent rollback domains, and synthetic reply facts do not establish native transport/parser trust.
+Historical AC-04 added operational-policy, operational-sql and native-response design suites. The 224-case inventory separates actual Core (157), optional Push (40) and native client/MLS (27). The two-store witness does not establish independent rollback domains, and synthetic reply facts do not establish native transport/parser trust.
 
 AC-05: portable HTTP observations no longer set normative case PASS or FAIL; independent reviewed case evidence is a separate offline package. See [review-evidence.md](review-evidence.md), wire-contract.json, wire-policy and review-policy. Actual case qualification remains NOT_RUN. Three new design suites; 236 cases (167 Core, 40 Push, 29 Client/MLS), 14 families. Restricted schema subset checks are not general JSON Schema validation.
+
+F03B-4: all 30 executable suite paths remain present; historical .18 results are not imported. The complete Q1 runner result and publication build were inspected at the exact Q1 commit and owner-ratified; see [Q1 record](../../specification/review/cir-f03b4-q1/OWNER-RATIFICATION.json). Requalify each successor; do not reuse Q1 evidence as current execution. The F02B actual HPKE known-answer and F03B-1 native-library primitive reruns require their separately compatible OpenSSL/libsodium environments; they are not silently promoted by the successor formation design suite. The first release is scoped to the one-device profile; CFW13 remains separately blocked. All product cases remain NOT_RUN unless independently qualified.

@@ -6,10 +6,10 @@ import {readFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {PROFILE,authenticatedData,validKeyPackageWindow,generationAllowed,createState,observeHead,prepareOutbound,retryBytes,acceptReceipt,integrate,abandon,queueIntent,prepareIntent,cancelIntent} from "../protocol/conformance/mls-policy.mjs";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
-const fixture=await read("protocol/fixtures/circle-mls-profile.json"),formation=await read("protocol/fixtures/formation-v1.json"),manifest=await read("protocol/conformance/manifest.json");
+const fixture=await read("protocol/fixtures/circle-mls-profile.json"),formation=await read("protocol/fixtures/formation-async-v1.json"),manifest=await read("protocol/conformance/manifest.json");
 const {status,aadVector,...profile}=fixture;
 assert.equal(status,"synthetic-profile-contract-not-MLS");assert.deepEqual(profile,PROFILE);
-assert.equal(formation.invitation.mlsVersion,1);assert.equal(formation.invitation.cipherSuite,1);
+assert.equal(formation.manifest.mlsVersion,1);assert.equal(formation.manifest.cipherSuite,1);
 assert.equal(authenticatedData(aadVector).toString("utf8"),aadVector.expectedUTF8);
 assert.equal(authenticatedData(aadVector).toString("hex"),aadVector.expectedHex);
 assert.equal(PROFILE.maxPastEpochs,0);assert.equal(PROFILE.maxSkippedGenerationKeys,0);
@@ -33,14 +33,17 @@ for(const change of [{origin:"http://provider.example"},{origin:origin+"/"},{ori
 for(const change of [{origin:"https://other.example"},{circleID:id(98)},{memberID:B},{messageID:msg(8)},{atHead:"9007199254740994"}]){
  assert(!authenticatedData({...aadVector,...change}).equals(authenticatedData(aadVector)));bindingNegatives++;
 }
-const kp={notBefore:time,notAfter:time+86400,invitationExpiresAt:time+86400,now:time,clockTrusted:true};
-for(const [change,expected] of [[{},true],[{now:time+86399},true],[{now:time+86400},false],[{now:time-1},false],[{notAfter:time+86401,invitationExpiresAt:time+86401},false],[{invitationExpiresAt:time+86399},false],[{clockTrusted:false},false],[{now:time+.5},false],[{notBefore:time+1},false]]){
+const kp={notBefore:time,notAfter:time+86400,finalizationExpiresAt:time+86400,now:time,clockTrusted:true};
+for(const [change,expected] of [[{},true],[{now:time+86399},true],[{now:time+86400},false],[{now:time-1},false],[{notAfter:time+86401,finalizationExpiresAt:time+86401},false],[{finalizationExpiresAt:time+86399},false],[{clockTrusted:false},false],[{now:time+.5},false],[{notBefore:time+1},false]]){
  assert.equal(validKeyPackageWindow({...kp,...change}),expected);formationBounds++;
 }
 for(const rs of [[roster[0]],[...roster,roster[1]],[roster[0],roster[0]],[roster[0],{...roster[1],mlsSignatureKey:roster[1].cdaKey}],[roster[0],{...roster[1],mlsSignatureKey:roster[0].mlsSignatureKey}],[roster[0],{...roster[1],cdaKey:roster[0].mlsSignatureKey}]]){
  assert.throws(()=>init(A,rs));formationBounds++;
 }
 assert.throws(()=>init(id(9)));formationBounds++;
+const eight=Array.from({length:8},(_,i)=>({memberID:id(i+1),mlsSignatureKey:key(i+20),cdaKey:key(i+40)}));
+assert.equal(init(A,eight).roster.length,8);formationBounds++;
+assert.throws(()=>init(A,[...eight,{memberID:id(9),mlsSignatureKey:key(28),cdaKey:key(48)}]));formationBounds++;
 for(const [next,g,expected] of [[0,0,true],[0,1024,true],[0,1025,false],[1,0,false],[4095,4095,true],[4095,4096,false],[4096,4096,false],[0,4294967295,false],[-1,0,false],[0,-1,false],[0,1.5,false]]){
  assert.equal(generationAllowed(next,g),expected);ratchetBounds++;
 }

@@ -1,0 +1,40 @@
+# CIR-F02C — Integrated review and admission gates
+
+**Status:** Materialized complete review edition; no allocation, release, effective baseline replacement, freeze or implementation admission.  
+**Proposed edition:** 0.1.0-draft.19; profile cda-formation-async-v1.  
+**Baseline:** 48fbd1985b72363482c49d00e0ec1860c587e50c. Review input e56160a2f8097473f04df454cb40900a56d9a272.
+
+| Gate | State | Required next evidence |
+|---|---|---|
+| F02C integrated specification sources | REVIEW_READY | Independent cross-profile reading, identify any remaining conflicting interpretation |
+| F02C schema/fixtures | STRUCTURAL_CHECKS_ONLY | Full independent JSON Schema, strict canonical/raw byte, negative and semantic admission checks |
+| F02C catalogue | INVENTORY_CONSERVED | All 236 CDA actual cases and 32 CFW remain NOT_RUN, actual adapters and evidence review |
+| F02C provider design | REVIEW_PROJECTION_ONLY | Reconcile runtime/harness, SQL, resource and continuity validation against selected candidate; no deployment |
+| F02B carrier completeness | OPEN | Exercise four additional transfer types; full role/phase/replay/abort and native path, QR proof/session, bounded input |
+| F03 crypto and state review | OPEN | Independent review HPKE/MLS readiness, current/nonrollback persistence, package selection, actual engine and native interoperability |
+| Swift-JSON / JCS | NOT_RUN | Swift and Kotlin exact-byte, parser and Unicode/JCS qualification |
+| F03 edition freeze | GATED | Resolve material contract questions, explicit independent review and owner admission; migrate canonical sources and runner coherently |
+| CR-02 device recovery | DEFERRED | Separate Stable Membership–Replaceable Device contract; no lost-key admission |
+| CIR-S00/S01 | GATED | Separate SDK repository implementation authority; no automatic bootstrap |
+
+**Critical residual distinction:** this is one consolidated candidate edition, with all twelve CDA profiles materialized and a single replacement formation profile. Existing root draft.18 sources, effective OpenAPI, provider scaffold, original fixtures/CI and historical evidence are unchanged. Earlier review artifacts are provenance and design recipes, not alternative normative authorities in the candidate. Do not mix the two editions or advertise either as qualified. Historical design results remain scoped to their exact inputs, not promoted. The tentative edition token, specific local wire/QR/HPKE/Exporter construction, resource and freshness bounds are proposals requiring independent review. No runtime or cross-platform tests are claimed for this integration. The publication inventory was checked for file existence, and 82 relative file-link targets in 18 core/profile/support documents resolved in the candidate tree. Full document/link/anchor validation, publication builder, full schema validation and harness integration remain unqualified. References to old runner/scripts or historical review outside the materialized directory are baseline provenance, not commands to run the old harness on this candidate.
+
+## CIR-F03B-1 corrections
+
+Findings CIR-F03A-01–03 have integrated correction candidate text for exact binary preimages, key admission, and temporal contracts; their local primitive/model witness is 77/77. Status is CORRECTED_CANDIDATE_REVIEW_READY, not independent closure or product conformance. Strict formation/provider F with zero future-issued tolerance, stricter public/signature point admission, and E+601 representability are proposed engineering choices subject to F03 review. The previous finding ledger remains pinned and OPEN. Findings 04–12, including activation/abandonment, abort authority, offer supersession, retries, assurance, UX, recovery and executable edition/harness, remain open. No freeze. No actual native/engine/provider case or full schema/CI/publication run.
+
+## Owner ratification of CIR-F03B-1 (2026-12-03)
+
+The owner explicitly ratified the technical design at commit e8d0e4622286c64d08ad80288e66385949634d64 / tree 5b59d966986de5a59ef2081a57db77da4f04622a and authorized F03B-2. Findings 01–03 are now OWNER_RATIFIED_DESIGN; independent security, real native/MLS/HPKE/provider evidence and effective edition admission remain OPEN. The exact ratification record is [OWNER-RATIFICATION.json](../../../cir-f03b1/OWNER-RATIFICATION.json). The prior disposition and review evidence are immutable. No freeze, merge or implementation claim.
+
+## CIR-F03B-2 correction candidate (2026-12-03)
+
+Findings 04–07 and 09 now have integrated candidate corrections for sticky stop/exposure custody, bounded activation rendezvous, binding-scoped advisory stop, single revision-1 KeyPackage offer and phase-advanced exact retries. No new REST operation or local JSON shape. The F03B-1 owner ratification is conserved. F03B-2 is CORRECTED_CANDIDATE_REVIEW_READY, not yet owner-ratified or independently closed. Model observations (134: 108 base + 26 edge) do not qualify actual durable storage, cryptography, native/MLS/provider behavior or CI. Remaining untouched findings: 08, 10, 11, 12. Independent security and effective edition/freeze remain OPEN/GATED. Single-offer no-renewal, narrow prebinding abort authority and bounded scheduling/custody are newly selected engineering candidates.
+
+## Owner ratification of CIR-F03B-2 (2026-12-03)
+
+The owner explicitly ratified the technical F03B-2 design directions at commit `1cd366489bbffaab5be5b3033941b514b9f27d6d` / tree `69797d18305af74da89adfd3dbe70793a3c3c2ae`. Findings 04–07 and 09 are OWNER_RATIFIED_DESIGN; earlier findings 01–03 retain prior owner ratification. The exact ratification record is [F03B-2 OWNER-RATIFICATION.json](../../../cir-f03b2/OWNER-RATIFICATION.json). Owner ratification does not close independent crypto/security review, native/provider/MLS conformance or effective edition admission. No freeze or merge.
+
+## CIR-F03B-3 readiness, native UX and recovery candidates
+
+Findings 08, 10 and 12 now have candidate assurance, human-journey and recovery-scope designs: epoch-1 MLS-Exporter is group-derived context evidence and not individual signer-exclusive possession; independently signed complete readiness is required; logical transfer cost is distinguished from manual user actions; current one-device Member recovery remains BLOCKED_BY_CR02. No new CDA endpoint, local wire schema, global identity or hidden mailbox. Native Swift/Kotlin UX, independent cryptographic review, real RFC 9420 exporter and carrier feasibility remain OPEN/NOT_RUN. The exact formation/delivery spec can be separately considered for qualified freeze only with explicit exclusion of lost-device replacement; the product V1 scope requires a further owner decision. Finding 11 remains OPEN for F03B-4. These F03B-3 choices are REVIEW_READY, NOT owner-ratified in this sprint and not independently closed. Source: CIR-F03B-3 ASSURANCE, NATIVE-JOURNEYS and RECOVERY-SCOPE review files. F03B-3's 99 model/real-signature witness cases are not MLS/native/product conformance. All 236 actual CDA cases remain NOT_RUN; F03 freeze, SDK bootstrap, deployment and release remain gated.

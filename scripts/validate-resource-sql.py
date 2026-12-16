@@ -9,7 +9,7 @@ import tempfile
 import threading
 
 ROOT=Path(__file__).resolve().parent.parent
-P=json.loads((ROOT/"protocol/fixtures/circle-provision.json").read_text())
+P=json.loads((ROOT/"protocol/fixtures/circle-provision-provider-regression.json").read_text())
 SCHEMA=(ROOT/"providers/cloudflare/schema.sql").read_text()
 R=7776000
 B=16777216
@@ -173,8 +173,10 @@ for fail in (1,2,3):
 # Structural metadata and payload caps, independent of application model.
 db=connect();seed(db)
 with tx(db):
-    db.execute("INSERT INTO members VALUES (?,?,'active')",(ident(100003),ident(100004)))
-rejects(db,"INSERT INTO members VALUES (?,?,'active')",(ident(100005),ident(100006)))
+    for i in range(5):
+        db.execute("INSERT INTO members VALUES (?,?,'active')",(ident(100003+i*2),ident(100004+i*2)))
+assert db.execute("SELECT count(*) FROM members").fetchone()==(8,)
+rejects(db,"INSERT INTO members VALUES (?,?,'active')",(ident(100013),ident(100014)))
 with tx(db):
     for i in range(63):addkey(db,M[0],ident(200000+i),"retired",bytes([i])*32)
 rejects(db,"INSERT INTO member_authorization_keys(member_id,key_id,algorithm,public_key,key_state,registered_at) VALUES (?,?,'ed25519',?,'pending',?)",(M[0],ident(300000),b"z"*32,str(T)))

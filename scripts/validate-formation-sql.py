@@ -5,7 +5,7 @@ from pathlib import Path
 import sqlite3
 
 root = Path(__file__).resolve().parent.parent
-p = json.loads((root / 'protocol/fixtures/circle-provision.json').read_text())
+p = json.loads((root / 'protocol/fixtures/circle-provision-provider-regression.json').read_text())
 db = sqlite3.connect(':memory:')
 db.execute('PRAGMA foreign_keys=ON')
 db.executescript((root / 'providers/cloudflare/schema.sql').read_text())

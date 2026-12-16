@@ -1,0 +1,2940 @@
+{
+  "schemaVersion": 1,
+  "status": "CURATED_MAPPING_CANDIDATES_NOT_INDEPENDENTLY_REVIEWED",
+  "baseline": {
+    "commit": "59331d710739f81d7029e157637b3009b213440c",
+    "tree": "5a71188f7c260ca22b86589e62b14f1e4bc110e4",
+    "sourceSHA256": {
+      "cda-fp-001": "97c27d3f201617d2e6249209163783c09104cb7a2362582db7a96a007c417b89",
+      "cda-mls-001": "a3aa687710de037fa7877f9f06725583e5e1a1b421598ef1647c0c351f530769"
+    }
+  },
+  "wave": "Q2-T2-FORMATION",
+  "obligations": [
+    {
+      "id": "CDA-OBL-FP-017",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "A Shared Circle is intentionally established for 2–8 fixed human memberships, initially one technical Member per human."
+      },
+      "actor": "client",
+      "condition": "Freeze intended membership",
+      "requirement": "Admit 2–8 fixed memberships, initially one technical Member each.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F101",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "2/8 positive and 1/9 negative; actual human/technical distinction.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-018",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "The complete intended roster is defined before any usable invitation."
+      },
+      "actor": "client",
+      "condition": "First usable invitation",
+      "requirement": "Freeze complete intended roster before invitation.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Durable freeze and mutation negative.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-019",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Participants MUST inspect and explicitly accept the original agreement and fixed policy."
+      },
+      "actor": "client",
+      "condition": "Before acceptance",
+      "requirement": "Require explicit participant consent to original agreement/policy.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual accessible UX and denial; signature alone insufficient.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-020",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "after activation all members are equal."
+      },
+      "actor": "client",
+      "condition": "Activated Circle",
+      "requirement": "Do not grant permanent creator administration.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Review all operation and UX roles, no post-activation privilege.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-021",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Preserve the MLS BasicCredential identity as exactly the decoded 16 MemberID octets, not its textual encoding."
+      },
+      "actor": "client",
+      "condition": "Build or verify MLS credential",
+      "requirement": "Bind raw 16-byte MemberID, not base64 text.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F104",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual engine credential bytes.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-022",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "The intended ParticipantSlotID MUST be a separate fresh 128-bit random value, reserved before pairing; it is local to the attempt and never sent to CDA."
+      },
+      "actor": "client",
+      "condition": "Reserve slot",
+      "requirement": "Generate separate fresh SlotID; keep it outside provider projection.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F012",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Entropy, typed identity and exact projection inspection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-023",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "CircleID and FormationID MUST differ."
+      },
+      "actor": "client",
+      "condition": "Generate/admit attempt scope",
+      "requirement": "Require distinct CircleID and FormationID.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit same-value cross-role negative.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-024",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "distinct slots MUST NOT share MemberIDs, authorization public keys, MLS signing keys or independently generated formation keys."
+      },
+      "actor": "client",
+      "condition": "Admit complete roster",
+      "requirement": "Reject duplicated MemberIDs and initial signing keys.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each role and cross-role duplicate.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-025",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Reject duplicate selected noncreator KeyPackage digests."
+      },
+      "actor": "client",
+      "condition": "Admit complete package selection",
+      "requirement": "Reject repeated selected package digest.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F103",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual selected-package identity and engine validation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-026",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Schema success alone MUST NOT be treated as admission or evidence of actual MLS validation."
+      },
+      "actor": "client",
+      "condition": "Schema validation succeeded",
+      "requirement": "Require semantic/crypto/state admission beyond schema.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F103",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F104",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M013",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual well-shaped but invalid MLS artifacts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-027",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "The latter's F02A URN MUST resolve to the exact included adjacent schema, without network lookup."
+      },
+      "actor": "client",
+      "condition": "Resolve F02B schema dependency",
+      "requirement": "Resolve only exact bundled F02A schema; no network resolution.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [],
+      "coverage": "NO_CASE_IDENTIFIED",
+      "remaining": "No explicit case identified for offline schema resolution; add candidate witness separately.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-028",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Compare original input bytes to canonical bytes, not a lossy normalization."
+      },
+      "actor": "client",
+      "condition": "Admit local formation record",
+      "requirement": "Require canonical byte equality.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual Swift/Kotlin JCS raw negative inputs.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-029",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "candidate local JSON record ceiling 262144 bytes, 16 value levels, 128 members or items per container."
+      },
+      "actor": "client",
+      "condition": "Parse local candidate records",
+      "requirement": "Enforce local byte, depth and container limits before unbounded work.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Exact local limits, streaming preallocation and each boundary.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-030",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "JCS property-name comparison uses unsigned UTF-16 code units, not Swift Unicode scalar order, locale collation or host string equality that normalizes equivalent forms."
+      },
+      "actor": "client",
+      "condition": "Canonical JSON object keys",
+      "requirement": "Order by unsigned UTF-16 units.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V001",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Portable non-BMP and normalization-alias exact vectors.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-031",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Strings are not normalized."
+      },
+      "actor": "client",
+      "condition": "Canonical formation strings",
+      "requirement": "Preserve original scalar sequences; no Unicode normalization.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Canonically equivalent but byte-distinct labels.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-032",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Labels may coincide; require 1..128 UTF-8 bytes, no C0/C1 controls"
+      },
+      "actor": "client",
+      "condition": "Validate intended labels",
+      "requirement": "Admit duplicate labels but enforce UTF-8 byte and control bounds.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "1/128/129 bytes, controls and duplicate-label UI disambiguation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-033",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "The origin is explicitly selected/approved by each participant and pinned; no cross-origin redirects, rebinding or silently substituted provider is allowed."
+      },
+      "actor": "client",
+      "condition": "Choose or use provider origin",
+      "requirement": "Pin explicitly approved origin and reject substitution/redirect.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-H005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Native consent and actual redirect witness.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-034",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "The encoded origin MUST fit the existing 512-byte ASCII bound"
+      },
+      "actor": "client",
+      "condition": "Admit provider origin",
+      "requirement": "Enforce exact ASCII length ceiling.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "511/512/513 bytes and canonical origin aliases.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-035",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "ASCII(\"CIR/async/1/sign/\" + body.type) || 0x00 || JCS_UTF8(body)"
+      },
+      "actor": "client",
+      "condition": "Sign/verify inner formation record",
+      "requirement": "Use exact type-separated JCS signature preimage.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F103",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F105",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "All six inner types and independent byte/signature vectors.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-036",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "The signature key is the pinned temporary formation key for the authorized signer, not a CDA HTTP key, MLS credential key or arbitrary key asserted by the received body."
+      },
+      "actor": "client",
+      "condition": "Verify inner record",
+      "requirement": "Verify with authorized pinned formation signing key only.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F105",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Role substitution and attacker-supplied key negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-037",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "only the initiator own-slot binding has null invitation, invitationCommitment and pairingTranscriptDigest."
+      },
+      "actor": "client",
+      "condition": "Validate binding record",
+      "requirement": "Allow null invitation fields only for creator own slot.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "All null permutations and creator scope.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-038",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Require complete unique slot set, strictly increasing ASCII SlotID in M and B, exactly one creator"
+      },
+      "actor": "client",
+      "condition": "Admit manifest/bound roster",
+      "requirement": "Check exact complete sorted slot set and unique creator.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Reordered/missing/duplicate slots and creator.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-039",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "The high bit of the last octet MUST be zero."
+      },
+      "actor": "client",
+      "condition": "Admit X25519 public key or enc",
+      "requirement": "Reject high-bit aliases before identity admission.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Real library negative inputs before pin/hash.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-040",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Reject nonminimal field representatives including p through 2^255−1, high-bit aliases and invalid byte lengths"
+      },
+      "actor": "client",
+      "condition": "Admit X25519 public input",
+      "requirement": "Reject noncanonical u representation and wrong length before pin/commitment/HPKE.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Boundary values p−1,p and high-bit alias.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-041",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Reject low-order public inputs and failed DH/HPKE operations, including an all-zero DH result"
+      },
+      "actor": "client",
+      "condition": "X25519/HPKE validation",
+      "requirement": "Reject low-order public inputs and all-zero/failed DH.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Qualified library and actual HPKE operations.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-042",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "The exact admitted raw recipient public bytes are the sole preimage for recipientKeyDigest=BASE64URL(SHA-256(raw bytes));"
+      },
+      "actor": "client",
+      "condition": "Compute recipient routing digest",
+      "requirement": "Hash exact admitted raw public bytes.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Alias rejection before digest and wrong digest witness.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-043",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Reject duplicate admitted recipient-key bytes across the complete initial bound roster, including creator."
+      },
+      "actor": "client",
+      "condition": "Admit bound roster",
+      "requirement": "Reject duplicate X25519 recipient key bytes.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Creator and all member pairings.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-044",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "valid nonidentity point of the prime-order subgroup."
+      },
+      "actor": "client",
+      "condition": "Admit initial Ed25519 public keys",
+      "requirement": "Require canonical valid nonidentity prime-order point.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-C005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual strict library point admission.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-045",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Require the initial 3n signing public keys (one CDA, one MLS, one formation per Member) to be pairwise distinct"
+      },
+      "actor": "client",
+      "condition": "Admit complete roster",
+      "requirement": "Require distinct 3n signing public keys across roles/members.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All role permutations.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-046",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "they MUST NOT be converted from or reuse signing secrets."
+      },
+      "actor": "client",
+      "condition": "Generate formation recipient keys",
+      "requirement": "Do not derive/reuse X25519 recipient secrets from signing secrets.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Generation review and actual native custody.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-047",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Require R_enc to decode canonically to a valid nonidentity prime-order point"
+      },
+      "actor": "client",
+      "condition": "Verify formation signature",
+      "requirement": "Require canonical prime-order nonidentity R.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit malformed R/subgroup witnesses.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-048",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "the 32-octet little-endian scalar S to satisfy 0 <= S < L"
+      },
+      "actor": "client",
+      "condition": "Verify formation signature",
+      "requirement": "Require scalar S in canonical range.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Independent L−1/L and malleability vectors.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-049",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "At freeze H persist M and its commitment before export"
+      },
+      "actor": "client",
+      "condition": "Before first manifest exposure",
+      "requirement": "Persist exact M and I before export.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Fault before/after durable freeze.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-050",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "An unbound slot can receive a new invitation generation after durable supersession; an accepted bound slot cannot be reassigned."
+      },
+      "actor": "client",
+      "condition": "Invitation reissue",
+      "requirement": "Reissue only unbound slot after durable supersession; never replace bound slot.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Generation and lost attestation race.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-051",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Pairing has its own 1800-second monotonic session bound and must complete before all applicable absolute expiries."
+      },
+      "actor": "client",
+      "condition": "Live pairing admission",
+      "requirement": "Enforce strict local monotonic session and absolute deadline.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "1799/1800/1801 and reboot/clock uncertainty.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-052",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "No second FStart with a different context, no sliding deadline on retry and no replacement of the roster."
+      },
+      "actor": "client",
+      "condition": "FStart already fixed",
+      "requirement": "Reject changed finalization context, deadline reset or roster substitution.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Restart and conflicting signed starts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-053",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Formation has no positive future-issued tolerance; do not inherit HTTP signature skew."
+      },
+      "actor": "client",
+      "condition": "Fresh formation record admission",
+      "requirement": "Reject future issued timestamp even inside HTTP tolerance.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-F011",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Now and now+1 for each fresh record.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-054",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Every addition/subtraction used for a promised deadline MUST be checked without overflow, wrapping or clamping."
+      },
+      "actor": "client",
+      "condition": "Compute formation deadline",
+      "requirement": "Use checked exact representable arithmetic.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F011",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Local H/HE/F/E and grace arithmetic, not just provider timestamp.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-055",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Sample a trusted nonregressing clock immediately before durable admission; on unavailable or regressed clock, defer/fail closed."
+      },
+      "actor": "client",
+      "condition": "Admit formation state",
+      "requirement": "Require current nonregressing clock or fail closed.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Clock jump and unavailable trusted state.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-056",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "A fresh receiving/use event satisfies invite.issuedAt <= local now < invite.expiresAt."
+      },
+      "actor": "client",
+      "condition": "Receive or use fresh invite",
+      "requirement": "Require exact nonfuture issuance and strict expiry.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each endpoint boundary.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-057",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Q2 binds exact Q1/session."
+      },
+      "actor": "client",
+      "condition": "Admit response QR",
+      "requirement": "Bind exact Q1 and session.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Wrong Q1 or stale session.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-058",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Every nested record's issuance/event timestamp (invite.issuedAt, accept.acceptedAt, attest.boundAt, start.issuedAt, offer.offeredAt, ready.issuedAt) MUST be <= its containing fresh transfer.issuedAt."
+      },
+      "actor": "client",
+      "condition": "Admit fresh wrapper",
+      "requirement": "Require nested event timestamp no later than wrapper issuance.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Every nested type and historical expiry exception.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-059",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "At first provider admission require E+601 representable."
+      },
+      "actor": "provider",
+      "condition": "First valid provision",
+      "requirement": "Require representable cleanup horizon E+601.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F011",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-V003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Maximum UTC horizon and no allocation on failure.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-060",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "The client MUST also check this fixed successor provision horizon before externalizing FStart."
+      },
+      "actor": "client",
+      "condition": "Before FStart export",
+      "requirement": "Check E+601 representability locally.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F011",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-F102",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Native boundary before export.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-061",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Each QR text is ASCII CIR1: followed by canonical unpadded base64url of the exact JCS UTF-8 QR object."
+      },
+      "actor": "client",
+      "condition": "Generate or parse QR",
+      "requirement": "Require exact prefix and canonical encoding of QR root.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Native raw QR and noncanonical input vectors.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-062",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "No URI opening, implicit network action or normalization."
+      },
+      "actor": "client",
+      "condition": "Scan/import QR",
+      "requirement": "Do not open URI, cause network action or normalize input.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Native scanner and OS interaction negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-063",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Q1 keys MUST equal the immutable manifest's creator keys."
+      },
+      "actor": "client",
+      "condition": "Admit Q1",
+      "requirement": "Require Q1 creator keys equal pinned manifest.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Substituted creator role keys.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-064",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Q2 signing and recipient public keys MUST equal the acceptance bundle keys."
+      },
+      "actor": "client",
+      "condition": "Admit acceptance",
+      "requirement": "Compare exact Q2 signing and recipient keys with bundle.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Substitution of each key.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-065",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Human participation consent is required before step 4, not inferred from challenge response."
+      },
+      "actor": "client",
+      "condition": "Before sending acceptance",
+      "requirement": "Require explicit consent after direct challenge proof.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Decline after successful cryptographic challenge.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-066",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Echo values MUST remain encrypted in transit, never publicly displayed or forwarded as proof to other members."
+      },
+      "actor": "client",
+      "condition": "Send/handle mutual challenge echoes",
+      "requirement": "Keep challenge echoes encrypted and out of public UI/third-party proof.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual carrier and diagnostic/UI inspection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-067",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Invitee remains provisional until validated attestation or the same authenticated binding is included in complete B."
+      },
+      "actor": "client",
+      "condition": "Acceptance sent without attestation",
+      "requirement": "Maintain provisional state until verified attestation or original binding in B.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Lost attestation and historical binding recovery.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-068",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "No more than one live pairing session for a slot."
+      },
+      "actor": "client",
+      "condition": "Create direct pairing session",
+      "requirement": "Enforce at most one live session per slot.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Concurrent creation and restart.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-069",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "If acceptance may have escaped, the invitee MUST NOT silently start another binding for that slot or replace its credentials"
+      },
+      "actor": "client",
+      "condition": "Acceptance may have escaped",
+      "requirement": "Do not silently begin new binding or replace credentials.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Lost response and exposure flag crash cuts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-070",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Invitation possession alone MUST NOT confer membership."
+      },
+      "actor": "client",
+      "condition": "Invite held without qualified binding",
+      "requirement": "Do not grant membership from possession alone.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Forwarded/stolen invite negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-071",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Its signed offerBody.revision MUST equal 1"
+      },
+      "actor": "client",
+      "condition": "Admit noncreator offer",
+      "requirement": "Require revision exactly 1.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F103",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Reject revisions 0,2 and wider schema values.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-072",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "No KeyPackage renewal or second offer under the same FormationID, even before selection."
+      },
+      "actor": "client",
+      "condition": "Package expires or becomes uncertain",
+      "requirement": "Do not renew/issue another offer under same formation.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F103",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Expiry and uncertain consumption require fresh formation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-073",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Before staging group creation or exporting any initial-group artifact, the creator MUST durably lock the complete exact ordered selection"
+      },
+      "actor": "client",
+      "condition": "Before initial group creation/exposure",
+      "requirement": "Persist exact complete ordered selection lock.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F103",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M003",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Lock before engine/exposure; conflicting selection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-074",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "persist the exact selected context and durable consume-intent for its one-use private state."
+      },
+      "actor": "client",
+      "condition": "Before Welcome processing",
+      "requirement": "Persist selected context and consume-intent before using private init state.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F103",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M003",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual storage and engine crash cuts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-075",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "repeat delivery of the identical already integrated artifact has no second engine execution."
+      },
+      "actor": "client",
+      "condition": "Duplicate integrated Welcome/artifact",
+      "requirement": "Avoid second MLS engine execution.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F103",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Restart duplicate after durable integration.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-076",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Crash before proven completion after consume-intent blocks reuse unless the qualified engine/storage transaction proves exact completion/current state"
+      },
+      "actor": "client",
+      "condition": "Crash after consume-intent",
+      "requirement": "Do not reuse uncertain one-use material.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F103",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M003",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual nonrollback engine-state evidence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-077",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "BASE64URL(SHA-256(the exact decoded full keyPackage MLSMessage bytes))"
+      },
+      "actor": "client",
+      "condition": "Compute KeyPackage digest",
+      "requirement": "Hash original full decoded MLSMessage, not bare object/text.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F103",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Wrong wrapper, bare and trailing byte vectors.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-078",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "BASE64URL(SHA-256(exact common full Welcome MLSMessage bytes))"
+      },
+      "actor": "client",
+      "condition": "Compute Welcome digest",
+      "requirement": "Hash common full original Welcome bytes.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F104",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Per-recipient reencoding and bare Welcome negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-079",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "BASE64URL(SHA-256(exact RFC 9420 TLS serialization of the locally verified GroupContext structure at epoch 1))"
+      },
+      "actor": "client",
+      "condition": "Compute GroupContext digest",
+      "requirement": "Hash verified epoch-1 exact TLS GroupContext, not asserted representation.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F104",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F105",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M013",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual cross-engine serialization and verification.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-080",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "parse exactly one expected object with complete input consumption"
+      },
+      "actor": "client",
+      "condition": "Parse MLS artifact",
+      "requirement": "Require one expected MLS object and complete consumption.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F103",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F104",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M001",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Truncated, trailing and concatenated messages.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-081",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "not_before <= trusted now < not_after at each required RFC use"
+      },
+      "actor": "client",
+      "condition": "Use selected KeyPackage",
+      "requirement": "Require actual strict lifetime at each use.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F103",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-M003",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Not-before and not-after boundaries at each use.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-082",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "not_after−not_before <= 86400 and not_after <= E."
+      },
+      "actor": "client",
+      "condition": "Admit selected KeyPackage",
+      "requirement": "Require duration <=86400 and not-after <=E.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M003",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-F103",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Independent length and finalization horizon.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-083",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "| F0 | CIR/async/1/finalization-start | start body, not wrapper; verify its signature separately |"
+      },
+      "actor": "client",
+      "condition": "Compute finalization commitment",
+      "requirement": "Hash exact start body; independently verify signature.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F102",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit body/wrapper substitution vector.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-084",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "R is computed before readiness, never over readiness records."
+      },
+      "actor": "client",
+      "condition": "Compute formation roster commitment",
+      "requirement": "Exclude readiness from R and avoid circular dependency.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F105",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Portable commitment graph and wrong-preimage negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-085",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Provider independently validates and recomputes outer R; it does not receive T, its secret inputs, actual MLS artifacts, slot labels or formation transcripts."
+      },
+      "actor": "provider",
+      "condition": "Validate provision projection",
+      "requirement": "Recompute R from descriptor and opaque C; no private transcript input.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F001",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-F012",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual request projection and no private fields.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-086",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "No activation before G03."
+      },
+      "actor": "client",
+      "condition": "Before sending activation",
+      "requirement": "Require full distinct readiness set and prior binding/group gates.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F105",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each missing or invalid gate.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-087",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Select at most one matching locally known attempt/recipient key; ambiguous or unknown scope fails closed, no unbounded key search or network lookup."
+      },
+      "actor": "client",
+      "condition": "Resolve HPKE recipient hint",
+      "requirement": "Resolve one local pinned recipient; fail closed on ambiguity/unknown.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit ambiguous digest/key map and work-bound tests.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-088",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Each new envelope uses fresh cryptographic randomness and one independent context at sequence 0"
+      },
+      "actor": "client",
+      "condition": "Seal new OOB envelope",
+      "requirement": "Use fresh randomness and independent single-shot context.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual HPKE library and randomness/counter witness.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-089",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "AAD is exactly empty (RFC 9180 §9.7 single-shot auxiliary-context guidance)."
+      },
+      "actor": "client",
+      "condition": "Seal/open HPKE envelope",
+      "requirement": "Use exact empty AAD.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Independent actual HPKE vector with wrong AAD.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-090",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "All corresponding inner/outer fields MUST agree."
+      },
+      "actor": "client",
+      "condition": "Validate decrypted transfer",
+      "requirement": "Compare all corresponding inner and outer fields.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Each field mismatch before semantic effect.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-091",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "HPKE Base provides confidentiality to the recipient, not sender authentication."
+      },
+      "actor": "client",
+      "condition": "Open protected transfer",
+      "requirement": "Require independent authorized sender signature; decryption alone not authentication.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Outsider encryption with invalid signer.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-092",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Unknown format, scope, kind, recipient, invalid signature, malformed ciphertext or terminal state MUST NOT trigger plaintext fallback or a network request."
+      },
+      "actor": "client",
+      "condition": "Reject invalid protected transfer",
+      "requirement": "No plaintext fallback or network effect.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Each failure, instrumentation of no network fallback.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-093",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "No relay or rewrapping of those five messages."
+      },
+      "actor": "client",
+      "condition": "Direct pairing message",
+      "requirement": "Reject relay/rewrap of all five direct-session variants.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each kind and wrong recipient.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-094",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Verify both signatures separately."
+      },
+      "actor": "client",
+      "condition": "Admit readiness relay",
+      "requirement": "Verify original ready signature and independently authorized outer relay.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F105",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Valid outer/invalid inner and converse.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-095",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "no provisional/unbound pairing key is authorized to emit or admit a protocol abort"
+      },
+      "actor": "client",
+      "condition": "Prebinding advisory abort",
+      "requirement": "Do not issue/admit abort using unbound pairing key.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All provisional/superseded phases.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-096",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "enter sticky safety halt (not authoritative abort or trust in the claimed context)."
+      },
+      "actor": "client",
+      "condition": "Authenticated bound unknown/conflicting abort context",
+      "requirement": "Halt without adopting claimed context or remote terminal status.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Unknown valid context versus invalid or unauthorized messages.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-097",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "A valid advisory does not automatically invoke provider abort or Leave"
+      },
+      "actor": "client",
+      "condition": "Valid advisory stop",
+      "requirement": "Never automatically call provider abort or Leave.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual no network effects and explicit user action.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-098",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Do not regenerate signatures, HPKE randomness or timestamps."
+      },
+      "actor": "client",
+      "condition": "Exact eligible duplicate with cached response",
+      "requirement": "Retransmit exact cached response, not regenerated proof.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Phase-advanced retry, restart and byte conservation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-099",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Invalid/unauthenticated bytes cannot trigger this conflict or allocate replay state."
+      },
+      "actor": "client",
+      "condition": "Same envelope ID with unauthenticated bytes",
+      "requirement": "Do not trigger authenticated conflict or allocate replay state.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit invalid same-ID injection and allocation inspection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-100",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "1024 distinct authenticated admitted IDs exhausted"
+      },
+      "actor": "client",
+      "condition": "Accepted-ID budget exhausted",
+      "requirement": "Block new admissions; preserve exact eligible retries and no reset.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "1023/1024/1025 and restart budget witness.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-101",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Context=JCS_UTF8(exporterContext), Length=32)."
+      },
+      "actor": "client",
+      "condition": "Verify signed readiness",
+      "requirement": "Derive exact 32-byte purpose-bound exporter from local verified MLS state.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F105",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M013",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Real epoch exporter with wrong label/context/length.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-102",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Duplicates never count twice;"
+      },
+      "actor": "client",
+      "condition": "Repeated readiness",
+      "requirement": "Count distinct original signers only.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F105",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Duplicate relay and duplicate original proof.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-103",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Clients MUST NOT claim global agreement merely from matched public hashes or an active response."
+      },
+      "actor": "client",
+      "condition": "Present/interpret formation status",
+      "requirement": "Do not infer global agreement from public hash or provider active response.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F105",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F012",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F107",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual UX/provenance and independent security review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-104",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Raw exporter_secret and epochAuthenticator remain private local engine state and MUST NOT be emitted in readiness, logs or provider data."
+      },
+      "actor": "client",
+      "condition": "Readiness/protocol diagnostics",
+      "requirement": "Keep raw MLS-derived secret state local.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F105",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F012",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M013",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual carrier/log/provider privacy inspection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-105",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "the provider MUST NOT derive E from first receipt or reserve during the local H window."
+      },
+      "actor": "provider",
+      "condition": "First provider provision",
+      "requirement": "Respect signed E, no pre-F reservation.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F011",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-F001",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Delayed receipt and no local-window allocation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-106",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Header MemberID MUST equal creatorMemberID."
+      },
+      "actor": "provider",
+      "condition": "First provision",
+      "requirement": "Require creator MemberID signer.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Noncreator and substituted signer negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-107",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Byte-identical JCS body with fresh HTTP signature returns 200 current status, without clearing confirmations or resetting time."
+      },
+      "actor": "provider",
+      "condition": "Eligible exact provision retry",
+      "requirement": "Return current status and preserve counts/deadline.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F004",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Lost response and pending/active lifecycle.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-108",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "The Provider MUST check both values against the immutable provisioning record; a mismatch is 409 cda.roster_commitment_conflict and never counts."
+      },
+      "actor": "provider",
+      "condition": "Activation request",
+      "requirement": "Require exact formationID/R; mismatch does not count.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each field conflict.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-109",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Duplicate matching confirmations with fresh nonces are idempotent and do not increase the count."
+      },
+      "actor": "provider",
+      "condition": "Eligible matching activation retry",
+      "requirement": "Do not increment distinct confirmation count.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F006",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Concurrent duplicate confirmation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-110",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "The last unique confirmation and activation of all initial keys and the Circle MUST be one serializable transaction"
+      },
+      "actor": "provider",
+      "condition": "Final unique confirmation",
+      "requirement": "Atomically activate keys/Circle with last confirmation.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F007",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Abort/expiry and transaction fault cuts.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-111",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "The initial out-of-band formation Commit, KeyPackages and Welcome bytes MUST NOT be sent via the Circle Log, Push or any CDA route."
+      },
+      "actor": "client",
+      "condition": "Transport formation artifacts",
+      "requirement": "Use OOB only, never provider routes.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F012",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Native egress and provider opacity.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-112",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "A correlated authorized 409 cda.formation_already_active for matching scope indicates ActiveReported, not a complete active status; retain stop and custody, never enable payload."
+      },
+      "actor": "client",
+      "condition": "Matched active-only abort response",
+      "requirement": "Record ActiveReported without enabling payload or clearing stop.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F012",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact correlated error and subsequent authorized access.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-113",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Client MUST compare expiresAt to its pinned exact E as well as other pinned scope"
+      },
+      "actor": "client",
+      "condition": "Validate CircleStatus",
+      "requirement": "Require status E and all pinned scope match.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F012",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each field mismatch and deadline no reset.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-114",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "A qualifying same-device process restart MAY resume only from fully validated durable current nonrollback client/MLS state and one-use history"
+      },
+      "actor": "client",
+      "condition": "Same-device restart",
+      "requirement": "Resume only from qualified current nonrollback state.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-M020",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Restore/clone/rollback and real persistence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-001",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Require MLS protocol version 0x0001 (mls10) and exactly CipherSuite 0x0001 MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519"
+      },
+      "actor": "client",
+      "condition": "MLS formation parameter selection",
+      "requirement": "Admit only MLS 1.0 and fixed suite 0x0001.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F104",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Unsupported version/suite and negotiation rejection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-002",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Use the complete MLS key schedule, TreeKEM, framing, signatures, HPKE and secret-deletion rules of a qualified MLS engine, never an application-defined cipher or substitute."
+      },
+      "actor": "client",
+      "condition": "Select/operate MLS engine",
+      "requirement": "Use qualified complete MLS implementation, no substitute primitives.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M013",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual independent engine vectors and adapter review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-003",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "The MLS group_id is the decoded raw 16-byte CircleID; BasicCredential identity is exactly the raw 16 MemberID octets."
+      },
+      "actor": "client",
+      "condition": "Verify initial group",
+      "requirement": "Bind actual raw group and member identity bytes.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F104",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Text-encoded and wrong group/credential negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-004",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "MLS signing key equals the locally verified bound key, not CDA or temporary formation signer/recipient material."
+      },
+      "actor": "client",
+      "condition": "Verify MLS leaf credential",
+      "requirement": "Require exact pinned MLS signing key, separate other roles.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual credential substitution.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-005",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Generate independent random credentials and encryption material per role, Circle and attempt."
+      },
+      "actor": "client",
+      "condition": "Generate cryptographic material",
+      "requirement": "Use fresh independent keys per role and scope.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F101",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Native generation/custody and cross-Circle nonreuse evidence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-006",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "No last-resort packages or uncertain/reused init state."
+      },
+      "actor": "client",
+      "condition": "Select KeyPackage",
+      "requirement": "Reject last-resort and uncertain/reused init state.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F103",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual engine and persistence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-007",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Creator initializes epoch 0 and uses one Add Commit with all noncreator proposals by value and populated UpdatePath."
+      },
+      "actor": "client",
+      "condition": "Construct initial MLS group",
+      "requirement": "Use one initial Add Commit from epoch 0, all other Members by value, populated UpdatePath.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F104",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M003",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual group construction and wrong Add structure.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-008",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Every endpoint MUST verify actual epoch 1, exact group/roster/credential keys and context"
+      },
+      "actor": "client",
+      "condition": "Integrate initial group",
+      "requirement": "Verify actual epoch 1, pinned group, roster, credentials and context.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F104",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M013",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Real engine negative vectors and independent state agreement.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-009",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "No external join, PSK or external senders; initial GroupContext extensions remain empty"
+      },
+      "actor": "client",
+      "condition": "Verify initial MLS group",
+      "requirement": "Reject disallowed initial group features and extensions.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F104",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit initial external join, PSK, sender and extension negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-010",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "The actual engine MUST expose verified exporter bytes without changing regular message ratchets"
+      },
+      "actor": "client",
+      "condition": "Derive readiness witness",
+      "requirement": "Derive actual verified exporter without consuming normal ratchets.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F105",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M013",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual before/after ratchet-state equality.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-011",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "All formation artifacts stay strictly OOB; no preactivation regular CDA log."
+      },
+      "actor": "client",
+      "condition": "Transport formation state",
+      "requirement": "Never use regular log for formation before activation.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F008",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M005",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Native egress and actual provider opacity.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-012",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Valid MLS cryptography alone cannot authorize membership changes."
+      },
+      "actor": "client",
+      "condition": "Verify MLS state/update",
+      "requirement": "Do not authorize membership changes from cryptographic success alone.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M006",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-G008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Real valid-but-disallowed Add/Remove cases.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-MLS-013",
+      "source": {
+        "document": "cda-mls-001",
+        "quote": "Review the exporter label's uniqueness/registration under RFC 9420 §17.8; no existing registration is claimed."
+      },
+      "actor": "operator",
+      "condition": "Before cryptographic profile admission",
+      "requirement": "Review exporter-label uniqueness/registration without claiming assignment.",
+      "familyIDs": [
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M013",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Independent review and explicit registry disposition.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    }
+  ],
+  "excludedUnboundCandidates": []
+}

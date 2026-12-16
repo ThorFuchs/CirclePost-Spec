@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "review": "Q2-SCR-08",
+  "status": "BOUNDED_RECOVERY_MONOTONIC_AUTHORITY_REVIEW_CANDIDATE",
+  "baseline": {
+    "commit": "b13d14a8537b5c5ae47819fb050ad0d15db67e17",
+    "tree": "9190839c7a22227cbba60b0075e13ef0338fe87c",
+    "scr07PolicySHA256": "be912a96389f9b27afb860db20bdc7d24ffc1713af8cf6a4296d295add60701e",
+    "priorQualificationSHA256": "8850ef4be405aa23b5ee6065fef4763a43af38905ae815aa2be95890a24fe566",
+    "priorReviewGatesSHA256": "1e6b4d17cfb4d0add2cc61698688a86359df822d4967e4985e1b77a6c94464e4"
+  },
+  "ownerRatificationSHA256": "064b23fab87206479b2d84ef4248d1ba6df6e1ea24eb6b4787a2b2f30a367d59",
+  "profile": {
+    "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+    "sha256": "d753d4f3692b46675cf2fe0d42fb26e478511e118a42316077eb37e887330302"
+  },
+  "substantiveLineRationale": {
+    "9": "Distinguish ordinary current durable restart, forbidden initial destructive restore, platform residual copies and no user archive or RPO/RTO guarantee.",
+    "13": "Exact logical expiry conserved, no receipt purge or quota shortening; storage-class inventory and physical retention evidence separate.",
+    "15": "Vendor PITR window is dated contextual evidence, not physical erasure, deployment permission or a 120-day deletion promise.",
+    "19": "Quarantine is operational, not wire state; generic 503 under AP ordering, no private operation, namespace-wide fence when scope unknown; safe cleanup ambiguity F015.",
+    "21": "Independent nonrollback authority and actual execution fence before destructive facility; complete current cut including lost acknowledgments, no self-witness/stale marker, bounded current commitment.",
+    "25": "Only exact latest complete committed cut eligible; no guessed rows, counter reset, floor jump, reused Circle ID or fabricated receipt.",
+    "27": "Formation, terminal closure and receipts are mandatory current-cut fields; no reopening.",
+    "28": "All authorization key/rotation states, live nonce and quota windows and lifetime budget must survive.",
+    "29": "Exact log suffix/bytes/digests/acceptance times, head/floor, counters and clock watermark must survive.",
+    "30": "Permanent nonreuse and live/in-flight reservations; unknown scope remains occupied.",
+    "31": "Protected subscription config and trusted root version policy, never restore roots from Circle image.",
+    "33": "Exclusive verified cut before cleanup, original deadline reconciliation, discard all optional Push after destructive recovery, verified postcut/fence before reopen; no public recovery endpoint.",
+    "37": "Qualified current ordinary restart only; quarantine and safe cleanup if authority allows, isolate/escalate otherwise; never archive, never claim compliance on uncertainty. F015 distinguishes maintenance from service.",
+    "41": "Design witnesses not actual platform qualification; inspect permissions, clocks, residual copies, fences and isolated fault tests; no destructive test on user data.",
+    "47": "Authority independent across storage/credentials/admin/deployment rollback domains; complete canonical bounded commitment, no history/secret export, no specific provider selected; qualify incremental encoding/cost.",
+    "51": "Same current authority gate for every protected cut and maintenance, no ticket for public/invalid proof, no protected snapshot on uncertainty.",
+    "53": "Single outstanding single-use durable CAS ticket bound to exact pre-cut and execution; cannot self-authorize from restored image.",
+    "54": "Actual storage and publication fence, exact postcut/ticket in same transaction incl read-only; replay prohibited, proof admission separate spent cut.",
+    "55": "Verify durable local completion and authoritative finalize; still-live continuation only one publication; native admission before send, previously admitted response may arrive after closure.",
+    "56": "Unknown acquire/commit/finalize or fence loss abandons publication; verified current grant required, unresolved outstanding means quarantine, no lease takeover or blind replay.",
+    "58": "Actual enforced fencing not flags/check-before-await; qualified administrative cut under fresh fence, no automatic repair; nonreuse permanent, release live reservation only after terminal proof/cleanup; no success before finalize.",
+    "62": "Earliest deadline and <=24h operational cleanup checkpoint, duplicates recheck authority/time, before-service logical expiry, bounded work/no visible partial prefix; vendor alarm not authorization or timing guarantee."
+  },
+  "caseWitnesses": {
+    "CDA-B001": "Actual residual-storage inventory including WAL/PITR/logs/keys; exact logical E-1/E/E+1; no physical erasure claim.",
+    "CDA-B002": "Independent rollback-domain evidence; revoke/drain old writers, readers, dispatchers and recovery sessions at storage and publication boundaries.",
+    "CDA-B003": "Lost acknowledged and unacknowledged committed effects; old or partial cut and stale signed witness rejected.",
+    "CDA-B004": "Restored active image after Leave/abort/expiry/rotation; terminal facts and original receipt windows cannot roll back.",
+    "CDA-B005": "Persist nonce inclusive expiry, both lane/day counters, lifetime key budget and pending rotation/reservation through restore.",
+    "CDA-B006": "Compare complete exact suffix, bytes/digests/original times and head/floor; no sequence reuse or missing retained entry.",
+    "CDA-B007": "Clock rollback, uncertain clock and deadline equality; reconcile maintenance before any authorized snapshot, no expired receipt/content.",
+    "CDA-B008": "Unknown tombstone/reservation and interrupted first provisioning/retirement; block allocation and no premature capacity release.",
+    "CDA-B009": "Destructive recovery discards all subscriptions/work and never imports root; stale generation and disabled-root denial; Core independent.",
+    "CDA-B010": "Fault each recovery stage, stale session and old execution, generic nondisclosure; F015 qualified administrative cleanup distinction.",
+    "CDA-B011": "Inspect production privileges prohibiting historical PITR, actual isolated restore, residual storage and actual alarms; no user data.",
+    "CDA-B012": "Independent exact build/configuration/current cut and fault/race evidence; no synthetic-model promotion.",
+    "CDA-B013": "Common admin/credential/restore/deployment rollback domains and qualified canonical commitment coverage/cost; no in-image authority.",
+    "CDA-B014": "Actual one outstanding ticket for proof, read, operation, cleanup, provision/retire and Push; durable local binding, finalize then effect; F015.",
+    "CDA-B015": "Lost acquire/local/finalize reply, stale generation and timeout; no replay/release/takeover, proof and reservation conservation.",
+    "CDA-B016": "Earliest deadline, <=24h checkpoint while operational, duplicate/retried alarms, trusted-time recheck, bounded cleanup and F015.",
+    "CDA-B017": "Actual external authority, independent credentials and enforced effect fences; no production PITR, bounded work/latency/cost and incident procedure."
+  },
+  "findings": [
+    {
+      "id": "SCR-F015",
+      "classification": "QUARANTINED_ADMINISTRATIVE_CLEANUP_VERSUS_PROTECTED_OPERATION_GATE",
+      "sourceRefs": [
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "no fresh read snapshot, mutation, nonce consumption, provision, dispatch admission or success receipt."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Perform safe logical expiry and cleanup under trusted time while quarantined where possible without sacrificing non-reuse;"
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Every protected read, proof-admission transaction, mutation, cleanup/alarm, provision/retire transition and Push admission/result mutation MUST pass the same current authority gate."
+        },
+        {
+          "path": "specification/profiles/CDA-BR-001-backup-and-recovery.md",
+          "excerpt": "Under exclusive current fence, verify actual durable state before cleanup,"
+        }
+      ],
+      "finding": "BR section 3 prohibits mutation during quarantine, section 5 permits safe cleanup where possible, and section 7.2 requires the same current authority gate for cleanup. Clarify that ordinary alarm or route execution cannot mutate an unqualified scope, while separately qualified administrative cleanup under an independently established current fence may reconcile original deadlines without reopening or releasing reservations prematurely.",
+      "proposedText": "Quarantine MUST deny ordinary protected service operations and ordinary maintenance execution when current authority or time is unqualified. Logical expiry and cleanup while service remains quarantined MAY be performed only by a separately qualified administrative reconciliation under an independently enforced current recovery fence, a verified exact latest complete committed cut, trustworthy nonregressing time and the existing authoritative operation/finalization contract. Such cleanup MUST preserve original deadlines, terminal facts, outstanding proof and reservation custody and permanent non-reuse; it MUST NOT reopen service, grant protected access, fabricate success or release live capacity before all existing retirement conditions hold. If those prerequisites cannot be established, isolate and escalate without mutating uncertain authoritative state or claiming retention or physical-deletion compliance. An ordinary alarm, timeout or operator override does not establish recovery authority.",
+      "caseIDs": [
+        "CDA-B007",
+        "CDA-B010",
+        "CDA-B014",
+        "CDA-B015",
+        "CDA-B016"
+      ],
+      "witnesses": [
+        "Quarantined scope with unknown fence/cut or time: route and ordinary alarm cannot select a protected snapshot or mutate uncertain state; isolate/escalate.",
+        "Qualified administrative current recovery fence and exact cut with original expired prefix: reconcile and finalize cleanup only, preserve quarantine and reservation facts; no ordinary service effects.",
+        "Stale administrative session, outstanding unresolved ticket or uncertain finalization cannot publish/reopen/release reservation; original non-reuse remains."
+      ],
+      "decision": "PROPOSED_CLARIFICATION_OWNER_REVIEW_REQUIRED",
+      "actualEvidence": "NOT_RUN",
+      "independentReview": "PENDING"
+    }
+  ],
+  "gate": {
+    "semanticClosure": false,
+    "independentReviewComplete": false,
+    "actualCaseStatus": "NOT_RUN",
+    "ACF014": "OPEN",
+    "normativeFreeze": false,
+    "certification": "NONE"
+  }
+}

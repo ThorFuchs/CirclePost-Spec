@@ -55,7 +55,7 @@ assert.equal(checkHeaders("append",h,1).status,415);
 assert.equal(checkHeaders("append",h,65537).status,413);
 const T=1796200000,R=7776000;
 const proof={presence:"complete",verified:true,exactScope:true,pathMatches:true,keyID:"initial",keyState:"active",created:T,expires:T+120,nonce:"synthetic",matchingFormation:true};
-const state={state:"active",outcome:"activated",authority:true,clockTrusted:true,clock:T,namespaceCertain:true,memberState:"active",currentKeyID:"initial",initialKeyID:"initial",creator:true,formationExpiresAt:T+86400};
+const state={state:"active",outcome:"activated",authority:true,clockTrusted:true,clock:T,namespaceCertain:true,memberState:"active",currentKeyID:"initial",initialKeyID:"initial",creator:true,formationIssuedAt:T,formationExpiresAt:T+86400};
 const check=(s,p,op,t,kind,value)=>{
  const d=classify(s,p,op,t);assert.equal(d.kind,kind,JSON.stringify({s,p,op,t,d}));assert.equal(kind==="eligible"?d.class:d.code,value);return d;
 };
@@ -121,7 +121,12 @@ const l=admit(state,proof,"leave",T,usage,[]);assert.equal(recheck(l,closed,proo
 const rot=admit(rotating,renewed,"rotation-confirm",T+59,usage,[]);assert.equal(recheck(rot,rotating,renewed,"rotation-confirm",T+60).code,"cda.member_not_authorized");
 assert.equal(recheck(rot,{...rotating,rotation:{...rotating.rotation,state:"expired"}},{...renewed,keyState:"expired"},"rotation-confirm",T+60).code,"cda.member_not_authorized");
 const never={...state,state:"never-reserved"};const submitted={...proof,submittedCreator:true};
-check(never,submitted,"provision",T,"eligible","new-provision");check({...never,namespaceCertain:false},submitted,"provision",T,"deny","cda.provider_unavailable");check({...never,formationExpiresAt:T},submitted,"provision",T,"deny","cda.formation_expired");
+check(never,submitted,"provision",T,"eligible","new-provision");check({...never,namespaceCertain:false},submitted,"provision",T,"deny","cda.provider_unavailable");check({...never,formationIssuedAt:T-86400,formationExpiresAt:T},submitted,"provision",T,"deny","cda.formation_expired");
+check({...never,formationIssuedAt:T+1,formationExpiresAt:T+86401},submitted,"provision",T,"deny","cda.semantic_error");
+check({...never,formationExpiresAt:T+86401},submitted,"provision",T,"deny","cda.semantic_error");
+const maxF=253402300799-601-86400;
+check({...never,formationIssuedAt:maxF,formationExpiresAt:maxF+86400,clock:maxF},{...submitted,created:maxF,expires:maxF+120},"provision",maxF,"eligible","new-provision");
+check({...never,formationIssuedAt:maxF+1,formationExpiresAt:maxF+86401,clock:maxF+1},{...submitted,created:maxF+1,expires:maxF+121},"provision",maxF+1,"deny","cda.provider_unavailable");
 assert.equal(timeValid({...proof,created:T-299,expires:T+1},T),true);
 assert.equal(timeValid({...proof,created:T-300,expires:T+1},T),false);
 assert.equal(timeValid({...proof,created:T+61},T),false);

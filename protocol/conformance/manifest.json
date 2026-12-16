@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "protocolVersion": "0.1.0-draft.18",
-  "harnessVersion": "0.1.6",
+  "protocolVersion": "0.1.0-draft.19",
+  "harnessVersion": "0.1.7",
   "catalogue": "protocol/PROVIDER-CONFORMANCE.md",
   "retiredIDs": [
     "CDA-W001",
@@ -166,7 +166,7 @@
     {
       "id": "CDA-G001",
       "title": "Public capability discovery",
-      "expected": "Public no-auth discovery; exact edition and mandatory features, accurate fixed limits/profiles and scoped optional declarations",
+      "expected": "Public no-auth discovery; exact successor edition and mandatory Core set, singleton formationProfiles, maxMembers=8 and scoped optional declarations; old edition/profile rejected",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": []
@@ -504,7 +504,7 @@
     {
       "id": "CDA-A023",
       "title": "Lost-key recovery",
-      "expected": "Provider offers no account/admin reset; recovery requires new Circle and MLS group",
+      "expected": "Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires fresh CircleID/MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CDA-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED.",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -925,7 +925,7 @@
     {
       "id": "CDA-Q001",
       "title": "Discovery and input bounds",
-      "expected": "Exact fixed limits, published static namespace ceilings, no occupancy; bounded target/header/body and canonical roster validation before allocation",
+      "expected": "Exact fixed limits including maxMembers=8; accept bounded canonical rosters 2..8 and reject 1/9 after applicable proof checks; static namespace ceilings, no occupancy, bounded ingress before allocation",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -1013,7 +1013,7 @@
     {
       "id": "CDA-Q009",
       "title": "Metadata bounds",
-      "expected": "64 lifetime key records per Member; no ID reuse or eviction; optional one active Push subscription per Member; update/delete idempotent; nonces retained through expiry",
+      "expected": "64 lifetime key records per Member (512 maximum for eight); optional one active Push subscription per Member (eight maximum), 3456 live nonces under specified time/rate assumptions; terminal proof admission through E+300 inclusive and retention of admitted nonce through expires<=E+600 for terminal proof; no reuse/eviction; preserve idempotent update/delete",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -1024,7 +1024,7 @@
     {
       "id": "CDA-Q010",
       "title": "Namespace reservations",
-      "expected": "Reserve full Circle envelope plus permanent ID slot once after verified provisioning; no unknown allocations; failure/rollback recoverable; closed/terminal proof grace keeps reservation; retire releases live slot only",
+      "expected": "Reserve full eight-Member logical envelope plus permanent ID slot once after verified provisioning; no unknown allocations; failure/rollback recoverable; closed/terminal proof grace keeps reservation; retire releases live slot only",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1046,7 +1046,7 @@
     {
       "id": "CDA-Q012",
       "title": "Physical qualification",
-      "expected": "Measure actual storage overhead, CPU, bandwidth, quota ledger, alarms, backup/restore and infrastructure protection before production; model not provider proof",
+      "expected": "Measure actual eight-Member storage envelope, CPU, bandwidth, quota ledger, alarms, backup/restore and infrastructure protection before production; model not provider proof",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1629,7 +1629,7 @@
     {
       "id": "CDA-F001",
       "title": "Canonical descriptor and hash",
-      "expected": "Recompute outer commitment over exact sorted roster, origin and formation scope; reject malformed/noncanonical JSON",
+      "expected": "Recompute outer commitment over exact sorted 2..8-member technical projection, origin and successor profile/formation scope; reject malformed/noncanonical JSON; no private formation transcript required; check descriptor exact F/E and horizon under FP §6.1 independently of HTTP signature time",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -1640,7 +1640,7 @@
     {
       "id": "CDA-F002",
       "title": "Duplicate or reordered entries",
-      "expected": "Reject roster duplicates, duplicate public keys, missing creator or wrong ordering",
+      "expected": "Reject roster duplicates, duplicate public keys, missing creator, wrong ordering or cardinality outside 2..8",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -1662,7 +1662,7 @@
     {
       "id": "CDA-F004",
       "title": "Immutable provisioning retry",
-      "expected": "Identical canonical body returns current status; no time/count reset",
+      "expected": "Identical canonical body returns current status with fresh proof; lost creator provision reply is recovered only by exact retry, no time/count reset, no fresh provision after E",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -1673,7 +1673,7 @@
     {
       "id": "CDA-F005",
       "title": "Fresh proof",
-      "expected": "Replayed nonce rejected; fresh-signature retry safe",
+      "expected": "Replayed nonce rejected; fresh-signature retry safe; early unknown-proof noncreator activation stays generic and nondisclosing; no new proof class, no fallback to body key",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -1684,7 +1684,7 @@
     {
       "id": "CDA-F006",
       "title": "Distinct confirmations",
-      "expected": "Duplicate activation does not inflate count; different formation or commitment rejected",
+      "expected": "Duplicate activation does not inflate distinct-member count; wrong formation or commitment rejected; exact valid pending/active observations satisfy pinned E, scope and count invariants",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -1695,7 +1695,7 @@
     {
       "id": "CDA-F007",
       "title": "Unanimous atomic activation",
-      "expected": "Final confirmation, all initial keys and active state change atomically; crash/concurrency witnesses required",
+      "expected": "Final distinct confirmation, all initial keys and active state change atomically; crash/concurrency witnesses for final-confirm versus abort/expiry; no new activation at E; lost response does not imply nonacceptance",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -1717,7 +1717,7 @@
     {
       "id": "CDA-F009",
       "title": "Abort/expiry",
-      "expected": "First terminal transition wins; no activation after terminal state; no reuse",
+      "expected": "First valid terminal transition wins; pending expires at E; serialized abort versus final confirmation; no revival or ID reuse; matching active-only abort error is not a new closure",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -1728,7 +1728,7 @@
     {
       "id": "CDA-F010",
       "title": "Terminal retry",
-      "expected": "Only matching historical proof receives scoped receipt/error; never restores access",
+      "expected": "Only matching historical proof receives scoped receipt/error; never restores access; exact previously exposed active retry after E remains subject to current initial-key eligibility; generic denial is not terminal evidence",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -1739,7 +1739,7 @@
     {
       "id": "CDA-F011",
       "title": "Deadline",
-      "expected": "Strict expiry in the mutation transaction; no sliding deadline",
+      "expected": "Strict serialized first/pending admission and expiry: E−F=86400, F<=provider now<E, representable E+601; reject future F or unequal window before allocation, valid elapsed interval terminal expiry; HTTP signature skew independent; exact active retry after E, inclusive E+300 historical terminal proof and nonce retention through its own expiry; no sliding deadline or reservation during human formation",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -1750,7 +1750,7 @@
     {
       "id": "CDA-F012",
       "title": "Malicious metadata",
-      "expected": "No provider response may override local pinned formation; provider must not receive private MLS transcript",
+      "expected": "No provider response may override local pinned intended agreement, qualified bindings, actual MLS and readiness; exact correlated status/outcome, no older-response regression, generic 401/404 not nonexistence; provider never receives private MLS/human transcript",
       "suite": "core",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
@@ -1761,7 +1761,7 @@
     {
       "id": "CDA-F101",
       "title": "Direct QR verification",
-      "expected": "Independently scan every offer and ready commitment; no forwarded trust or short-code-only acceptance",
+      "expected": "Direct initiator-to-each-invitee mutual physical QR and authenticated challenge-response, pinned canonical raw keys, strict formation Ed25519 verification, cross-role and roster key uniqueness, explicit intended-roster acceptance and initiator-attested remote identity binding; reject X25519 high-bit/nonminimal/low-order inputs and all-zero DH, forwarded trust, role substitution and short-code-only acceptance; no mandatory all-peer scans",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1769,7 +1769,7 @@
     {
       "id": "CDA-F102",
       "title": "Invitation scope",
-      "expected": "Reject stale, substituted origin/ID/version/suite and restart with fresh credentials",
+      "expected": "Reject stale or superseded invitation/session, substituted origin/ID/profile/version/suite, altered intended agreement or conflicting binding; exact H/HE/F/E, monotonic pair and nested time predicates, no future tolerance; durable unbound-only reissue, no reassignment after binding, lost attestation via exact retry or historical B; prebinding decline local only; fresh restart credentials",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1777,7 +1777,7 @@
     {
       "id": "CDA-F103",
       "title": "Actual KeyPackage validation",
-      "expected": "Validate signature/lifetime/credential/leaf, exact digest and single use; reject substitution and reuse",
+      "expected": "Validate exact complete TLS MLSMessage mls_key_package (MLS 1.0), signature/lifetime/credential/leaf, exact full-message digest and single use; one signed revision-1 offer, no same-attempt renewal; reject bare/wrapped substitution, wrong type/version, truncation/trailing bytes, expired/reused package or changed selection",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1785,7 +1785,7 @@
     {
       "id": "CDA-F104",
       "title": "Actual MLS Welcome and tree",
-      "expected": "All peers join exactly epoch 1, same group, suite and roster; reject substituted bytes/tree/credential",
+      "expected": "All peers join actual epoch 1, same raw group_id, suite, roster and common exact complete TLS MLSMessage mls_welcome; reject wrong framing/type/version, trailing bytes, substituted Welcome/ratchet tree/GroupInfo/credential",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1793,7 +1793,7 @@
     {
       "id": "CDA-F105",
       "title": "Epoch authenticator",
-      "expected": "Full locally computed commitment matches every peer; mismatch or missing peer blocks activation",
+      "expected": "On actual verified RFC 9420 epoch-1 state, locally derive MLS-Exporter with exact purpose label, per-claimed-MemberID F02A JCS Context and 32-byte result; verify the independent pinned Ed25519 original ready signature and exact I/R/slot/group context, one distinct signer for every bound MemberID and nonrollback one-context lock. No early application use before own confirmation and matching active CDA; reject wrong/missing/duplicate/context-fork/stop, and expressly do NOT claim signer-exclusive exporter possession, civil identity or unconditional global consensus. Independent crypto review mandatory.",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1801,7 +1801,7 @@
     {
       "id": "CDA-F106",
       "title": "Crash and local abort",
-      "expected": "No resurrected attempt, reused KeyPackage or emitted application message before verified active",
+      "expected": "No resurrected attempt, reused KeyPackage or emitted application message before verified active; durable exposure flags, mutually exclusive safe-discard/retain conditions, sticky stop/terminal, uncertain active custody past E+300, explicit discard/Leave only; bound-only advisory authority and late-context safety halt; exact phase-advanced response retry and budget behavior",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1809,7 +1809,7 @@
     {
       "id": "CDA-F107",
       "title": "Native interop",
-      "expected": "Swift/Kotlin physical formation and genuine MLS state equality in circles of two and four peers",
+      "expected": "Actual Swift/Kotlin physical initiator-to-peer QR pairing, multi-day asynchronous formation and genuine MLS/state agreement in circles of 2/3/5/8 members; measure human QR scans and explicit consent separately from up to 112 logical encrypted transfers at n=8, native share/import automation, incomplete/out-of-order/declined/expired workflows, accessibility, stop/active provenance and no manual key synchronization. Preserve protected recipient/canonical/nonce semantics; no unreviewed carrier format, automatic Leave or new REST endpoint.",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": []
@@ -1827,7 +1827,7 @@
     {
       "id": "CDA-M002",
       "title": "Credential and signing-key continuity",
-      "expected": "QR-pinned BasicCredential raw MemberID, distinct CDA/MLS signing keys, unchanged member identity and signature key across every accepted epoch",
+      "expected": "Verified direct/initiator-attested BasicCredential raw stable MemberID and pinned canonical MLS signing key, canonical distinct CDA/MLS/formation signing public keys across all initial roles and Members, separate X25519 recipient admission/uniqueness; unchanged member identity and signature key across accepted epochs",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -1837,7 +1837,7 @@
     {
       "id": "CDA-M003",
       "title": "KeyPackage lifecycle",
-      "expected": "Fresh attempt-local single-use key material, bounded lifetime, actual RFC validation, no reuse after abort/crash; common Welcome with embedded tree",
+      "expected": "One fresh authenticated revision-1 KeyPackage offer per noncreator after F, exact complete MLSMessage, actual RFC validation, strict not_before<=now<not_after<=E and lifetime<=86400; no same-attempt renewal; complete selection lock and durable consume-intent, no reuse or second engine execution after abort/crash; common exact complete Welcome with embedded tree",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -1937,7 +1937,7 @@
     {
       "id": "CDA-M013",
       "title": "Independent engine and native interoperability",
-      "expected": "Pinned actual RFC 9420/IETF MLS vectors plus two- and four-peer Swift/Kotlin mixed-engine or independently driven interoperability, persistence/fault/race negatives and reviewed evidence",
+      "expected": "Independently reviewed RFC 9420 vectors and genuine Swift/Kotlin mixed-engine or independently driven interoperability at n=2/3/5/8, including exact GroupContext, epoch authenticator and actual MLS-Exporter label/context/length. Compare original complete signer credentials/readiness, shared-group derivability versus individual Ed25519 signature, group fork/collusion limitations, crash and persistence evidence. No synthetic exporter/HMAC model promotion.",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -2375,7 +2375,7 @@
     {
       "id": "CDA-M019",
       "title": "Actual offline native interoperability",
-      "expected": "Real two/four peer mixed-engine catch-up across epochs, slot races, faulted native outbox/receipt reconciliation, erasure and rollback tests; measure contention and availability",
+      "expected": "Real mixed-engine offline native catch-up, platform share/import workflows and human journey at n=2/3/5/8; actual interrupted/duplicate/late OOB, app lifecycle, ciphertext and sender-generation burns, protected state and rollback cuts, slot races and measured availability. No promised background delivery or manual one-item-per-envelope UX.",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -2440,7 +2440,7 @@
     {
       "id": "CDA-M020",
       "title": "Native operational-state backup boundary",
-      "expected": "No live-state restore/cloning in initial SDK; separate user history, device-bound protected state, crash/reinstall/lock/rollback handling and no successor auto-send",
+      "expected": "No unqualified live MLS/state restore, cloning or automatic lost-device same-MemberID reattachment; separate user-owned local/cloud history and device-bound protected state; same-device restart only from qualified current nonrollback storage, enforce reinstall/lock/rollback failure boundaries. CR-02 device replacement gated, CFW13 NOT_RUN.",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -2583,7 +2583,7 @@
     {
       "id": "CDA-V006",
       "title": "Exact edition compatibility",
-      "expected": "Exact candidate edition and explicit client allowlist; no version-prefix or major-path inference, no fallback on incompatible discovery",
+      "expected": "Exact successor candidate edition and explicit client allowlist; no version-prefix or major-path inference, old edition/profile fallback or incompatible discovery",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -2594,7 +2594,7 @@
     {
       "id": "CDA-V007",
       "title": "Discovery feature contract",
-      "expected": "Exact Core set, closed shape, unique bounded lists, fixed limits/retention, namespace inequality, forbidden aliases, positive/negative Push and qualified profiles; unknown optional names ignored only",
+      "expected": "Exact Core set, closed shape, unique bounded lists, singleton successor formation profile, fixed eight-Member limits/retention, namespace inequality, forbidden aliases, positive/negative Push; unknown optional names ignored only under existing rules",
       "suite": "core",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
@@ -2647,7 +2647,7 @@
     {
       "id": "CDA-M022",
       "title": "Native scoped evidence",
-      "expected": "Actual native/MLS build and device/runtime scope bound to independently reviewed artifacts and complete cases; no synthetic promotion or unreviewed compatibility assertion",
+      "expected": "Actual native and MLS binary, epoch exporter/readiness, UI/QR/share/import and device/runtime scopes with verifiable independent security review and complete applicable cases; accurate disclosure of unsupported phone-loss recovery and blocked CFW13. No synthetic model, copied file, reopened history or local signing witness promoted to product/network conformance.",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [

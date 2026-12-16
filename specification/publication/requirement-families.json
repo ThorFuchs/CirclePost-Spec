@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "Stable requirement-family crosswalk; not individual normative obligation coverage or passed evidence. Full obligation-level mapping remains AC-F014.",
+  "scope": "Stable requirement-family crosswalk; not individual normative obligation coverage or passed evidence. Full obligation-level mapping remains AC-F014. All 14 stable families are retained; Q1 validated the successor publication anchors. Revalidate each successor.",
   "groups": [
     {
       "id": "REQ-DISCOVERY",
@@ -93,7 +93,8 @@
       "title": "Formation and fixed roster",
       "anchors": [
         "cda-0001--4",
-        "cda-fp-001"
+        "cda-fp-001",
+        "cir-formation-crosswalk"
       ],
       "caseIDs": [
         "CDA-G003",

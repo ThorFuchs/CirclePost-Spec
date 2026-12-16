@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.zip
+*_test.go
+README.md
+Dockerfile
+.dockerignore

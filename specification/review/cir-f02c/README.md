@@ -1,0 +1,3 @@
+# CIR-F02C — historical integrated review snapshot
+
+The [materialized edition](edition/README.md) at the pinned [F03B-3 ratification commit](https://github.com/ThorFuchs/Circle-Delivery-API/tree/58e9931f345e6fd1d037373b328895838bdd69c8/specification/review/cir-f02c/edition) preserves the review lineage exactly. CIR-F03B-4 promotes its corrected contract to the **root working sources** of the guarded successor branch. The snapshot is archival, not a second current specification, and is excluded from current publication source inventory. See [F03B-4](../cir-f03b4/README.md) and [root candidate gates](../../REVIEW-GATES.md). Draft.18 remains pinned at 48fbd1985b72363482c49d00e0ec1860c587e50c. No freeze, merge or deployment.

@@ -1,18 +1,18 @@
 # CDA-0001 Open Issues
 
-**Status:** Items are open unless explicitly marked resolved by a reviewed decision record.
+**Status:** Items are open unless explicitly marked resolved by a reviewed decision record. The Q1 owner decision accepts technical integration/design and publication custody at the exact Q1 tree, not resolution of any remaining OI/AC security or product issue. Current qualification state: [REVIEW-GATES](REVIEW-GATES.md). Dated historical descriptions below retain their original scope.
 
 | ID | Topic | Decision / remaining work | Blocking area |
 |---|---|---|---|
-| OI-02 | Formation and roster binding | CDA-FP-001 draft.5 and CDA-D02 specify a complete baseline candidate. Review of new profile choices, actual MLS/QR and provider implementation qualification pending | Provisioning and activation |
-| OI-03 | Welcome delivery | CDA-D03 candidate excludes provider-assisted bootstrap from V1; contract, negative route and schema witnesses await review/qualification | V1 scope review |
+| OI-02 | Formation and roster binding | F03B-4 draft.19 integrated, F03B-1/2/3 design owner-ratified; exact intended roster, asynchronous pairing, protected OOB, commitments and readiness; independent security, real QR/MLS and provider qualification OPEN | Provisioning and activation |
+| OI-03 | Welcome delivery | CDA-D03 candidate excludes provider-assisted bootstrap from V1; contract, negative route and schema design witnesses executed at Q1; independent actual qualification remains open | V1 scope review |
 | OI-04 | Leave/closure | CDA-CL-001 / CDA-D04 candidate defines terminal first Leave, read-only survivors, further self-departure, receipt recovery and transaction gates; review/qualification pending | Circle lifecycle |
 | OI-05 | Retention and deletion | Owner-approved 90-day transport window and local ownership; CDA-RT-001 / CDA-D05 candidate defines logical expiry, ID replay, prefix cleanup and closed metadata retirement; review/qualification pending | Log and privacy |
-| OI-06 | Resource limits | CDA-RL-001 / CDA-D06 fixed V1 resource envelope, per-Member lanes, atomic append admission and namespace reservations; review/qualification pending | Capabilities and abuse controls |
+| OI-06 | Resource limits | Candidate 2–8 Members, unchanged per-Member and retained payload limits; full resource-envelope and namespace qualification OPEN | Capabilities and abuse controls |
 | OI-07 | Push token protection | CDA-PT-001 / CDA-D07 candidate defines scope-bound randomized token encryption, key lifecycle, generation-safe dispatch and adapter isolation; review/qualification pending | CDA-PUSH |
 | OI-08 | Push modes | CDA-PM-001 / CDA-D08 defines generic-alert and background-wakeup, APNs/FCM mapping, one-hour hint expiry, app-wide mode coalescing and Pull behavior; review/qualification pending | CDA-PUSH |
 | OI-09 | Provider conformance | CDA-CF-001 / CDA-D09 candidate: complete catalogue inventory, common runner/report, portable bounded HTTP probes and strict evidence gates; full live case execution and independent review remain open | Conformance |
-| OI-10 | MLS profile compatibility | CDA-MLS-001 / CDA-D10 candidate fixes MLS 1.0 suite 0x0001, QR-pinned credentials, exact framing/AAD, ordered self-updates and durable client state; real MLS engine/native interop and review pending | Client interoperability |
+| OI-10 | MLS profile compatibility | CDA-MLS-001 successor initial binding, actual epoch/readiness and same suite, framing/AAD and postactivation log; real MLS/HPKE/native/storage and independent review OPEN | Client interoperability |
 | OI-11 | Welcome bootstrap location | CDA-D03 candidate makes out-of-band formation exclusive for V1; review together with OI-03. Real MLS and local transfer qualification remain OI-02/OI-10 gates | Formation scope review |
 | OI-12 | Provider backup semantics | CDA-BR-001 / CDA-D12 candidate: continuity proof, external fencing and quarantine, no automatic historical restore or app-managed backups for initial Cloudflare deployment; actual platform/operational review pending | Privacy |
 | OI-13 | Optional delivery receipts | CDA-DR-001 / CDA-D13 candidate excludes endpoint delivery/read/processing receipt APIs, shared cursors and receipt storage from V1; ordinary opaque application acknowledgement remains possible | V1 scope review |
@@ -32,7 +32,7 @@ The normative V1 defaults are:
 - 128-bit random keyID and nonce, each canonical unpadded base64url;
 - atomic nonce consumption and replay retention through signature expiry;
 - two-phase key rotation, with a one-hour pending period;
-- loss of the current private key requires new QR pairing and a new Circle/MLS group; no server-side account recovery.
+- loss of the current private key requires new QR pairing and a new Circle/MLS group unless the already authorized Phase 2 exception in CDA-KL-001 section 4 applies; no server-side account recovery.
 
 The complete contracts are [CDA-AP-001 — HTTP Authentication Profile](profiles/CDA-AP-001-http-authentication.md) and [CDA-KL-001 — Authorization Key Lifecycle](profiles/CDA-KL-001-authorization-key-lifecycle.md). The decision record is [CDA-D01](decisions/CDA-D01-http-endpoint-authentication.md).
 
@@ -64,11 +64,11 @@ Cross-platform private-key storage and cryptographic-library qualification remai
 
 ## OI-09 review candidate
 
-[CDA-D09](decisions/CDA-D09-provider-conformance.md) and [CDA-CF-001](profiles/CDA-CF-001-provider-conformance.md) define a reproducible manifest/runner/report and cross-provider qualification procedure. The original 157 catalogue cases are all inventoried; OI-10 adds 13 client/MLS cases for 170 total. Existing design suites are separate evidence and cannot promote Provider case results. Portable HTTP probes cover a deliberately limited observable subset; unavailable instrumented, native, review and client gates remain NOT_RUN. The candidate is not a complete certification executable or a conformance claim. No new CDA routes or provider resources.
+[CDA-D09](decisions/CDA-D09-provider-conformance.md) and [CDA-CF-001](profiles/CDA-CF-001-provider-conformance.md) define a reproducible manifest/runner/report and cross-provider qualification procedure. The original 157-case inventory and subsequent 170-case baseline are historical milestones, including the initial thirteen client/MLS cases and seven formation gates. The current draft.19 manifest and requirement-family crosswalk control the effective case inventory: 236 active cases, including 29 client-MLS cases, and five retired IDs. Preserve all historical case identities and evidence; no count, case association or design-suite result proves actual execution, independent semantic acceptance or certification. Existing design suites are separate evidence and cannot promote Provider case results. Portable HTTP probes cover a deliberately limited observable subset; unavailable instrumented, native, review and client gates remain NOT_RUN. The candidate is not a complete certification executable or a conformance claim. No new CDA routes or provider resources.
 
 ## OI-10 review candidate
 
-[CDA-D10](decisions/CDA-D10-circle-mls-profile.md) and [CDA-MLS-001](profiles/CDA-MLS-001-circle-mls-profile.md) propose a single MLS 1.0 suite, fixed roster and signing-key binding, private-message-only log, ordered self-update Commits, strict current-epoch processing, bounded ratchets and durable own-echo/outbox policy. The 13 new client gates supplement the seven formation gates. Actual MLS engine, native Swift/Kotlin bindings, real interoperability and independent cryptographic review remain NOT_RUN. The Provider still stores only opaque bytes, and the proposed profile is not a new CDA wire capability.
+[CDA-D10](decisions/CDA-D10-circle-mls-profile.md) and [CDA-MLS-001](profiles/CDA-MLS-001-circle-mls-profile.md) propose a single MLS 1.0 suite, fixed roster and signing-key binding, private-message-only log, ordered self-update Commits, strict current-epoch processing, bounded ratchets and durable own-echo/outbox policy. The initial thirteen client/MLS gates and seven formation gates are historical subsets; the current case inventory is stated under OI-09. Actual MLS engine, native Swift/Kotlin bindings, real interoperability and independent cryptographic review remain NOT_RUN. The Provider still stores only opaque bytes, and the proposed profile is not a new CDA wire capability.
 
 ## OI-12 and OI-13 review candidates
 
@@ -96,3 +96,7 @@ AC-03 draft.16 candidate: conditional Append, offline intent and lifetime Circle
 AC-04 draft.17: operational/native candidate CDA-AC04. AC-F008–F010 remain open for actual implementation, platform and independent qualification. No production recovery or native Push service enabled.
 
 AC-05 draft.18 proposes exact wire bounds, edition compatibility and independently reviewed case evidence. AC-F011–F013 remain open pending actual implementation and independent review. No specification freeze or live qualification.
+
+## CIR-F02C integrated review gates
+
+See [review admission gates](REVIEW-GATES.md). The prior AC-01–05 decisions and findings remain conserved. CR-02 active membership recovery is separately open; do not weaken existing lost-key restrictions. No effective edition, production, SDK bootstrap or specification freeze follows from the materialized review candidate.

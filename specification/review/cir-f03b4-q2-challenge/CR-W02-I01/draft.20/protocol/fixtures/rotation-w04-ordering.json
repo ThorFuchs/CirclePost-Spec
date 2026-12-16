@@ -1,0 +1,99 @@
+{
+  "kind": "CDA-W04-bounded-rotation-ordering-witnesses",
+  "edition": "0.1.0-draft.20",
+  "revision": "CR-W04-R1",
+  "scope": "Behavioral fixture only; not a request JSON schema instance or actual conformance result. All requests use fresh eligible proof unless otherwise specified.",
+  "cases": [
+    {
+      "id": "invalid-point-reused-id",
+      "caseIDs": [
+        "CDA-A018",
+        "CDA-C006"
+      ],
+      "status": 422,
+      "code": "cda.semantic_error"
+    },
+    {
+      "id": "invalid-point-pending",
+      "caseIDs": [
+        "CDA-C006"
+      ],
+      "status": 422,
+      "code": "cda.semantic_error"
+    },
+    {
+      "id": "invalid-point-budget",
+      "caseIDs": [
+        "CDA-C006"
+      ],
+      "status": 422,
+      "code": "cda.semantic_error"
+    },
+    {
+      "id": "invalid-encoding-reused-id",
+      "caseIDs": [
+        "CDA-A018",
+        "CDA-C006"
+      ],
+      "status": 422,
+      "code": "cda.semantic_error"
+    },
+    {
+      "id": "valid-exact-pending-retry",
+      "caseIDs": [
+        "CDA-A018",
+        "CDA-C006"
+      ],
+      "status": 200
+    },
+    {
+      "id": "valid-reused-material",
+      "caseIDs": [
+        "CDA-A018",
+        "CDA-C006"
+      ],
+      "status": 409,
+      "code": "cda.authorization_key_rotation_conflict"
+    },
+    {
+      "id": "valid-other-pending",
+      "caseIDs": [
+        "CDA-C006"
+      ],
+      "status": 409,
+      "code": "cda.authorization_key_rotation_pending"
+    },
+    {
+      "id": "valid-new-budget-exhausted",
+      "caseIDs": [
+        "CDA-C006"
+      ],
+      "status": 409,
+      "code": "cda.key_budget_exhausted"
+    },
+    {
+      "id": "exact-expired-confirmation",
+      "caseIDs": [
+        "CDA-A021"
+      ],
+      "status": 410,
+      "code": "cda.authorization_key_rotation_expired"
+    },
+    {
+      "id": "fresh-id-expired-material",
+      "caseIDs": [
+        "CDA-A021",
+        "CDA-C006"
+      ],
+      "status": 409,
+      "code": "cda.authorization_key_rotation_conflict"
+    },
+    {
+      "id": "fresh-id-fresh-material",
+      "caseIDs": [
+        "CDA-A021"
+      ],
+      "status": 201
+    }
+  ]
+}

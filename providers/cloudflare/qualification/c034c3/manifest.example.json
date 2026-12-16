@@ -1,0 +1,14 @@
+{
+  "kind": "C034C3_PROBE_ONLY_CANDIDATE",
+  "workerName": null,
+  "backendOrigin": null,
+  "externalOrigin": null,
+  "gatewayCertSHA256": null,
+  "sourceCommit": null,
+  "sourceTree": null,
+  "bundleSHA256": null,
+  "runID": null,
+  "approvalReference": null,
+  "windowUTC": null,
+  "maximumSpendUSD": null
+}

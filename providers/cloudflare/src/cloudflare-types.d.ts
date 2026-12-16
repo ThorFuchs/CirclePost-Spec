@@ -7,7 +7,21 @@ interface DurableObjectNamespace {
   };
 }
 
+
+interface SqlStorageCursor<T extends Record<string, unknown> = Record<string, unknown>> {
+  toArray(): T[];
+}
+interface SqlStorage {
+  exec<T extends Record<string, unknown> = Record<string, unknown>>(query: string, ...bindings: unknown[]): SqlStorageCursor<T>;
+}
+interface DurableObjectStorage {
+  sql: SqlStorage;
+  transactionSync<T>(callback: () => T): T;
+  sync(): Promise<void>;
+}
 interface DurableObjectState {
   id: DurableObjectId;
-  storage: unknown;
+  storage: DurableObjectStorage;
+  blockConcurrencyWhile<T>(callback: () => Promise<T> | T): Promise<T>;
 }
+

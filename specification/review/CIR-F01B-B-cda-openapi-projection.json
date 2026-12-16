@@ -1,0 +1,187 @@
+{
+  "document": "CIR-F01B-B CDA OpenAPI projection",
+  "status": "REVIEW_ONLY_NOT_APPLIED",
+  "baseline": {
+    "commit": "48fbd1985b72363482c49d00e0ec1860c587e50c",
+    "path": "specification/openapi/cda-v1.json",
+    "blob": "a6f73314cb9361fde1fcecec0458c0d40e17aa0d",
+    "edition": "0.1.0-draft.18"
+  },
+  "candidate": {
+    "profile": "cda-formation-async-v1",
+    "edition": "0.1.0-draft.19",
+    "editionReservation": "provisional review identifier; not reserved, published, advertised or accepted; reconcile concurrent changes before integration"
+  },
+  "instructions": "Apply no changes until coordinated source/profile/fixture review. The nested patch is a test-and-replace proposal, not an effective OpenAPI document. All values are checked against the pinned baseline. Full JSON Schema and semantic validation remain F02.",
+  "patch": [
+    {
+      "op": "test",
+      "path": "/info/version",
+      "value": "0.1.0-draft.18"
+    },
+    {
+      "op": "replace",
+      "path": "/info/version",
+      "value": "0.1.0-draft.19"
+    },
+    {
+      "op": "test",
+      "path": "/components/schemas/Capabilities/properties/version/const",
+      "value": "0.1.0-draft.18"
+    },
+    {
+      "op": "replace",
+      "path": "/components/schemas/Capabilities/properties/version/const",
+      "value": "0.1.0-draft.19"
+    },
+    {
+      "op": "test",
+      "path": "/components/schemas/Capabilities/properties/formationProfiles/description",
+      "value": "Conforming formation profiles, including cda-formation-v1 for this candidate."
+    },
+    {
+      "op": "replace",
+      "path": "/components/schemas/Capabilities/properties/formationProfiles/description",
+      "value": "Exact successor formation profile for this candidate edition; no implicit downgrade or legacy fallback."
+    },
+    {
+      "op": "test",
+      "path": "/components/schemas/Capabilities/properties/formationProfiles/contains/const",
+      "value": "cda-formation-v1"
+    },
+    {
+      "op": "replace",
+      "path": "/components/schemas/Capabilities/properties/formationProfiles/contains/const",
+      "value": "cda-formation-async-v1"
+    },
+    {
+      "op": "test",
+      "path": "/components/schemas/Capabilities/properties/formationProfiles/maxItems",
+      "value": 32
+    },
+    {
+      "op": "replace",
+      "path": "/components/schemas/Capabilities/properties/formationProfiles/maxItems",
+      "value": 1
+    },
+    {
+      "op": "test",
+      "path": "/components/schemas/Capabilities/properties/limits/properties/maxMembers/const",
+      "value": 4
+    },
+    {
+      "op": "replace",
+      "path": "/components/schemas/Capabilities/properties/limits/properties/maxMembers/const",
+      "value": 8
+    },
+    {
+      "op": "test",
+      "path": "/components/schemas/CircleProvision/properties/formationProfile/const",
+      "value": "cda-formation-v1"
+    },
+    {
+      "op": "replace",
+      "path": "/components/schemas/CircleProvision/properties/formationProfile/const",
+      "value": "cda-formation-async-v1"
+    },
+    {
+      "op": "test",
+      "path": "/components/schemas/CircleProvision/properties/roster/maxItems",
+      "value": 4
+    },
+    {
+      "op": "replace",
+      "path": "/components/schemas/CircleProvision/properties/roster/maxItems",
+      "value": 8
+    },
+    {
+      "op": "test",
+      "path": "/components/schemas/CircleStatus/properties/rosterSize/maximum",
+      "value": 4
+    },
+    {
+      "op": "replace",
+      "path": "/components/schemas/CircleStatus/properties/rosterSize/maximum",
+      "value": 8
+    },
+    {
+      "op": "test",
+      "path": "/components/schemas/CircleStatus/properties/confirmationsReceived/maximum",
+      "value": 4
+    },
+    {
+      "op": "replace",
+      "path": "/components/schemas/CircleStatus/properties/confirmationsReceived/maximum",
+      "value": 8
+    },
+    {
+      "op": "test",
+      "path": "/components/schemas/CircleProvision/properties/issuedAt/description",
+      "value": "UTC Unix seconds, safe integer; expiresAt=issuedAt+86400. Exact UTC Unix-second representable range, Appendix G."
+    },
+    {
+      "op": "replace",
+      "path": "/components/schemas/CircleProvision/properties/issuedAt/description",
+      "value": "UTC Unix seconds; committed finalization start F after full qualified human roster, not human formation start or server receipt. expiresAt=issuedAt+86400; exact representable range, Appendix G."
+    },
+    {
+      "op": "test",
+      "path": "/components/schemas/CircleProvision/properties/expiresAt/description",
+      "value": "UTC Unix seconds, safe integer; expiresAt=issuedAt+86400. Exact UTC Unix-second representable range, Appendix G."
+    },
+    {
+      "op": "replace",
+      "path": "/components/schemas/CircleProvision/properties/expiresAt/description",
+      "value": "Fixed finalization/CDA activation cutoff F+86400; strict expiry for new pending admission/activation, not a sliding server deadline. Exact UTC Unix-second range, Appendix G."
+    }
+  ],
+  "structuralChecks": {
+    "testAndReplacePaths": 12,
+    "allBaselineValuesMatched": true,
+    "unchangedInventory": true,
+    "operationCount": 12,
+    "schemaCount": 15,
+    "pathCount": 10,
+    "unchangedProvisionFields": [
+      "circleID",
+      "creatorMemberID",
+      "expiresAt",
+      "formationContextCommitment",
+      "formationID",
+      "formationProfile",
+      "issuedAt",
+      "providerOrigin",
+      "roster",
+      "rosterCommitment"
+    ],
+    "unchangedActivationFields": [
+      "formationID",
+      "rosterCommitment"
+    ],
+    "unchangedStatusFields": [
+      "circleID",
+      "confirmationsReceived",
+      "expiresAt",
+      "formationID",
+      "formationOutcome",
+      "rosterCommitment",
+      "rosterSize",
+      "state"
+    ],
+    "unchangedControlBodyBytes": 16384,
+    "unchangedPendingSeconds": 86400,
+    "unchangedRetentionSeconds": 7776000,
+    "asciiShapeUpperBoundBytes": 2271,
+    "asciiShapeCaveat": "Length-only synthetic placeholders (not valid identifiers, keys, signatures, DNS or MLS state); JSON field order does not change length; assumes canonical ASCII origin without escaping as already required. This is not a JCS, schema, auth or provider test.",
+    "maxLiveNonces": 3456,
+    "maxLifetimeKeyRecords": 512,
+    "maxPushSubscriptions": 8,
+    "maxNewAppendsPerCirclePerDayBeforeRetainedCaps": 960
+  },
+  "unresolved": [
+    "Exact cryptographic formation artifact wire and canonicalization",
+    "Profile/edition admission and rejection policy",
+    "Complete cross-source update, fixture and conformance manifest reconciliation",
+    "Actual schema/behavioral, provider, storage capacity and native qualification"
+  ]
+}

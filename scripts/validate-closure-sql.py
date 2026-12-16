@@ -9,7 +9,7 @@ import tempfile
 import threading
 
 ROOT = Path(__file__).resolve().parent.parent
-P = json.loads((ROOT / "protocol/fixtures/circle-provision.json").read_text())
+P = json.loads((ROOT / "protocol/fixtures/circle-provision-provider-regression.json").read_text())
 SCHEMA = (ROOT / "providers/cloudflare/schema.sql").read_text()
 MEMBERS = [r["memberID"] for r in P["roster"]]
 KEYS = [r["authorizationKey"]["keyID"] for r in P["roster"]]

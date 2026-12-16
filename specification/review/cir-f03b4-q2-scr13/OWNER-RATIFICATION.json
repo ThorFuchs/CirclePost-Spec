@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "decision": "CIR-Q2-SCR13-OWNER-RATIFICATION",
+  "date": "2026-12-04",
+  "ownerStatement": "Das ist fantastisch, mein lieber Freund. Lass uns das genauso machen. Lass uns F null 23 und F null 24 ratifizieren. Und dann mit dann SCR 14 angehen",
+  "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
+  "ratifiedCommit": "2a4be19384bece7ee0beb8298cb50093c1fb984a",
+  "ratifiedTree": "3d7eab3e1f9cdead7c25c7db44da36bdc29ef856",
+  "reviewPolicySHA256": "b061a567d4fd1dc1c6aa59935a3604774c45b8ae639bed331b9e62f00cd8868e",
+  "qualification": {
+    "run": 47329548946,
+    "actualCheckout": "2589eb63d8b863601dad02510a3c2a73c7dd67ac",
+    "designSuitesPASS": 30,
+    "ledgerNegativeChecksPASS": 290,
+    "reviewURL": "https://github.com/ThorFuchs/Circle-Delivery-API/pull/2#issuecomment-7410784015"
+  },
+  "acceptedFindings": [
+    {
+      "id": "SCR-F023",
+      "acceptedText": "Publish actual engine/client evidence through CDA-CF-001 against the complete current assigned REQ-MLS family (CDA-F101–F107 and CDA-M001–M022, 29 cases in draft.19) and all applicable formation/bootstrap, native, persistence and cross-profile cases, retaining distinct case and scope decisions. CDA-F101–F107 and the historical M001–M013 range are not a complete current qualification claim. Preserve all original case identities, distinct external FORM/CFW witness plans and CR-02/CFW13 exclusion. Unexecuted or unaccepted applicable cases remain NOT_RUN or unaccepted under the existing evidence contract; no synthetic/model result or engine admission alone establishes full conformance.",
+      "witnesses": [
+        "Compare exact current manifest/family coverage against historical range without changing case identities.",
+        "Require current scope-specific genuine engine and native evidence including F017 successor-slot conflict cases.",
+        "CR-02/CFW13 remains excluded; a single model or engine admission does not promote actual cases."
+      ]
+    },
+    {
+      "id": "SCR-F024",
+      "acceptedText": "The original 157-case inventory and subsequent 170-case baseline are historical milestones, including the initial thirteen client/MLS cases and seven formation gates. The current draft.19 manifest and requirement-family crosswalk control the effective case inventory: 236 active cases, including 29 client-MLS cases, and five retired IDs. Preserve all historical case identities and evidence; no count, case association or design-suite result proves actual execution, independent semantic acceptance or certification.",
+      "witnesses": [
+        "Historical counts remain identifiable as historical.",
+        "Current manifest, family crosswalk and case-status inventory agree exactly.",
+        "No actual PASS, independent acceptance or certification inferred from case counts."
+      ]
+    }
+  ],
+  "migrations": [
+    {
+      "path": "protocol/MLS-ENGINE-QUALIFICATION.md",
+      "oldSHA256": "fd53b94c95828e2eb42ee415f3e4e5ccbf29373e47e702efb972e51f583cfd1b",
+      "newSHA256": "5143b06469fbe859ca82a7bc9e2144410606deb274cb2e535843097b74e387c1",
+      "edits": [
+        {
+          "findingID": "SCR-F023",
+          "oldText": "Publish evidence against CDA-F101–F107 and CDA-M001–M013 via CDA-CF-001; unresolved cases remain NOT_RUN.",
+          "newText": "Publish actual engine/client evidence through CDA-CF-001 against the complete current assigned REQ-MLS family (CDA-F101–F107 and CDA-M001–M022, 29 cases in draft.19) and all applicable formation/bootstrap, native, persistence and cross-profile cases, retaining distinct case and scope decisions. CDA-F101–F107 and the historical M001–M013 range are not a complete current qualification claim. Preserve all original case identities, distinct external FORM/CFW witness plans and CR-02/CFW13 exclusion. Unexecuted or unaccepted applicable cases remain NOT_RUN or unaccepted under the existing evidence contract; no synthetic/model result or engine admission alone establishes full conformance."
+        }
+      ]
+    },
+    {
+      "path": "specification/OPEN-ISSUES.md",
+      "oldSHA256": "9c952301cdfa41a2d46efca676de1566a70523e149081a55bfc54a0976b0a1f6",
+      "newSHA256": "e0dec8b18ed59bd09ec4fbb968c6bacbf5fc602fcfb4db339f9520466f79cc17",
+      "edits": [
+        {
+          "findingID": "SCR-F024",
+          "oldText": "The original 157 catalogue cases are all inventoried; OI-10 adds 13 client/MLS cases for 170 total.",
+          "newText": "The original 157-case inventory and subsequent 170-case baseline are historical milestones, including the initial thirteen client/MLS cases and seven formation gates. The current draft.19 manifest and requirement-family crosswalk control the effective case inventory: 236 active cases, including 29 client-MLS cases, and five retired IDs. Preserve all historical case identities and evidence; no count, case association or design-suite result proves actual execution, independent semantic acceptance or certification."
+        },
+        {
+          "findingID": "SCR-F024",
+          "oldText": "The 13 new client gates supplement the seven formation gates.",
+          "newText": "The initial thirteen client/MLS gates and seven formation gates are historical subsets; the current case inventory is stated under OI-09."
+        }
+      ]
+    }
+  ],
+  "editorialComposition": "F023 replaces the exact historical engine publication-range sentence with the complete approved wording. F024 replaces the historical OI-09 count sentence with the complete approved wording and labels the OI-10 subset sentence as historical with a local OI-09 cross-reference. The three replacements preserve all other source bytes and line counts. Current case identities, expectations, wire/schema and runtime behavior are unchanged.",
+  "excluded": [
+    "Independent semantic or security acceptance and actual case execution",
+    "Canonical obligation equivalence, AC finding closure, publication rights or attribution approval",
+    "Q2 closure, Q3/Q4 admission, AC-F014, freeze, merge, implementation admission or release"
+  ],
+  "authorizedNext": "Q2-SCR-14 — Final Integration & Independent Review Preparation"
+}

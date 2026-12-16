@@ -81,7 +81,7 @@ The confirmation operation MUST be idempotent at the resource level. A retry sig
 
 If confirmation has not been accepted by the expiry time:
 - the pending rotation becomes expired;
-- the new key becomes expired and MUST NOT authorize any request;
+- The new key becomes expired and MUST NOT authorize an operational request or a successful rotation confirmation. Only the exact retained historical error proof specified below is eligible, under CDA-AP-001 §§15–16; no activation or other operational authority follows.
 - the old key remains active;
 - the Member MAY begin another rotation with a new, never-before-used keyID.
 
@@ -89,11 +89,13 @@ While active, only an exact matching confirmation signed with the retained expir
 
 ## 4. Key loss and compromise
 
-If the old private key is lost before rotation completes, the Provider MUST NOT replace it through an account, email, administrator override or server-side recovery secret. The Member must establish a new Circle through QR/out-of-band formation and create a new MLS group.
+If the old private key is lost before rotation completes, the Provider MUST NOT replace it through an account, email, administrator override or server-side recovery secret. Loss of the old private key MUST NOT authorize starting a new rotation, account or administrator recovery, server-side recovery secrets or same-MemberID device replacement. If Phase 1 was already validly authorized and durably committed, a still-eligible exact matching pending replacement-key proof MAY complete only that existing Phase 2 under CDA-AP-001 and this profile, before its original strict expiry and only while active; no new registration, deadline extension, credential transfer, device replacement or privilege restoration is authorized by this rule. If the old private key is unavailable and no securely retained eligible replacement credential for an already authorized rotation exists, establish a new Circle through direct trust and a fresh MLS group. Suspected compromise and CR-02 remain separately gated.
 
 The Provider MUST NOT copy the old Circle roster or message log into the new Circle automatically. Any application-level transfer of user-owned information is outside this key lifecycle contract.
 
 This rotation design assumes the current active private key has not been compromised. An attacker controlling that key can authorize a replacement key. CDA V1 does not claim to recover securely from compromise of the active endpoint key; Circle peers may require a new out-of-band pairing and new Circle if compromise is suspected.
+
+**CIR-F03B-3 release boundary:** Stable human MemberID is not permission to load the old Circle's MLS and CDA private state on a new phone. Starting ordinary authorized rotation under this section needs the current signing key; confirmation of an already authorized rotation is governed by sections 3.2 and 4; reinstalls, cloud-synced app data, losing the original device or adding a second device cannot substitute for that proof. CR-02 must separately qualify any future same-MemberID device replacement and old-device revocation. A fresh Circle does not automatically close, copy roster/history from or cryptographically recover an old Circle. See CDA-FP-001 §7.1; CFW13 remains NOT_RUN/BLOCKED_BY_CR02. This clarification does not change any current server operation, authorization rule or key budget.
 
 ## 5. Member leave
 

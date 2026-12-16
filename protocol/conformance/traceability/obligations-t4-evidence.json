@@ -1,0 +1,1390 @@
+{
+  "schemaVersion": 1,
+  "status": "CURATED_MAPPING_CANDIDATES_NOT_INDEPENDENTLY_REVIEWED",
+  "baseline": {
+    "commit": "32f6fd0c0b0767c799ddd2ef3159884d6d421945",
+    "tree": "1c32e41d300e20d0d46d57d99aae5c04efa3922a",
+    "sourceSHA256": {
+      "cda-cf-001": "dfafa49469b4397f232f5ed2238439ffad593aa7f10ccb723dffcd1adfe601ca"
+    }
+  },
+  "wave": "Q2-T4-EVIDENCE",
+  "obligations": [
+    {
+      "id": "CDA-OBL-CF-001",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "The catalogue in protocol/PROVIDER-CONFORMANCE.md is preserved in protocol/conformance/manifest.json, with stable case IDs, exact titles and expected outcomes."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Maintain case catalogue",
+      "requirement": "Preserve exact catalogue-to-manifest case identities, titles and expected results.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact case inventory and source binding.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-002",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "CDA-W001 through W005 are retired and cannot be reused."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Allocate or modify case identities",
+      "requirement": "Never reuse retired case IDs.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit retirement/nonreuse admission and future migration review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-003",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Every run MUST account for every active case exactly once."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Build conformance report",
+      "requirement": "Require exact one row per active case.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Missing and duplicate case rows.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-004",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "where a Core or Push catalogue case includes client or operational behavior, that aspect needs independent evidence as well;"
+      },
+      "actor": "conformance-assessor",
+      "condition": "Assess joint-scope case",
+      "requirement": "Require independent evidence of all applicable joint aspects.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Provider-only observations cannot cover native/operational clauses.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-005",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Evidence classifications in the manifest indicate the principal required evidence, not permission to omit other aspects of the expected result."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Select evidence per case",
+      "requirement": "Do not omit additional required aspects because of principal classification.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Review exact expected result and evidence scope.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-006",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Related suite pointers are not case coverage assertions."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Interpret design-suite references",
+      "requirement": "Do not infer semantic case coverage from suite pointers.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No model promotion or coverage inflation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-007",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Running a fixture, pure policy, local scaffold, or independent SQLite model MUST NOT turn a normative Provider or client/MLS case into PASS."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Receive design/model result",
+      "requirement": "Do not promote design evidence to actual case PASS.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Reject each wrong evidence class.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-008",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Provider HTTP: a bounded portable runner against an explicitly authorized isolated deployment of the pinned implementation, using fresh synthetic Circle/member/key identifiers and opaque bytes."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Execute provider HTTP qualification",
+      "requirement": "Require bounded authorized isolated pinned target, fresh synthetic data.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-B012",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual target identity and authorization review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-009",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Public discovery is a read-only probe; a write-enabled run is opt-in."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Configure remote runner",
+      "requirement": "Default to read-only discovery; explicit opt-in for writes.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual runner configuration and no mutating default.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-010",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "A partial observation may disprove a requirement but cannot establish it in full."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Interpret incomplete evidence",
+      "requirement": "Do not infer full conformance from partial observation.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Case-specific review of missing behaviors.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-011",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Test controls must be isolated from production, never exposed as public CDA endpoints."
+      },
+      "actor": "operator",
+      "condition": "Deploy instrumented test controls",
+      "requirement": "Isolate controls from production/public API.",
+      "familyIDs": [
+        "REQ-EVIDENCE",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B012",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual deployment isolation, route and privilege inspection.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-012",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Native client/MLS gates remain separate from server protocol behavior."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Evaluate provider vs product scope",
+      "requirement": "Report independent native/MLS gate separately.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-M022",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No server qualification implies native/MLS PASS.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-013",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Use the same normative cases, fixtures, and result format for every Provider."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Qualify another provider",
+      "requirement": "Use common normative catalogue, fixtures and result format.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Compare exact versioned inputs and output schema.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-014",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "A real provider build/configuration and environment must be identified, not assumed from the harness checkout."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Bind target scope",
+      "requirement": "Require actual target build/config/environment separately from harness.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Wrong or unverifiable target identity.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-015",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "unimplemented case adapters MUST be reported NOT_RUN, never guessed or manually promoted by an unverified input file."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Unimplemented case adapter",
+      "requirement": "Record NOT_RUN; no inferred/manual promotion.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Unimplemented case and fabricated external results.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-016",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Each result has status PASS, FAIL, or NOT_RUN; NOT_RUN requires a reason."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Serialize case result",
+      "requirement": "Require permitted status and nonempty reason for NOT_RUN.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Unknown status and missing reason.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-017",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Design command results, HTTP probe observations and normative case results are separate arrays."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Serialize evidence report",
+      "requirement": "Keep design, probe observations and normative results separate.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Wrong class/array and promotion.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-018",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Exact manifest hash, fixture inventory with SHA-256, source-file inventory with SHA-256, git commit/dirty flag, runtime versions, timestamps, mode, and declared target build/environment are included."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Bind report provenance",
+      "requirement": "Include exact enumerated source, environment and runtime provenance.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each missing/incorrect provenance field.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-019",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "A report is an evidence record, not a signature or certification."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Interpret runner report",
+      "requirement": "Do not treat report as signed review or certification.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Unsigned or unreviewed output.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-020",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "A dirty checkout or unverifiable target binding is not release evidence."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Assess release evidence",
+      "requirement": "Reject dirty checkout or unverified target binding as release evidence.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Dirty source, incorrect build/config/environment.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-021",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "For each scope, FAIL takes precedence, then NOT_RUN, then PASS only when every required applicable case is proven."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Compute conformance gate",
+      "requirement": "Apply exact FAIL > NOT_RUN > all-applicable PASS ordering.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Every mixed status and empty-applicability case.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-022",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Core PASS requires all 167 Core cases in this conservative draft evidence matrix, including joint evidence where specified."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Evaluate Core scope",
+      "requirement": "Require all 167 Core cases and joint evidence.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "One missing/failed case and joint-scope evidence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-023",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "For a positive Push claim, all applicable Push cases and every advertised platform/mode combination must be independently qualified;"
+      },
+      "actor": "conformance-assessor",
+      "condition": "Evaluate positive optional Push",
+      "requirement": "Require applicable cases and advertised Cartesian-product device qualification.",
+      "familyIDs": [
+        "REQ-EVIDENCE",
+        "REQ-PUSH",
+        "REQ-PUSH-MODES"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-P030",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Partial platform/mode product coverage.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-024",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Client/MLS gates are reported separately and must pass for the corresponding end-to-end product release."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Evaluate product release",
+      "requirement": "Require separately qualified applicable native/MLS gates.",
+      "familyIDs": [
+        "REQ-EVIDENCE",
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-M022",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual native evidence, not provider claim.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-025",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "A missing, unsupported or failed test cannot be silently dropped."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Aggregate scope evidence",
+      "requirement": "Preserve explicit failures, unsupported and missing tests.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Deletion/omission of case result.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-026",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "This draft uses NOT_RUN for even unadvertised optional scopes, not a false PASS."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Report unadvertised scope",
+      "requirement": "Keep NOT_RUN, not an artificial PASS.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Unselected optional scope witness separate.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-027",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "No automated certification is issued by the runner, even if an individual gate passes."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Emit report",
+      "requirement": "No automated certification from gate result.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "All-pass report remains uncertified.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-028",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "the automatedProbe mappings identify observed assertions only."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Interpret probe-to-case mapping",
+      "requirement": "Treat automatedProbe links as observed assertions, not normative verdicts.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Probe-only evidence and wrong evidence class.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-029",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Every normative case in the design or portable runner remains NOT_RUN; observedStatus records any mapped probe result separately."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Execute design/portable runner",
+      "requirement": "Preserve normative NOT_RUN; separate observedStatus.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Observed PASS/FAIL must not overwrite case row.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-030",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "A failed discovery/transport or scenario is an observation requiring interpretation, not a complete normative FAIL or PASS."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Interpret failed probe",
+      "requirement": "Keep failed observation separate from full case verdict.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Transport unavailable vs actual requirement failure.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-031",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Dependency failures leave downstream probes NOT_RUN."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Execute dependent probes",
+      "requirement": "Mark downstream probe NOT_RUN on failed prerequisite.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit dependency-failure propagation witness.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-032",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "A nonconforming scaffold returns 501 on discovery and must fail the observed discovery probe."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Probe fail-closed scaffold",
+      "requirement": "Record observed discovery failure, no capability claim.",
+      "familyIDs": [
+        "REQ-EVIDENCE",
+        "REQ-DISCOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exact scaffold behavior, actual normative verdict separate.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-033",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Design mode uses no remote endpoint and executes fixed allowlisted commands without shell interpolation."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Execute design mode",
+      "requirement": "No network target; fixed allowlisted commands without shell interpolation.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [],
+      "coverage": "NO_CASE_IDENTIFIED",
+      "remaining": "No explicit actual case identified for design-runner command/network isolation; qualify harness separately.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-034",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "The provider runner accepts only an explicit canonical HTTPS origin, a declared build/environment, and no redirects."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Configure remote provider runner",
+      "requirement": "Require canonical HTTPS origin, declared target and no redirects.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit target validation and redirect/network witness.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-035",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Public probes are bounded by time, body size and request count; no secrets or untrusted raw bodies are emitted."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Run public probes",
+      "requirement": "Bound resources and suppress secret/raw untrusted response output.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual harness timeout/size/count limits and log redaction.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-036",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Writes require explicit --allow-sandbox-writes, an isolated disposable namespace and operator permission:"
+      },
+      "actor": "conformance-assessor",
+      "condition": "Before mutating synthetic target",
+      "requirement": "Require explicit flag, isolated disposable namespace and permission.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B012",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-V009",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Test guard and review actual operator authorization.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-037",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "synthetic provisioning consumes a permanent CircleID reservation even after closure;"
+      },
+      "actor": "conformance-assessor",
+      "condition": "Synthetic provisioning",
+      "requirement": "Do not release permanent ID slot via cleanup.",
+      "familyIDs": [
+        "REQ-EVIDENCE",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Namespace witness on disposable deployment.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-038",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "cleanup is best effort, no rollback of permanent non-use facts."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Cleanup synthetic state",
+      "requirement": "Preserve permanent nonreuse; no cleanup rollback.",
+      "familyIDs": [
+        "REQ-EVIDENCE",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-Q010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Lost cleanup response.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-039",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "The harness must never target real user Circles, read user data, send actual Push or use public fixture private keys in an external deployment."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Execute provider runner",
+      "requirement": "Exclude real Circles/user data/actual Push/public fixture keys.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-B012",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-V009",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Isolated actual target and safety review; native testing separate.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-040",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "A fresh key is generated for every synthetic membership."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Create synthetic test membership",
+      "requirement": "Use fresh key, not public fixture credential.",
+      "familyIDs": [
+        "REQ-EVIDENCE",
+        "REQ-AUTH"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-A001",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-V009",
+          "role": "review"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual runner key generation and no reuse.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-041",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "The runner does not deploy or enable the reference Worker."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Execute qualification runner",
+      "requirement": "Do not deploy/enable Worker.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [],
+      "coverage": "NO_CASE_IDENTIFIED",
+      "remaining": "No explicit actual case identified for harness deploy prohibition; inspect execution permissions.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-042",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Pin reviewed specification/harness commit, exact candidate provider build/configuration, environment and supported scopes."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Plan qualification",
+      "requirement": "Pin exact reviewed sources, target identity and claimed scope.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Immutable target and source provenance.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-043",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Execute design, portable HTTP, instrumented provider, review and any claimed native suites; preserve exact report, safe logs, source and fixture hashes and reproducible scenario evidence."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Qualify deployment",
+      "requirement": "Product evidence requires applicable execution/review layers and custody.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual full scope and reproducible records.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-044",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Cross-check result scope, failure/NOT_RUN counts and provenance; independently review unsupported scope and joint evidence."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Review qualification results",
+      "requirement": "Independently verify counts, scope, provenance and joint evidence.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No missing case or unreviewed applicability.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-045",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Re-run changed evidence after any semantic build/configuration change."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Change admitted build/config",
+      "requirement": "Requalify changed evidence.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Stale-scope evidence rejected.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-046",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "No certification until all applicable gates, independent security review and release decisions have been satisfied."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Consider certification",
+      "requirement": "Require all applicable gates, security review and explicit release decisions.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Independent governance and actual evidence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-047",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "A provider may not use a model PASS, capability declaration or self-reported build string as a certificate."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Interpret provider declaration",
+      "requirement": "No certificate from model or self-assertion.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "No unverified provenance promotion.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-048",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "The separate review package contract in protocol/conformance/review-evidence.md requires out-of-band pinned distinct executor/reviewer Ed25519 keys, exact manifest/source/build/config/environment scope, signed exact bytes, artifact hash/length custody and all case/scope cells."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Admit independently reviewed evidence package",
+      "requirement": "Require distinct pinned keys, exact signed scope, artifact custody and all scoped cells.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each trust/scope/hash/length/cell mismatch.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-049",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Review-evidence verification never executes supplied code, contacts targets or issues certification."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Verify evidence package",
+      "requirement": "Verify offline; do not execute supplied code, contact target or certify.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual verifier isolation, hostile artifact paths and no network.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-050",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Signature validity authenticates the stated evidence and reviewer assertion, not truth of a semantic observation or actual independence of key custodians."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Interpret valid review signature",
+      "requirement": "Do not infer truth or actual reviewer independence from signature validity.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Independent identity/custody and semantic review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-051",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Independent authorized humans establish those facts."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Accept semantic evidence and review independence",
+      "requirement": "Require authorized independent human review.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual independent sign-off and reviewer authorization.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-052",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "The gate cannot convert design/model/fixture evidence into actual PASS."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Validate reviewed package evidence class",
+      "requirement": "Reject design/model/fixture promotion.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V009",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Each invalid evidence class.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-053",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "Preserve explicit NOT_RUN and FAIL; optional unselected scope must have an independently reviewed discovery witness, never a false PASS."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Assess optional scope and negative results",
+      "requirement": "Preserve nonpassing results; require reviewed discovery for unselected optional scope.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Unselected scope without witness, hidden failure.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-054",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "All mandatory Core, selected native Push Cartesian product and product client/MLS scopes remain release gates."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Evaluate release admission",
+      "requirement": "Require all claimed applicable scopes and selected native product combinations.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-M022",
+          "role": "review"
+        },
+        {
+          "caseID": "CDA-P030",
+          "role": "review"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual complete independently reviewed evidence.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-CF-055",
+      "source": {
+        "document": "cda-cf-001",
+        "quote": "No automatic specification freeze or product certification."
+      },
+      "actor": "conformance-assessor",
+      "condition": "Complete evidence verification",
+      "requirement": "Do not automatically freeze or certify.",
+      "familyIDs": [
+        "REQ-EVIDENCE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-V010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Explicit separate owner/governance decisions.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    }
+  ],
+  "excludedUnboundCandidates": []
+}

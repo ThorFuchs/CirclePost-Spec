@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "decision": "CIR-Q2-SCR05-OWNER-RATIFICATION",
+  "date": "2026-12-03",
+  "ownerStatement": "Das ist ein grossartiger Fortschritt mein lieber Freund!  Lass uns genau so jetzt SCR-F011 und SCR-F012 ratifizieren und mit SCR-06 weitermachen",
+  "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
+  "ratifiedCommit": "ec888e75965745922799eaf65b9926b70b989fd6",
+  "ratifiedTree": "439f9c5d76eb0d36d33665caed5761c17719198d",
+  "reviewPolicySHA256": "42e57906312571c11d2a880e26f91533655e3341db560d5c7fcb2f36d94f5de6",
+  "qualification": {
+    "run": 47179491178,
+    "actualCheckout": "35aabb84681dbcd335b4a98e43e3dce09f0143b8",
+    "designSuitesPASS": 30,
+    "ledgerNegativeChecksPASS": 158,
+    "reviewURL": "https://github.com/ThorFuchs/Circle-Delivery-API/pull/2#issuecomment-7388991241"
+  },
+  "acceptedFindings": [
+    {
+      "id": "SCR-F011",
+      "acceptedText": "The executor cases and reviewer decisions MUST each contain exactly one row for every required (caseID, scope) cell, including selected NOT_RUN and nonselected cells, in the same order: manifest case order, with each selected Push case expanded by ASCII-sorted platform and then ASCII-sorted mode. With no selected Push use one push:not-selected cell per Push case; provider-only retains client-mls cells as NOT_SELECTED. Each nonselected cell requires an accepted reviewer decision and signed actual discovery/scope evidence; every accepted selected PASS/FAIL requires an accepted decision. NOT_RUN remains NOT_RUN; rejected or missing review cannot establish PASS. No scope or row is silently omitted.",
+      "witnesses": [
+        "Core-only provider has 236 cells (167 selected, 69 nonselected), including 40 push:not-selected and 29 client-mls exclusions; both statements require all cells.",
+        "Two-platform/two-mode product has 356 selected cells; reviewer decision order matches exact manifest and pair order; missing, reordered or duplicate selected/nonselected decisions rejected."
+      ]
+    },
+    {
+      "id": "SCR-F012",
+      "acceptedText": "The caller MUST safely extract or stage the package under exclusive custody, enforcing a total unpacked archive-content ceiling of 64 MiB (including statements, signatures and all entries) and rejecting unexpected or unsafe entries before verification. Separately, the offline verifier MUST bound the sum of declared artifact bytes to 64 MiB, each artifact to 8 MiB, at most 2048 artifacts, each statement to 2 MiB and each detached signature to its exact 86-byte encoding, and verify exact referenced artifact lengths/hashes. The verifier is not an archive extractor and does not by itself prove the caller-side total archive bound or absence of unlisted files.",
+      "witnesses": [
+        "Declared artifacts exactly at/beyond aggregate and per-entry bounds; statements bounded separately, no unbounded reads.",
+        "Package with valid declared artifacts but oversized unlisted archive entry or total including statements above 64 MiB rejected by staging/extraction before offline verification; no false claim verifier enumerates archive."
+      ]
+    }
+  ],
+  "migration": {
+    "path": "protocol/conformance/review-evidence.md",
+    "oldSHA256": "8fbe55a8cd4044d2a8887607f3f7c9b4a2440c71a5c9c968ce606ffe4f086290",
+    "newGitBlob": "3aa0f5a03e58b1372893807a9bc888802e74694a",
+    "edits": [
+      {
+        "findingID": "SCR-F011",
+        "oldText": "scope (core, client-mls, or push:platform:mode)",
+        "newText": "scope (core, client-mls, push:platform:mode, or push:not-selected)"
+      },
+      {
+        "findingID": "SCR-F011",
+        "oldText": "Each required cell occurs exactly once in canonical order, including NOT_RUN and nonselected.",
+        "newText": "The executor cases and reviewer decisions MUST each contain exactly one row for every required (caseID, scope) cell, including selected NOT_RUN and nonselected cells, in the same order: manifest case order, with each selected Push case expanded by ASCII-sorted platform and then ASCII-sorted mode. With no selected Push use one push:not-selected cell per Push case; provider-only retains client-mls cells as NOT_SELECTED. Each nonselected cell requires an accepted reviewer decision and signed actual discovery/scope evidence; every accepted selected PASS/FAIL requires an accepted decision. NOT_RUN remains NOT_RUN; rejected or missing review cannot establish PASS. No scope or row is silently omitted."
+      },
+      {
+        "findingID": "SCR-F011",
+        "oldText": "one explicit decision per applicable case (accepted or rejected), and a scope decision.",
+        "newText": "the exact required cell decisions (accepted or rejected) specified above, and a scope decision."
+      },
+      {
+        "findingID": "SCR-F012",
+        "oldText": "A verifier reads regular files and verifies exact byte count and hash; total archive content limit 64 MiB, each artifact <=8 MiB, max 2048 artifacts, statement <=2 MiB. The caller must handle unpacking safely, not trust arbitrary archive extraction.",
+        "newText": "The caller MUST safely extract or stage the package under exclusive custody, enforcing a total unpacked archive-content ceiling of 64 MiB (including statements, signatures and all entries) and rejecting unexpected or unsafe entries before verification. Separately, the offline verifier MUST bound the sum of declared artifact bytes to 64 MiB, each artifact to 8 MiB, at most 2048 artifacts, each statement to 2 MiB and each detached signature to its exact 86-byte encoding, and verify exact referenced artifact lengths/hashes. The verifier is not an archive extractor and does not by itself prove the caller-side total archive bound or absence of unlisted files."
+      }
+    ]
+  },
+  "editorialComposition": "F011 inserts approved wording verbatim, explicitly adds push:not-selected to scope alphabet and replaces the conflicting per-applicable-case reviewer sentence with a reference to the required cell decisions. F012 replaces the archive/verifier sentence pair verbatim. Existing actual-evidence and signature requirements remain. No runtime change.",
+  "excluded": [
+    "Independent acceptance, actual scope evidence or caller extraction qualification",
+    "Other pending mapping decisions",
+    "Q2 closure, AC-F014, freeze, merge, implementation admission or release"
+  ],
+  "authorizedNext": "Q2-SCR-06 — Resource Limits & Retention"
+}

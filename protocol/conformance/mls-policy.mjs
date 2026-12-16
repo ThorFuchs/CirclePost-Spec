@@ -30,14 +30,14 @@ export function authenticatedData({origin:o,circleID,memberID,messageID:id,atHea
  require(origin(o)&&b64(circleID,16)&&b64(memberID,16)&&messageID(id),"invalid binding scope");
  require(dec(atHead)<U64,"reserved floor is not a predecessor");return Buffer.from(JSON.stringify(["CDA/1/MLS-log",o,circleID,memberID,id,atHead]),"utf8");
 }
-export function validKeyPackageWindow({notBefore,notAfter,invitationExpiresAt,now,clockTrusted}){
- return clockTrusted===true&&[notBefore,notAfter,invitationExpiresAt,now].every(second)&&notBefore<=now&&now<notAfter&&notAfter<=invitationExpiresAt&&notAfter-notBefore<=PROFILE.maxKeyPackageLifetimeSeconds;
+export function validKeyPackageWindow({notBefore,notAfter,finalizationExpiresAt,now,clockTrusted}){
+ return clockTrusted===true&&[notBefore,notAfter,finalizationExpiresAt,now].every(second)&&notBefore<=now&&now<notAfter&&notAfter<=finalizationExpiresAt&&notAfter-notBefore<=PROFILE.maxKeyPackageLifetimeSeconds;
 }
 export function generationAllowed(next,generation){
  return Number.isSafeInteger(next)&&Number.isSafeInteger(generation)&&next>=0&&generation>=next&&generation<PROFILE.maxRecordsPerLanePerEpoch&&generation-next<=PROFILE.maxForwardGenerationSteps;
 }
 function rosterValid(roster,own){
- return Array.isArray(roster)&&roster.length>=2&&roster.length<=4&&
+ return Array.isArray(roster)&&roster.length>=2&&roster.length<=8&&
  roster.every(x=>b64(x.memberID,16)&&b64(x.mlsSignatureKey,32)&&b64(x.cdaKey,32)&&x.mlsSignatureKey!==x.cdaKey)&&
  new Set(roster.map(x=>x.memberID)).size===roster.length&&
  new Set(roster.flatMap(x=>[x.mlsSignatureKey,x.cdaKey])).size===2*roster.length&&roster.some(x=>x.memberID===own);

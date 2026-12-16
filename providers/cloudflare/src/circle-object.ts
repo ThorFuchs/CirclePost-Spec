@@ -1,7 +1,10 @@
 /**
  * Design scaffold for one SQLite-backed Durable Object per Circle.
  *
- * No private operation is enabled until CDA authentication (OI-01),
+ * Do not access storage from this disabled shell, including its constructor.
+ * C03 must create the native DeliveryStore only after trusted routing and
+ * qualified namespace/formation admission; the same component is exercised
+ * in the C02 local Durable Object harness. No private operation is enabled until CDA authentication (OI-01),
  * formation binding (OI-02), and the corresponding conformance tests
  * have been implemented. This class intentionally fails closed.
  */

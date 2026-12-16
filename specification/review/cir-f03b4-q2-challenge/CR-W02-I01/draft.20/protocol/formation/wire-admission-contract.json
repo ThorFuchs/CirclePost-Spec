@@ -1,0 +1,304 @@
+{
+  "document": "CIR wire admission semantic index",
+  "status": "REVIEW_CANDIDATE_NOT_EXECUTABLE_SCHEMA_OR_PRODUCT_CONFORMANCE",
+  "profile": "cda-formation-async-v1",
+  "edition": "0.1.0-draft.19",
+  "normativeAuthority": "specification/profiles/CDA-FP-001-circle-formation.md §§2.3,3.2.1,4.1.1,5.1,6; CDA-AP-001 §§8,15–16; CDA-MLS-001 §2; CDA-RT-001 §5. This index does not supersede them; reconcile any inconsistency before admission.",
+  "shapeLibraries": {
+    "F02A": {
+      "path": "cir-f02a/CIR-F02A-wire-schema.json",
+      "blob": "f1f767d486b76ff68f097276adeb5dc93310b4c1"
+    },
+    "F02B": {
+      "path": "cir-f02b/CIR-F02B-wire-schema.json",
+      "blob": "8b74d71b6c73760ac195352a733419ddbeedfddf"
+    }
+  },
+  "keyAdmission": {
+    "X25519": {
+      "decodedBytes": 32,
+      "canonicalUnsignedLittleEndianLessThan": "57896044618658097711785492504343953926634992332820282019728792003956564819949",
+      "highBitZero": true,
+      "fields": [
+        "manifest.initiatorRecipientKey",
+        "acceptBody.recipientKey",
+        "qrInit.recipientKey",
+        "qrResponse.recipientKey",
+        "credentialBundle.recipientKey",
+        "envelope.enc"
+      ],
+      "rejectNonminimalBeforePinOrHash": true,
+      "qualifiedLowOrderAndAllZeroDHRejection": true,
+      "recipientHint": "base64url(SHA-256(admitted raw 32-byte recipient public key))",
+      "recipientUniqueness": "complete bound roster; exact canonical raw bytes; no claim of independent secret custody",
+      "note": "Circle outer admission does not modify RFC 7748 primitive or internal MLS engine."
+    },
+    "Ed25519": {
+      "publicBytes": 32,
+      "signatureBytes": 64,
+      "publicPoint": "canonical valid nonidentity prime-order point",
+      "fields": [
+        "authorizationKey.publicKey",
+        "manifest.initiatorFormationSigningKey",
+        "acceptBody.mlsSignatureKey",
+        "acceptBody.formationSigningKey",
+        "readyBody.formationSigningKey",
+        "qrInit.formationSigningKey",
+        "qrResponse.formationSigningKey",
+        "credentialBundle.mlsSignatureKey",
+        "credentialBundle.formationSigningKey"
+      ],
+      "initialSigningRoles": [
+        "CDA",
+        "MLS",
+        "formation"
+      ],
+      "uniqueAcrossAllMembersAndRoles": true,
+      "formationSignature": {
+        "mode": "PureEd25519",
+        "R": "canonical nonidentity prime-order point",
+        "S": "unsigned little endian scalar strictly below L",
+        "L": "7237005577332262213973186563042994240857116359379907606001950938285454250989",
+        "verifyAgainst": "pinned authorized formation signer",
+        "unchangedPreimage": "CIR/async/1/sign/<type> ASCII || NUL || JCS_UTF8(body)",
+        "fields": [
+          "invite.signature",
+          "accept.signature",
+          "attest.signature",
+          "start.signature",
+          "offer.signature",
+          "ready.signature",
+          "transfer.signature"
+        ]
+      },
+      "note": "Application-layer constraints; do not change HTTP signature preimages or internal MLS signature modes."
+    }
+  },
+  "binary": {
+    "hash": "base64url(SHA-256(exact decoded bytes))",
+    "keyPackage": {
+      "shapePath": "F02B keyPackageOffer.keyPackage",
+      "version": 1,
+      "wireFormat": 5,
+      "minBytes": 1,
+      "maxBytes": 8192,
+      "wholeMLSMessage": true,
+      "digestField": "offerBody.keyPackageDigest"
+    },
+    "welcome": {
+      "shapePath": "F02B initialGroup.welcome",
+      "version": 1,
+      "wireFormat": 3,
+      "minBytes": 1,
+      "maxBytes": 65536,
+      "wholeMLSMessage": true,
+      "digestField": "transcript.welcomeDigest",
+      "commonExactBytes": true
+    },
+    "groupContextDigest": {
+      "shapePath": "F02A transcript.groupContextDigest",
+      "preimage": "exact TLS serialization of verified GroupContext at epoch 1"
+    },
+    "mlsGroupID": {
+      "shapePath": "F02A transcript.mlsGroupID",
+      "encoding": "base64url(raw 16-byte verified group_id) exactly once",
+      "equal": "CircleID"
+    },
+    "mlsEpoch": {
+      "shapePath": "F02A transcript.mlsEpoch",
+      "const": "1"
+    },
+    "epochAuthenticator": {
+      "shapePath": "F02A transcript.epochAuthenticator",
+      "decodedBytes": 32,
+      "source": "actual verified MLS epoch_authenticator raw octets",
+      "hashAgain": false,
+      "privateLocalOnly": true
+    },
+    "engine": "One expected complete object; full byte consumption and actual verification by admitted RFC 9420 engine, not a second partial parser."
+  },
+  "time": {
+    "maxUTCSecond": 253402300799,
+    "humanSeconds": 604800,
+    "pairMonotonicSeconds": 1800,
+    "finalizationSeconds": 86400,
+    "futureToleranceFormationSeconds": 0,
+    "httpSignatureFutureCreatedSeconds": 60,
+    "httpSignatureMaxExpiresMinusNow": 300,
+    "terminalProofGraceSeconds": 300,
+    "terminalMaxNonceExpiryOffsetFromE": 600,
+    "requiredCleanupRepresentabilityOffsetFromE": 601,
+    "freeze": "HE=H+604800; H<=F<HE; all binding times<=F; E=F+86400",
+    "direct": "Q1 cutoff <= min(qStart+1800,invite.expiresAt,HE); elapsed<1800; expiresAt=Q1.expiresAt for direct pair transfers",
+    "freshFinalization": "F<=outer.issuedAt<=now<E; outer.expiresAt=E; nested signed issuance/event times<=outer.issuedAt; historical evidence validated in original interval",
+    "keyPackageLifetime": "not_before<=trusted now<not_after; total<=86400; not_after<=E",
+    "firstProvision": {
+      "predicates": [
+        "E-F=86400",
+        "F<=trusted now<E",
+        "E+601<=maxUTCSecond"
+      ],
+      "semanticError": 422,
+      "validElapsedInterval": 410,
+      "unavailableHorizonOrAuthority": 503,
+      "afterApplicableProofBeforeReservation": true
+    },
+    "activeRetry": "existing exact scope/current initial key rule independent of E; HTTP time still applies",
+    "terminalReceipt": "now<=E+300 inclusive; no receipt admission E+301; retain admitted nonces through their signature expiry",
+    "abort": "Exact authority and time matrix CDA-FP-001 §5.2.1; bound signers only, no relay or prebinding abort; unknown/conflicting context permits bounded safety halt only."
+  },
+  "qualification": {
+    "shapeSchemaChanges": 0,
+    "restSchemaShapeChanges": 0,
+    "originalRecipes": "unchanged synthetic F02A/B shapes, historical results not promoted; F03B-1 separate witness",
+    "actualMLS": "NOT_RUN",
+    "actualNativeAndProvider": "NOT_RUN",
+    "independentCrypto": "OPEN",
+    "stateModel": "134 expected local design observations (108 base + 26 edge); authenticated inputs, clocks, persistence and provider transactions abstract; product NOT_RUN",
+    "f03b3": "99 model/real Ed25519 signature observations only; synthetic shared exporter NOT MLS; actual native/engine/provider/independent review NOT_RUN"
+  },
+  "state": {
+    "status": "CIR-F03B-2_CORRECTION_CANDIDATE",
+    "authority": "CDA-FP-001 §§3.5,4.1,5.2.1,5.3.1,5.5,6.2.1,6.3–6.4; prose authoritative; index is not executable state machine.",
+    "exposureFlags": [
+      "RExp",
+      "PExp",
+      "AExp",
+      "U"
+    ],
+    "safeDiscard": "!RExp && !PExp && !AExp && !U",
+    "retainOnStop": "RExp || PExp || AExp || U",
+    "terminalFactsSticky": true,
+    "localStopSticky": true,
+    "explicitIrreversibleDiscardAllowed": true,
+    "automaticCredentialDiscardAtEPlusGrace": false,
+    "activationRendezvous": {
+      "noncreatorAfterG03BeforeKnownProvision": true,
+      "creatorFirstValidatedProvisionRequired": true,
+      "preEAttemptBudget": 64,
+      "maxAttemptsPerForegroundEpisode": 12,
+      "afterEUserRequestedOnly": true,
+      "afterEMaxAttemptsPerEpisode": 8,
+      "lateOnlyPreviouslyExposedExactRequest": true,
+      "minimumBackoffSeconds": "max(min(60,2^(k-1)), valid Retry-After if applicable)",
+      "freshHTTPProofEachRetry": true,
+      "automaticAfterStop": false,
+      "automaticLeave": false,
+      "genericUnknownProofIsNotNonexistence": true,
+      "persistNextNotBeforeAcrossEpisodes": true,
+      "firstProvisionExpiredWithoutHistory": "no new admission; unknown remote history; no custody release",
+      "activeAbortError": "after current-key authorization and exact immutable commitment comparison: active-reported only; mismatch roster_commitment_conflict"
+    },
+    "advisory": {
+      "provisionalSenderAllowed": false,
+      "onlyImmutableBoundSigner": true,
+      "relayAllowed": false,
+      "preFNullContextDeadline": "HEnd",
+      "knownFDeadline": "E",
+      "unknownContext": "bounded safety halt; never adopt context",
+      "activeOrTerminalNoEffect": true
+    },
+    "keyPackage": {
+      "offerRevision": 1,
+      "renewalWithinAttempt": false,
+      "exactOriginalRetry": true,
+      "completeSelectionLockBeforeStaging": true,
+      "durableConsumeIntent": true,
+      "uncertainConsumption": "halt; no reuse"
+    },
+    "replay": {
+      "maxAcceptedIDs": 1024,
+      "exactEligibleDuplicateNoCharge": true,
+      "exactCachedResponseAfterPhaseAdvance": true,
+      "nonReadyRewrap": false,
+      "readyRelayPreservesOriginalStatement": true,
+      "untrustedOrOutOfOrderNoAllocation": true,
+      "conflictingAuthenticatedBytes": "sticky halt",
+      "postStopOnlyPreviouslyPreparedAuthorizedAdvisory": true
+    }
+  },
+  "assurance": {
+    "status": "CIR-F03B-3_REVIEW_CANDIDATE",
+    "authority": "CDA-FP-001 §5.4.1 and §5.6, CDA-MLS-001 §2, independent review required",
+    "goal": "conditional honest-client local authenticated epoch/context agreement, NOT individual MLS secret possession or global consensus",
+    "exporter": {
+      "standard": "RFC9420-8.5",
+      "label": "CIR/async/1/readiness",
+      "context": "JCS_UTF8(F02A exporterContext exactly profile/circleID/formationID/rosterCommitment/claimed MemberID)",
+      "length": 32,
+      "fromActualVerifiedEpoch": 1,
+      "groupWideDerivation": true,
+      "exclusivePerMemberProof": false,
+      "forbiddenUse": [
+        "CDA transport",
+        "ordinary MLS log",
+        "diagnostic",
+        "encryption key",
+        "account recovery token"
+      ],
+      "registryStatus": "OPEN"
+    },
+    "signer": {
+      "exactReadyBody": true,
+      "pinnedFormationEd25519Signature": true,
+      "oneUniqueSignerPerMemberID": true,
+      "completeInitialRoster": true,
+      "localNonrollbackLock": true
+    },
+    "localActivation": [
+      "G01 full intended binding",
+      "G02 verified real epoch1 MLS",
+      "G03 complete distinct signed readiness",
+      "own CDA confirmation exposed",
+      "matching authenticated CDA Active",
+      "not stopped, conflicting or closed"
+    ],
+    "threatAssumptions": [
+      "honest bound participant",
+      "honest initiator human attestation",
+      "noncollusion and uncompromised signer keys",
+      "actual MLS validation",
+      "qualified native nonrollback persistence",
+      "conforming single-descriptor CDA"
+    ],
+    "negative": [
+      "missing/duplicate signer",
+      "invalid signature",
+      "different I/R/slot/group",
+      "wrong exporter epoch",
+      "stopped client with remote Active",
+      "malicious initiator identity substitution not solved",
+      "authorized peer collusion not solved",
+      "provider equivocation not solved"
+    ],
+    "qualification": "INDEPENDENT_CRYPTO_AND_ACTUAL_ENGINE_NOT_RUN"
+  },
+  "product": {
+    "status": "REVIEW_CANDIDATE",
+    "members": [
+      2,
+      3,
+      5,
+      8
+    ],
+    "logicalTransferFormula": "(n+8)*(n-1)",
+    "directPairingsFormula": "n-1",
+    "qrObservationsFormula": "2*(n-1)",
+    "maxExampleAt8": {
+      "humanPairs": 7,
+      "QR": 14,
+      "protectedEnvelopes": 112
+    },
+    "nativeUxGate": "No manual key sync, no one-action-per-envelope workflow; require real Apple/Android review",
+    "batchWireAuthorized": false,
+    "newRestOperations": 0,
+    "recovery": {
+      "initialDevicesPerMembership": 1,
+      "stableMemberID": true,
+      "lostPhoneSameCircle": "BLOCKED_CR02",
+      "cloudDocumentRestoreNotMembership": true,
+      "cfw13": "NOT_RUN_BLOCKED_BY_CR02",
+      "fullProductV1Scope": "OWNER_DECISION_OPEN"
+    }
+  }
+}

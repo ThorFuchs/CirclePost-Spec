@@ -41,7 +41,7 @@ The HTTP authentication profile is finalized as follows:
 - Maximum signature age: 300 seconds; maximum future-created tolerance: 60 seconds; expiry is strict with no grace; expires-created and expires-now MUST each be at most 300 seconds.
 - Replay nonce consumption is atomic and retained through expires.
 - Key rotation is two-phase: old active key registers new public key; new pending key proves possession; the Provider atomically activates new and retires old. Pending rotation expires after 3,600 seconds.
-- Loss of the current private key requires new QR pairing and a new Circle/MLS group; no account or server-side key reset exists.
+- Loss of the current private key requires new QR pairing and a new Circle/MLS group unless the already authorized Phase 2 exception in CDA-KL-001 section 4 applies; no account or server-side key reset exists.
 
 See [CDA-AP-001](../profiles/CDA-AP-001-http-authentication.md) and [CDA-KL-001](../profiles/CDA-KL-001-authorization-key-lifecycle.md) for normative details. OI-01 is resolved. The QR transcript, canonical roster commitment and mutual roster confirmation are specified in the CDA-FP-001 OI-02 candidate; review remains pending. Cross-platform private-key storage and library qualification are consumer implementation gates.
 

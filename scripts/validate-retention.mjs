@@ -73,7 +73,7 @@ for(const badRows of [rows.slice(1),[rows[0],rows[2],rows[1],rows[3]],[rows[0],{
 assert.throws(()=>planRetention("00","1",[],time,0,true));
 assert.throws(()=>planRetention("0","0",[],time,0,true));
 
-const p=await fixture("circle-provision"), member=p.roster[0].memberID,key=p.roster[0].authorizationKey.keyID, cutoff=closedAccessDeadline(time);
+const p=await fixture("circle-provision-provider-regression"), member=p.roster[0].memberID,key=p.roster[0].authorizationKey.keyID, cutoff=closedAccessDeadline(time);
 const scope={circleID:p.circleID,state:"closed",formationOutcome:"activated",memberID:member,memberState:"active",currentKeyID:key,closedAt:time};
 const proof={circleID:p.circleID,memberID:member,keyID:key,keyState:"active"};
 for(const op of ["head","fetch","leave","other"]){

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "decision": "CIR-Q2-SCR12-OWNER-RATIFICATION",
+  "date": "2026-12-04",
+  "ownerStatement": "Das ist mein lieber Freund, lass uns jetzt SCR F null zwanzig null einundzwanzig und null zweiundzwanzig ratifizieren. Und dann direkt in SCR 13 einsteigen",
+  "status": "OWNER_RATIFIED_CLARIFICATIONS_INDEPENDENT_QUALIFICATION_OPEN",
+  "ratifiedCommit": "f2b73d38090840af09d705abfde9bc3305c87a3e",
+  "ratifiedTree": "f3526715ed96539798675c544d6fd4d3ae361d18",
+  "reviewPolicySHA256": "000635443868f3ad0061b65ce6836c8b16c15301e06e7db6e27412a53a2c576a",
+  "qualification": {
+    "run": 47318759073,
+    "actualCheckout": "60ca8ef2715a3fc21915a3db3f6b5502e51e244b",
+    "designSuitesPASS": 30,
+    "ledgerNegativeChecksPASS": 271,
+    "reviewURL": "https://github.com/ThorFuchs/Circle-Delivery-API/pull/2#issuecomment-7409184201"
+  },
+  "acceptedFindings": [
+    {
+      "id": "SCR-F020",
+      "acceptedText": "For 409 cda.authorization_key_rotation_conflict, the catalogue MUST distinguish a genuinely new registration using an already used keyID within the membership or an already recorded authorization public key within the Circle (any Member or lifetime key state) from the exact still-pending same-member/keyID/public-key retry permitted by CDA-KL-001. A client MUST NOT resolve a conflict by merely relabeling reused key material, overwrite a record, or infer the identity or state of the conflicting key. Reconcile under current authorization and existing pending-rotation and lifetime-budget rules; if an eligible new rotation is chosen, use a fresh never-used keyID and fresh independent qualified Ed25519 key pair. No new recovery path or status code.",
+      "witnesses": [
+        "Different new ID with previously recorded public material, or previously used ID with fresh material: same 409, no disclosure or mutation.",
+        "Exact retained still-pending registration retry keeps original result/deadline even at budget; no additional record.",
+        "Fresh independently generated key pair/ID remains subject to existing proof, pending and lifetime-budget gates."
+      ]
+    },
+    {
+      "id": "SCR-F021",
+      "acceptedText": "Core remains independent of optional-only Push protection, native adapter, credential or delivery failure when required Core state, trusted time and shared current-cut authority remain qualified. Any uncertainty affecting shared current authority, execution fence, trustworthy time or the committed logical cut, including uncertainty discovered during a Push operation, MUST follow CDA-BR-001 fail-closed quarantine for the affected scope. Preserve SCR-F015 administrative reconciliation boundaries and never roll back an already committed Append because of optional Push failure; no automatic recovery, re-dispatch or unqualified service continuation. No new wire operation or production security claim.",
+      "witnesses": [
+        "Native adapter only fails with fully qualified common state: preserve Core and original durable Append outcome.",
+        "Push operation reveals uncertain fence or committed cut: no new protected operation/dispatch; quarantine affected scope.",
+        "Qualified administrative reconciliation alone does not reopen service; prior Append and reservation/terminal facts stay intact."
+      ]
+    },
+    {
+      "id": "SCR-F022",
+      "acceptedText": "The 31 revised expectations and their Q1 baseline remain historical and immutable. Q2 conserves all 236 active and five retired case IDs; the current CDA-A023 expectation was explicitly refined in SCR08 by the SCR-F014 owner ratification and exact catalogue/manifest migration. Refer to the current hash-bound migration and qualification records for the effective expectation. Do not infer changed case identities, actual execution, independent acceptance, or a revision of historical Q1 evidence.",
+      "witnesses": [
+        "Historical Q1 report and original case expectation remain immutable.",
+        "Current manifest/catalogue both carry the authorized A023 expectation; all other case identities conserved.",
+        "Neither historical nor new expected text establishes actual PASS."
+      ]
+    }
+  ],
+  "migrations": [
+    {
+      "path": "protocol/ERROR-CODES.md",
+      "oldSHA256": "3b90c5895b7e2bd34b6f50f45b4e5f4252180950d3e407db8545d82a0b458f07",
+      "newSHA256": "bd56434efdf2e749f7a0cfe2c7e07e85b1eddc677b78ad8e136b16e7c31380da",
+      "edits": [
+        {
+          "findingID": "SCR-F020",
+          "oldText": "A keyID was reused with different public key material or conflicts with an existing key | Generate a new 128-bit keyID",
+          "newText": "Used membership keyID or previously recorded Circle-local authorization public key | For 409 cda.authorization_key_rotation_conflict, the catalogue MUST distinguish a genuinely new registration using an already used keyID within the membership or an already recorded authorization public key within the Circle (any Member or lifetime key state) from the exact still-pending same-member/keyID/public-key retry permitted by CDA-KL-001. A client MUST NOT resolve a conflict by merely relabeling reused key material, overwrite a record, or infer the identity or state of the conflicting key. Reconcile under current authorization and existing pending-rotation and lifetime-budget rules; if an eligible new rotation is chosen, use a fresh never-used keyID and fresh independent qualified Ed25519 key pair. No new recovery path or status code."
+        }
+      ]
+    },
+    {
+      "path": "security/THREAT-MODEL.md",
+      "oldSHA256": "04a471a20d17ae3f399074e3ad85c82d1a38a14c2f10658a4bbfe24563788d3d",
+      "newSHA256": "00c7c22df5aa21cd836b259c8508bb6c184b33a22cc570e868ade0ce8a7e507d",
+      "edits": [
+        {
+          "findingID": "SCR-F021",
+          "oldText": "Push failures must not affect Core; no native mode/credential/restore qualification or production claim follows from design witnesses.",
+          "newText": "Core remains independent of optional-only Push protection, native adapter, credential or delivery failure when required Core state, trusted time and shared current-cut authority remain qualified. Any uncertainty affecting shared current authority, execution fence, trustworthy time or the committed logical cut, including uncertainty discovered during a Push operation, MUST follow CDA-BR-001 fail-closed quarantine for the affected scope. Preserve SCR-F015 administrative reconciliation boundaries and never roll back an already committed Append because of optional Push failure; no automatic recovery, re-dispatch or unqualified service continuation. No new wire operation or production security claim. No native mode/credential/restore qualification or production claim follows from design witnesses."
+        }
+      ]
+    },
+    {
+      "path": "protocol/PROVIDER-CONFORMANCE.md",
+      "oldSHA256": "4c405a36cd6120c724935d72964f576cf4699815126d6d0a0699b0ddf674ddeb",
+      "newSHA256": "b68f48723a5ae4ed71680da7ede30a5fabb7d0b7d5e870c646f761d1437c712d",
+      "edits": [
+        {
+          "findingID": "SCR-F022",
+          "oldText": "The 31 revised case expectations and historical baseline are preserved; Q2 has not changed case IDs or expectations.",
+          "newText": "The 31 revised expectations and their Q1 baseline remain historical and immutable. Q2 conserves all 236 active and five retired case IDs; the current CDA-A023 expectation was explicitly refined in SCR08 by the SCR-F014 owner ratification and exact catalogue/manifest migration. Refer to the current hash-bound migration and qualification records for the effective expectation. Do not infer changed case identities, actual execution, independent acceptance, or a revision of historical Q1 evidence."
+        }
+      ]
+    }
+  ],
+  "editorialComposition": "F020 replaces both cause and advice cells without changing the table shape/status/code; F021 preserves the no-native-qualification caveat after the approved text; F022 replaces the outdated Q2 assertion. No historical artifact, case expectation, wire or runtime change.",
+  "excluded": [
+    "Independent semantic acceptance or actual case execution",
+    "Q2 closure, Q3/Q4 admission, AC-F014, freeze, merge, implementation admission or release"
+  ],
+  "authorizedNext": "Q2-SCR-13 — Residual Inventory & Governance Closure"
+}

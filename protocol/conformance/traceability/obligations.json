@@ -1,0 +1,1146 @@
+{
+  "schemaVersion": 1,
+  "status": "CURATED_MAPPING_CANDIDATES_NOT_INDEPENDENTLY_REVIEWED",
+  "baseline": {
+    "commit": "65438dc2cf8ed699915e8299467ae8091c9f2efd",
+    "tree": "5540c3989c79619c8f9590c0f908c0a0fdce4753",
+    "sourceSHA256": {
+      "cda-fp-001": "97c27d3f201617d2e6249209163783c09104cb7a2362582db7a96a007c417b89",
+      "cda-rt-001": "829d5bf1f31240980559102544e0b81e59c8281d54a2d3cece2b4c34a933d956",
+      "cda-dr-001": "efa9b28c61738460c03494827c1c32abc9452e14b7404c145fb3dfde5eb7187b"
+    }
+  },
+  "obligations": [
+    {
+      "id": "CDA-OBL-DR-001",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "Names delivery-receipts, delivery-receipt, read-receipts, read-receipt, endpoint-receipts, acknowledgements and cursors MUST NOT be advertised as Core/optional features."
+      },
+      "actor": "provider",
+      "condition": "Capability discovery",
+      "requirement": "Do not advertise any enumerated receipt/cursor feature.",
+      "familyIDs": [
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E001",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Test each reserved feature name and both capability scopes.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-002",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "A client MUST NOT interpret such an advertisement as permission to use a V1 extension."
+      },
+      "actor": "client",
+      "condition": "Provider advertises a forbidden receipt/cursor feature",
+      "requirement": "Do not enable a receipt extension on that basis.",
+      "familyIDs": [
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M021",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "E001 is provider-facing; verify the native client refuses the extension for each name.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-003",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "No new resource, API operation, capability marker, positive feature name, receipt schema, token, per-recipient state or subscription."
+      },
+      "actor": "provider",
+      "condition": "V1 receipt functionality",
+      "requirement": "Do not create a receipt resource or operation.",
+      "familyIDs": [
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E001",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-E002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Inspect route inventory and live rejection; no product evidence yet.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-004",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "Match literal complete segments; the ordinary messages, head, leave and rotation routes stay unchanged."
+      },
+      "actor": "provider",
+      "condition": "Path dispatch for receipt exclusion",
+      "requirement": "Match reserved receipt path segments literally, not substrings of otherwise assigned paths.",
+      "familyIDs": [
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit boundary tests for literal segments versus substrings, nesting and raw target handling.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-005",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "These families return generic 404 cda.resource_not_found irrespective of method, authentication or Circle state"
+      },
+      "actor": "provider",
+      "condition": "Reserved receipt descendant path",
+      "requirement": "Return generic 404 cda.resource_not_found independently of method, auth and lifecycle.",
+      "familyIDs": [
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exercise method/auth/state combinations and optional subpaths/trailing slash.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-006",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "before body processing, storage/key lookup, nonce or budget admission, allocation, mutation, retention change or Push dispatch."
+      },
+      "actor": "provider",
+      "condition": "Reserved receipt descendant path",
+      "requirement": "Reject before any body processing, protected lookup, admission or side effect.",
+      "familyIDs": [
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "No lookup/mutation is stated; add instrumentation for all earlier processing and budget/dispatch side effects.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-007",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "No per-recipient cursor/acknowledgement/receipt table, index, state or retention gate."
+      },
+      "actor": "provider",
+      "condition": "Storage design and operation",
+      "requirement": "Do not maintain per-recipient cursor or receipt state.",
+      "familyIDs": [
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-R009",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Inspect actual schema and behavior, not only model fixture.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-008",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "No automatic purge or different TTL based on received/read flags."
+      },
+      "actor": "provider",
+      "condition": "Retention processing",
+      "requirement": "Do not vary expiry or purge by endpoint receipt/read state.",
+      "familyIDs": [
+        "REQ-RECEIPTS",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-R002",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exercise retention boundary with and without application-level assertions.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-009",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "the former attests Provider persistence at original commit; the latter attests committed departure/closure with narrow retry window."
+      },
+      "actor": "client",
+      "condition": "Interpreting AppendReceipt",
+      "requirement": "Treat AppendReceipt as provider persistence evidence, not endpoint delivery.",
+      "familyIDs": [
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E004",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Check exact committed result and misleading stronger labels.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-010",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "the former attests Provider persistence at original commit; the latter attests committed departure/closure with narrow retry window."
+      },
+      "actor": "client",
+      "condition": "Interpreting LeaveReceipt",
+      "requirement": "Treat LeaveReceipt as committed departure/closure within the defined retry scope.",
+      "familyIDs": [
+        "REQ-RECEIPTS",
+        "REQ-CLOSURE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E004",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Check scoped terminal receipt and original retry window.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-011",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "HTTP Fetch means a response was selected and sent, not that any endpoint durably received, verified, decrypted, integrated or displayed it."
+      },
+      "actor": "client",
+      "condition": "Successful Fetch or corresponding transport observation",
+      "requirement": "Do not infer durable endpoint integration or human display from Fetch.",
+      "familyIDs": [
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-E006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Exercise transport success with lost or unintegrated response.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-012",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "APNs/FCM acceptance is not endpoint or human receipt."
+      },
+      "actor": "client",
+      "condition": "Push provider accepts a notification",
+      "requirement": "Do not infer endpoint or human receipt from platform acceptance.",
+      "familyIDs": [
+        "REQ-RECEIPTS",
+        "REQ-PUSH-MODES"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E004",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-E006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual platform and client evidence required.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-013",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "never expose it as a peer acknowledgement."
+      },
+      "actor": "client",
+      "condition": "Local verified cursor state",
+      "requirement": "Do not expose the local cursor as a peer acknowledgement.",
+      "familyIDs": [
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E003",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-E006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Add native UI/export and application boundary checks for cursor exposure.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-014",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "The Provider MUST remain opaque and cannot distinguish an acknowledgement from any other application message."
+      },
+      "actor": "provider",
+      "condition": "Ordinary encrypted application acknowledgement",
+      "requirement": "Do not parse or specially distinguish acknowledgement payloads.",
+      "familyIDs": [
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-G021",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Inspect actual opaque processing and independent review.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-015",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "A receiver must validate authenticated MLS data and decide what the assertion means locally; a peer's assertion is not independent proof of human action."
+      },
+      "actor": "client",
+      "condition": "Application-level assertion received",
+      "requirement": "Validate authenticated MLS data before interpreting an assertion.",
+      "familyIDs": [
+        "REQ-RECEIPTS",
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E005",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-M004",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Add explicit assertion-specific invalid authentication witness.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-DR-016",
+      "source": {
+        "document": "cda-dr-001",
+        "quote": "never silently translate them into stronger claims."
+      },
+      "actor": "client",
+      "condition": "Presenting verified transport or application assertion",
+      "requirement": "Preserve provenance and avoid stronger inferred delivery/read claims.",
+      "familyIDs": [
+        "REQ-RECEIPTS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-E006",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Review concrete native labels and contradictory events.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-001",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Persist the following under a qualified single-writer, nonrollback storage contract before external visibility. Missing or uncertain state blocks progression."
+      },
+      "actor": "client",
+      "condition": "Formation state missing or uncertain",
+      "requirement": "Block progression when current protected persistence is not established.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M010",
+          "role": "race"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Qualify single writer, rollback, restore and crash cut for every local phase.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-002",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "A separate stopped flag is monotone and forbids new regular formation, activation or application use, even if later remote active is observed."
+      },
+      "actor": "client",
+      "condition": "Sticky local stop already persisted",
+      "requirement": "Do not resume regular formation, activation or application use on a later active observation.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Verify each operation independently after stop and late active response.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-003",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Mark before the first possible I/O, even if a crash happens before send."
+      },
+      "actor": "client",
+      "condition": "First possible externalization of readiness, provision or activation",
+      "requirement": "Persist corresponding exposure flag before I/O.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Crash both before and after the durable flag and before first I/O.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-004",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "A timeout does not clear a flag."
+      },
+      "actor": "client",
+      "condition": "Exposed operation times out",
+      "requirement": "Preserve the monotone exposure flag.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Add explicit timeout/restart check for each flag.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-005",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Require G03 and AExp plus no stop, conflict, unknown continuity or verified closure for local active operation"
+      },
+      "actor": "client",
+      "condition": "Matching active status is observed",
+      "requirement": "Permit local active use only if all existing conjunctive gates hold.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F012",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Independently remove each conjunct and check active-only reports and authenticated contradictions.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-006",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "if AExp absent, matching apparent active status is a safety conflict under honest-key assumptions."
+      },
+      "actor": "client",
+      "condition": "Matching apparent active status without own confirmation exposure",
+      "requirement": "Enter safety conflict rather than local active state.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F012",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit no-AExp case with valid status and stated honest-key assumptions.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-007",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Safe discard of unfinished operational credentials and MLS state after recording sticky stop/non-reuse, under qualified honest-client assumptions."
+      },
+      "actor": "client",
+      "condition": "Local stop and no RExp/PExp/AExp/U",
+      "requirement": "Permit safe discard only after durable sticky stop and non-reuse.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Cover all 16 exposure combinations and qualified storage assumptions.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-008",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "preserve minimal protected reconciliation material until exact terminal result or explicit irreversible local discard."
+      },
+      "actor": "client",
+      "condition": "Local stop with any RExp/PExp/AExp/U",
+      "requirement": "Retain minimal protected reconciliation custody until an eligible terminal result or explicit irreversible discard.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Verify actual protected storage across crash, late result and explicit discard.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-009",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Do not destroy protected reconciliation credentials automatically at E+300 or E+601 if active is still possible or outcome is unknown."
+      },
+      "actor": "client",
+      "condition": "Receipt/nonce horizons reached with uncertain active outcome",
+      "requirement": "Do not automatically destroy protected reconciliation credentials.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F010",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "F106 names E+300; explicit E+601 and later current-key eligibility checks needed.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-010",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "Bound **64 total automatic or user-resumed pre-E provision/activation attempts per local formation**, including initial calls; persist count before exposure, no reset by restart or foregrounding."
+      },
+      "actor": "client",
+      "condition": "Provision/activation before E",
+      "requirement": "Enforce persistent 64-attempt total including initial calls.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Add exact 63/64/65 and restart/foreground/crash counter witnesses.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-011",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "At most 12 in one foreground/resume episode, with explicit user resume or normal foreground re-entry only within remaining total; no background loop."
+      },
+      "actor": "client",
+      "condition": "Pre-E foreground/resume episode",
+      "requirement": "Enforce at most 12 attempts per episode within total budget.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Add exact 11/12/13 boundary and episode transition witnesses.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-012",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "foreground re-entry, user resume or restart MUST NOT shorten that deadline or an outstanding valid Retry-After."
+      },
+      "actor": "client",
+      "condition": "Resume/restart with persisted retry deadline",
+      "requirement": "Never shorten the minimum retry deadline or valid Retry-After.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "race"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Test persisted deadlines across restart, clock uncertainty, and valid Retry-After.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-013",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "After E no automatic polling: explicit user-requested reconciliation, bounded to at most eight attempts per episode using fresh proof and same backoff."
+      },
+      "actor": "client",
+      "condition": "Post-E reconciliation",
+      "requirement": "Do not poll automatically after E.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Verify scheduler shutdown and explicit foreground initiation.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-014",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "bounded to at most eight attempts per episode using fresh proof and same backoff."
+      },
+      "actor": "client",
+      "condition": "Explicit user-requested post-E reconciliation episode",
+      "requirement": "Enforce eight-attempt per-episode ceiling.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Test 7/8/9 boundary without implicit episode restart.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-015",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "A stopped client MUST NOT retry activation or provision before E (could create active state)"
+      },
+      "actor": "client",
+      "condition": "Sticky stop and time before E",
+      "requirement": "Do not retry provision or activation before E.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F007",
+          "role": "race"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Actual race with pending provider and exact E boundary needed.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-FP-016",
+      "source": {
+        "document": "cda-fp-001",
+        "quote": "If material is uncertain, do not synthesize a request."
+      },
+      "actor": "client",
+      "condition": "Uncertain reconciliation request material",
+      "requirement": "Do not synthesize replacement request bytes or credentials.",
+      "familyIDs": [
+        "REQ-FORMATION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-F010",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-F106",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Exercise missing body, wrong scope and unavailable protected key separately.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RT-001",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "The exact V1 normal logical retention duration R is 90 * 86400 = 7776000 seconds, measured per accepted message."
+      },
+      "actor": "provider",
+      "condition": "Durable Append accepted",
+      "requirement": "Use the fixed per-message logical retention duration 7776000 seconds.",
+      "familyIDs": [
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-R001",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-R002",
+          "role": "boundary"
+        },
+        {
+          "caseID": "CDA-G033",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Use authoritative serialized acceptance timestamp and exact expiry.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RT-002",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "Messages are logically retained for now < E and expired at now >= E."
+      },
+      "actor": "provider",
+      "condition": "Authorized access at the message expiry boundary",
+      "requirement": "Exclude expired payload at E, retain before E under ordinary service conditions.",
+      "familyIDs": [
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-R002",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Real clock and serialized fetch/purge at E−1/E/E+1.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RT-003",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "Read or receipt retry MUST NOT modify storedAt/E."
+      },
+      "actor": "provider",
+      "condition": "Fetch or receipt retry",
+      "requirement": "Preserve original storedAt and expiry.",
+      "familyIDs": [
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-R002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-R005",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Verify original expiry after each retry/read path.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RT-004",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "Circle activation, closure, last departure, Push, retrieval and inactivity MUST NOT modify E."
+      },
+      "actor": "provider",
+      "condition": "Lifecycle change, Push, retrieval or inactivity",
+      "requirement": "Preserve message expiry across the enumerated events.",
+      "familyIDs": [
+        "REQ-RETENTION",
+        "REQ-CLOSURE"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-R002",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-R008",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Exercise Push and inactivity explicitly as well as closure and departure.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RT-005",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "On clock uncertainty, rollback, unsafe integers or incoherent storage, fail closed with 503 cda.provider_unavailable until trustworthy time and state are established"
+      },
+      "actor": "provider",
+      "condition": "Unsafe clock, arithmetic or storage state",
+      "requirement": "Deny service with 503 until trustworthy time and state are established.",
+      "familyIDs": [
+        "REQ-RETENTION",
+        "REQ-RECOVERY"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-R007",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-B007",
+          "role": "race"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Verify exact error code, unsafe-integer and storage-corruption negatives.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RT-006",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "Expire the eligible prefix before quota checks."
+      },
+      "actor": "provider",
+      "condition": "Admission quota evaluation",
+      "requirement": "Perform eligible logical prefix expiry before quota evaluation.",
+      "familyIDs": [
+        "REQ-RETENTION",
+        "REQ-LIMITS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-R003",
+          "role": "race"
+        },
+        {
+          "caseID": "CDA-R010",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Explicit ordering witness at expiry concurrent with quota admission.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RT-007",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "A retained match with identical bytes and original atHead=sequence-1 returns the original receipt (200) without extending expiry"
+      },
+      "actor": "provider",
+      "condition": "Retained sender/MessageID match with exact bytes and predecessor",
+      "requirement": "Return original receipt without extending expiry.",
+      "familyIDs": [
+        "REQ-APPEND",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-R005",
+          "role": "positive"
+        },
+        {
+          "caseID": "CDA-G017",
+          "role": "positive"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Retry after head advance and verify unchanged timestamp.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RT-008",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "different bytes OR predecessor returns 409 cda.message_id_conflict."
+      },
+      "actor": "provider",
+      "condition": "Retained MessageID conflicts in bytes or predecessor",
+      "requirement": "Return 409 cda.message_id_conflict without new append.",
+      "familyIDs": [
+        "REQ-APPEND"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-R005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-G018",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Independently vary bytes and predecessor.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RT-009",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "If no retained match exists, first admission requires issuedAt <= now + 60 and now < issuedAt + 86400."
+      },
+      "actor": "provider",
+      "condition": "No retained match for a syntactically valid MessageID",
+      "requirement": "Apply exact absent-ID freshness bounds.",
+      "familyIDs": [
+        "REQ-APPEND",
+        "REQ-RETENTION"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-R006",
+          "role": "boundary"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Test exact future and expiry endpoints separately.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RT-010",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "Do not disclose head in this error."
+      },
+      "actor": "provider",
+      "condition": "Absent-ID predecessor mismatch response",
+      "requirement": "Do not disclose the current head in predecessor mismatch error.",
+      "familyIDs": [
+        "REQ-APPEND"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-R005",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M015",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Named cases cover conflict and predecessor; explicit response-content non-disclosure witness needed.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RT-011",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "A client MUST NOT automatically generate a replacement ID/MLS message on an expired uncertain send."
+      },
+      "actor": "client",
+      "condition": "Expired uncertain Append",
+      "requirement": "Do not automatically replace MessageID or MLS message.",
+      "familyIDs": [
+        "REQ-APPEND",
+        "REQ-MLS"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-M016",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-M018",
+          "role": "negative"
+        }
+      ],
+      "coverage": "DIRECT",
+      "remaining": "Actual native outbox and uncertainty/restart test.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    },
+    {
+      "id": "CDA-OBL-RT-012",
+      "source": {
+        "document": "cda-rt-001",
+        "quote": "Closure takes precedence over all Append success and retry handling per CDA-CL-001."
+      },
+      "actor": "provider",
+      "condition": "Circle is closed when Append/retry is evaluated",
+      "requirement": "Apply closure before any Append success or retry receipt.",
+      "familyIDs": [
+        "REQ-CLOSURE",
+        "REQ-APPEND"
+      ],
+      "caseLinks": [
+        {
+          "caseID": "CDA-G023",
+          "role": "negative"
+        },
+        {
+          "caseID": "CDA-G037",
+          "role": "negative"
+        }
+      ],
+      "coverage": "PARTIAL",
+      "remaining": "Test retained identical retry after closure and serialized close/append race.",
+      "semanticReview": "PENDING_INDEPENDENT_REVIEW",
+      "actualEvidence": "NOT_RUN"
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "review": "CIR-F03B-4",
+  "status": "ROOT_SOURCE_INTEGRATION_CANDIDATE_CI_PENDING",
+  "date": "2026-12-03",
+  "inputCommit": "58e9931f345e6fd1d037373b328895838bdd69c8",
+  "inputTree": "1c11f4a9086c2b5786f4a97d8b8c8897735030b6",
+  "ownerRatificationBlob": "94ba267ce3678db160083a6e3896f49722f17f52",
+  "findings": {
+    "ownerRatifiedDesign": [
+      "CIR-F03A-01",
+      "CIR-F03A-02",
+      "CIR-F03A-03",
+      "CIR-F03A-04",
+      "CIR-F03A-05",
+      "CIR-F03A-06",
+      "CIR-F03A-07",
+      "CIR-F03A-08",
+      "CIR-F03A-09",
+      "CIR-F03A-10",
+      "CIR-F03A-12"
+    ],
+    "integrationCandidate": [
+      "CIR-F03A-11"
+    ],
+    "independentlyClosed": [],
+    "actualCaseStatus": "NOT_RUN"
+  },
+  "gate": "Review actual exact-commit design suite and publication execution before integration closure; independent security and product gates remain separate",
+  "recovery": "CFW13 NOT_RUN_BLOCKED_BY_CR02",
+  "designSuiteInventory": [
+    {
+      "id": "openapi",
+      "path": "scripts/validate-openapi.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "fixtures",
+      "path": "scripts/validate-fixtures.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "signature",
+      "path": "scripts/validate-http-signature-vector.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "auth-profile",
+      "path": "scripts/validate-auth-profile.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "formation",
+      "path": "scripts/validate-formation.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "welcome-exclusion",
+      "path": "scripts/validate-welcome-exclusion.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "closure",
+      "path": "scripts/validate-closure.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "retention",
+      "path": "scripts/validate-retention.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "resources",
+      "path": "scripts/validate-resources.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "push-protection",
+      "path": "scripts/validate-push-protection.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "push-modes",
+      "path": "scripts/validate-push-modes.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "formation-sql",
+      "path": "scripts/validate-formation-sql.py",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "closure-sql",
+      "path": "scripts/validate-closure-sql.py",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "retention-sql",
+      "path": "scripts/validate-retention-sql.py",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "resource-sql",
+      "path": "scripts/validate-resource-sql.py",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "push-sql",
+      "path": "scripts/validate-push-sql.py",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "harness-selftest",
+      "path": "scripts/validate-conformance.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "mls-policy",
+      "path": "scripts/validate-mls-policy.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "backup-policy",
+      "path": "scripts/validate-backup-policy.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "backup-sql",
+      "path": "scripts/validate-backup-sql.py",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "receipt-exclusion",
+      "path": "scripts/validate-receipt-exclusion.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "http-policy",
+      "path": "scripts/validate-http-policy.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "continuity",
+      "path": "scripts/validate-continuity.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "continuity-sql",
+      "path": "scripts/validate-continuity-sql.py",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "operational-policy",
+      "path": "scripts/validate-operational-policy.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "operational-sql",
+      "path": "scripts/validate-operational-sql.py",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "native-response",
+      "path": "scripts/validate-native-response.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "wire-policy",
+      "path": "scripts/validate-wire-policy.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "wire-sql",
+      "path": "scripts/validate-wire-sql.py",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    },
+    {
+      "id": "review-evidence",
+      "path": "scripts/validate-review-evidence.mjs",
+      "status": "NOT_RUN_ON_SUCCESSOR_AT_COMMIT_CREATION",
+      "scope": "design only; actual CI evidence required"
+    }
+  ],
+  "noFreeze": true
+}

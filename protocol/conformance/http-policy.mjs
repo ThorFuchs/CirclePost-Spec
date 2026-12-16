@@ -111,7 +111,11 @@ export function classify(s,p,op,t){
  if(s.state==="never-reserved"){
    if(!s.namespaceCertain)return unavailable();
    if(op!=="provision"||!p.submittedCreator)return unknown();
-   return t<s.formationExpiresAt?eligible("new-provision"):deny(410,"formation_expired");
+   const F=s.formationIssuedAt,E=s.formationExpiresAt;
+   if(![F,E].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=MAX_SECOND)||E-F!==86400||F>t)return deny(422,"semantic_error");
+   if(t>=E)return deny(410,"formation_expired");
+   if(E>MAX_SECOND-601)return unavailable();
+   return eligible("new-provision");
  }
  const current=s.memberState==="active"&&p.keyState==="active"&&p.keyID===s.currentKeyID;
  const initial=p.keyID===s.initialKeyID;

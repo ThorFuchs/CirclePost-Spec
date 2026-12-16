@@ -1,0 +1,2658 @@
+{
+  "schemaVersion": 1,
+  "protocolVersion": "0.1.0-draft.19",
+  "harnessVersion": "0.1.6",
+  "catalogue": "protocol/PROVIDER-CONFORMANCE.md",
+  "retiredIDs": [
+    "CDA-W001",
+    "CDA-W002",
+    "CDA-W003",
+    "CDA-W004",
+    "CDA-W005"
+  ],
+  "designSuites": [
+    {
+      "id": "openapi",
+      "runtime": "node",
+      "path": "scripts/validate-openapi.mjs"
+    },
+    {
+      "id": "fixtures",
+      "runtime": "node",
+      "path": "scripts/validate-fixtures.mjs"
+    },
+    {
+      "id": "signature",
+      "runtime": "node",
+      "path": "scripts/validate-http-signature-vector.mjs"
+    },
+    {
+      "id": "auth-profile",
+      "runtime": "node",
+      "path": "scripts/validate-auth-profile.mjs"
+    },
+    {
+      "id": "formation",
+      "runtime": "node",
+      "path": "scripts/validate-formation.mjs"
+    },
+    {
+      "id": "welcome-exclusion",
+      "runtime": "node",
+      "path": "scripts/validate-welcome-exclusion.mjs"
+    },
+    {
+      "id": "closure",
+      "runtime": "node",
+      "path": "scripts/validate-closure.mjs"
+    },
+    {
+      "id": "retention",
+      "runtime": "node",
+      "path": "scripts/validate-retention.mjs"
+    },
+    {
+      "id": "resources",
+      "runtime": "node",
+      "path": "scripts/validate-resources.mjs"
+    },
+    {
+      "id": "push-protection",
+      "runtime": "node",
+      "path": "scripts/validate-push-protection.mjs"
+    },
+    {
+      "id": "push-modes",
+      "runtime": "node",
+      "path": "scripts/validate-push-modes.mjs"
+    },
+    {
+      "id": "formation-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-formation-sql.py"
+    },
+    {
+      "id": "closure-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-closure-sql.py"
+    },
+    {
+      "id": "retention-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-retention-sql.py"
+    },
+    {
+      "id": "resource-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-resource-sql.py"
+    },
+    {
+      "id": "push-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-push-sql.py"
+    },
+    {
+      "id": "harness-selftest",
+      "runtime": "node",
+      "path": "scripts/validate-conformance.mjs"
+    },
+    {
+      "id": "mls-policy",
+      "runtime": "node",
+      "path": "scripts/validate-mls-policy.mjs"
+    },
+    {
+      "id": "backup-policy",
+      "runtime": "node",
+      "path": "scripts/validate-backup-policy.mjs"
+    },
+    {
+      "id": "backup-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-backup-sql.py"
+    },
+    {
+      "id": "receipt-exclusion",
+      "runtime": "node",
+      "path": "scripts/validate-receipt-exclusion.mjs"
+    },
+    {
+      "id": "http-policy",
+      "runtime": "node",
+      "path": "scripts/validate-http-policy.mjs"
+    },
+    {
+      "id": "continuity",
+      "runtime": "node",
+      "path": "scripts/validate-continuity.mjs"
+    },
+    {
+      "id": "continuity-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-continuity-sql.py"
+    },
+    {
+      "id": "operational-policy",
+      "runtime": "node",
+      "path": "scripts/validate-operational-policy.mjs"
+    },
+    {
+      "id": "operational-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-operational-sql.py"
+    },
+    {
+      "id": "native-response",
+      "runtime": "node",
+      "path": "scripts/validate-native-response.mjs"
+    },
+    {
+      "id": "wire-policy",
+      "runtime": "node",
+      "path": "scripts/validate-wire-policy.mjs"
+    },
+    {
+      "id": "wire-sql",
+      "runtime": "python3",
+      "path": "scripts/validate-wire-sql.py"
+    },
+    {
+      "id": "review-evidence",
+      "runtime": "node",
+      "path": "scripts/validate-review-evidence.mjs"
+    }
+  ],
+  "cases": [
+    {
+      "id": "CDA-G001",
+      "title": "Public capability discovery",
+      "expected": "Public no-auth discovery; exact successor edition and mandatory Core set, singleton formationProfiles, maxMembers=8 and scoped optional declarations; old edition/profile rejected",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G002",
+      "title": "Core feature declaration",
+      "expected": "Every mandatory feature is implemented; no false capability advertisement",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G003",
+      "title": "Provision Circle",
+      "expected": "Pending Circle and exact roster commitment persisted",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G004",
+      "title": "Identical provisioning retry",
+      "expected": "Same Circle returned; no duplicate",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G005",
+      "title": "Same CircleID, different provisioning body",
+      "expected": "409 conflict",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G006",
+      "title": "Activation confirmations",
+      "expected": "Circle remains pending until every roster Member confirms identical commitment",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G007",
+      "title": "Mismatched roster commitment",
+      "expected": "Activation rejected",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G008",
+      "title": "Fixed roster",
+      "expected": "No post-activation add/remove operation is exposed",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G009",
+      "title": "Missing authorization",
+      "expected": "401",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [],
+      "automatedProbe": "missing-auth"
+    },
+    {
+      "id": "CDA-A001",
+      "title": "Circle-local authorization key",
+      "expected": "Each Member has a dedicated Ed25519 HTTP authorization key pair for each Circle membership",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A002",
+      "title": "Key lookup scope",
+      "expected": "Verification key resolves only by CircleID, MemberID and keyID; no global key directory is queried",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A003",
+      "title": "Private-key custody",
+      "expected": "Private key is never transmitted to or stored by the Provider",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A004",
+      "title": "Algorithm pinning",
+      "expected": "Only Ed25519 is accepted; the RFC 9421 alg parameter and algorithm substitution are rejected",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A005",
+      "title": "MLS key separation",
+      "expected": "CDA HTTP authorization key is distinct from the MLS credential signing key",
+      "suite": "core",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A006",
+      "title": "Signature entry parsing",
+      "expected": "Exactly one Signature-Input and one Signature dictionary member with matching labels; tag=cda-v1",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A007",
+      "title": "Signature component order",
+      "expected": "Exact CDA-AP-001 component order accepted; missing, extra or reordered components rejected",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A008",
+      "title": "Content digest validation",
+      "expected": "Provider recomputes RFC 9530 SHA-256 Content-Digest over exact received content bytes",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A009",
+      "title": "Bodyless request profile",
+      "expected": "No Content-Digest or Content-Type is required or accepted for a bodyless CDA operation",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A010",
+      "title": "Signature time boundary",
+      "expected": "Created age <=300s, future tolerance <=60s, expiry strict, lifetime and remaining validity <=300s",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A011",
+      "title": "KeyID and nonce encoding",
+      "expected": "Both are canonical unpadded base64url encodings of exactly 16 random octets (22 characters)",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A012",
+      "title": "Nonce replay",
+      "expected": "Previously accepted nonce in the same Circle/Member/key scope is rejected",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ],
+      "automatedProbe": "replay-nonce"
+    },
+    {
+      "id": "CDA-A013",
+      "title": "Concurrent nonce race",
+      "expected": "Two concurrent requests using the same nonce yield at most one accepted request",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A014",
+      "title": "Idempotent signed retry",
+      "expected": "Same MessageID, exact bytes and immutable predecessor with a fresh nonce returns original receipt without duplicate append",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A015",
+      "title": "Bootstrap proof of possession",
+      "expected": "Initial provision request verifies against the creator public key included in its submitted roster",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A016",
+      "title": "Pending initial key scope",
+      "expected": "Initial pending key can authenticate only its CDA-FP-001 permitted provisioning/retry, activation or abort",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A017",
+      "title": "Rotation registration",
+      "expected": "Current active key registers a new public key; old key remains active and new key is pending",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A018",
+      "title": "Rotation idempotency",
+      "expected": "Exact still-pending same new keyID/public bytes returns original pending rotation; other reused ID or public bytes returns 409",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A019",
+      "title": "Pending-key restriction",
+      "expected": "Pending replacement key can sign only its own rotation confirmation",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A020",
+      "title": "Rotation confirmation",
+      "expected": "New key proves possession; provider atomically activates new and retires old",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A021",
+      "title": "Rotation expiry",
+      "expected": "At 3600s pending key expires; old key remains active",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A022",
+      "title": "Old-key retirement",
+      "expected": "Old key is rejected for all operations after successful confirmation",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A023",
+      "title": "Lost-key recovery",
+      "expected": "Provider offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires fresh CircleID/MLS group and direct trust, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED.",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A024",
+      "title": "KeyID non-reuse",
+      "expected": "Never reuse keyID in membership or canonical public key anywhere in Circle lifetime records",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-A025",
+      "title": "Member leave",
+      "expected": "All authorization keys for the departed Member are revoked",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "signature",
+        "auth-profile",
+        "formation"
+      ]
+    },
+    {
+      "id": "CDA-G010",
+      "title": "Invalid/replayed request proof",
+      "expected": "Rejected",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G011",
+      "title": "Unknown MemberID",
+      "expected": "No Circle access",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G012",
+      "title": "Member from Circle A accesses Circle B",
+      "expected": "Denied without leaking protected metadata",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G013",
+      "title": "CircleID without credential",
+      "expected": "No access",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G014",
+      "title": "Credential scope",
+      "expected": "Credential from one Circle cannot authorize another",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G015",
+      "title": "Append valid opaque bytes",
+      "expected": "Exact opaque bytes and expected predecessor conserved at durable acceptance; sequence is predecessor plus one",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G016",
+      "title": "Append receipt",
+      "expected": "Correct MessageID, sequence=atHead+1 and payload digest",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [],
+      "automatedProbe": "append-receipt"
+    },
+    {
+      "id": "CDA-G017",
+      "title": "Identical append retry",
+      "expected": "Original receipt for exact ID/bytes/predecessor; no duplicate after head advances",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [],
+      "automatedProbe": "append-retry"
+    },
+    {
+      "id": "CDA-G018",
+      "title": "Same MessageID, different bytes",
+      "expected": "409 conflict for retained ID reused with different bytes or predecessor",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [],
+      "automatedProbe": "append-conflict"
+    },
+    {
+      "id": "CDA-G019",
+      "title": "Concurrent appends",
+      "expected": "Unique monotonically increasing bounded exact sequence, no wrap; same-predecessor contenders cannot both append",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G020",
+      "title": "Provider byte preservation",
+      "expected": "Stored bytes equal submitted bytes",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G021",
+      "title": "Provider opacity",
+      "expected": "No MLS decryption or semantic parsing",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G022",
+      "title": "Append to pending Circle",
+      "expected": "Rejected",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G023",
+      "title": "Append to closed Circle",
+      "expected": "Rejected",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [],
+      "automatedProbe": "append-after-leave"
+    },
+    {
+      "id": "CDA-G024",
+      "title": "Initial cursor 0",
+      "expected": "Returns retained messages from sequence 1",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [],
+      "automatedProbe": "initial-fetch"
+    },
+    {
+      "id": "CDA-G025",
+      "title": "Exclusive cursor",
+      "expected": "`after=N` returns only sequence greater than N",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [],
+      "automatedProbe": "exclusive-fetch"
+    },
+    {
+      "id": "CDA-G026",
+      "title": "Repeated fetch",
+      "expected": "Non-destructive; retained entries remain available",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [],
+      "automatedProbe": "repeat-fetch"
+    },
+    {
+      "id": "CDA-G027",
+      "title": "Concurrent append during pagination",
+      "expected": "Stable page snapshot and correct headAtRead",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G028",
+      "title": "Empty log",
+      "expected": "head=0, retentionFloor=1",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [],
+      "automatedProbe": "empty-log"
+    },
+    {
+      "id": "CDA-G029",
+      "title": "Cursor exactly before retention floor",
+      "expected": "First retained entry can be fetched",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G030",
+      "title": "Cursor with missing range",
+      "expected": "410 and explicit floor/head",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G031",
+      "title": "Cursor ahead of head",
+      "expected": "400",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [],
+      "automatedProbe": "cursor-ahead"
+    },
+    {
+      "id": "CDA-G032",
+      "title": "Sequence values above 2^53",
+      "expected": "Exact decimal-string preservation",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G033",
+      "title": "Retention guarantee",
+      "expected": "Provider honors and advertises fixed 7776000-second minimum/maximum logical retention",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G034",
+      "title": "Retention does not renumber",
+      "expected": "Sequence gaps remain explicit",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-R001",
+      "title": "Discovery",
+      "expected": "Exact 7776000-second time-based retention; no capacity-based/longer archive claim",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "retention",
+        "retention-sql"
+      ]
+    },
+    {
+      "id": "CDA-R002",
+      "title": "Per-message boundary",
+      "expected": "Visible through expiry-1 second, unavailable at expiry; no reset on read, retry, closure or later departure",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "retention",
+        "retention-sql"
+      ]
+    },
+    {
+      "id": "CDA-R003",
+      "title": "Prefix purge",
+      "expected": "Serialized delete/floor advancement; exact sequence ordering beyond 2^53; no holes or head reuse",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "retention",
+        "retention-sql"
+      ]
+    },
+    {
+      "id": "CDA-R004",
+      "title": "Cursor boundary",
+      "expected": "Floor-1 allowed; older cursor explicit 410; ahead explicit 400; empty historical log floor=head+1",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "retention",
+        "retention-sql"
+      ]
+    },
+    {
+      "id": "CDA-R005",
+      "title": "Dedup after purge",
+      "expected": "Retained exact ID/bytes/predecessor retry returns original receipt; conflicting bytes/predecessor 409; absent expired MessageID 410, no new append",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "retention",
+        "retention-sql"
+      ]
+    },
+    {
+      "id": "CDA-R006",
+      "title": "Fresh ID admission",
+      "expected": "Canonical timestamp/random encoding; strict 24h past window, <=60s future skew; retry with new signature and identical ID/bytes/predecessor; no indefinite per-message tombstones",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "retention",
+        "retention-sql"
+      ]
+    },
+    {
+      "id": "CDA-R007",
+      "title": "Clock and races",
+      "expected": "Trustworthy nondecreasing observed time; fail closed on uncertainty/rollback or noncontiguous storage; atomic append/read/purge",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "retention",
+        "retention-sql"
+      ]
+    },
+    {
+      "id": "CDA-R008",
+      "title": "Last departure and closed retirement",
+      "expected": "No accelerated content deletion; closed ordinary access ends at closedAt+90d; existing receipt/nonce grace honored; minimal permanent CircleID tombstone; no resurrection",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "retention",
+        "retention-sql"
+      ]
+    },
+    {
+      "id": "CDA-R009",
+      "title": "Local ownership",
+      "expected": "No message delete/recall/archive/restore/successor API; no server-side projection or cursor storage; local durable integration before cursor advance",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "retention",
+        "retention-sql"
+      ]
+    },
+    {
+      "id": "CDA-R010",
+      "title": "Quotas and maintenance",
+      "expected": "Reject before acceptance if guarantee cannot be met; no quota-driven early purge; overdue logical expiry unavailable before serving; no physical-erasure claim",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "retention",
+        "retention-sql"
+      ]
+    },
+    {
+      "id": "CDA-R011",
+      "title": "Restore and crash",
+      "expected": "Rollback never restores logical access to expired content; real backup restore and deletion verification OI-12",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "retention",
+        "retention-sql"
+      ]
+    },
+    {
+      "id": "CDA-W006",
+      "title": "Negative capability marker",
+      "expected": "`welcomeDelivery` is exactly {\"supported\":false}; neither feature list advertises welcome-delivery; reject contradictory discovery in clients",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "welcome-exclusion",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-W007",
+      "title": "Unassigned Welcome route",
+      "expected": "GET, POST and other methods return identical generic 404 for absent, pending, active and closed Circle IDs, with absent, invalid or otherwise valid credentials; no Circle or key lookup",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "welcome-exclusion",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-W008",
+      "title": "No bootstrap side effects",
+      "expected": "Old route and aliases cannot allocate storage, consume nonces, mutate log/head, persist payload, disclose membership or dispatch Push; no Welcome table, mailbox or cursor",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "welcome-exclusion",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-W009",
+      "title": "No client fallback",
+      "expected": "Formation failure/expiry cannot fall back to CDA; no KeyPackage, Welcome or initial Commit sent by conforming clients through Append or Push; retain actual MLS/QR validation and fresh-attempt rules",
+      "suite": "core",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "welcome-exclusion",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-W010",
+      "title": "Provider opacity",
+      "expected": "Provider does not claim to detect the type of arbitrary opaque MLS bytes in ordinary active-circle Append; no parsing or decryption added",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "welcome-exclusion",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-Q001",
+      "title": "Discovery and input bounds",
+      "expected": "Exact fixed limits including maxMembers=8; accept bounded canonical rosters 2..8 and reject 1/9 after applicable proof checks; static namespace ceilings, no occupancy, bounded ingress before allocation",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "resources",
+        "resource-sql"
+      ]
+    },
+    {
+      "id": "CDA-Q002",
+      "title": "Message and Fetch bounds",
+      "expected": "Empty/malformed rejected; 65536 bytes accepted, one byte over rejected; longest contiguous page within both row and raw-byte caps; no skip or silent truncation",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "resources",
+        "resource-sql"
+      ]
+    },
+    {
+      "id": "CDA-Q003",
+      "title": "Request lanes",
+      "expected": "UTC-minute independent per-Member data/control counters; rotation does not reset; replay rejects before charge; admitted nonce and counter commit together",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "resources",
+        "resource-sql"
+      ]
+    },
+    {
+      "id": "CDA-Q004",
+      "title": "Retry and failure accounting",
+      "expected": "Fresh admitted retry counts one request, never a new message or new daily allowance; mutation rollback preserves admitted proof but not new-message charge",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "resources",
+        "resource-sql"
+      ]
+    },
+    {
+      "id": "CDA-Q005",
+      "title": "Daily append budget",
+      "expected": "120 genuinely new commits per Member per UTC day; no sharing of budgets across Members/Circles; reset only at next UTC day",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "resources",
+        "resource-sql"
+      ]
+    },
+    {
+      "id": "CDA-Q006",
+      "title": "Storage admission",
+      "expected": "16 MiB raw payload and 10000 live rows; atomic exact admission after logical prefix expiry; 429 with Retry-After; no early deletion, no receipt for rejected append",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "resources",
+        "resource-sql"
+      ]
+    },
+    {
+      "id": "CDA-Q007",
+      "title": "Concurrent quota race",
+      "expected": "Last capacity/allowance slot cannot be oversubscribed; both serial orders coherent; read/expiry snapshots agree",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "resources",
+        "resource-sql"
+      ]
+    },
+    {
+      "id": "CDA-Q008",
+      "title": "Lifecycle isolation",
+      "expected": "Data flood does not consume another Member's or own control lane; leave/retry remains subject to independent proof rate and valid receipt window",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "resources",
+        "resource-sql"
+      ]
+    },
+    {
+      "id": "CDA-Q009",
+      "title": "Metadata bounds",
+      "expected": "64 lifetime key records per Member (512 maximum for eight); optional one active Push subscription per Member (eight maximum), 3456 live nonces under specified time/rate assumptions; terminal proof admission through E+300 inclusive and retention of admitted nonce through expires<=E+600 for terminal proof; no reuse/eviction; preserve idempotent update/delete",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "resources",
+        "resource-sql"
+      ]
+    },
+    {
+      "id": "CDA-Q010",
+      "title": "Namespace reservations",
+      "expected": "Reserve full eight-Member logical envelope plus permanent ID slot once after verified provisioning; no unknown allocations; failure/rollback recoverable; closed/terminal proof grace keeps reservation; retire releases live slot only",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "resources",
+        "resource-sql"
+      ]
+    },
+    {
+      "id": "CDA-Q011",
+      "title": "Overload and non-disclosure",
+      "expected": "Provider-wide capacity failure 503, no occupancy disclosure, no account/global identity or cross-Circle correlation quota, no claim of abuse immunity",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "resources",
+        "resource-sql"
+      ]
+    },
+    {
+      "id": "CDA-Q012",
+      "title": "Physical qualification",
+      "expected": "Measure actual eight-Member storage envelope, CPU, bandwidth, quota ledger, alarms, backup/restore and infrastructure protection before production; model not provider proof",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "resources",
+        "resource-sql"
+      ]
+    },
+    {
+      "id": "CDA-G035",
+      "title": "Member leaves",
+      "expected": "Member authorization revoked; Circle closed under fixed-roster profile",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G036",
+      "title": "Remaining Member fetch",
+      "expected": "Retained history and frozen head remain readable with current active key, subject to retention",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-G037",
+      "title": "Append after leave",
+      "expected": "Rejected",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [],
+      "automatedProbe": "append-after-leave"
+    },
+    {
+      "id": "CDA-G038",
+      "title": "Leaver cannot fetch after revocation",
+      "expected": "Denied",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [],
+      "automatedProbe": "departed-fetch"
+    },
+    {
+      "id": "CDA-G039",
+      "title": "Local copies",
+      "expected": "Provider makes no claim to erase already received data",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-L001",
+      "title": "Bodyless self-Leave",
+      "expected": "Only current active key can initiate; exact signed target and Member scope; pending formation uses abort",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "closure",
+        "closure-sql"
+      ]
+    },
+    {
+      "id": "CDA-L002",
+      "title": "Atomic first closure",
+      "expected": "Freeze original head/time, revoke all departing keys, cancel all pending rotations, revoke their replacement keys, delete all Circle Push subscriptions and persist one receipt in one transaction",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "closure",
+        "closure-sql"
+      ]
+    },
+    {
+      "id": "CDA-L003",
+      "title": "Append/Leave race",
+      "expected": "Append-before-Leave included in frozen head; Leave-before-Append denies even identical Append retry; no sequence after final head",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "closure",
+        "closure-sql"
+      ]
+    },
+    {
+      "id": "CDA-L004",
+      "title": "Two Leaves",
+      "expected": "First freezes head/time; second only departs itself; no overwrite of closure facts; last departure leaves no operational keys",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "closure",
+        "closure-sql"
+      ]
+    },
+    {
+      "id": "CDA-L005",
+      "title": "Read and retirement matrix",
+      "expected": "Remaining current key: Head/Fetch/own Leave only; retired/revoked/departed keys denied; no rejoin or rotation success",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "closure",
+        "closure-sql"
+      ]
+    },
+    {
+      "id": "CDA-L006",
+      "title": "Lost response",
+      "expected": "Fresh exact departing-key proof returns immutable own receipt strictly before departure+86400; no lookup/read/write privileges; wrong key, member, Circle, method, nonce replay and expiry denied",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "closure",
+        "closure-sql"
+      ]
+    },
+    {
+      "id": "CDA-L007",
+      "title": "Rotation/Leave race",
+      "expected": "Rotation first: new key required for Leave; closure first: pending replacement revoked/cancelled; no post-close rotation success",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "closure",
+        "closure-sql"
+      ]
+    },
+    {
+      "id": "CDA-L008",
+      "title": "Read/closure race",
+      "expected": "Read snapshot and authorization linearize together; in-flight pre-departure response may arrive later; no new departing read snapshot",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "closure",
+        "closure-sql"
+      ]
+    },
+    {
+      "id": "CDA-L009",
+      "title": "Retention and closure",
+      "expected": "Floor can advance but head/time cannot; gaps explicit; no reset of accepted retention promise",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "closure",
+        "closure-sql"
+      ]
+    },
+    {
+      "id": "CDA-L010",
+      "title": "Push suppression",
+      "expected": "All subscriptions removed, no new dispatch authorization after closure; previously authorized/in-flight native Push may arrive",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "closure",
+        "closure-sql"
+      ]
+    },
+    {
+      "id": "CDA-L011",
+      "title": "Crash/rollback",
+      "expected": "Fault injection at each closure mutation rolls back state, departure, keys, rotations, subscriptions and receipt; nonce remains consumed if accepted",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "closure",
+        "closure-sql"
+      ]
+    },
+    {
+      "id": "CDA-L012",
+      "title": "Terminal client state",
+      "expected": "Closed is sticky across stale active responses; leave receipt is persistence only; no automatic successor/history copy",
+      "suite": "core",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "closure",
+        "closure-sql"
+      ]
+    },
+    {
+      "id": "CDA-P001",
+      "title": "Provider without Push",
+      "expected": "Fully Core-conformant; Push capability false/absent",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P002",
+      "title": "Push registration",
+      "expected": "Requires Circle Member authorization",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P003",
+      "title": "Circle scoping",
+      "expected": "Subscription cannot be used to authorize another Circle",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P004",
+      "title": "Token rotation",
+      "expected": "Same subscription ID updates token",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P005",
+      "title": "Unregister",
+      "expected": "Idempotent removal",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P006",
+      "title": "Generic payload",
+      "expected": "No CircleID, MemberID, MessageID, sender, content or MLS bytes",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P007",
+      "title": "Push coalescing",
+      "expected": "Permitted; no correctness impact",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P008",
+      "title": "Push failure",
+      "expected": "Does not affect append or persistence",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P009",
+      "title": "Push accepted by APNs/FCM",
+      "expected": "Not represented as device receipt or human read",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P010",
+      "title": "Push permission denied",
+      "expected": "Pull remains fully functional",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P011",
+      "title": "Stale native token",
+      "expected": "Only qualified typed invalidation candidate, same current generation and APNs comparable registration time may delete; ambiguous error preserves row",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P012",
+      "title": "Metadata review",
+      "expected": "Token and subscription metadata protected and minimized",
+      "suite": "push",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P013",
+      "title": "Mode discovery",
+      "expected": "Exactly the advertised modes/platform combinations; mode is bound to the subscription generation and protected-token AAD",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P014",
+      "title": "Generic alert privacy",
+      "expected": "Only app-localized generic title/body keys and fixed event; no Circle, Member, Message, cursor, count, sender, image, sound, badge, action or deep link",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P015",
+      "title": "Background wake-up privacy",
+      "expected": "Silent/data-only payload; no alert, sound, badge or notification; only fixed circle.activity event",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P016",
+      "title": "APNs mapping",
+      "expected": "Alert/background push type matches mode; priority 5, fixed topic, one-hour expiration, fixed mode-specific collapse ID",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P017",
+      "title": "FCM mapping",
+      "expected": "Stable HTTP v1 message.fid, registered FID only; Android normal priority, TTL 3600s; localized alert/fixed tag or silent data-only collapse key; no legacy target",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P018",
+      "title": "Coalescing isolation",
+      "expected": "Fixed app-wide mode-specific identifiers across Circles; distinct mappings do not guarantee separate native offline storage or delivery; no cross-Circle token index",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P019",
+      "title": "Foreground and tap behavior",
+      "expected": "Foreground presentation is app-controlled; generic alert opens normal app launch, then authenticated Pull; no per-Circle deep link",
+      "suite": "push",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P020",
+      "title": "Permission and capability",
+      "expected": "Denied notification permission, disabled background mode or absent Push never affects Core; capability does not overstate mode support",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P021",
+      "title": "Delayed/duplicate/reordered hints",
+      "expected": "No ordering, delivery or count assumption; duplicate/stale hint causes harmless Pull; missing hints reconciled on launch/foreground",
+      "suite": "push",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P022",
+      "title": "Expiration",
+      "expected": "Provider sends one-hour APNs expiration / FCM TTL; late platform delivery remains harmless and is not a receipt",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P023",
+      "title": "Android stable API",
+      "expected": "V1 does not rely on pre-GA AndroidConfigV2; no HIGH priority or time-critical lane",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-P024",
+      "title": "User-visible settings",
+      "expected": "Static app localization keys and low-importance Android channel; no server-controlled sound, badge, category or per-Circle presentation",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-modes",
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-T001",
+      "title": "Discovery and registration",
+      "expected": "Positive Push advertises both cda-push-token-v1 and cda-native-target-v1; canonical subscription ID and exact token bounds; no token echo or read API",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-T002",
+      "title": "Authenticated encryption",
+      "expected": "Independent HKDF-SHA-256/AES-256-GCM witness; fixed 4159-byte envelope, fresh random salt and IV, exact UTF-8 round trip",
+      "suite": "push",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-T003",
+      "title": "Scope binding",
+      "expected": "Alter origin, Circle, Member, subscription, generation, platform, mode, audience or key version: reject; corrupt/truncated envelope fails closed",
+      "suite": "push",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-T004",
+      "title": "Equality and length leakage",
+      "expected": "Equal tokens in same/different scopes and unequal token lengths yield distinct same-sized protected records; no deterministic token index",
+      "suite": "push",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-T005",
+      "title": "Root key custody and rotation",
+      "expected": "Current-only writes, bounded decrypt-only predecessor, unknown key rejection, fresh-salt rewrap preserves generation, no key material in stored rows",
+      "suite": "push",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-T006",
+      "title": "Generation and stale callbacks",
+      "expected": "Every PUT creates new generation; CAS rewrap cannot overwrite newer PUT/delete/closure; stale invalid response cannot delete new generation",
+      "suite": "push",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-T007",
+      "title": "Dispatch boundary",
+      "expected": "Narrow native input token/mode/fixed event only; pinned audience, no Circle context/root or raw provider response; typed invalidation candidate only",
+      "suite": "push",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-T008",
+      "title": "Lifecycle and isolation",
+      "expected": "Closure/unregister/replace prevents new dispatch admission for old generation; in-flight native event may arrive; no durable plaintext queue or append rollback",
+      "suite": "push",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-T009",
+      "title": "Token failure and compromise",
+      "expected": "Only definitive current-generation and APNs timestamp-qualified invalidation deletes; transient/ambiguous error preserves; compromised root disabled/purged; Pull works",
+      "suite": "push",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-T010",
+      "title": "Native qualification",
+      "expected": "Real secret isolation, log redaction, APNs/FCM credentials, static audience, platform error classification, rotation/restore and device behavior qualified before advertising Push",
+      "suite": "push",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "push-protection",
+        "push-sql"
+      ]
+    },
+    {
+      "id": "CDA-F001",
+      "title": "Canonical descriptor and hash",
+      "expected": "Recompute outer commitment over exact sorted 2..8-member technical projection, origin and successor profile/formation scope; reject malformed/noncanonical JSON; no private formation transcript required; check descriptor exact F/E and horizon under FP §6.1 independently of HTTP signature time",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "formation",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-F002",
+      "title": "Duplicate or reordered entries",
+      "expected": "Reject roster duplicates, duplicate public keys, missing creator, wrong ordering or cardinality outside 2..8",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "formation",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-F003",
+      "title": "Bootstrap scope",
+      "expected": "Creator signature, path, body and origin match; noncreator/self-substituted existing key rejected",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "formation",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-F004",
+      "title": "Immutable provisioning retry",
+      "expected": "Identical canonical body returns current status with fresh proof; lost creator provision reply is recovered only by exact retry, no time/count reset, no fresh provision after E",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "formation",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-F005",
+      "title": "Fresh proof",
+      "expected": "Replayed nonce rejected; fresh-signature retry safe; early unknown-proof noncreator activation stays generic and nondisclosing; no new proof class, no fallback to body key",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "formation",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-F006",
+      "title": "Distinct confirmations",
+      "expected": "Duplicate activation does not inflate distinct-member count; wrong formation or commitment rejected; exact valid pending/active observations satisfy pinned E, scope and count invariants",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "formation",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-F007",
+      "title": "Unanimous atomic activation",
+      "expected": "Final distinct confirmation, all initial keys and active state change atomically; crash/concurrency witnesses for final-confirm versus abort/expiry; no new activation at E; lost response does not imply nonacceptance",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "formation",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-F008",
+      "title": "Pending gate",
+      "expected": "No ordinary log, Push, rotation or leave; no Welcome access in any lifecycle state",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "formation",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-F009",
+      "title": "Abort/expiry",
+      "expected": "First valid terminal transition wins; pending expires at E; serialized abort versus final confirmation; no revival or ID reuse; matching active-only abort error is not a new closure",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "formation",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-F010",
+      "title": "Terminal retry",
+      "expected": "Only matching historical proof receives scoped receipt/error; never restores access; exact previously exposed active retry after E remains subject to current initial-key eligibility; generic denial is not terminal evidence",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "formation",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-F011",
+      "title": "Deadline",
+      "expected": "Strict serialized first/pending admission and expiry: E−F=86400, F<=provider now<E, representable E+601; reject future F or unequal window before allocation, valid elapsed interval terminal expiry; HTTP signature skew independent; exact active retry after E, inclusive E+300 historical terminal proof and nonce retention through its own expiry; no sliding deadline or reservation during human formation",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "formation",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-F012",
+      "title": "Malicious metadata",
+      "expected": "No provider response may override local pinned intended agreement, qualified bindings, actual MLS and readiness; exact correlated status/outcome, no older-response regression, generic 401/404 not nonexistence; provider never receives private MLS/human transcript",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "formation",
+        "formation-sql"
+      ]
+    },
+    {
+      "id": "CDA-F101",
+      "title": "Direct QR verification",
+      "expected": "Direct initiator-to-each-invitee mutual physical QR and authenticated challenge-response, pinned canonical raw keys, strict formation Ed25519 verification, cross-role and roster key uniqueness, explicit intended-roster acceptance and initiator-attested remote identity binding; reject X25519 high-bit/nonminimal/low-order inputs and all-zero DH, forwarded trust, role substitution and short-code-only acceptance; no mandatory all-peer scans",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-F102",
+      "title": "Invitation scope",
+      "expected": "Reject stale or superseded invitation/session, substituted origin/ID/profile/version/suite, altered intended agreement or conflicting binding; exact H/HE/F/E, monotonic pair and nested time predicates, no future tolerance; durable unbound-only reissue, no reassignment after binding, lost attestation via exact retry or historical B; prebinding decline local only; fresh restart credentials",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-F103",
+      "title": "Actual KeyPackage validation",
+      "expected": "Validate exact complete TLS MLSMessage mls_key_package (MLS 1.0), signature/lifetime/credential/leaf, exact full-message digest and single use; one signed revision-1 offer, no same-attempt renewal; reject bare/wrapped substitution, wrong type/version, truncation/trailing bytes, expired/reused package or changed selection",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-F104",
+      "title": "Actual MLS Welcome and tree",
+      "expected": "All peers join actual epoch 1, same raw group_id, suite, roster and common exact complete TLS MLSMessage mls_welcome; reject wrong framing/type/version, trailing bytes, substituted Welcome/ratchet tree/GroupInfo/credential",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-F105",
+      "title": "Epoch authenticator",
+      "expected": "On actual verified RFC 9420 epoch-1 state, locally derive MLS-Exporter with exact purpose label, per-claimed-MemberID F02A JCS Context and 32-byte result; verify the independent pinned Ed25519 original ready signature and exact I/R/slot/group context, one distinct signer for every bound MemberID and nonrollback one-context lock. No early application use before own confirmation and matching active CDA; reject wrong/missing/duplicate/context-fork/stop, and expressly do NOT claim signer-exclusive exporter possession, civil identity or unconditional global consensus. Independent crypto review mandatory.",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-F106",
+      "title": "Crash and local abort",
+      "expected": "No resurrected attempt, reused KeyPackage or emitted application message before verified active; durable exposure flags, mutually exclusive safe-discard/retain conditions, sticky stop/terminal, uncertain active custody past E+300, explicit discard/Leave only; bound-only advisory authority and late-context safety halt; exact phase-advanced response retry and budget behavior",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-F107",
+      "title": "Native interop",
+      "expected": "Actual Swift/Kotlin physical initiator-to-peer QR pairing, multi-day asynchronous formation and genuine MLS/state agreement in circles of 2/3/5/8 members; measure human QR scans and explicit consent separately from up to 112 logical encrypted transfers at n=8, native share/import automation, incomplete/out-of-order/declined/expired workflows, accessibility, stop/active provenance and no manual key synchronization. Preserve protected recipient/canonical/nonce semantics; no unreviewed carrier format, automatic Leave or new REST endpoint.",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": []
+    },
+    {
+      "id": "CDA-M001",
+      "title": "Version, suite and encoding",
+      "expected": "MLS 1.0 / suite 0x0001 only; exact one TLS-serialized MLSMessage; reject unsupported version/suite and trailing bytes",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M002",
+      "title": "Credential and signing-key continuity",
+      "expected": "Verified direct/initiator-attested BasicCredential raw stable MemberID and pinned canonical MLS signing key, canonical distinct CDA/MLS/formation signing public keys across all initial roles and Members, separate X25519 recipient admission/uniqueness; unchanged member identity and signature key across accepted epochs",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M003",
+      "title": "KeyPackage lifecycle",
+      "expected": "One fresh authenticated revision-1 KeyPackage offer per noncreator after F, exact complete MLSMessage, actual RFC validation, strict not_before<=now<not_after<=E and lifetime<=86400; no same-attempt renewal; complete selection lock and durable consume-intent, no reuse or second engine execution after abort/crash; common exact complete Welcome with embedded tree",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M004",
+      "title": "Authenticated transport binding",
+      "expected": "Verify MLS sender and exact authenticated_data binding to pinned origin, CircleID, MemberID, MessageID and predecessor=sequence-1; reject relabel, substitution or unverified sender metadata",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M005",
+      "title": "Private log message framing",
+      "expected": "One PrivateMessage, application or allowed Commit only, exact bytes and 65536-byte ceiling; full engine validation, no public handshake or bootstrap artifacts",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M006",
+      "title": "Self-update only",
+      "expected": "Post-formation empty-proposal Commit with populated UpdatePath and unchanged roster/signature keys/context extensions; no Add/Remove/PSK/reinit/external join or standalone proposals",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M007",
+      "title": "Competing epoch changes",
+      "expected": "One conditional successor-slot winner in common order; first fully verified admissible Commit applies; own staged Commit merges only on exact echo, loser discarded after verified peer slot evidence, no branch merge or rollback reuse",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M008",
+      "title": "Stale, future and missing log entries",
+      "expected": "No old-epoch secret cache; stale/future/invalid or missing entry blocks cursor and sends; preserve diagnostic and incomplete history without skipping",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M009",
+      "title": "Outbox and generation durability",
+      "expected": "Allocate MessageID and predecessor before protection; persist exact bytes, staged state and burned send ratchet before I/O; retry identical ID/bytes/predecessor with fresh HTTP proof; no silent replacement or generation reuse",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M010",
+      "title": "Atomic local integration",
+      "expected": "Crash/restart witnesses for engine state, cursor, local application effects, dispositions and outbox; local rollback uncertainty fails closed, no duplicate integration",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M011",
+      "title": "Ratchet limits and epoch erasure",
+      "expected": "Per-lane generation and sender/receiver forward-distance bounds including burned attempts, no skipped-key cache; old/forked secrets erased as soon as safe, no unqualified PCS or backup rollback claim",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M012",
+      "title": "Closure and loss recovery",
+      "expected": "Sticky terminal no-send state, ordered retained drain through finalHead, no MLS Remove/rejoin; erase operational secrets on drain/abandonment; successor requires fresh formation",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M013",
+      "title": "Independent engine and native interoperability",
+      "expected": "Independently reviewed RFC 9420 vectors and genuine Swift/Kotlin mixed-engine or independently driven interoperability at n=2/3/5/8, including exact GroupContext, epoch authenticator and actual MLS-Exporter label/context/length. Compare original complete signer credentials/readiness, shared-group derivability versus individual Ed25519 signature, group fork/collusion limitations, crash and persistence evidence. No synthetic exporter/HMAC model promotion.",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-B001",
+      "title": "Logical versus physical deletion",
+      "expected": "Exact 90-day logical expiry; documented residual storage, PITR, backups, logs, keys and verified limitations; no physical-erasure claim without evidence",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B002",
+      "title": "Recovery fence",
+      "expected": "Independent current authority and enforceable execution fence before private service; no old writer, reader or dispatcher after revocation; no historical image authority",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B003",
+      "title": "Latest complete cut",
+      "expected": "Exact complete committed state and external current witness, including unacknowledged committed mutations; older/unknown/partial image cannot serve",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B004",
+      "title": "Terminal state and keys",
+      "expected": "No reopen or key resurrection after Leave/abort/expiry/rotation; original finalHead, closedAt and receipt deadlines preserved",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B005",
+      "title": "Replay and admission",
+      "expected": "No lost accepted nonce, window counter, key budget, pending rotation or reservation; no reset or early release after restore",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B006",
+      "title": "Log continuity",
+      "expected": "No head/floor regression, duplicate sequence, payload substitution or missing accepted retained entry; original storedAt and exact suffix conserved",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B007",
+      "title": "Trusted time and expiry",
+      "expected": "Re-establish trustworthy nondecreasing clock, apply expiry and terminal deadlines before any authorized snapshot; no stale receipt or content exposure",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B008",
+      "title": "Namespace non-reuse",
+      "expected": "Authoritative tombstones and lifetime reservations survive; uncertain ledger blocks provisioning; quarantined IDs not free capacity",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B009",
+      "title": "Push recovery",
+      "expected": "Discard all subscriptions on destructive recovery, no stale dispatch/queue or disabled root revival; require fresh registrations, Core independent",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B010",
+      "title": "Fail-closed recovery failure",
+      "expected": "Absent or inconsistent authority, interrupted recovery, concurrent old writer or failed validation leaves scope unavailable; no fabricated closure, loss or receipt",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B011",
+      "title": "Cloudflare platform qualification",
+      "expected": "No app-managed historical copies or production PITR restore in initial deployment; actual isolated platform restoration, privilege/fence, alarms and residual-copy review before production",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-B012",
+      "title": "Independent evidence",
+      "expected": "Exact build/configuration, recovery cut, fencing, clock, fault and race evidence, documented residual retention and incident procedure; no model promotion",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "backup-policy",
+        "backup-sql"
+      ]
+    },
+    {
+      "id": "CDA-E001",
+      "title": "No receipt capability",
+      "expected": "No endpoint delivery/read/processing receipt feature or resource in V1; no new receipt capability marker; existing append and leave receipts unchanged",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "receipt-exclusion"
+      ]
+    },
+    {
+      "id": "CDA-E002",
+      "title": "Unassigned receipt paths",
+      "expected": "Reserved negative receipt/acknowledgement/cursor path families return generic 404 regardless of method, credential and Circle state; no lookup or mutation",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "receipt-exclusion"
+      ]
+    },
+    {
+      "id": "CDA-E003",
+      "title": "Local cursor only",
+      "expected": "Fetch is non-destructive; no persisted per-recipient cursor, acknowledgement, read marker or receipt-triggered purge",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "receipt-exclusion"
+      ]
+    },
+    {
+      "id": "CDA-E004",
+      "title": "Receipt evidence boundary",
+      "expected": "AppendReceipt attests committed Provider persistence; LeaveReceipt attests departure; native Push acceptance and Fetch do not attest endpoint durable processing or human action",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "receipt-exclusion"
+      ]
+    },
+    {
+      "id": "CDA-E005",
+      "title": "Opaque application acknowledgement",
+      "expected": "Explicit application acknowledgement may travel as ordinary MLS application data; no Provider parsing, special routing, receipts or retention change",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "receipt-exclusion"
+      ]
+    },
+    {
+      "id": "CDA-E006",
+      "title": "Client presentation and uncertainty",
+      "expected": "Only locally proven own processing or validated application-level assertions may be shown with precise provenance; no inference of peer delivery/read/acceptance from transport",
+      "suite": "core",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "receipt-exclusion"
+      ]
+    },
+    {
+      "id": "CDA-H001",
+      "title": "Universal response cache policy",
+      "expected": "Every CDA response including negative/error/204 has exact Cache-Control no-store; no validators or cached representations",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-H002",
+      "title": "Cache bypass across intermediaries",
+      "expected": "Fresh authorization and snapshot on every request; no cached success/error after revocation, expiry or replay; no redirects/conditional/range reuse",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-H003",
+      "title": "Fixed private HTTP challenge",
+      "expected": "All CDA 401 responses carry exactly CDA-Signature realm=cda-v1; fixed realm, no other challenges or fallback; no registry claim",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-H004",
+      "title": "Uniform invalid-proof denial",
+      "expected": "Malformed, partial, unknown-scope, wrong-key or invalid proof yields same generic 401; no distinct unknown-key/tombstone diagnostic; missing proof separate",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-H005",
+      "title": "Trusted raw ingress",
+      "expected": "Raw origin-form target, trusted external authority, no untrusted forwarded identity; reject ambiguous raw target/headers before normalization",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-H006",
+      "title": "Canonical route and query grammar",
+      "expected": "Exact assigned paths/IDs, bounded UInt64 Fetch after and Append atHead; positive limit clamps before conversion; reject percent, dot, duplicate/unknown/reordered query, wrong method and slash aliases without lookup",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-H007",
+      "title": "Bounded header and body framing",
+      "expected": "Reject ambiguous duplicate/framing, forbidden credential/conditional/range fields, noncanonical content media and trailer misuse without protected disclosure",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-H008",
+      "title": "Admission-time proof freshness",
+      "expected": "Resample trustworthy time before nonce lookup and atomically admit only eligible proof; replay before quota; expiry/denial spends neither",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-H009",
+      "title": "Operation-time freshness and state",
+      "expected": "Revalidate trusted time/fence/current eligibility before mutation/snapshot; spent nonce/lane conserved on expiry, conflict, closure, role change and rollback",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-H010",
+      "title": "Historical formation and Leave proofs",
+      "expected": "Exact bounded historical scope and immutable response only; no operational authority or silent class change; generic unknown proof after retirement",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-H011",
+      "title": "Historical rotation expiry",
+      "expected": "Only exact matching retained expired replacement proof while active may return 410 after admission; no reactivation and closure denial precedence",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-H012",
+      "title": "State/role/proof decision coverage",
+      "expected": "Complete lifecycle matrix with verified scope, pending/active/closed, role and deadline; real edge/proxy/cache/timing and transaction witnesses required",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "http-policy"
+      ]
+    },
+    {
+      "id": "CDA-C001",
+      "title": "Signed conditional Append",
+      "expected": "Mandatory canonical atHead signed in target; reject missing/aliased/malformed value; discovery requires conditional-append",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "continuity",
+        "continuity-sql"
+      ]
+    },
+    {
+      "id": "CDA-C002",
+      "title": "Atomic predecessor comparison",
+      "expected": "Current authorized active exact predecessor admits sequence=atHead+1; competing same-slot requests at most one new commit; >2^53 exact arithmetic",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "continuity",
+        "continuity-sql"
+      ]
+    },
+    {
+      "id": "CDA-C003",
+      "title": "Conditional Append retry and conflict precedence",
+      "expected": "Original retained ID/bytes/predecessor returns same receipt after head advances; altered predecessor/bytes conflict; absent stale head 409, ahead 400, expired ID 410 first",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "continuity",
+        "continuity-sql"
+      ]
+    },
+    {
+      "id": "CDA-C004",
+      "title": "Conditional transaction conservation",
+      "expected": "Concurrent conflict/rollback does not consume new-message budget, sequence or Push; admitted proof remains spent; retention/closure/recovery gates prevail",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "continuity",
+        "continuity-sql"
+      ]
+    },
+    {
+      "id": "CDA-C005",
+      "title": "Lifetime Circle-local public-key uniqueness",
+      "expected": "Initial and replacement strictly validated canonical nonidentity prime-order Ed25519 public keys; no duplicate across Members/all states; no MLS/global key index",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "continuity",
+        "continuity-sql"
+      ]
+    },
+    {
+      "id": "CDA-C006",
+      "title": "Rotation material continuity",
+      "expected": "Exact still-pending retry first; used ID or public key conflicts; pending/budget precedence; concurrent claims atomic; immutable material and no early deletion/restore reuse",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "continuity",
+        "continuity-sql"
+      ]
+    },
+    {
+      "id": "CDA-M014",
+      "title": "Offline local intent",
+      "expected": "Local durable intent without MessageID or MLS generation; catch up ordered retained log across epochs before preparing; immutable intent revision",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M015",
+      "title": "Immutable prepared predecessor",
+      "expected": "Durably bind atHead in HTTP and MLS authenticated_data; exact sequence minus one on receive, exact ID/bytes/predecessor on retry; reject retarget and prior draft AAD",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M016",
+      "title": "Successor-slot reconciliation",
+      "expected": "Own echo settles attempt; different fully verified peer record at exact successor slot proves nonacceptance under consistent log; no reprepare on generic conflict/timeout, invalid or missing evidence",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M017",
+      "title": "Offline retry and generation safety",
+      "expected": "Fresh protection only after durable losing-slot evidence, catch-up and still-valid intent; burned generations never reused; enforce sender forward bound and bounded contention scheduling",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M018",
+      "title": "Closure, gaps and contradictory evidence",
+      "expected": "Stale/future/gap blocks cursor; conflicting receipt blocks even after losing slot; cancellation cannot recall accepted/in-flight record; no auto successor/resend",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-M019",
+      "title": "Actual offline native interoperability",
+      "expected": "Real mixed-engine offline native catch-up, platform share/import workflows and human journey at n=2/3/5/8; actual interrupted/duplicate/late OOB, app lifecycle, ciphertext and sender-generation burns, protected state and rollback cuts, slot races and measured availability. No promised background delivery or manual one-item-per-envelope UX.",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "mls-policy"
+      ]
+    },
+    {
+      "id": "CDA-B013",
+      "title": "Independent current-cut authority",
+      "expected": "Before private service qualify independent rollback domains, identity/build/configuration, complete logical commitment and actual exclusive execution gate; no restored in-image authority",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "operational-policy",
+        "operational-sql"
+      ]
+    },
+    {
+      "id": "CDA-B014",
+      "title": "Exclusive durable operation ticket",
+      "expected": "Proof, operation, read, maintenance, reservation and Push admission/result require one current outstanding ticket; exact pre/post cut, immutable local commit binding and authoritative finalization before effect",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "operational-policy",
+        "operational-sql"
+      ]
+    },
+    {
+      "id": "CDA-B015",
+      "title": "Uncertain commit and no takeover",
+      "expected": "Lost acquire/local/finalize response, interruption, stale instance and rollback fail closed; no timeout takeover, no effect replay, spent proof and reservation conserved",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "operational-policy",
+        "operational-sql"
+      ]
+    },
+    {
+      "id": "CDA-B016",
+      "title": "Maintenance scheduling",
+      "expected": "Earliest required deadline and at most 24h operational cleanup checkpoint; alarm duplicates/retries revalidate fence and trusted time; overdue/uncertain state blocks rather than serves expired bytes",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "operational-policy",
+        "operational-sql"
+      ]
+    },
+    {
+      "id": "CDA-B017",
+      "title": "Production operational isolation",
+      "expected": "Actual external authority, independent credentials, enforceable storage and publication fence, no production PITR/historical backup, bounded work/latency/cost and incident procedure verified",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "operational-policy",
+        "operational-sql"
+      ]
+    },
+    {
+      "id": "CDA-M020",
+      "title": "Native operational-state backup boundary",
+      "expected": "No unqualified live MLS/state restore, cloning or automatic lost-device same-MemberID reattachment; separate user-owned local/cloud history and device-bound protected state; same-device restart only from qualified current nonrollback storage, enforce reinstall/lock/rollback failure boundaries. CR-02 device replacement gated, CFW13 NOT_RUN.",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-P025",
+      "title": "Native target profile",
+      "expected": "Positive Push requires cda-native-target-v1 and cda-push-token-v1; direct APNs and FCM-registered FID via message.fid only; fresh audience and registration after target change, no legacy fallback",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "native-response",
+        "push-protection",
+        "push-modes",
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-P026",
+      "title": "Narrow native capability",
+      "expected": "Mapper/transport receive only token, mode and fixed event; static audience/endpoint/credentials, no Circle context, root, callback, redirects, raw vendor details or identifying logs; actual isolation and egress qualified",
+      "suite": "push",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "native-response",
+        "push-protection",
+        "push-modes",
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-P027",
+      "title": "Conservative native error classification",
+      "expected": "Qualified bounded strict native response parser; only APNs typed 410 with timestamp or explicit FCM UNREGISTERED typed 404 candidates; ambiguous/credential/transport failures preserve subscription",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "native-response",
+        "push-protection",
+        "push-modes",
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-P028",
+      "title": "Current-generation native invalidation",
+      "expected": "Exact current generation/active Circle and APNs comparable clock plus registration interval and qualified clock-uncertainty bound; no stale delete, reactivation or cross-Circle effect",
+      "suite": "push",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "native-response",
+        "push-protection",
+        "push-modes",
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-P029",
+      "title": "Bounded optional reconciliation",
+      "expected": "App-wide dirty and fair bounded local Circle sweep, single writer, 4 visits/4 pages/20s monotonic-time candidate limits, interruption and hint during pass retained; foreground/manual Pull independent of Push",
+      "suite": "push",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "native-response",
+        "push-protection",
+        "push-modes",
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-P030",
+      "title": "Actual platform registration and loss",
+      "expected": "Pinned native SDK, registered FID and APNs token lifecycle, opt-in and unregister, device permissions/background/force-quit/Doze/late/coalesced/missing hints, actual credentials and no Core dependency",
+      "suite": "push",
+      "evidenceRequired": "native-integration",
+      "relatedDesignSuites": [
+        "native-response",
+        "push-protection",
+        "push-modes",
+        "operational-policy"
+      ]
+    },
+    {
+      "id": "CDA-V001",
+      "title": "Strict wire JSON",
+      "expected": "Bounded UTF-8 before parse; no BOM, malformed surrogate, decoded duplicate name, negative/fraction/exponent/unsafe integer, excessive depth/member/array counts",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V002",
+      "title": "Exact sequence domain",
+      "expected": "Canonical decimal UInt64 strings, maximum assignable sequence UINT64_MAX-1 and reserved empty floor; no overflow, truncation or sequence reuse; retained retry remains eligible",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V003",
+      "title": "UTC and deadline domain",
+      "expected": "Strict 1970–9999 Gregorian UTC and representable checked integer deadlines; reject impossible dates, leap-second/offset/fraction forms and out-of-domain admissions without shortening retention",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V004",
+      "title": "Canonical payload encoding and byte limits",
+      "expected": "Exact unpadded base64url decode/re-encode, raw payload limits, bounded response headers/JSON and no content encoding or bodyless success body",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V005",
+      "title": "Bounded page and snapshot",
+      "expected": "Maximal contiguous prefix within row and decoded byte limits; exact floor/head/next/hasMore and timestamps; compact upper bound; large limits clamp before conversion",
+      "suite": "core",
+      "evidenceRequired": "instrumented-provider",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V006",
+      "title": "Exact edition compatibility",
+      "expected": "Exact successor candidate edition and explicit client allowlist; no version-prefix or major-path inference, old edition/profile fallback or incompatible discovery",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V007",
+      "title": "Discovery feature contract",
+      "expected": "Exact Core set, closed shape, unique bounded lists, singleton successor formation profile, fixed eight-Member limits/retention, namespace inequality, forbidden aliases, positive/negative Push; unknown optional names ignored only under existing rules",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V008",
+      "title": "Operation status and schema contract",
+      "expected": "All assigned operations exact allowed status/code/media/schema/header rules; no unknown fields, mismatched Problem or bodyless success bytes; raw syntax and cross-field semantics qualified",
+      "suite": "core",
+      "evidenceRequired": "provider-http",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-V009",
+      "title": "Evidence provenance and custody",
+      "expected": "Distinct out-of-band trusted executor/reviewer keys, exact manifest/source/build/config/environment scope binding, signature and artifact hash/byte verification, no model/probe promotion",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "review-evidence"
+      ]
+    },
+    {
+      "id": "CDA-V010",
+      "title": "Evidence coverage and independent review",
+      "expected": "All required scoped cells exactly once, explicit applicability and reviewed discovery, actual evidence per method and accepted independent decisions; failure/incomplete blocks; no certification",
+      "suite": "core",
+      "evidenceRequired": "independent-review",
+      "relatedDesignSuites": [
+        "review-evidence"
+      ]
+    },
+    {
+      "id": "CDA-M021",
+      "title": "Native exact wire compatibility",
+      "expected": "Real Swift/Kotlin bounded parser/serialization, exact UInt64 and UTC roundtrip, payload and malformed JSON negatives, incompatible discovery stops private traffic and preserves unresolved local intent",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "wire-policy",
+        "wire-sql"
+      ]
+    },
+    {
+      "id": "CDA-M022",
+      "title": "Native scoped evidence",
+      "expected": "Actual native and MLS binary, epoch exporter/readiness, UI/QR/share/import and device/runtime scopes with verifiable independent security review and complete applicable cases; accurate disclosure of unsupported phone-loss recovery and blocked CFW13. No synthetic model, copied file, reopened history or local signing witness promoted to product/network conformance.",
+      "suite": "client-mls",
+      "evidenceRequired": "client-integration",
+      "relatedDesignSuites": [
+        "review-evidence"
+      ]
+    }
+  ]
+}

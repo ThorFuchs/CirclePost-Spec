@@ -74,13 +74,20 @@ def tracked_sources():
         p = PurePosixPath(path)
         # Explicit publishing boundary: documentation, schema and synthetic
         # fixtures only. No operational databases, secrets or provider code.
-        if (path.startswith(("specification/", "protocol/", "security/"))
+        if (not path.startswith("specification/review/cir-f02c/edition/") and path.startswith(("specification/", "protocol/", "security/"))
                 and p.suffix in (".md", ".json", ".txt")
                 and not any(part.startswith(".") for part in p.parts)):
             selected.append(path)
         elif path in ("README.md", "providers/cloudflare/README.md",
                        "scripts/build-specification.py",
                        "scripts/validate-specification-publication.py",
+                       "scripts/build-obligation-ledger.py",
+                       "scripts/run-conformance.mjs",
+                       "protocol/conformance/evidence.mjs",
+                       "protocol/conformance/review-policy.mjs",
+                       "protocol/conformance/wire-policy.mjs",
+                       "scripts/verify-review-evidence.mjs",
+                       "protocol/formation/cir-f02b/CIR-F02B-schema-check.py",
                        ".github/workflows/validate.yml", "package.json"):
             selected.append(path)
     return sorted(set(selected))
@@ -122,7 +129,7 @@ def main():
     for name in ("core", "push"):
         assert js("protocol/fixtures/capabilities-"+name+".json")["version"] == version
     docs = edition["documents"]
-    assert len(docs) == 19 and len({d["id"] for d in docs}) == len(docs)
+    assert len(docs) == 21 and len({d["id"] for d in docs}) == len(docs)
     assert len([d for d in docs if d["path"].startswith("specification/profiles/")]) == 12
     source_paths = tracked_sources()
     source_set = set(source_paths)
