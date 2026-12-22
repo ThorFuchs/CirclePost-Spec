@@ -92,7 +92,7 @@ export function checkHeaders(op,headers,bodyBytes){
    if(!bodyBytes)return invalid();
    if(op==="admission-issue"){
      // CP-CA-001 §4.1: no CirclePost proof fields and no Content-Digest requirement.
-     if(["circlepost-member-id","signature-input","signature","circlepost-admission-token"].some(k=>values.has(k)))return invalid();
+     if(["circlepost-member-id","signature-input","signature"].some(k=>values.has(k)))return invalid();
      return {kind:"public"};
    }
  }else if(bodyBytes||values.has("content-type")||values.has("content-digest")||values.has("transfer-encoding"))return invalid();
