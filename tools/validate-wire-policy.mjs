@@ -3,7 +3,7 @@ import {readFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {rawRoute,timeValid} from "../conformance/http-policy.mjs";
 import {conditionalAppend} from "../conformance/model/continuity-policy.ts";
-import {planRetention,deadline,MAX_UTC_SECOND,RETENTION_SECONDS} from "../conformance/model/retention-policy.ts";
+import {planRetention,cursorDecision,deadline,MAX_UTC_SECOND,RETENTION_SECONDS} from "../conformance/model/retention-policy.ts";
 import {createLeaveReceipt} from "../conformance/model/closure-policy.ts";
 import {strictJSON,sequence,second,utc,b64url,messageID,validateNamed,validatePage,compatibility,assertStableOffer,responseContract,auditSchemas,MAX_SEQ,MAX_U64,MAX_SECOND,PAGE_BYTES,OTHER_BYTES} from "../conformance/wire-policy.mjs";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
@@ -129,3 +129,54 @@ const lastRateCap=structuredClone(configured);lastRateCap.limits.dataRequestsPer
 assert(compatibility(lastRateCap,core,api.info.version,api));
 lastRateCap.limits.controlRequestsPerMemberPerMinute=2;assert.throws(()=>compatibility(lastRateCap,core,api.info.version,api));
 console.log("PASS configured discovery combined nonce-capacity boundary.");
+
+// CP-E09: shared boundary vectors, run against every reference function that takes such a value.
+const shared=await read("test-vectors/fixtures/wire-boundaries.json");
+const accepts=f=>{try{f();return true;}catch{return false;}};
+const code=d=>d.code??null;
+for(const c of shared.decimalStrings){
+ assert.equal(accepts(()=>sequence(c.text,{positive:true,head:true})),c.sequence,"sequence "+c.id);
+ assert.equal(accepts(()=>sequence(c.text,{head:true})),c.head,"head "+c.id);
+ assert.equal(accepts(()=>sequence(c.text,{positive:true})),c.floor,"floor "+c.id);
+ assert.equal(accepts(()=>sequence(c.text)),c.cursor,"cursor "+c.id);
+ const fetched=rawRoute("GET",base+"/messages?after="+c.text),appended=rawRoute("POST",base+"/messages?atHead="+c.text);
+ assert.equal(fetched.kind==="route"?fetched.after:fetched.status,c.cursor?c.text:400,"after "+c.id);
+ assert.equal(appended.kind==="route"?appended.atHead:appended.status,c.head?c.text:400,"atHead "+c.id);
+}
+for(const c of shared.jsonIntegers){
+ assert.equal(accepts(()=>strictJSON(bytes('{"n":'+c.token+"}"))),c.integer,"integer "+c.id);
+ assert.equal(accepts(()=>second(strictJSON(bytes('{"n":'+c.token+"}")).n)),c.utcSecond,"UTC second "+c.id);
+}
+for(const c of shared.utcStrings){
+ if(c.second===null)assert.throws(()=>utc(c.text),"UTC string "+c.id);
+ else assert.equal(utc(c.text),c.second,"UTC string "+c.id);
+}
+for(const c of shared.fetchLimits){
+ const d=rawRoute("GET",base+"/messages?after=0&limit="+c.text);
+ assert.equal(d.kind==="route"?d.limit:d.status,c.rows??400,"limit "+c.id);
+}
+for(const c of shared.fetchCursors){
+ const d=cursorDecision(c.after,c.head,c.retentionFloor);
+ assert.deepEqual([d.status,code(d)],[c.status,c.code],"fetch "+c.id);
+ const next=c.status===200&&BigInt(c.after)<BigInt(c.head)?String(BigInt(c.after)+1n):null;
+ assert.equal(next,c.firstSequence,"first row "+c.id);
+}
+for(const c of shared.appendPositions){
+ const d=conditionalAppend({...append,head:c.head,atHead:c.atHead,now:c.now,last:c.now,id:"m1."+c.now+".AAAAAAAAAAAAAAAAAAAAAA",retentionSeconds:c.retentionSeconds});
+ assert.deepEqual([d.kind==="admit"?201:d.status,code(d),d.sequence??null],[c.status,c.code,c.sequence],"append "+c.id);
+}
+for(const c of shared.messageIDs){
+ const d=conditionalAppend({...append,id:c.messageID,now:c.now,last:c.now});
+ assert.deepEqual([d.kind==="admit"?201:d.status,code(d)],[c.status,c.code],"MessageID "+c.id);
+}
+for(const c of shared.signatureTimes)assert.equal(timeValid(c,c.now),c.valid,"signature time "+c.id);
+for(const c of shared.deadlines){
+ const end=c.kind==="formation"?()=>{deadline(c.start,c.seconds+601);return deadline(c.start,c.seconds);}:()=>deadline(c.start,c.seconds);
+ if(c.deadline===null)assert.throws(end,"deadline "+c.id);else assert.equal(end(),c.deadline,"deadline "+c.id);
+}
+for(const c of shared.retentionExpiry){
+ const plan=planRetention("1","1",[{sequence:"1",storedAt:c.storedAt}],c.now,c.storedAt,true,c.retentionSeconds);
+ assert.equal(plan.retentionFloor,c.retained?"1":"2","expiry "+c.id);
+}
+const sharedCases=Object.values(shared).filter(Array.isArray).flat().filter(c=>typeof c==="object");
+console.log("PASS CP-E09 shared boundary vectors: "+sharedCases.length+" cases against the reference model. NOT_RUN every client and Delivery Service.");

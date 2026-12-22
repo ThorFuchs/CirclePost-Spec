@@ -56,18 +56,37 @@ for(const [headers,status] of [
  [[...h,["Trailer","Signature"]],400],[[...h,["CirclePost-Message-ID","x"]],400]
 ]){assert.equal(checkHeaders("head",headers,0).status,status);framing++;}
 assert.equal(checkHeaders("append",h,1).status,415);
-// CP-CA-001: issuance carries no CirclePost proof; the token header only on provision/activation.
+// CP-CA-001: issuance carries no CirclePost proof; elsewhere the token header never decides at ingress.
 const json=[["Content-Type","application/json"]],tok="A".repeat(472);
 assert.equal(checkHeaders("admission-issue",json,10).kind,"public");
 for(const extra of [h[0],h[1],h[2],["CirclePost-Admission-Token",tok]])assert.equal(checkHeaders("admission-issue",[...json,extra],10).status,400);
 assert.equal(checkHeaders("admission-issue",json,16385).status,413);assert.equal(checkHeaders("admission-issue",[["Content-Type","text/plain"]],10).status,415);
 const signed=[...h,...json,["Content-Digest","synthetic"]];
-for(const op of ["provision","activate"])assert.equal(checkHeaders(op,[...signed,["CirclePost-Admission-Token",tok]],10).kind,"verify");
-assert.equal(checkHeaders("abort",[...signed,["CirclePost-Admission-Token",tok]],10).status,400);
-assert.equal(checkHeaders("head",[...h,["CirclePost-Admission-Token",tok]],0).status,400);
-for(const bad of [tok+"A","A".repeat(471),"="+"A".repeat(471)])assert.equal(checkHeaders("provision",[...signed,["CirclePost-Admission-Token",bad]],10).status,400);
-assert.equal(checkHeaders("provision",[...signed,["CirclePost-Admission-Token",tok],["circlepost-admission-token",tok]],10).status,400);
+for(const token of [[tok],[tok+"A"],["A".repeat(471)],["="+"A".repeat(471)],[tok,tok]]){
+ const fields=token.map(v=>["CirclePost-Admission-Token",v]);
+ for(const op of ["provision","activate","abort"])assert.equal(checkHeaders(op,[...signed,...fields],10).kind,"verify");
+ assert.equal(checkHeaders("head",[...h,...fields],0).kind,"verify");
+}
 assert.equal(checkHeaders("append",h,65537).status,413);
+// CP-AP-001 §13: a repeated field line and a comma-combined value get the same answer.
+const octets=["Content-Type","application/octet-stream"],digest=["Content-Digest","synthetic"],message=["CirclePost-Message-ID","m1."+1796200000+"."+A];
+const appendFields=[...h,octets,digest,message];
+assert.equal(checkHeaders("append",appendFields,1).kind,"verify");
+let duplicates=0;
+for(const [name,value] of appendFields){
+ const [status,code]=name==="Content-Type"?[400,"circlepost.invalid_request"]:[401,"circlepost.authentication_failed"];
+ const others=appendFields.filter(([n])=>n!==name);
+ for(const occurrences of [[[name,value],[name.toLowerCase(),value]],[[name,value+", "+value]],[[name,value+","]]]){
+  const d=checkHeaders("append",[...others,...occurrences],1);
+  assert.equal(d.status,status,name);assert.equal(d.code,code,name);duplicates++;
+ }
+}
+// Earlier checks keep their answer: missing proof, forbidden fields, media and size.
+assert.equal(checkHeaders("append",[octets,digest,digest,message],1).code,"circlepost.authentication_required");
+assert.equal(checkHeaders("head",[...h,digest,digest],0).status,400);
+assert.equal(checkHeaders("head",[...h,message,message],0).status,400);
+assert.equal(checkHeaders("append",[...h,["Content-Type","text/plain"],digest,digest,message],1).status,415);
+assert.equal(checkHeaders("append",[...appendFields,digest],65537).status,413);
 const T=1796200000,R=7776000;
 const proof={presence:"complete",verified:true,exactScope:true,pathMatches:true,keyID:"initial",keyState:"active",created:T,expires:T+120,nonce:"synthetic",matchingFormation:true};
 const state={state:"active",outcome:"activated",currentStateQualified:true,clockTrusted:true,clock:T,namespaceCertain:true,memberState:"active",currentKeyID:"initial",initialKeyID:"initial",creator:true,formationIssuedAt:T,formationExpiresAt:T+86400};
@@ -167,6 +186,7 @@ for(const path of ["/v1/capabilities",base+"/head",base+"/welcomes",base+"/recei
 assert.deepEqual(responseHeaders(401),{"Cache-Control":"no-store","WWW-Authenticate":CHALLENGE});
 assert.deepEqual(responseHeaders(204),{"Cache-Control":"no-store"});
 console.log("PASS AC-02 design: "+targetCases.length+" assigned route witnesses, "+routeNeg+" raw route negatives, "+framing+" framing negatives, "+matrix+" synthetic lifecycle cross-product decisions, exact historical windows, admission/operation expiry and class races, no-store/challenge shape and scaffold fail-closed.");
+console.log("PASS CP-AP-001 §13: "+duplicates+" repeated or comma-combined fields answered alike.");
 console.log("NOT_RUN actual raw ingress/duplicate headers across HTTP versions, edge/cache bypass, challenge interoperability, authenticated cryptography and provider transactions, timing and independent review.");
 
 const configured={...state,retentionSeconds:172800,dataRequestsPerMemberPerMinute:3,controlRequestsPerMemberPerMinute:2};
