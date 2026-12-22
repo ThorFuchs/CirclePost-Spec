@@ -17,7 +17,7 @@
 | OI-12 | Delivery Service backup semantics | CP-BR-001 defines trusted-platform fail-stop incident handling; no historical restore or independent ticket service in V1; actual operational and residual-copy qualification OPEN | Privacy |
 | OI-13 | Optional delivery receipts | CP-DR-001 excludes endpoint delivery/read/processing receipt APIs, shared cursors and receipt storage from V1; ordinary opaque application acknowledgement remains possible | V1 scope review |
 
-Scope changes require a numbered erratum that updates all affected sources and evidence together. The 21 challenge findings of the semantic review remain pending explicit reconciliation; they are not accepted merely by this edition. CR-02 (stable-membership recovery onto a new device) remains blocked. Earlier issue records are preserved under the Git tag `cda-history-draft21`.
+Scope changes require a numbered erratum that updates all affected sources and evidence together. The 21 challenge findings of the semantic review are reconciled in CP-E06 §6: 15 are settled in the text, four remain open as qualification evidence and two (CP-W03 applicability) need a further proposal. CR-02 (stable-membership recovery onto a new device) remains blocked. Earlier issue records are preserved under the Git tag `cda-history-draft21`.
 
 ## Open architecture review findings
 

@@ -1155,7 +1155,7 @@
     {
       "id": "CP-L006",
       "title": "Lost response",
-      "expected": "Fresh exact departing-key proof returns immutable own receipt strictly before departure+86400; no lookup/read/write privileges; wrong key, member, Circle, method, nonce replay and expiry denied",
+      "expected": "Client without a receipt repeats Leave without assuming a deadline or departure; fresh exact departing-key proof returns immutable own receipt strictly before departure+86400; no lookup/read/write privileges; wrong key, member, Circle, method, nonce replay and expiry denied",
       "suite": "core",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
@@ -2335,7 +2335,7 @@
     {
       "id": "CP-M016",
       "title": "Successor-slot reconciliation",
-      "expected": "Own echo settles attempt; different fully verified peer record at exact successor slot proves nonacceptance under consistent log; no reprepare on generic conflict/timeout, invalid or missing evidence",
+      "expected": "Own echo settles attempt; different fully verified peer record at exact successor slot, or closed-admission-window evidence (410 message_id_expired for the exact retry, then unchanged active head), proves nonacceptance under consistent log; no reprepare on generic conflict/timeout, invalid or missing evidence",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -2345,7 +2345,7 @@
     {
       "id": "CP-M017",
       "title": "Offline retry and generation safety",
-      "expected": "Fresh protection only after durable losing-slot evidence, catch-up and still-valid intent; burned generations never reused; enforce sender forward bound and bounded contention scheduling",
+      "expected": "Fresh protection only after durable losing-slot or closed-admission-window evidence, catch-up and still-valid intent; burned generations never reused; enforce sender forward bound and bounded contention scheduling",
       "suite": "client-mls",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
@@ -2505,7 +2505,7 @@
     {
       "id": "CP-P030",
       "title": "Actual platform registration and loss",
-      "expected": "Pinned native SDK, registered FID and APNs token lifecycle, opt-in and unregister, device permissions/background/force-quit/Doze/late/coalesced/missing hints, actual credentials and no Core dependency",
+      "expected": "Pinned native SDK, registered FID and APNs token lifecycle, opt-in and unregister (offline disable, restart, lost DELETE response, local versus confirmed remote state), device permissions/background/force-quit/Doze/late/coalesced/missing hints, actual credentials and no Core dependency",
       "suite": "push",
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
