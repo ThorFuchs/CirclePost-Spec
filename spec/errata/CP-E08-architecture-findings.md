@@ -1,19 +1,19 @@
 # CP-E08: Decisions behind the 14 architecture findings
 
-**Status:** PROPOSED, 2026-12-22. Not in force. The normative text is unchanged until the owner accepts.
+**Status:** IN FORCE, 2026-12-22. Owner approval: option "Annehmen" on the project decision card (2026-12-22: accept CP-E08 and approve the design decisions, keep draft.23).
 
-**Classification:** clarification with one new client requirement (§2), status records (§3) and publication text (§4). No route, schema, status code, problem code, fixture or case changes, and no Delivery Service behaviour changes. Proposed edition: **0.1.0-draft.23** unchanged (§6).
+**Classification:** clarification with one new client requirement (§2), status records (§3) and publication text (§4). No route, schema, status code, problem code, fixture or case changes, and no Delivery Service behaviour changes. Edition unchanged: **0.1.0-draft.23** (§6).
 
 **Origin:** gate Q2 requires an explicit reconciliation of the findings AC-F001 to AC-F014 of the architecture review (tag `cda-history-draft21`, `specification/review/AC-01-architecture-review.md`).
 
-Each old text below occurs exactly once in its file.
+Each old text below occurred exactly once in its file.
 
 ## 1. Finding
 
 Each of the 14 findings asks for two things: a design decision and evidence from a real implementation. The list in OPEN-ISSUES does not separate them, so it still reads as if the design were undecided.
 
 - **Decisions.** For 12 findings the current text contains the decision that the finding asks for. AC-F005 lacks one part: the client must distinguish the outcomes of a send attempt (§2). AC-F014 lacks a consistent statement on rights (§4).
-- **Approval.** The decision records behind AC-F001 to AC-F007 and AC-F011 to AC-F013 (CDA-AC02, CDA-AC03 and CDA-AC05) were kept as candidates "for owner and independent review". The freeze F2 fixed their text but says that it is not an acceptance. The owner's explicit approval is therefore still missing.
+- **Approval.** The decision records behind AC-F001 to AC-F007 and AC-F011 to AC-F013 (CDA-AC02, CDA-AC03 and CDA-AC05) were kept as candidates "for owner and independent review". The freeze F2 fixed their text but says that it is not an acceptance. The owner's explicit approval was therefore still missing before this erratum.
 - **Evidence.** None of the findings has evidence from a real deployment, device or independent reviewer. All 14 stay open for that reason.
 
 ## 2. States a client must keep apart (AC-F005)
@@ -171,7 +171,7 @@ The LICENSE file does not change. This erratum enables no publication: GitHub Pa
 - **Leave the list as it is.** Gate Q2 stays blocked on decisions that the text already contains.
 - **Make the states of §2 a recommendation.** Leaves applications more freedom, but a client could then show a lost message as sent.
 
-## 6. Decision for the owner
+## 6. Decision of the owner (accepted 2026-12-22)
 
 1. Approve the design decisions named in the new table of §3.
 2. Accept the client requirement of §2.

@@ -409,7 +409,7 @@ def main():
           f'It describes only the rules in force; history is preserved under the Git tag cda-history-draft21. Normative content is fixed; it changes only through '
           f'<a href="{SENTINEL}errata-readme">numbered errata</a>. It is not a W3C document, W3C Recommendation, IETF Internet-Draft or RFC and has no standards-body endorsement. '
           f'<a href="{SENTINEL}circlepost-issues--open-architecture-review-findings">Open architecture review findings</a> and independent security and interoperability review remain open and are resolved through errata. '
-          f'All {len(case_ids)} catalogue cases are NOT_RUN. No Delivery Service or client certification. No public release or license grant is implied.</section>')
+          f'All {len(case_ids)} catalogue cases are NOT_RUN. No Delivery Service or client certification. The specification is licensed under the Apache License 2.0; the license grants no certification and no right to claim conformance.</section>')
     scope_html=(f'<section id="conformance-scope"><h2>Conformance scope</h2><p>The main specification and its profiles define the contract of this edition. '
                 f'Core, optional Push, optional client admission, client/MLS, security and conformance scopes are identified per document; review and engine qualification materials are informative. '
                 f'BCP 14 applies to capitalized requirement terms. Examples, notes and implementation sketches do not by themselves establish conformance. The OpenAPI document expresses the wire shape; it does not replace behavioral and security requirements. '

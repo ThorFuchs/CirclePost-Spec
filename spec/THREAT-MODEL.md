@@ -152,7 +152,7 @@ Historical images can resurrect authorization, nonces, quota, terminal state or 
 
 ## 18. Consolidation review (informative)
 
-The open architecture review findings (AC-F001–AC-F014, section "Open architecture review findings" of [OPEN-ISSUES.md](../spec/OPEN-ISSUES.md)) identify remaining cross-profile and deployment risks, including custom-signature HTTP caching, authentication challenge semantics, proof/denial ordering, rotation-key continuity, native Push limitations and MLS availability trade-offs. These observations are not an independent security approval or new normative policy.
+The open architecture review findings (AC-F001–AC-F014, section "Open architecture review findings" of [OPEN-ISSUES.md](../spec/OPEN-ISSUES.md)) cover custom-signature HTTP caching, authentication challenge semantics, proof/denial ordering, rotation-key continuity, native Push limitations and MLS availability trade-offs. Their design questions are decided; the evidence listed there is missing. These observations are not an independent security approval or new normative policy.
 
 ## 19. AC-02 HTTP security candidate
 
