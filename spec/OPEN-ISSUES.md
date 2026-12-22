@@ -35,7 +35,7 @@ The design question behind each finding of the architecture review is decided in
 | AC-F008 | H / recovery | CP-BR-001; CP-B001 to CP-B010, CP-B012 to CP-B017 | Durability, output boundary, clock, stale execution and restore controls of the actual platform; undetected rollback of the whole domain stays an excluded, disclosed limit | Q3, Q4 |
 | AC-F009 | H / optional Push | CP-PM-001 §§1, 4; CP-P018, CP-P030 | Behaviour of actual iOS, macOS and Android devices | Q4 |
 | AC-F010 | H / optional Push | CP-PM-001 §6, CP-PT-001 §6; CP-P025 to CP-P028, CP-T010 | Actual platform credentials, isolation, logs and devices before Push is advertised | Q3, Q4 |
-| AC-F011 | M / wire bounds | CP-0001 Appendix G.1; CP-V002, CP-V003 | Boundary values for sequence, cursor, time, header and digest in every client and Delivery Service parser; shared values for sequence, cursor and time: `test-vectors/fixtures/wire-boundaries.json` | Q4 |
+| AC-F011 | M / wire bounds | CP-0001 Appendix G.1; CP-V002, CP-V003 | Boundary values for sequence, cursor, time, header and digest in every client and Delivery Service parser; shared data: `test-vectors/fixtures/wire-boundaries.json` and `test-vectors/fixtures/http-request-cases.json` | Q4 |
 | AC-F012 | M / wire semantics | CP-0001 Appendix G.3, G.4, wire contract; CP-V006 to CP-V008 | The status and field matrix against independently implemented clients and Delivery Services | Q4 |
 | AC-F013 | M / evidence | CP-CF-001 §§6, 6.1; CP-V009, CP-V010 | Adapters for all cases, an independent reviewer and a signed evidence package for an exact target | Q2, Q4 |
 | AC-F014 | M / publication | LICENSE (Apache License 2.0), CP-E08 §4 | Obligation-level mapping and an independent review of the exact edition | Q2 |

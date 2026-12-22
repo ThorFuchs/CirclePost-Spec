@@ -14,3 +14,12 @@ The 90-day Core/Push fixtures are one allowed configured offer, not mandated val
 - `signatureTimes`: whether the time conditions of CP-AP-001 §8 hold.
 - `deadlines`: the deadline, or `null` if it is not representable and the operation must be refused before any change. Formation also needs 601 representable seconds after its deadline.
 - `retentionExpiry`: whether a message is still logically retained at `now`.
+
+`http-request-cases.json` lists signed requests and the required answer to each (CP-E10). It restates CP-AP-001 §§4 to 8, 13 and 15, CP-RT-001 §3 and CP-RL-001 §§1 and 2; if they differ, the text applies.
+
+- `verifier`: the origin, the current time and the only known Circle, Member and active key. Each case starts from an active Circle and an empty replay store.
+- `requests`: three valid requests. `headers` lists every field line in order, without lines that the transport adds itself, such as `Content-Length`.
+- `cases`: changes to one of these requests. First remove every line whose name is in `remove`, ignoring case, then append the lines in `add`. `contentHex` replaces the content, and `contentSize` replaces it with that many `x` characters. `padHeadersTo` appends a field `X-Padding` with as many `a` characters as needed for that total of name and value octets.
+- `status` and `code`: the required answer, or `null` if the request passes the HTTP, proof and time checks. The final answer then depends on the operation.
+
+A transport that combines field lines or adds its own must supply the field lines to the check directly.
