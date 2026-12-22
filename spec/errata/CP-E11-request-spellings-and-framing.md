@@ -1,6 +1,6 @@
 # CP-E11: Accepted spellings, missing status codes and message framing
 
-**Status:** PROPOSED, 2026-12-22. The owner has not decided yet. This record changes no other file.
+**Status:** IN FORCE, 2026-12-22. Owner approval: option "Annehmen" on the project decision card (2026-12-22: accept CP-E11, keep draft.23).
 
 **Classification:** clarification. Requirements that the text left open become explicit. No route, schema, OpenAPI, status code list or conformance case changes. Edition unchanged: **0.1.0-draft.23**.
 
@@ -70,7 +70,7 @@ The introduction of the file there names CP-E11 next to CP-E10. `conformance/htt
 - **Leave the spelling to each Delivery Service.** No change, but the same request could then pass at one service and fail at another.
 - **Require a Problem body for every framing error.** HTTP libraries refuse some malformed messages before the CirclePost code runs, so no implementation could promise it.
 
-## 6. Decision of the owner
+## 6. Decision of the owner (accepted 2026-12-22)
 
 1. Accept the two text additions of §2 and the cases of §3.
 2. Keep edition 0.1.0-draft.23 (recommended), because clients send the same requests as before.

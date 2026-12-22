@@ -95,7 +95,7 @@ export function checkHeaders(op,headers,bodyBytes){
      if(["circlepost-member-id","signature-input","signature","circlepost-admission-token"].some(k=>values.has(k)))return invalid();
      return {kind:"public"};
    }
- }else if(bodyBytes||values.has("content-type")||values.has("content-digest"))return invalid();
+ }else if(bodyBytes||values.has("content-type")||values.has("content-digest")||values.has("transfer-encoding"))return invalid();
  if(op!=="append"&&values.has("circlepost-message-id"))return invalid();
  // CP-AP-001 §13, CP-CA-001 §5: the admission token is evaluated only after proof
  // verification of a first provision/activation (403 there) and ignored elsewhere.

@@ -188,12 +188,13 @@ assert.deepEqual(responseHeaders(401),{"Cache-Control":"no-store","WWW-Authentic
 assert.deepEqual(responseHeaders(204),{"Cache-Control":"no-store"});
 console.log("PASS AC-02 design: "+targetCases.length+" assigned route witnesses, "+routeNeg+" raw route negatives, "+framing+" framing negatives, "+matrix+" synthetic lifecycle cross-product decisions, exact historical windows, admission/operation expiry and class races, no-store/challenge shape and scaffold fail-closed.");
 console.log("PASS CP-AP-001 §13: "+duplicates+" repeated or comma-combined fields answered alike.");
-// CP-E10: shared request cases through the reference checks, the strict canonical proof grammar and Ed25519.
+// CP-E10: shared request cases through the reference checks, the proof grammar of CP-AP-001 §§4 to 7 and Ed25519.
 const shared=await read("test-vectors/fixtures/http-request-cases.json"),verifier=shared.verifier;
 const publicKey=createPublicKey({key:{kty:"OKP",crv:"Ed25519",x:verifier.publicKey},format:"jwk"});
 const CIRCLE_ID="[A-Za-z0-9_-]{21}[AQgw]",MESSAGE_ID=new RegExp("^m1\\.(0|[1-9][0-9]{0,11})\\."+CIRCLE_ID+"$");
-const PARAMETERS=new RegExp('^;created=(0|[1-9][0-9]{0,14});expires=(0|[1-9][0-9]{0,14});keyid="('+CIRCLE_ID+')";nonce="'+CIRCLE_ID+'";tag="circlepost-v1"$');
-const bytesOf=(value,length)=>{const m=/^:([A-Za-z0-9+/]+={0,2}):$/.exec(value),b=m&&Buffer.from(m[1],"base64");return b&&b.length===length&&b.toString("base64")===m[1]?b:null;};
+const PARAMETERS=new RegExp('^; *created=([0-9]{1,15}); *expires=([0-9]{1,15}); *keyid="('+CIRCLE_ID+')"; *nonce="('+CIRCLE_ID+')"; *tag="circlepost-v1"$');
+// Canonical base64, or the same value with its padding omitted completely.
+const bytesOf=(value,length)=>{const m=/^:([A-Za-z0-9+/]+={0,2}):$/.exec(value),b=m&&Buffer.from(m[1],"base64"),s=b?.toString("base64");return b&&b.length===length&&(m[1]===s||m[1]===s.replace(/=+$/,""))?b:null;};
 function answer(method,target,headers,content){
  const route=rawRoute(method,target);if(route.kind!=="route")return route;
  const checked=checkHeaders(route.operation,headers,content.length);if(checked.kind!=="verify")return checked;
@@ -205,16 +206,19 @@ function answer(method,target,headers,content){
   lines.push(['"circlepost-message-id"',field("circlepost-message-id")]);
  }
  const input=/^([a-z*][a-z0-9_.*-]*)=(\([^()]*\))(;.*)$/.exec(field("signature-input")),signature=/^([a-z*][a-z0-9_.*-]*)=(:.*:)$/.exec(field("signature"));
- if(!input||!signature||input[1]!==signature[1]||input[2]!=="("+lines.map(([name])=>name).join(" ")+")")return failed;
+ if(!input||!signature||input[1]!==signature[1]||!new RegExp("^\\( *"+lines.map(([name])=>name.replace(";sf","; *sf(?:=\\?1)?")).join(" +")+" *\\)$").test(input[2]))return failed;
  const parameters=PARAMETERS.exec(input[3]),value=bytesOf(signature[2],64);if(!parameters||!value)return failed;
  const created=Number(parameters[1]),expires=Number(parameters[2]);if(created>253402300799||expires>253402300799)return failed;
  if(content.length){
   const digest=field("content-digest"),received=digest.startsWith("sha-256=")?bytesOf(digest.slice(8),32):null;
   if(!received?.equals(createHash("sha256").update(content).digest()))return failed;
+  lines.find(([name])=>name==='"content-digest";sf')[1]="sha-256=:"+received.toString("base64")+":";
  }
  const member=field("circlepost-member-id");
  if(route.params.circle!==verifier.circleID||member!==verifier.memberID||(route.params.member??member)!==member||parameters[3]!==verifier.keyID)return failed;
- const base=[...lines,['"@signature-params"',input[2]+input[3]]].map(([name,v])=>name+": "+v).join("\n");
+ // The signature covers the canonical serialization, not the received spelling.
+ const canonical="("+lines.map(([name])=>name).join(" ")+");created="+created+";expires="+expires+';keyid="'+parameters[3]+'";nonce="'+parameters[4]+'";tag="circlepost-v1"';
+ const base=[...lines,['"@signature-params"',canonical]].map(([name,v])=>name+": "+v).join("\n");
  if(!verify(null,Buffer.from(base,"latin1"),publicKey,value))return failed;
  return timeValid({created,expires},verifier.now)?{status:null,code:null}:{status:401,code:"circlepost.signature_expired"};
 }
@@ -226,7 +230,7 @@ for(const c of shared.cases){
  const d=answer(request.method,request.target,headers,content);
  assert.deepEqual([d.status,d.code],[c.status,c.code],"request case "+c.id);
 }
-console.log("PASS CP-E10 shared request cases: "+shared.cases.length+" cases against the reference checks. NOT_RUN every Delivery Service and raw HTTP transport.");
+console.log("PASS CP-E10 and CP-E11 shared request cases: "+shared.cases.length+" cases against the reference checks. NOT_RUN every Delivery Service and raw HTTP transport.");
 console.log("NOT_RUN actual raw ingress/duplicate headers across HTTP versions, edge/cache bypass, challenge interoperability, authenticated cryptography and provider transactions, timing and independent review.");
 
 const configured={...state,retentionSeconds:172800,dataRequestsPerMemberPerMinute:3,controlRequestsPerMemberPerMinute:2};

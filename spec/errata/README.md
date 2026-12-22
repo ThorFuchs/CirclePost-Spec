@@ -42,7 +42,7 @@ Errata CDA-E01–CDA-E04 are part of the text since draft.22; the document names
 | [CP-E08](CP-E08-architecture-findings.md) decisions behind the 14 architecture findings, states a client must keep apart, license text | clarification with one new client requirement; edition unchanged | IN FORCE 2026-12-22 |
 | [CP-E09](CP-E09-boundary-values.md) shared boundary values for sequence, cursor and time | test data for existing rules; edition unchanged | IN FORCE 2026-12-22 |
 | [CP-E10](CP-E10-http-request-cases.md) shared request cases for header fields, signature and digest | test data for existing rules; edition unchanged | IN FORCE 2026-12-22 |
-| [CP-E11](CP-E11-request-spellings-and-framing.md) accepted spellings of signature fields, answers for missing or forbidden fields, message framing | clarification; edition unchanged | PROPOSED 2026-12-22 |
+| [CP-E11](CP-E11-request-spellings-and-framing.md) accepted spellings of signature fields, answers for missing or forbidden fields, message framing | clarification; edition unchanged | IN FORCE 2026-12-22 |
 
 ## Freeze records
 
