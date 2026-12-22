@@ -1,8 +1,8 @@
 # CP-E07: Which conformance cases apply to which subject
 
-**Status:** PROPOSED, 2026-12-22. Not in force. The normative text is unchanged until the owner accepts.
+**Status:** IN FORCE, 2026-12-22. Owner approval: option "Annehmen" on the project decision card (2026-12-22: accept CP-E07, keep draft.23).
 
-**Classification:** evidence contract (CP-CF-001). No route, schema, status code, problem code, wire fixture, case ID, title or expected outcome changes, and no behaviour of a Delivery Service or client changes. What a review must show changes. Proposed edition: **0.1.0-draft.23** unchanged (§6).
+**Classification:** evidence contract (CP-CF-001). No route, schema, status code, problem code, wire fixture, case ID, title or expected outcome changes, and no behaviour of a Delivery Service or client changes. What a review must show changes. Edition unchanged: **0.1.0-draft.23** (§6).
 
 **Origin:** challenge findings IR07-MACR-001 and IR07-MACR-002 of gate Q2, left open by [CP-E06](CP-E06-client-outcome-clarifications.md) §6 (OI-09).
 
@@ -63,7 +63,7 @@ New:
 
 ## 3. Manifest fields
 
-Cases without a field keep today's meaning: the Delivery Service is the subject, and every advertised Push combination applies. The 29 client/MLS cases do not change.
+Cases without a field keep the earlier meaning: the Delivery Service is the subject, and every advertised Push combination applies. The 29 client/MLS cases do not change.
 
 **`subject`: `client`** (8 cases)
 
@@ -214,7 +214,7 @@ New:
 - **Move the four client cases to the client/MLS group.** Simpler for those four, but the group sizes and families change, and the 21 mixed cases stay unresolved.
 - **A new outcome NOT_APPLICABLE chosen by the reviewer.** More flexible, but two reviewers could decide differently, and the signed format would change.
 
-## 6. Decision for the owner
+## 6. Decision of the owner (accepted 2026-12-22)
 
 1. Accept the rule of §2 and the assignment of §3.
 2. Keep edition 0.1.0-draft.23 (recommended), because nothing on the wire and no required behaviour changes.

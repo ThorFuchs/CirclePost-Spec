@@ -1,6 +1,6 @@
 # CirclePost Delivery Service Conformance Catalogue
 
-**Evidence note:** case IDs and method labels are stable. Actual cases are NOT_RUN; no case is certified by this catalogue. W03 applicability remains open.
+**Evidence note:** case IDs and method labels are stable. Actual cases are NOT_RUN; no case is certified by this catalogue. CP-CF-001 §6.1 and the manifest fields `subject` and `push` define which cases apply to which review.
 
 **Consolidated baseline 0.1.0-draft.23 — every actual case NOT_RUN for this edition.**
 

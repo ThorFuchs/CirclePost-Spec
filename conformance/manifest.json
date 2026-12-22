@@ -169,6 +169,7 @@
       "title": "Public capability discovery",
       "expected": "Public no-auth discovery; exact successor edition and mandatory Core set, singleton formationProfiles, maxMembers=8 and scoped optional declarations; old edition/profile rejected",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": []
     },
@@ -242,6 +243,7 @@
       "title": "Circle-local authorization key",
       "expected": "Each Member has a dedicated Ed25519 HTTP authorization key pair for each Circle membership",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
         "signature",
@@ -266,6 +268,7 @@
       "title": "Private-key custody",
       "expected": "Private key is never transmitted to or stored by the Delivery Service",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
         "signature",
@@ -290,6 +293,7 @@
       "title": "MLS key separation",
       "expected": "CirclePost HTTP authorization key is distinct from the MLS credential signing key",
       "suite": "core",
+      "subject": "client",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
         "signature",
@@ -362,6 +366,7 @@
       "title": "KeyID and nonce encoding",
       "expected": "Both are canonical unpadded base64url encodings of exactly 16 random octets (22 characters)",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
         "signature",
@@ -507,6 +512,7 @@
       "title": "Lost-key recovery",
       "expected": "Delivery Service offers no account/admin reset, same-MemberID lost-phone reattachment or server-owned secret recovery; old private key missing requires a fresh formation (service-assigned CircleID) and MLS group and direct trust unless an already authorized, durably committed Phase 1 has a securely retained exact pending replacement credential eligible for existing Phase 2 before its original strict expiry while active under CP-KL-001; no new registration, credential transfer, deadline extension or privilege restoration, never automatic old Circle closure, roster/log copy or history decryption. CR-02 device-replacement product capability separately gated and CFW13 BLOCKED.",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
         "signature",
@@ -840,6 +846,7 @@
       "title": "Local ownership",
       "expected": "No message delete/recall/archive/restore/successor API; no server-side projection or cursor storage; local durable integration before cursor advance",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
         "retention",
@@ -873,6 +880,7 @@
       "title": "Negative capability marker",
       "expected": "`welcomeDelivery` is exactly {\"supported\":false}; neither feature list advertises welcome-delivery; reject contradictory discovery in clients",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
         "welcome-exclusion",
@@ -906,6 +914,7 @@
       "title": "No client fallback",
       "expected": "Formation failure/expiry cannot fall back to CirclePost; no KeyPackage, Welcome or initial Commit sent by conforming clients through Append or Push; retain actual MLS/QR validation and fresh-attempt rules",
       "suite": "core",
+      "subject": "client",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
         "welcome-exclusion",
@@ -1157,6 +1166,7 @@
       "title": "Lost response",
       "expected": "Client without a receipt repeats Leave without assuming a deadline or departure; fresh exact departing-key proof returns immutable own receipt strictly before departure+86400; no lookup/read/write privileges; wrong key, member, Circle, method, nonce replay and expiry denied",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
         "closure",
@@ -1223,6 +1233,7 @@
       "title": "Terminal client state",
       "expected": "Closed is sticky across stale active responses; leave receipt is persistence only; no automatic successor/history copy",
       "suite": "core",
+      "subject": "client",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
         "closure",
@@ -1234,6 +1245,9 @@
       "title": "Delivery Service without Push",
       "expected": "Fully Core-conformant; Push capability false/absent",
       "suite": "push",
+      "push": {
+        "when": "absent"
+      },
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
         "push-modes",
@@ -1342,6 +1356,7 @@
       "title": "Push permission denied",
       "expected": "Pull remains fully functional",
       "suite": "push",
+      "subject": "client",
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
         "push-modes",
@@ -1390,6 +1405,11 @@
       "title": "Generic alert privacy",
       "expected": "Only app-localized generic title/body keys and fixed event; no Circle, Member, Message, cursor, count, sender, image, sound, badge, action or deep link",
       "suite": "push",
+      "push": {
+        "modes": [
+          "generic-alert"
+        ]
+      },
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
         "push-modes",
@@ -1402,6 +1422,11 @@
       "title": "Background wake-up privacy",
       "expected": "Silent/data-only payload; no alert, sound, badge or notification; only fixed circlepost.activity event",
       "suite": "push",
+      "push": {
+        "modes": [
+          "background-wakeup"
+        ]
+      },
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
         "push-modes",
@@ -1414,6 +1439,11 @@
       "title": "APNs mapping",
       "expected": "Alert/background push type matches mode; priority 5, fixed topic, one-hour expiration, fixed mode-specific collapse ID",
       "suite": "push",
+      "push": {
+        "platforms": [
+          "apns"
+        ]
+      },
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
         "push-modes",
@@ -1426,6 +1456,11 @@
       "title": "FCM mapping",
       "expected": "Stable HTTP v1 message.fid, registered FID only; Android normal priority, TTL 3600s; localized alert/fixed tag or silent data-only collapse key; no legacy target",
       "suite": "push",
+      "push": {
+        "platforms": [
+          "fcm"
+        ]
+      },
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
         "push-modes",
@@ -1450,6 +1485,12 @@
       "title": "Foreground and tap behavior",
       "expected": "Foreground presentation is app-controlled; generic alert opens normal app launch, then authenticated Pull; no per-Circle deep link",
       "suite": "push",
+      "subject": "client",
+      "push": {
+        "modes": [
+          "generic-alert"
+        ]
+      },
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
         "push-modes",
@@ -1462,6 +1503,7 @@
       "title": "Permission and capability",
       "expected": "Denied notification permission, disabled background mode or absent Push never affects Core; capability does not overstate mode support",
       "suite": "push",
+      "subject": "both",
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
         "push-modes",
@@ -1474,6 +1516,7 @@
       "title": "Delayed/duplicate/reordered hints",
       "expected": "No ordering, delivery or count assumption; duplicate/stale hint causes harmless Pull; missing hints reconciled on launch/foreground",
       "suite": "push",
+      "subject": "client",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
         "push-modes",
@@ -1498,6 +1541,11 @@
       "title": "Android stable API",
       "expected": "V1 does not rely on pre-GA AndroidConfigV2; no HIGH priority or time-critical lane",
       "suite": "push",
+      "push": {
+        "platforms": [
+          "fcm"
+        ]
+      },
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
         "push-modes",
@@ -1510,6 +1558,12 @@
       "title": "User-visible settings",
       "expected": "Static app localization keys and low-importance Android channel; no server-controlled sound, badge, category or per-Circle presentation",
       "suite": "push",
+      "subject": "both",
+      "push": {
+        "modes": [
+          "generic-alert"
+        ]
+      },
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
         "push-modes",
@@ -1698,6 +1752,7 @@
       "title": "Unanimous atomic activation",
       "expected": "Final distinct confirmation, all initial keys and active state change atomically; crash/concurrency witnesses for final-confirm versus abort/expiry; no new activation at E; lost response does not imply nonacceptance",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
         "formation",
@@ -1731,6 +1786,7 @@
       "title": "Terminal retry",
       "expected": "Only matching historical proof receives scoped receipt/error; never restores access; exact previously exposed active retry after E remains subject to current initial-key eligibility; generic denial is not terminal evidence",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
         "formation",
@@ -1753,6 +1809,7 @@
       "title": "Malicious metadata",
       "expected": "No Delivery Service response may override local pinned intended agreement, qualified bindings, actual MLS and readiness; exact correlated status/outcome, no older-response regression, generic 401/404 not nonexistence; Delivery Service never receives private MLS/human transcript",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "independent-review",
       "relatedDesignSuites": [
         "formation",
@@ -2121,6 +2178,7 @@
       "title": "Client presentation and uncertainty",
       "expected": "Only locally proven own processing or validated application-level assertions may be shown with precise provenance; no inference of peer delivery/read/acceptance from transport",
       "suite": "core",
+      "subject": "client",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
         "receipt-exclusion"
@@ -2399,6 +2457,7 @@
       "title": "Uncertain operation outcome",
       "expected": "Lost acknowledgement, interruption, stale instance and known/suspected rollback fail closed when current state uncertain; no timeout override or inferred nonacceptance; preserve spent proof and uncertain admission custody; exact retry only under current rules",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
         "operational-policy",
@@ -2442,6 +2501,7 @@
       "title": "Native target profile",
       "expected": "Positive Push requires circlepost-native-target-v1 and circlepost-push-token-v1; direct APNs and FCM-registered FID via message.fid only; fresh audience and registration after target change, no legacy fallback",
       "suite": "push",
+      "subject": "both",
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
         "native-response",
@@ -2494,6 +2554,7 @@
       "title": "Bounded optional reconciliation",
       "expected": "App-wide dirty and fair bounded local Circle sweep, single writer, 4 visits/4 pages/20s monotonic-time candidate limits, interruption and hint during pass retained; foreground/manual Pull independent of Push",
       "suite": "push",
+      "subject": "client",
       "evidenceRequired": "client-integration",
       "relatedDesignSuites": [
         "native-response",
@@ -2507,6 +2568,7 @@
       "title": "Actual platform registration and loss",
       "expected": "Pinned native SDK, registered FID and APNs token lifecycle, opt-in and unregister (offline disable, restart, lost DELETE response, local versus confirmed remote state), device permissions/background/force-quit/Doze/late/coalesced/missing hints, actual credentials and no Core dependency",
       "suite": "push",
+      "subject": "both",
       "evidenceRequired": "native-integration",
       "relatedDesignSuites": [
         "native-response",
@@ -2520,6 +2582,7 @@
       "title": "Strict wire JSON",
       "expected": "Bounded UTF-8 before parse; no BOM, malformed surrogate, decoded duplicate name, negative/fraction/exponent/unsafe integer, excessive depth/member/array counts",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
         "wire-policy",
@@ -2531,6 +2594,7 @@
       "title": "Exact sequence domain",
       "expected": "Canonical decimal UInt64 strings, maximum assignable sequence UINT64_MAX-1 and reserved empty floor; no overflow, truncation or sequence reuse; retained retry remains eligible",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
         "wire-policy",
@@ -2542,6 +2606,7 @@
       "title": "UTC and deadline domain",
       "expected": "Strict 1970–9999 Gregorian UTC and representable checked integer deadlines; reject impossible dates, leap-second/offset/fraction forms and out-of-domain admissions without shortening retention",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "instrumented-provider",
       "relatedDesignSuites": [
         "wire-policy",
@@ -2575,6 +2640,7 @@
       "title": "Exact edition compatibility",
       "expected": "Exact successor candidate edition and explicit client allowlist; no version-prefix or major-path inference, old edition/profile fallback or incompatible discovery",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
         "wire-policy",
@@ -2586,6 +2652,7 @@
       "title": "Discovery feature contract",
       "expected": "Exact edition and Core set, closed shape, unique bounded lists, singleton formation profile, eleven fixed limits and six qualified stable configured fields with required relations, namespace inequality, forbidden aliases, positive/negative Push; unknown optional names ignored only under existing rules; incompatible offers rejected",
       "suite": "core",
+      "subject": "both",
       "evidenceRequired": "provider-http",
       "relatedDesignSuites": [
         "wire-policy",
