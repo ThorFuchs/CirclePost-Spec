@@ -38,6 +38,7 @@ Errata CDA-E01–CDA-E04 are part of the text since draft.22; the document names
 | [CP-E04](CP-E04-cpace-roles.md) CP-PC-001 fixes the CPace setting: initiator-responder, invitee is party A | clarification; edition unchanged | IN FORCE 2026-12-14 |
 | [CP-E05](CP-E05-leftover-text.md) leftover text of earlier editions | editorial; edition unchanged | IN FORCE 2026-12-22 |
 | [CP-E06](CP-E06-client-outcome-clarifications.md) client outcomes after lost or refused requests; disposition of the 21 challenge findings | clarification with one new client permission; edition unchanged | IN FORCE 2026-12-22 |
+| [CP-E07](CP-E07-case-applicability.md) which conformance cases apply to a Delivery Service, a client and a Push target | evidence contract; edition unchanged | PROPOSED 2026-12-22 |
 
 ## Freeze records
 
