@@ -2,14 +2,37 @@
 
 **A REST protocol for private, end-to-end encrypted Communication Circles, delivered through an untrusted Delivery Service.**
 
+## What CirclePost is
+
+CirclePost lets a small group of two to eight people exchange messages privately. Such a group is called a Circle. There are no accounts, phone numbers or directories: members meet by scanning a QR code or typing a short code. Messages are end-to-end encrypted with MLS ([RFC 9420](https://www.rfc-editor.org/rfc/rfc9420)). The server in between, the Delivery Service, stores the encrypted messages for a limited time and keeps them in order. It cannot read them.
+
+## How the repositories fit together
+
+```text
+app + CirclePost-SDK  --- HTTPS /v1 --->  Delivery Service
+encrypts and signs                        stores and orders encrypted messages
+                                          (CirclePost-Server or CirclePost-Cloudflare)
+
+CirclePost-Spec defines what both sides must do.
+```
+
+| Repository | Role |
+|---|---|
+| **CirclePost-Spec** (this repository) | The protocol: normative text, OpenAPI, test vectors and conformance catalogue |
+| [CirclePost-SDK](https://github.com/ThorFuchs/CirclePost-SDK) | The client side: a Rust core with Swift and Kotlin SDKs, and a demo chat |
+| [CirclePost-Server](https://github.com/ThorFuchs/CirclePost-Server) | A self-hosted Delivery Service in Swift, and the Circle Monitor app for macOS |
+| [CirclePost-Cloudflare](https://github.com/ThorFuchs/CirclePost-Cloudflare) | A Delivery Service on Cloudflare Workers and Durable Objects, as a deployment example |
+
+The specification decides. A change to the protocol starts there as a numbered [erratum](spec/errata/README.md), and the implementations follow.
+
+## At a glance
+
 | Item | Value |
 |---|---|
 | Edition | 0.1.0-draft.23, **frozen baseline F2** (normative freeze 2026-12-12; not a release candidate) |
 | API namespace | `/v1` |
 | Profiles | formation `circlepost-formation-async-v1`, MLS `circlepost-mls-v1` (RFC 9420, suite 0x0001); optional client admission `circlepost-client-admission-v1` ([CP-CA-001](spec/profiles/CP-CA-001-client-admission.md)) |
 | Change process | numbered, owner-approved [errata](spec/errata/README.md); breaking errata need a new edition |
-| Implementations | Delivery Service: [CirclePost-Server](https://github.com/ThorFuchs/CirclePost-Server) (self-hosted) and [CirclePost-Cloudflare](https://github.com/ThorFuchs/CirclePost-Cloudflare) (deployment example); both are implementations, not part of this specification |
-| Client SDK | [CirclePost-SDK](https://github.com/ThorFuchs/CirclePost-SDK) (Rust, Swift, Kotlin) |
 | Qualification | 30 design suites pass; all 235 catalogue cases NOT_RUN; independent security and interop review open; no certification |
 
 ## Where to read
