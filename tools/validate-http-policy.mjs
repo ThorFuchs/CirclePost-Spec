@@ -61,7 +61,7 @@ assert.equal(checkHeaders("append",h,1).status,415);
 const json=[["Content-Type","application/json"]],tok="A".repeat(472);
 assert.equal(checkHeaders("admission-issue",json,10).kind,"public");
 assert.equal(checkHeaders("admission-issue",[...json,["CirclePost-Admission-Token",tok]],10).kind,"public");
-for(const extra of [h[0],h[1],h[2]])assert.equal(checkHeaders("admission-issue",[...json,extra],10).status,400);
+for(const extra of [h[0],h[1],h[2],["CirclePost-Message-ID","x"]])assert.equal(checkHeaders("admission-issue",[...json,extra],10).status,400);
 assert.equal(checkHeaders("admission-issue",json,16385).status,413);assert.equal(checkHeaders("admission-issue",[["Content-Type","text/plain"]],10).status,415);
 const signed=[...h,...json,["Content-Digest","synthetic"]];
 for(const token of [[tok],[tok+"A"],["A".repeat(471)],["="+"A".repeat(471)],[tok,tok]]){
