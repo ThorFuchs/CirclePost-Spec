@@ -86,17 +86,17 @@ export function checkHeaders(op,headers,bodyBytes){
  for(const k of ["content-type","content-length","transfer-encoding"])if(duplicate(k))return invalid();
  if(values.has("content-length")&&values.has("transfer-encoding"))return invalid();
  if(values.has("content-length")&&(!/^(0|[1-9][0-9]*)$/.test(values.get("content-length")[0])||BigInt(values.get("content-length")[0])!==BigInt(bodyBytes)))return invalid();
+ if(op!=="append"&&values.has("circlepost-message-id"))return invalid();
  if(bodyOps.has(op)){
    if(bodyBytes>(op==="append"?65536:16384))return deny(413,"payload_too_large");
    if(values.get("content-type")?.[0]!== (op==="append"?"application/octet-stream":"application/json"))return deny(415,"unsupported_media_type");
    if(!bodyBytes)return invalid();
    if(op==="admission-issue"){
-     // CP-CA-001 §4.1: no CirclePost proof fields and no Content-Digest requirement.
-     if(["circlepost-member-id","signature-input","signature"].some(k=>values.has(k)))return invalid();
+     // CP-CA-001 §4.1: no CirclePost proof fields and no Content-Digest.
+     if(["circlepost-member-id","signature-input","signature","content-digest"].some(k=>values.has(k)))return invalid();
      return {kind:"public"};
    }
  }else if(bodyBytes||values.has("content-type")||values.has("content-digest")||values.has("transfer-encoding"))return invalid();
- if(op!=="append"&&values.has("circlepost-message-id"))return invalid();
  // CP-AP-001 §13, CP-CA-001 §5: the admission token is evaluated only after proof
  // verification of a first provision/activation (403 there) and ignored elsewhere.
  if(op==="append"&&!values.has("circlepost-message-id"))return invalid();

@@ -61,7 +61,7 @@ assert.equal(checkHeaders("append",h,1).status,415);
 const json=[["Content-Type","application/json"]],tok="A".repeat(472);
 assert.equal(checkHeaders("admission-issue",json,10).kind,"public");
 assert.equal(checkHeaders("admission-issue",[...json,["CirclePost-Admission-Token",tok]],10).kind,"public");
-for(const extra of [h[0],h[1],h[2]])assert.equal(checkHeaders("admission-issue",[...json,extra],10).status,400);
+for(const extra of [h[0],h[1],h[2],["CirclePost-Message-ID","x"]])assert.equal(checkHeaders("admission-issue",[...json,extra],10).status,400);
 assert.equal(checkHeaders("admission-issue",json,16385).status,413);assert.equal(checkHeaders("admission-issue",[["Content-Type","text/plain"]],10).status,415);
 const signed=[...h,...json,["Content-Digest","synthetic"]];
 for(const token of [[tok],[tok+"A"],["A".repeat(471)],["="+"A".repeat(471)],[tok,tok]]){
@@ -198,7 +198,7 @@ const PARAMETERS=new RegExp('^; *created=([0-9]{1,15}); *expires=([0-9]{1,15}); 
 const bytesOf=(value,length)=>{const m=/^:([A-Za-z0-9+/]+={0,2}):$/.exec(value),b=m&&Buffer.from(m[1],"base64"),s=b?.toString("base64");return b&&b.length===length&&(m[1]===s||m[1]===s.replace(/=+$/,""))?b:null;};
 function answer(method,target,headers,content){
  const route=rawRoute(method,target);if(route.kind!=="route")return route;
- const checked=checkHeaders(route.operation,headers,content.length);if(checked.kind!=="verify")return checked;
+ const checked=checkHeaders(route.operation,headers,content.length);if(checked.kind==="public")return {status:null,code:null};if(checked.kind!=="verify")return checked;
  const failed={status:401,code:"circlepost.authentication_failed"},field=name=>headers.find(([n])=>n.toLowerCase()===name)?.[1];
  const lines=[['"@method"',method],['"@target-uri"',verifier.origin+target],['"circlepost-member-id"',field("circlepost-member-id")]];
  if(content.length)lines.push(['"content-digest";sf',field("content-digest")],['"content-type"',field("content-type")]);
@@ -231,7 +231,7 @@ for(const c of shared.cases){
  const d=answer(request.method,request.target,headers,content);
  assert.deepEqual([d.status,d.code],[c.status,c.code],"request case "+c.id);
 }
-console.log("PASS CP-E10 and CP-E11 shared request cases: "+shared.cases.length+" cases against the reference checks. NOT_RUN every Delivery Service and raw HTTP transport.");
+console.log("PASS CP-E10 to CP-E12 shared request cases: "+shared.cases.length+" cases against the reference checks. NOT_RUN every Delivery Service and raw HTTP transport.");
 console.log("NOT_RUN actual raw ingress/duplicate headers across HTTP versions, edge/cache bypass, challenge interoperability, authenticated cryptography and provider transactions, timing and independent review.");
 
 const configured={...state,retentionSeconds:172800,dataRequestsPerMemberPerMinute:3,controlRequestsPerMemberPerMinute:2};

@@ -76,7 +76,7 @@ On a request, the token is carried as `CirclePost-Admission-Token: <base64url To
 - body ≤ `maxControlBodyBytes`;
 - no CirclePost proof.
 
-The CP-AP-001 §13 ingress rules apply, except that the request carries no `CirclePost-Member-ID`, `Signature-Input` or `Signature`.
+The CP-AP-001 §13 ingress rules apply, including the message framing and the refusal of `CirclePost-Message-ID`. The request carries no `CirclePost-Member-ID`, `Signature-Input`, `Signature` or `Content-Digest`: CP-AP-001 §7 does not apply, and a request with one of these fields gets generic 400. `Transfer-Encoding` without `Content-Length` is allowed, as on every operation with content.
 
 Request body (canonical RFC 8785 JCS):
 
