@@ -38,6 +38,15 @@ export function validateManifest(m,catalogue){
    assert.equal(x.suite,expected);
    assert(["provider-http","instrumented-provider","independent-review","native-integration","client-integration"].includes(x.evidenceRequired));
    assert(Array.isArray(x.relatedDesignSuites));assert(x.relatedDesignSuites.every(id=>ids.includes(id)));
+   if(Object.hasOwn(x,"subject")){assert(["client","both"].includes(x.subject));assert.notEqual(x.suite,"client-mls");}
+   else if(x.suite!=="client-mls")assert.notEqual(x.evidenceRequired,"client-integration");
+   if(Object.hasOwn(x,"push")){
+     assert.equal(x.suite,"push");
+     const keys=Object.keys(x.push);assert.equal(keys.length,1);
+     const [k]=keys,allowed={platforms:["apns","fcm"],modes:["background-wakeup","generic-alert"]};
+     if(k==="when")assert.equal(x.push.when,"absent");
+     else{assert(Object.hasOwn(allowed,k));assert(Array.isArray(x.push[k])&&x.push[k].length===1&&allowed[k].includes(x.push[k][0]));}
+   }
    if(x.automatedProbe){assert.equal(x.suite,"core");assert.equal(x.evidenceRequired,"provider-http");assert(PROBES.includes(x.automatedProbe));assert(!["discovery","cleanup","welcome-negative"].includes(x.automatedProbe));}
  }
  assert.deepEqual(Object.fromEntries(GROUPS.map(g=>[g,m.cases.filter(c=>c.suite===g).length])),{core:166,push:40,"client-mls":29});

@@ -33,15 +33,23 @@ function bindingOK(b){
  if(b.scope==="product"?(!digest(b.clientBuildSHA256)||!digest(b.clientConfigurationSHA256)):(b.clientBuildSHA256!==null||b.clientConfigurationSHA256!==null))return false;
  return sortedUnique(b.platforms)&&sortedUnique(b.modes)&&b.platforms.every(p=>["apns","fcm"].includes(p))&&b.modes.every(m=>["background-wakeup","generic-alert"].includes(m))&&(b.platforms.length===0)===(b.modes.length===0);
 }
+// CP-CF-001 section 6.1: applicability follows only from manifest and binding.
 export function expectedCells(manifest,b){
  check(bindingOK(b),"invalid binding");
- const cells=[];
+ const cells=[],product=b.scope==="product";
+ const add=(c,scope,applies,method=c.evidenceRequired)=>{
+  const subject=c.subject??"service";
+  if(subject!=="client")cells.push({caseID:c.id,scope,selected:applies,method});
+  if(subject!=="service")cells.push({caseID:c.id,scope:scope+":client",selected:applies&&product,method:"client-integration"});
+ };
  for(const c of manifest.cases){
-  if(c.suite==="core")cells.push({caseID:c.id,scope:"core",selected:true,method:c.evidenceRequired});
-  else if(c.suite==="client-mls")cells.push({caseID:c.id,scope:"client-mls",selected:b.scope==="product",method:c.evidenceRequired});
+  if(c.suite==="core")add(c,"core",true);
+  else if(c.suite==="client-mls")cells.push({caseID:c.id,scope:"client-mls",selected:product,method:c.evidenceRequired});
   else if(c.suite==="push"){
-   if(!b.platforms.length)cells.push({caseID:c.id,scope:"push:not-selected",selected:false,method:c.evidenceRequired});
-   else for(const platform of b.platforms)for(const mode of b.modes)cells.push({caseID:c.id,scope:"push:"+platform+":"+mode,selected:true,method:c.evidenceRequired});
+   const absent=c.push?.when==="absent";
+   if(!b.platforms.length)cells.push(absent?{caseID:c.id,scope:"push:absent",selected:true,method:"provider-http"}:{caseID:c.id,scope:"push:not-selected",selected:false,method:c.evidenceRequired});
+   else for(const platform of b.platforms)for(const mode of b.modes)
+    add(c,"push:"+platform+":"+mode,!absent&&(c.push?.platforms??[platform]).includes(platform)&&(c.push?.modes??[mode]).includes(mode));
   }else throw Error("unknown manifest suite");
  }
  return cells;

@@ -11,13 +11,13 @@
 | OI-06 | Resource limits | CP-RL-001 defines fixed security bounds plus a configured offer; namespace admission uses a live ceiling only, with no per-ID records; optional client admission CP-CA-001; physical headroom and abuse qualification OPEN | Capabilities and abuse controls |
 | OI-07 | Push token protection | CP-PT-001 defines scope-bound randomized token encryption, key lifecycle, generation-safe dispatch and adapter isolation; review/qualification OPEN | CP-PUSH |
 | OI-08 | Push modes | CP-PM-001 defines generic-alert and background-wakeup, APNs/FCM mapping, one-hour hint expiry, app-wide mode coalescing and Pull behavior; review/qualification OPEN | CP-PUSH |
-| OI-09 | Delivery Service conformance | All 235 cases and six retired IDs retained; actual independent qualification OPEN; W03 applicability unresolved | Conformance |
+| OI-09 | Delivery Service conformance | All 235 cases and six retired IDs retained; applicability defined in CP-CF-001 §6.1; actual independent qualification OPEN | Conformance |
 | OI-10 | MLS profile compatibility | CP-MLS-001 defines initial binding, actual epoch/readiness and same suite, framing/AAD and postactivation log; real MLS/HPKE/native/storage and independent review OPEN | Client interoperability |
 | OI-11 | Welcome bootstrap location | Out-of-band formation is exclusive for V1; reviewed together with OI-03. Real MLS and local transfer qualification remain OI-02/OI-10 gates | Formation scope review |
 | OI-12 | Delivery Service backup semantics | CP-BR-001 defines trusted-platform fail-stop incident handling; no historical restore or independent ticket service in V1; actual operational and residual-copy qualification OPEN | Privacy |
 | OI-13 | Optional delivery receipts | CP-DR-001 excludes endpoint delivery/read/processing receipt APIs, shared cursors and receipt storage from V1; ordinary opaque application acknowledgement remains possible | V1 scope review |
 
-Scope changes require a numbered erratum that updates all affected sources and evidence together. The 21 challenge findings of the semantic review are reconciled in CP-E06 §6: 15 are settled in the text, four remain open as qualification evidence and two (CP-W03 applicability) need a further proposal. CR-02 (stable-membership recovery onto a new device) remains blocked. Earlier issue records are preserved under the Git tag `cda-history-draft21`.
+Scope changes require a numbered erratum that updates all affected sources and evidence together. The 21 challenge findings of the semantic review are reconciled in CP-E06 §6: 15 are settled in the text and four remain open as qualification evidence; the last two (case applicability) are resolved by CP-E07. CR-02 (stable-membership recovery onto a new device) remains blocked. Earlier issue records are preserved under the Git tag `cda-history-draft21`.
 
 ## Open architecture review findings
 

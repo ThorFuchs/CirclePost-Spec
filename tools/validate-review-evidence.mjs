@@ -25,10 +25,24 @@ function statements(b,overrides={}){
  return {manifestBytes,statementBytes,reviewBytes,executorSignature:sig(ex,EXEC_DOMAIN,statementBytes),reviewerSignature:sig(rv,REVIEW_DOMAIN,reviewBytes),trust:{...trust,binding:b},readArtifact:async p=>contents.get(p)};
 }
 const valid=statements(binding),result=await verifyReviewPackage(valid);
-const core=manifest.cases.filter(c=>c.suite==="core").length,push=manifest.cases.filter(c=>c.suite==="push").length,client=manifest.cases.filter(c=>c.suite==="client-mls").length;
-assert.equal(result.gate,"PASS");assert.equal(result.counts.PASS,core);assert.equal(result.counts.NOT_SELECTED,push+client);assert.equal(result.certification,"NONE");
 const prod={...binding,scope:"product",clientBuildSHA256:"e".repeat(64),clientConfigurationSHA256:"f".repeat(64),platforms:["apns","fcm"],modes:["background-wakeup","generic-alert"]};
-const product=await verifyReviewPackage(statements(prod));assert.equal(product.counts.PASS,core+client+4*push);assert.equal(product.counts.NOT_SELECTED,0);
+// Fixed expectations, stated independently of expectedCells (CP-CF-001 section 6.1).
+assert.equal(result.gate,"PASS");assert.deepEqual(result.counts,{PASS:163,FAIL:0,NOT_RUN:0,NOT_SELECTED:21+39+29});assert.equal(result.certification,"NONE");
+const product=await verifyReviewPackage(statements(prod));
+assert.equal(product.gate,"PASS");assert.equal(product.counts.PASS,162+21+29+156);
+const at=(b,id)=>expectedCells(manifest,b).filter(c=>c.caseID===id).map(c=>(c.selected?"+":"-")+c.scope);
+const apnsBackground={...binding,platforms:["apns"],modes:["background-wakeup"]};
+assert.deepEqual(at(binding,"CP-P001"),["+push:absent"]);
+assert.deepEqual(at(binding,"CP-P014"),["-push:not-selected"]);
+assert.deepEqual(at(apnsBackground,"CP-P001"),["-push:apns:background-wakeup"]);
+assert.deepEqual(at(apnsBackground,"CP-P014"),["-push:apns:background-wakeup"]);
+assert.deepEqual(at(apnsBackground,"CP-P015"),["+push:apns:background-wakeup"]);
+assert.deepEqual(at(apnsBackground,"CP-P016"),["+push:apns:background-wakeup"]);
+assert.deepEqual(at(apnsBackground,"CP-P017"),["-push:apns:background-wakeup"]);
+assert.deepEqual(at(apnsBackground,"CP-P021"),["-push:apns:background-wakeup:client"]);
+assert.deepEqual(at(binding,"CP-W009"),["-core:client"]);assert.deepEqual(at(prod,"CP-W009"),["+core:client"]);
+assert.deepEqual(at(binding,"CP-W006"),["+core","-core:client"]);assert.deepEqual(at(prod,"CP-W006"),["+core","+core:client"]);
+assert.deepEqual(at(prod,"CP-P017"),["-push:apns:background-wakeup","-push:apns:generic-alert","+push:fcm:background-wakeup","+push:fcm:generic-alert"]);
 const missing=await verifyReviewPackage(statements(binding,{statement:s=>{const c=s.cases.find(x=>x.method==="provider-http");c.outcome="NOT_RUN";c.method=null;}}));assert.equal(missing.gate,"NOT_RUN");
 const fail=await verifyReviewPackage(statements(binding,{statement:s=>s.cases.find(x=>x.outcome==="PASS").outcome="FAIL"}));assert.equal(fail.gate,"FAIL");
 const rejected=await verifyReviewPackage(statements(binding,{review:v=>v.decisions[0].decision="rejected"}));assert.equal(rejected.gate,"NOT_RUN");
@@ -58,6 +72,21 @@ for(const statement of [
  s=>s.manifestSHA256="0".repeat(64),s=>s.binding.buildSHA256="0".repeat(64),
  s=>s.extra=true
 ]){await assert.rejects(verifyReviewPackage(statements(binding,{statement})));negatives++;}
+const cell=(s,id,scope)=>s.cases.find(c=>c.caseID===id&&c.scope===scope);
+for(const [b,statement] of [
+ [binding,s=>{const c=cell(s,"CP-W009","core:client");c.outcome="PASS";c.method="client-integration";c.evidenceIDs=["fixture-0"];}],
+ [binding,s=>{const c=cell(s,"CP-P001","push:absent");c.outcome="NOT_SELECTED";c.method="scope-review";}],
+ [binding,s=>{s.cases=s.cases.filter(c=>c.scope!=="core:client");}],
+ [apnsBackground,s=>{const c=cell(s,"CP-P017","push:apns:background-wakeup");c.outcome="PASS";c.method="native-integration";c.evidenceIDs=["fixture-0"];}],
+ [apnsBackground,s=>{const c=cell(s,"CP-P016","push:apns:background-wakeup");c.outcome="NOT_SELECTED";c.method="scope-review";}],
+ [prod,s=>{const c=cell(s,"CP-W006","core:client");c.outcome="NOT_SELECTED";c.method="scope-review";}],
+ [prod,s=>{cell(s,"CP-W006","core:client").method="provider-http";}],
+ [prod,s=>{s.binding.clientBuildSHA256="0".repeat(64);}],
+ [prod,s=>{s.binding.clientBuildSHA256=null;}]
+]){
+ // Each patch keeps the discovery witness, so only the applicability error remains.
+ await assert.rejects(verifyReviewPackage(statements(b,{statement:s=>{statement(s);for(const c of s.cases)if(c.outcome==="NOT_SELECTED"&&!c.evidenceIDs.includes("fixture-3"))c.evidenceIDs.push("fixture-3");}})));negatives++;
+}
 for(const review of [v=>v.decisions.pop(),v=>v.decisions[1]=v.decisions[0],v=>v.scopeAccepted=false,v=>v.targetBindingVerified=false,v=>v.statementSHA256="0".repeat(64),v=>v.reviewID="other"]){await assert.rejects(verifyReviewPackage(statements(binding,{review})));negatives++;}
 const duplicated=Buffer.from(valid.statementBytes.toString().replace('"schemaVersion":1','"schemaVersion":1,"schemaVersion":1'));
 await assert.rejects(verifyReviewPackage({...valid,statementBytes:duplicated,executorSignature:sig(ex,EXEC_DOMAIN,duplicated)}));negatives++;
