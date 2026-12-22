@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+import {createHash,createPublicKey,verify} from "node:crypto";
 import worker from "../conformance/model/route-model.ts";
 import {CHALLENGE,rawRoute,trustedOrigin,checkHeaders,classify,admit,recheck,responseHeaders,timeValid} from "../conformance/http-policy.mjs";
 const read=async p=>JSON.parse(await readFile(new URL("../"+p,import.meta.url),"utf8"));
@@ -187,6 +188,45 @@ assert.deepEqual(responseHeaders(401),{"Cache-Control":"no-store","WWW-Authentic
 assert.deepEqual(responseHeaders(204),{"Cache-Control":"no-store"});
 console.log("PASS AC-02 design: "+targetCases.length+" assigned route witnesses, "+routeNeg+" raw route negatives, "+framing+" framing negatives, "+matrix+" synthetic lifecycle cross-product decisions, exact historical windows, admission/operation expiry and class races, no-store/challenge shape and scaffold fail-closed.");
 console.log("PASS CP-AP-001 §13: "+duplicates+" repeated or comma-combined fields answered alike.");
+// CP-E10: shared request cases through the reference checks, the strict canonical proof grammar and Ed25519.
+const shared=await read("test-vectors/fixtures/http-request-cases.json"),verifier=shared.verifier;
+const publicKey=createPublicKey({key:{kty:"OKP",crv:"Ed25519",x:verifier.publicKey},format:"jwk"});
+const CIRCLE_ID="[A-Za-z0-9_-]{21}[AQgw]",MESSAGE_ID=new RegExp("^m1\\.(0|[1-9][0-9]{0,11})\\."+CIRCLE_ID+"$");
+const PARAMETERS=new RegExp('^;created=(0|[1-9][0-9]{0,14});expires=(0|[1-9][0-9]{0,14});keyid="('+CIRCLE_ID+')";nonce="'+CIRCLE_ID+'";tag="circlepost-v1"$');
+const bytesOf=(value,length)=>{const m=/^:([A-Za-z0-9+/]+={0,2}):$/.exec(value),b=m&&Buffer.from(m[1],"base64");return b&&b.length===length&&b.toString("base64")===m[1]?b:null;};
+function answer(method,target,headers,content){
+ const route=rawRoute(method,target);if(route.kind!=="route")return route;
+ const checked=checkHeaders(route.operation,headers,content.length);if(checked.kind!=="verify")return checked;
+ const failed={status:401,code:"circlepost.authentication_failed"},field=name=>headers.find(([n])=>n.toLowerCase()===name)?.[1];
+ const lines=[['"@method"',method],['"@target-uri"',verifier.origin+target],['"circlepost-member-id"',field("circlepost-member-id")]];
+ if(content.length)lines.push(['"content-digest";sf',field("content-digest")],['"content-type"',field("content-type")]);
+ if(route.operation==="append"){
+  if(!MESSAGE_ID.test(field("circlepost-message-id")))return {status:400,code:"circlepost.invalid_request"};
+  lines.push(['"circlepost-message-id"',field("circlepost-message-id")]);
+ }
+ const input=/^([a-z*][a-z0-9_.*-]*)=(\([^()]*\))(;.*)$/.exec(field("signature-input")),signature=/^([a-z*][a-z0-9_.*-]*)=(:.*:)$/.exec(field("signature"));
+ if(!input||!signature||input[1]!==signature[1]||input[2]!=="("+lines.map(([name])=>name).join(" ")+")")return failed;
+ const parameters=PARAMETERS.exec(input[3]),value=bytesOf(signature[2],64);if(!parameters||!value)return failed;
+ const created=Number(parameters[1]),expires=Number(parameters[2]);if(created>253402300799||expires>253402300799)return failed;
+ if(content.length){
+  const digest=field("content-digest"),received=digest.startsWith("sha-256=")?bytesOf(digest.slice(8),32):null;
+  if(!received?.equals(createHash("sha256").update(content).digest()))return failed;
+ }
+ const member=field("circlepost-member-id");
+ if(route.params.circle!==verifier.circleID||member!==verifier.memberID||(route.params.member??member)!==member||parameters[3]!==verifier.keyID)return failed;
+ const base=[...lines,['"@signature-params"',input[2]+input[3]]].map(([name,v])=>name+": "+v).join("\n");
+ if(!verify(null,Buffer.from(base,"latin1"),publicKey,value))return failed;
+ return timeValid({created,expires},verifier.now)?{status:null,code:null}:{status:401,code:"circlepost.signature_expired"};
+}
+for(const c of shared.cases){
+ const request=shared.requests[c.request],removed=new Set(c.remove.map(n=>n.toLowerCase()));
+ const headers=[...request.headers.filter(([n])=>!removed.has(n.toLowerCase())),...c.add];
+ if(c.padHeadersTo)headers.push(["X-Padding","a".repeat(c.padHeadersTo-headers.flat().join("").length-"X-Padding".length)]);
+ const content=c.contentSize===undefined?Buffer.from(c.contentHex??request.contentHex,"hex"):Buffer.alloc(c.contentSize,"x");
+ const d=answer(request.method,request.target,headers,content);
+ assert.deepEqual([d.status,d.code],[c.status,c.code],"request case "+c.id);
+}
+console.log("PASS CP-E10 shared request cases: "+shared.cases.length+" cases against the reference checks. NOT_RUN every Delivery Service and raw HTTP transport.");
 console.log("NOT_RUN actual raw ingress/duplicate headers across HTTP versions, edge/cache bypass, challenge interoperability, authenticated cryptography and provider transactions, timing and independent review.");
 
 const configured={...state,retentionSeconds:172800,dataRequestsPerMemberPerMinute:3,controlRequestsPerMemberPerMinute:2};

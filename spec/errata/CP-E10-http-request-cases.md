@@ -1,6 +1,6 @@
 # CP-E10: Shared request cases for header fields, signature and digest
 
-**Status:** PROPOSED, 2026-12-22. The owner has not decided yet. This record changes no other file.
+**Status:** IN FORCE, 2026-12-22. Owner approval: option "Annehmen" on the project decision card (2026-12-22: accept CP-E10, keep draft.23).
 
 **Classification:** test data for existing rules. No normative text, route, schema, status code, problem code or case changes, and no behaviour changes. Edition unchanged: **0.1.0-draft.23**.
 
@@ -72,7 +72,7 @@ A later erratum can settle the first two points.
 - **Describe the cases in words only.** Shorter, but every implementation would have to build and sign the requests itself and could repeat the same mistake.
 - **Settle the open points of §4 at the same time.** That would change rules, and the shared data would have to wait for it.
 
-## 6. Decision of the owner
+## 6. Decision of the owner (accepted 2026-12-22)
 
 1. Accept the fixture as shared test data for all implementations.
 2. Keep edition 0.1.0-draft.23 (recommended), because no rule changes.
