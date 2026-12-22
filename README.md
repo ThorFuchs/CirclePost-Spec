@@ -54,7 +54,7 @@ The Markdown files below are the normative source. The same text is published as
 
 Machine consumers start at `index.json` of an edition (or `editions.json` of the site), pin the edition and verify every file against its SHA-256; test vectors also against `test-vectors/SHA256SUMS`.
 
-To switch on GitHub Pages once the repository is public: Settings → Pages → Source "GitHub Actions"; then set the repository variable `CIRCLEPOST_PAGES` to `enabled`. The next release, or a manual run of the workflow, deploys the site. Before that, the workflow only builds the site as a private artifact.
+To switch on GitHub Pages: Settings → Pages → Source "GitHub Actions"; then set the repository variable `CIRCLEPOST_PAGES` to `enabled`. The next release, or a manual run of the workflow, deploys the site. Before that, the workflow only builds the site as a private artifact.
 
 Build locally (clean checkout, publication renderer from `tools/publication/requirements.txt`):
 
