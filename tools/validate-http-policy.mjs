@@ -56,17 +56,17 @@ for(const [headers,status] of [
  [[...h,["Trailer","Signature"]],400],[[...h,["CirclePost-Message-ID","x"]],400]
 ]){assert.equal(checkHeaders("head",headers,0).status,status);framing++;}
 assert.equal(checkHeaders("append",h,1).status,415);
-// CP-CA-001: issuance carries no CirclePost proof; the token header only on provision/activation.
+// CP-CA-001: issuance carries no CirclePost proof; elsewhere the token header never decides at ingress.
 const json=[["Content-Type","application/json"]],tok="A".repeat(472);
 assert.equal(checkHeaders("admission-issue",json,10).kind,"public");
 for(const extra of [h[0],h[1],h[2],["CirclePost-Admission-Token",tok]])assert.equal(checkHeaders("admission-issue",[...json,extra],10).status,400);
 assert.equal(checkHeaders("admission-issue",json,16385).status,413);assert.equal(checkHeaders("admission-issue",[["Content-Type","text/plain"]],10).status,415);
 const signed=[...h,...json,["Content-Digest","synthetic"]];
-for(const op of ["provision","activate"])assert.equal(checkHeaders(op,[...signed,["CirclePost-Admission-Token",tok]],10).kind,"verify");
-assert.equal(checkHeaders("abort",[...signed,["CirclePost-Admission-Token",tok]],10).status,400);
-assert.equal(checkHeaders("head",[...h,["CirclePost-Admission-Token",tok]],0).status,400);
-for(const bad of [tok+"A","A".repeat(471),"="+"A".repeat(471)])assert.equal(checkHeaders("provision",[...signed,["CirclePost-Admission-Token",bad]],10).status,400);
-assert.equal(checkHeaders("provision",[...signed,["CirclePost-Admission-Token",tok],["circlepost-admission-token",tok]],10).status,400);
+for(const token of [[tok],[tok+"A"],["A".repeat(471)],["="+"A".repeat(471)],[tok,tok]]){
+ const fields=token.map(v=>["CirclePost-Admission-Token",v]);
+ for(const op of ["provision","activate","abort"])assert.equal(checkHeaders(op,[...signed,...fields],10).kind,"verify");
+ assert.equal(checkHeaders("head",[...h,...fields],0).kind,"verify");
+}
 assert.equal(checkHeaders("append",h,65537).status,413);
 // CP-AP-001 §13: a repeated field line and a comma-combined value get the same answer.
 const octets=["Content-Type","application/octet-stream"],digest=["Content-Digest","synthetic"],message=["CirclePost-Message-ID","m1."+1796200000+"."+A];

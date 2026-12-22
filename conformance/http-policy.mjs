@@ -70,7 +70,6 @@ const data=new Set(["head","fetch","append","push-register","push-unregister"]);
 const ordinary=new Set([...data,"leave","rotation-register"]);
 const formation=new Set(["provision","activate","abort"]);
 const bodyOps=new Set(["provision","activate","abort","append","rotation-register","push-register","admission-issue"]);
-const ADMISSION_TOKEN=/^[A-Za-z0-9_-]{472}$/;
 export function checkHeaders(op,headers,bodyBytes){
  // headers is the original ordered occurrence list, not Fetch Headers.
  if(!Number.isSafeInteger(bodyBytes)||bodyBytes<0)return invalid();
@@ -82,10 +81,9 @@ export function checkHeaders(op,headers,bodyBytes){
  if(total>16384)return deny(431,"invalid_request");
  for(const k of values.keys())if(["authorization","cookie","range","content-encoding","trailer"].includes(k)||k.startsWith("if-"))return invalid();
  // HTTP framing validation is external. CP-AP-001 §13: a comma counts as a
- // duplicate occurrence. Duplicate framing, Content-Type or admission token is a
- // generic 400; a duplicate of any other listed field is an invalid proof (below).
+ // duplicate occurrence. Duplicate framing or Content-Type is a generic 400; a duplicate of any other listed field is an invalid proof (below).
  const duplicate=k=>(values.get(k)?.length??0)>1||values.get(k)?.[0].includes(",")===true;
- for(const k of ["content-type","content-length","transfer-encoding","circlepost-admission-token"])if(duplicate(k))return invalid();
+ for(const k of ["content-type","content-length","transfer-encoding"])if(duplicate(k))return invalid();
  if(values.has("content-length")&&values.has("transfer-encoding"))return invalid();
  if(values.has("content-length")&&(!/^(0|[1-9][0-9]*)$/.test(values.get("content-length")[0])||BigInt(values.get("content-length")[0])!==BigInt(bodyBytes)))return invalid();
  if(bodyOps.has(op)){
@@ -99,8 +97,8 @@ export function checkHeaders(op,headers,bodyBytes){
    }
  }else if(bodyBytes||values.has("content-type")||values.has("content-digest"))return invalid();
  if(op!=="append"&&values.has("circlepost-message-id"))return invalid();
- // CP-CA-001 §3: only first provision/activation may carry an admission token.
- if(values.has("circlepost-admission-token")&&(!["provision","activate"].includes(op)||!ADMISSION_TOKEN.test(values.get("circlepost-admission-token")[0])))return invalid();
+ // CP-AP-001 §13, CP-CA-001 §5: the admission token is evaluated only after proof
+ // verification of a first provision/activation (403 there) and ignored elsewhere.
  if(op==="append"&&!values.has("circlepost-message-id"))return invalid();
  if(op==="discovery")return {kind:"public"};
  const required=["circlepost-member-id","signature-input","signature"];
