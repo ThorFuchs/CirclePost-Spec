@@ -40,6 +40,7 @@ Errata CDA-E01–CDA-E04 are part of the text since draft.22; the document names
 | [CP-E06](CP-E06-client-outcome-clarifications.md) client outcomes after lost or refused requests; disposition of the 21 challenge findings | clarification with one new client permission; edition unchanged | IN FORCE 2026-12-22 |
 | [CP-E07](CP-E07-case-applicability.md) which conformance cases apply to a Delivery Service, a client and a Push target | evidence contract; edition unchanged | IN FORCE 2026-12-22 |
 | [CP-E08](CP-E08-architecture-findings.md) decisions behind the 14 architecture findings, states a client must keep apart, license text | clarification with one new client requirement; edition unchanged | IN FORCE 2026-12-22 |
+| [CP-E09](CP-E09-boundary-values.md) shared boundary values for sequence, cursor and time | test data for existing rules; edition unchanged | PROPOSED 2026-12-22 |
 
 ## Freeze records
 
