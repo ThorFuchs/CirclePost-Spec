@@ -1,12 +1,12 @@
 # CP-E05: Leftover text of earlier editions
 
-**Status:** PROPOSED, 2026-12-22. Not in force. The normative text is unchanged until the owner accepts.
+**Status:** IN FORCE, 2026-12-22. Owner approval: option "Beide annehmen" on the project decision card (2026-12-22: accept CP-E05 and CP-E06, keep draft.23).
 
-**Classification:** editorial. No route, schema, status code, problem code, fixture, case ID or requirement level changes. Every edit makes a passage agree with a rule that is already in force elsewhere in the edition. Proposed edition: **0.1.0-draft.23** unchanged (§8).
+**Classification:** editorial. No route, schema, status code, problem code, fixture, case ID or requirement level changes. Every edit makes a passage agree with a rule that is already in force elsewhere in the edition. Edition unchanged: **0.1.0-draft.23** (§8).
 
 **Origin:** reading of edition draft.23 on `main` (5dca761) while reconciling the challenge findings of gate Q2 ([CP-E06](CP-E06-client-outcome-clarifications.md)). It also settles challenge findings IR08-C02 and IR08-C03.
 
-Each old text below occurs exactly once in its file.
+Each old text below occurred exactly once in its file before this erratum.
 
 ## 1. Contradictions in CP-AP-001
 
@@ -335,7 +335,7 @@ New:
 - **Leave the text for a later edition.** The 90-day value and the "never delete the permanent non-reuse slot" sentence can lead an implementer to the wrong retention or limit behaviour, so waiting has a cost and no benefit.
 - **Fix only the two contradictions in §1.** Smaller, but the same files would need another erratum for the rest.
 
-## 8. Decision for the owner
+## 8. Decision of the owner (accepted 2026-12-22)
 
 Accept the edits of §§1 to 6 and keep edition 0.1.0-draft.23, because no conforming implementation changes.
 

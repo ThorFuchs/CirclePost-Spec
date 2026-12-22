@@ -38,7 +38,7 @@ A definitively invalid native response can delete only the same current subscrip
 
 ## 5. Qualification
 
-CP-T001–T010 and the other applicable optional Push/Core cases apply. Pure Web Crypto and mock adapter tests, independent cryptographic verification and SQLite generation/closure witnesses are design qualification only. Actual authenticated dispatch, secret storage/access isolation, operational key rotation/compromise handling, log redaction, native APNs/FCM credentials, endpoint allowlisting, error mapping, platform modes, restore/backup and device interoperability require separate evidence and independent security review. The Worker remains fail-closed and MUST NOT advertise Push. No deployment or production conformance claim.
+CP-T001–T010 and the other applicable optional Push/Core cases apply. Pure Web Crypto and mock adapter tests, independent cryptographic verification and SQLite generation/closure witnesses are design qualification only. Actual authenticated dispatch, secret storage/access isolation, operational key rotation/compromise handling, log redaction, native APNs/FCM credentials, endpoint allowlisting, error mapping, platform modes, restore/backup and device interoperability require separate evidence and independent security review. A Delivery Service that has not qualified Push remains fail-closed and MUST NOT advertise it. No deployment or production conformance claim.
 
 ## 6. Native dispatch boundary (AC-04 candidate)
 

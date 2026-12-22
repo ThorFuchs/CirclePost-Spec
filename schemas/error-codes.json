@@ -106,7 +106,7 @@
         401
       ],
       "meaning": [
-        "Reserved legacy diagnostic; MUST NOT be emitted by draft.20 or draft.21"
+        "Reserved legacy diagnostic; MUST NOT be emitted"
       ],
       "clientBehavior": [
         "Handle as generic invalid proof if encountered in an older draft"
@@ -121,7 +121,7 @@
         "New Append would exceed retained row or raw-payload byte budget"
       ],
       "clientBehavior": [
-        "Respect Retry-After; never replace the MessageID automatically or assume delivery"
+        "Respect Retry-After; never replace the MessageID automatically or assume delivery. If Retry-After exceeds the first-admission window, the attempt is resolved only under CP-MLS-001 §9"
       ]
     },
     {
@@ -181,7 +181,7 @@
         "Delivery Service unavailable, recovery scope quarantined, unable to reserve capacity, or optional Push protection unavailable for this operation (Core remains independent)"
       ],
       "clientBehavior": [
-        "Respect Retry-After if supplied; bounded backoff; namespace lifetime exhaustion may require Delivery Service operator action"
+        "Respect Retry-After if supplied; bounded backoff; persistent exhaustion of the live-Circle ceiling may require Delivery Service operator action"
       ]
     },
     {
@@ -306,7 +306,7 @@
         "No retained matching Append exists and its MessageID first-admission window has ended"
       ],
       "clientBehavior": [
-        "Stop automatic retries; reconcile retained Pull/local state; never silently replace the ID"
+        "Stop automatic retries; reconcile retained Pull/local state. Alone this is no proof of nonacceptance; together with an unchanged head it can release the attempt under CP-MLS-001 §9. Never silently replace the ID"
       ]
     },
     {
@@ -330,7 +330,7 @@
         "Message exceeds advertised maximum"
       ],
       "clientBehavior": [
-        "Reduce payload or use another qualified transfer mechanism"
+        "Check the advertised limit before preparing a record and reduce the payload then. For an already prepared Append a 413 does not change or release the attempt: keep its bytes, MessageID and predecessor and resolve it only under CP-MLS-001 §9"
       ]
     },
     {

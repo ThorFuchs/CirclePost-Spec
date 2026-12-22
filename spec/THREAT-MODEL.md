@@ -43,7 +43,7 @@ The Delivery Service is not trusted with application plaintext or MLS group secr
 - No cross-Circle access by credentials or identifiers.
 - Durable append before successful receipt.
 - Stable, common append order.
-- Explicit detection of missing retained history.
+- Explicit detection of observable gaps in retained history. Silent withholding of the newest entries and an equivocating Delivery Service are not detectable by this protocol (Section 5.3).
 - Push payload minimization.
 - No false claim of human delivery, reading or acceptance.
 - Bounded resource consumption.
@@ -76,7 +76,7 @@ Push payloads MUST be generic and MUST NOT include CircleID or application conte
 
 ### 5.7 Resource exhaustion
 
-Delivery Services MUST enforce body-size, roster-size, page-size, rate and retained-storage limits. Capability discovery MUST publish relevant limits. Limits MUST NOT cause silent payload truncation. Pre-authentication admission and abuse protection run at the Cloudflare edge without a separate ingress gateway; anonymous Circle creation can additionally be bounded by the optional CP-CA-001 client admission profile.
+Delivery Services MUST enforce body-size, roster-size, page-size, rate and retained-storage limits. Capability discovery MUST publish relevant limits. Limits MUST NOT cause silent payload truncation. Pre-authentication admission and abuse protection run before protected processing, without a separate ingress gateway; anonymous Circle creation can additionally be bounded by the optional CP-CA-001 client admission profile.
 
 ### 5.8 Endpoint compromise
 
@@ -128,7 +128,7 @@ The configured time-based per-message retention R (up to 90 days) limits online 
 
 ## 12. OI-06 resource exhaustion (CP-RL-001 candidate)
 
-Bound framing, roster, page payload, retained rows and bytes, proof admissions, accepted new appends, lifetime keys and Push subscriptions. Count per Circle-local Member rather than key so rotation cannot reset the budget; distinct control lane prevents a data flood from using another Member's lifecycle allowance. No rate rule can guarantee availability against a compromised endpoint or anonymous formation spam. A verified self-generated provisioning proof establishes possession, not trustworthy human identity. Establish bounded live admission and a service-generated CircleID before first provisioning (optionally gated by CP-CA-001 client admission), with qualified per-Append capacity and headroom; namespace/global infrastructure caps remain necessary, including pre-authentication abuse protection, and must not allocate per unauthenticated claimed ID. Reject new data rather than evict retained messages or shorten the promised R. No public occupancy or cross-Circle identity directory. Quota design witnesses do not measure Cloudflare physical overhead, free-tier eligibility, costs, bounded namespace admission correctness, or adversarial network traffic. Qualification remains mandatory.
+Bound framing, roster, page payload, retained rows and bytes, proof admissions, accepted new appends, lifetime keys and Push subscriptions. Count per Circle-local Member rather than key so rotation cannot reset the budget; distinct control lane prevents a data flood from using another Member's lifecycle allowance. No rate rule can guarantee availability against a compromised endpoint or anonymous formation spam. A verified self-generated provisioning proof establishes possession, not trustworthy human identity. Establish bounded live admission and a service-generated CircleID before first provisioning (optionally gated by CP-CA-001 client admission), with qualified per-Append capacity and headroom; namespace/global infrastructure caps remain necessary, including pre-authentication abuse protection, and must not allocate per unauthenticated claimed ID. Reject new data rather than evict retained messages or shorten the promised R. No public occupancy or cross-Circle identity directory. Quota design witnesses do not measure physical platform overhead, costs, bounded namespace admission correctness, or adversarial network traffic. Qualification remains mandatory.
 
 ## 13. OI-07 Push token protection (CP-PT-001 candidate)
 
@@ -144,7 +144,7 @@ A green design CI does not establish a deployed Delivery Service's security. A f
 
 ## 16. OI-10 Circle MLS client profile
 
-The Delivery Service is not a trusted source of MLS sender identity or local group state. Verify authenticated MLS sender, pinned roster and exact transport binding in MLS authenticated_data. This field and MLS framing headers are visible; no content or global identity is added. A conforming common order resolves competing Commits; a malicious equivocating Delivery Service can fork or withhold and cannot be made consistent by a local policy. Strict current-epoch processing explicitly records stale items as unverified, not delivered; a gap or unresolved current-epoch validation failure blocks progress. A malicious participant can deny service. Do not retain previous/forked secrets beyond safe transition, reuse burned generations, restore old live state or claim compromise recovery after signing-key exposure. Local plaintext history remains separate from operational secrets. No automatic rejoin or MLS removal on transport closure. Real engine, device, persistence and independent security evidence are mandatory.
+The Delivery Service is not a trusted source of MLS sender identity or local group state. Verify authenticated MLS sender, pinned roster and exact transport binding in MLS authenticated_data. This field and MLS framing headers are visible; no content or global identity is added. A conforming common order resolves competing Commits; a malicious equivocating Delivery Service can fork or withhold and cannot be made consistent by a local policy. Strict current-epoch processing explicitly records stale items as unverified, not delivered, blocks at the prior durable cursor and stops new sends (CP-MLS-001 §5); a gap or unresolved current-epoch validation failure blocks progress. A malicious participant can deny service. Do not retain previous/forked secrets beyond safe transition, reuse burned generations, restore old live state or claim compromise recovery after signing-key exposure. Local plaintext history remains separate from operational secrets. No automatic rejoin or MLS removal on transport closure. Real engine, device, persistence and independent security evidence are mandatory.
 
 ## 17. Recovery and receipt boundaries
 

@@ -59,7 +59,7 @@ The capitalized requirement terms **MUST**, **MUST NOT**, **REQUIRED**, **SHALL*
 
 CirclePost MUST NOT require global user accounts, usernames, email addresses, telephone numbers, global user directories or social graphs.
 
-A MemberID MUST be unique only within its Circle. The same human may use unrelated MemberIDs and display names in different Circles. The Delivery Service MUST NOT infer that memberships in different Circles belong to the same person.
+A MemberID MUST be unique only within its Circle. The same human may use unrelated MemberIDs and display names in different Circles. The Delivery Service MUST NOT create, store, query, use or disclose an association between memberships in different Circles, including through indexes, logs, telemetry or Push tokens. Transient pre-authentication abuse controls under CP-RL-001 §3 are permitted if they keep no permanent per-source record. A running Delivery Service necessarily observes metadata from which its operator could draw such conclusions; CirclePost does not claim to prevent that (Section 7.7).
 
 A client MAY group memberships locally, for example into local profiles that separate personas or users of one device account. Such a grouping is local application state. Its identifiers and names MUST NOT be sent to the Delivery Service, placed in formation records, QR texts or MLS messages, or used to share keys between memberships. A local grouping is not a protocol identity and does not provide unlinkability: memberships of different local groups on one installation can still be correlated through network metadata and Push tokens (Section 7.7).
 
@@ -275,7 +275,7 @@ MLS credentials continue to authenticate MLS protocol messages. The Delivery Ser
 
 ### 5.8 Information minimization
 
-CP-AP-001 sections 13–16 define the canonical ingress, cache bypass, private challenge and ordered decision matrix. Missing proof is 401 circlepost.authentication_required; malformed, unknown-scope or unverifiable proof is uniform 401 circlepost.authentication_failed. Only a verified scoped proof can receive lifecycle-specific denials. Unassigned paths return generic 404 independently of proof or existence. A retired/tombstoned scope with no verification key follows the same unknown-proof rule.
+CP-AP-001 sections 13–16 define the canonical ingress, cache bypass, private challenge and ordered decision matrix. Missing proof is 401 circlepost.authentication_required; malformed, unknown-scope or unverifiable proof is uniform 401 circlepost.authentication_failed. Only a verified scoped proof can receive lifecycle-specific denials. Unassigned paths return generic 404 independently of proof or existence. A retired scope with no verification key follows the same unknown-proof rule.
 
 ## 6. Core Delivery API
 
@@ -375,7 +375,7 @@ The Delivery Service MUST serialize expiry of a contiguous prefix and advancemen
 
 Primary long-term copies, their deletion, organization, export and backup are solely local application/user responsibilities. A future local projection of several independently formed Circles is allowed but outside CirclePost. No successor linkage, cross-Circle query, identity reuse or history copying exists at the Delivery Service.
 
-The precise configured window, clock and purge policy, MessageID admission, closed metadata retirement and backup boundary are defined by [CP-RT-001](profiles/CP-RT-001-retention-and-local-ownership.md) (OI-05; design rationale in [RATIONALE.md](RATIONALE.md)). [CP-BR-001](profiles/CP-BR-001-backup-and-recovery.md) defines controlled incident handling under the qualified trusted-platform fault model (OI-12): no historical production restore, fail-closed quarantine on uncertain continuity, no application-managed historical backups in the initial Cloudflare profile, and explicit distinction between logical expiry and physical deletion.
+The precise configured window, clock and purge policy, MessageID admission, closed metadata retirement and backup boundary are defined by [CP-RT-001](profiles/CP-RT-001-retention-and-local-ownership.md) (OI-05; design rationale in [RATIONALE.md](RATIONALE.md)). [CP-BR-001](profiles/CP-BR-001-backup-and-recovery.md) defines controlled incident handling under the qualified trusted-platform fault model (OI-12): no historical production restore, fail-closed quarantine on uncertain continuity, no application-managed historical backups, and explicit distinction between logical expiry and physical deletion.
 
 ### 6.6 Formation bootstrap exclusion (V1)
 

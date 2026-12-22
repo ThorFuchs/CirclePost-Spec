@@ -1,12 +1,12 @@
 # CP-E06: Client outcomes after lost or refused requests
 
-**Status:** PROPOSED, 2026-12-22. Not in force. The normative text is unchanged until the owner accepts.
+**Status:** IN FORCE, 2026-12-22. Owner approval: option "Beide annehmen" on the project decision card (2026-12-22: accept CP-E05 and CP-E06, keep draft.23).
 
-**Classification:** clarification, with one new client permission (§1). No route, schema, status code, problem code, fixture or case ID changes, and no Delivery Service behaviour changes. Proposed edition: **0.1.0-draft.23** unchanged (§7).
+**Classification:** clarification, with one new client permission (§1). No route, schema, status code, problem code, fixture or case ID changes, and no Delivery Service behaviour changes. Edition unchanged: **0.1.0-draft.23** (§7).
 
 **Origin:** gate Q2 requires an explicit reconciliation of the 21 challenge findings of the semantic review (tag `cda-history-draft21`, `specification/review/cir-f03b4-q2-challenge/`). This erratum resolves the findings that still need text and records a disposition for all 21 (§6).
 
-Each old text below occurs exactly once in its file. Edits to `conformance/CATALOGUE.md` marked "and manifest" apply identically to the `expected` text in `conformance/manifest.json`.
+Each old text below occurred exactly once in its file before this erratum. Edits to `conformance/CATALOGUE.md` marked "and manifest" apply identically to the `expected` text in `conformance/manifest.json`.
 
 ## 1. A record that was never accepted blocks sending without end (MCR-IR01-001, IR02-MC-001, IR05-F001)
 
@@ -239,7 +239,7 @@ New:
 
 The 14 architecture review findings in `spec/OPEN-ISSUES.md` are not closed by this erratum. No design evidence becomes a PASS.
 
-## 7. Decision for the owner
+## 7. Decision of the owner (accepted 2026-12-22: §1 as recommended, §§2 to 6, edition kept)
 
 1. Accept §1 (recommended), or keep the block and state it explicitly.
 2. Accept §§2 to 6, including the two findings retained by decision (IR06-M02, IR03-03).

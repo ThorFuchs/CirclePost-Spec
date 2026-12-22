@@ -7,7 +7,7 @@
 | Gate | State | Boundary |
 |---|---|---|
 | Q1 technical integration | OPEN | Current source, case, schema, harness and publication evidence for this edition |
-| Q2 semantic acceptance | OPEN | Complete source/obligation review, explicit reconciliation of the 21 open challenge findings and of the open architecture review findings; no model-as-human acceptance |
+| Q2 semantic acceptance | OPEN | Complete source/obligation review, explicit reconciliation of the open architecture review findings and of the challenge findings that CP-E06 §6 leaves open; no model-as-human acceptance |
 | Q3 security | OPEN | Actual crypto, qualified platform/current-state assumptions and independent review |
 | Q4 implementability | OPEN | Real Delivery Service/engine, native transactions, time/permissions/storage, carrier and interoperability |
 | Q5 freeze | FROZEN (F2, edition 0.1.0-draft.23, 2026-12-12) | The normative sources of this edition are frozen; later Q2–Q4 outcomes enter only as numbered errata |

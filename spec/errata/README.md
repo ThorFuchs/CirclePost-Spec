@@ -36,8 +36,8 @@ Errata CDA-E01–CDA-E04 are part of the text since draft.22; the document names
 | [CP-E02](CP-E02-client-admission-clarifications.md) client admission: issuance error codes, activation atomicity, qualification text | clarification and editorial; edition unchanged | IN FORCE 2026-12-12 |
 | [CP-E03](CP-E03-cpace-ristretto255.md) CP-PC-001 uses CPace-Ristretto255-SHA512 | candidate profile revision; edition unchanged | IN FORCE 2026-12-14 |
 | [CP-E04](CP-E04-cpace-roles.md) CP-PC-001 fixes the CPace setting: initiator-responder, invitee is party A | clarification; edition unchanged | IN FORCE 2026-12-14 |
-| [CP-E05](CP-E05-leftover-text.md) leftover text of earlier editions | editorial; edition unchanged | PROPOSED 2026-12-22 |
-| [CP-E06](CP-E06-client-outcome-clarifications.md) client outcomes after lost or refused requests; disposition of the 21 challenge findings | clarification with one new client permission; edition unchanged | PROPOSED 2026-12-22 |
+| [CP-E05](CP-E05-leftover-text.md) leftover text of earlier editions | editorial; edition unchanged | IN FORCE 2026-12-22 |
+| [CP-E06](CP-E06-client-outcome-clarifications.md) client outcomes after lost or refused requests; disposition of the 21 challenge findings | clarification with one new client permission; edition unchanged | IN FORCE 2026-12-22 |
 
 ## Freeze records
 
