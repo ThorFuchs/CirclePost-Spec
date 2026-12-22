@@ -1,6 +1,6 @@
 # CP-E12: Request rules of the admission token issuance
 
-**Status:** PROPOSED, 2026-12-22. The owner has not decided yet. This record changes no other file.
+**Status:** IN FORCE, 2026-12-22. Owner approval: option "Annehmen" on the project decision card (2026-12-22: accept CP-E12, keep draft.23).
 
 **Classification:** clarification with test data. Two points that the text left open become explicit. No route, schema, OpenAPI, status code list or conformance case changes. Edition unchanged: **0.1.0-draft.23**.
 
@@ -85,7 +85,7 @@ New:
 - **Require `Content-Digest`.** Consistent with CP-AP-001 §7, but every client and both Delivery Services would have to change, for a value that `requestDigest` already covers.
 - **Add only the cases that the text already decides.** The answers to proof fields and `Content-Digest` would stay open.
 
-## 6. Decision of the owner
+## 6. Decision of the owner (accepted 2026-12-22)
 
 1. Accept the text of §2 and the cases of §3.
 2. Keep edition 0.1.0-draft.23 (recommended), because clients send the same requests as before.

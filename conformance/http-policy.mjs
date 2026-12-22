@@ -92,8 +92,8 @@ export function checkHeaders(op,headers,bodyBytes){
    if(values.get("content-type")?.[0]!== (op==="append"?"application/octet-stream":"application/json"))return deny(415,"unsupported_media_type");
    if(!bodyBytes)return invalid();
    if(op==="admission-issue"){
-     // CP-CA-001 §4.1: no CirclePost proof fields and no Content-Digest requirement.
-     if(["circlepost-member-id","signature-input","signature"].some(k=>values.has(k)))return invalid();
+     // CP-CA-001 §4.1: no CirclePost proof fields and no Content-Digest.
+     if(["circlepost-member-id","signature-input","signature","content-digest"].some(k=>values.has(k)))return invalid();
      return {kind:"public"};
    }
  }else if(bodyBytes||values.has("content-type")||values.has("content-digest")||values.has("transfer-encoding"))return invalid();
