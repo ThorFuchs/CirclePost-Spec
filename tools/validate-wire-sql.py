@@ -118,4 +118,31 @@ assert d.execute("SELECT sequence,stored_at FROM messages").fetchone()==(str(MAX
 rejects(d,"INSERT INTO messages VALUES (?,?,?,?,?,?)",(str(MAX-1),M[0],mid(T,602),b"x","digest",SECOND-R+1))
 assert not d.execute("PRAGMA foreign_key_check").fetchall()
 d.close()
+# CP-E09: the stored domains agree with the shared boundary vectors.
+SHARED=json.loads((ROOT/"test-vectors/fixtures/wire-boundaries.json").read_text())
+def stores(db,sql,args):
+    try:
+        with tx(db):
+            db.execute(sql,args)
+            raise Fault()
+    except Fault:return True
+    except (sqlite3.IntegrityError,OverflowError):return False
+d=connect();seed(d)
+# Compare the value domains only: the seeded state must not refuse a smaller valid value.
+for (name,) in d.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE '%nonregression%'").fetchall():d.execute("DROP TRIGGER "+name)
+for c in SHARED["decimalStrings"]:
+    # SQLite text functions stop at NUL, so these CHECKs cannot see it. The parser must refuse it first.
+    if "\0" in c["text"]:continue
+    assert stores(d,"UPDATE circle_meta SET head_sequence=?,retention_floor='1'",(c["text"],))==c["head"],c
+    assert stores(d,"INSERT INTO messages VALUES (?,?,?,?,?,?)",(c["text"],M[0],mid(T,603),b"x","digest",T))==c["sequence"],c
+    if c["floor"]:
+        # floor is at most head+1, so test it as the empty suffix of its own head.
+        assert stores(d,"UPDATE circle_meta SET head_sequence=?,retention_floor=?",(str(int(c["text"])-1),c["text"])),c
+    else:
+        assert not stores(d,"UPDATE circle_meta SET head_sequence=?,retention_floor=?",(str(MAX),c["text"])),c
+for c in SHARED["utcStrings"]:
+    if c["second"] is not None:
+        assert stores(d,"UPDATE circle_meta SET last_retention_second=?",(c["second"],)),c
+d.close()
+print("PASS CP-E09 shared boundary vectors against the SQLite reference schema.")
 print("PASS AC-05 SQLite wire storage: exact >2^53 and uint64-1 head/record, reserved final floor, canonical decimal domain negatives, UTC watermark and retention deadline bound. NOT_RUN real provider transactions, raw wire parser and native SQLite integration.")
