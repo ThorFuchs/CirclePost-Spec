@@ -65,6 +65,20 @@ def rendered_text(fragment):
     p.feed(fragment)
     return "".join(p.parts)
 
+# The repository README opens with a banner and badges. An edition carries no
+# images, so its page shows the banner's alternative text as the heading. The
+# exact source snapshot keeps the block.
+BANNER = re.compile(r'\A<!-- circlepost-banner:start -->\n.*?<img alt="([^"<>]+)".*?\n<!-- circlepost-banner:end -->\n', re.S)
+
+def markdown_source(path):
+    text = read(path).decode("utf-8")
+    if path != "README.md":
+        return text
+    text, count = BANNER.subn(lambda m: "# " + html.unescape(m[1]) + "\n", text)
+    if count != 1 or "circlepost-banner" in text:
+        raise ValueError("unexpected README banner block")
+    return text
+
 def slug(s):
     return re.sub(r"-+", "-", re.sub(r"[^\w -]", "", s.lower()).replace(" ", "-")).strip("-")
 
@@ -238,7 +252,7 @@ def main():
             raise ValueError(f"duplicate anchor {anchor}")
         anchor_page[anchor] = page
     for item in docs + notes:
-        source = read(item["path"]).decode("utf-8")
+        source = markdown_source(item["path"])
         tokens = md.parse(source)
         originals[item["id"]] = md.renderer.render(tokens, md.options, {})
         tokens_by_id[item["id"]] = tokens

@@ -22,7 +22,7 @@ The Markdown documents are the authoritative source text. `edition.json` identif
 | `publication-evidence.json` | source commit and tree, renderer versions, hashes of every page and source snapshot |
 | `source/` | exact source snapshots, including the complete `test-vectors/` tree so that `SHA256SUMS` verifies inside the bundle |
 
-Rendering only adds navigation and links: every page keeps the rendered text of its Markdown source (text conservation is checked), and every internal link and anchor is checked by `validate-baseline.py`. Markdown links between sources become links between pages.
+Rendering only adds navigation and links: every page keeps the rendered text of its Markdown source (text conservation is checked), and every internal link and anchor is checked by `validate-baseline.py`. The one exception is the banner and badge block at the top of the repository README: an edition carries no images, so the page shows the banner's alternative text as its heading. Markdown links between sources become links between pages.
 
 `tools/build-site.py` assembles the versioned site from the editions in `site.json`: `editions/<edition>/`, `latest/`, `editions.json`, `index.html`, `404.html`. The current edition is built from the checkout; older editions from their release tag with their own builder.
 

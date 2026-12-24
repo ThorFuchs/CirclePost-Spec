@@ -1,4 +1,17 @@
-# CirclePost Protocol
+<!-- circlepost-banner:start -->
+<h1 align="center" id="circlepost-protocol">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/identity/dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/identity/light.svg">
+    <img alt="CirclePost Protocol" src="docs/identity/light.png" width="100%">
+  </picture>
+</h1>
+
+[![Validation](https://github.com/ThorFuchs/CirclePost-Spec/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/ThorFuchs/CirclePost-Spec/actions/workflows/validate.yml)
+[![Protocol edition 0.1.0-draft.23](https://img.shields.io/badge/protocol-0.1.0--draft.23-9E1B5B.svg)](https://github.com/ThorFuchs/CirclePost-Spec/releases/tag/cp-f2)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+
+<!-- circlepost-banner:end -->
 
 **A REST protocol for private, end-to-end encrypted Communication Circles, delivered through an untrusted Delivery Service.**
 
