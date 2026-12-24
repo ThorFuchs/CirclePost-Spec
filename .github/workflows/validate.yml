@@ -64,7 +64,20 @@ jobs:
           "$RUNNER_TEMP/circlepost-pub-venv/bin/python" tools/validate-baseline.py --publication "$RUNNER_TEMP/circlepost-specification" --out "$RUNNER_TEMP/circlepost-baseline"
       - name: Assemble the versioned documentation site (not deployed)
         run: |
+          python3 tools/frame/frame.py
           "$RUNNER_TEMP/circlepost-pub-venv/bin/python" tools/build-site.py --out "$RUNNER_TEMP/circlepost-site"
+          python3 tools/frame/check.py "$RUNNER_TEMP/circlepost-site" /CirclePost-Spec/
+      - name: Try the site in Chrome
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/browser" playwright-core@1.63.0
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" BROWSER_CHANNEL=chrome node tools/frame/browser-check.cjs "$RUNNER_TEMP/circlepost-site" /CirclePost-Spec/ "$RUNNER_TEMP/circlepost-screenshots" latest/ latest/cp-0001.html latest/api.html latest/downloads.html latest/families.html latest/all.html
+      - name: Preserve screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: circlepost-site-screenshots
+          path: ${{ runner.temp }}/circlepost-screenshots/
+          retention-days: 30
       - name: Preserve baseline validation report
         uses: actions/upload-artifact@v4
         with:

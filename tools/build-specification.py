@@ -26,12 +26,15 @@ from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import subprocess
+import sys
 from urllib.parse import unquote, urlsplit
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
 ROOT = Path(__file__).resolve().parent.parent
 PUB = "tools/publication/"
+sys.path.insert(0, str(ROOT / "tools/frame"))
+import frame  # noqa: E402  header links and colours shared by all CirclePost sites
 H = html.escape
 SENTINEL = "@@A:"
 
@@ -118,6 +121,8 @@ def tracked_sources():
         elif (path.startswith(("spec/", "schemas/", "conformance/", "tools/publication/"))
                 and p.suffix in (".md", ".json", ".txt")):
             selected.append(path)
+        elif path.startswith("tools/frame/") and p.suffix != ".md":
+            selected.append(path)
         elif path in ("README.md", "HISTORY.md", "LICENSE", "tools/DESIGN-SUITES.md",
                        "tools/build-specification.py",
                        "tools/build-site.py",
@@ -131,36 +136,43 @@ def tracked_sources():
             selected.append(path)
     return sorted(set(selected))
 
-STYLE = """
-:root{color-scheme:light;--ink:#172b3b;--muted:#52636f;--accent:#125779;--line:#cbd5db;--paper:#fff;--soft:#f4f7f9;--warn:#996b23}
+def palette():
+    """The shared colours. An edition loads nothing, so they are written into each page."""
+    colours = js("tools/frame/palette.json")["site"]
+    block = lambda scheme: ":root{" + "".join(f"--{name}:{value};" for name, value in colours[scheme].items()) + "}"
+    return "\n:root{color-scheme:light dark}" + block("light") + "@media screen and (prefers-color-scheme:dark){" + block("dark") + "}"
+
+STYLE = palette() + """
 *{box-sizing:border-box}html{scroll-padding-top:1rem}
-body{margin:0;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--wash)}
 .single{margin:0 auto;padding:2.5rem 1.8rem 4rem;max-width:79rem}
-header.doc-head{border-top:7px solid var(--accent);border-bottom:1px solid var(--line);padding:1.6rem 0 1.5rem}
+header.doc-head{border-bottom:1px solid var(--line);padding:1.6rem 0 1.5rem}
 .kicker{font-size:.88rem;text-transform:uppercase;letter-spacing:.11em;font-weight:650;color:var(--accent)}
 h1{font-size:clamp(2rem,4vw,2.8rem);line-height:1.12;margin:.6rem 0}h2{font-size:1.6rem;line-height:1.3;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-top:3rem;color:var(--accent)}h3{font-size:1.3rem;margin-top:2rem}h4{font-size:1.1rem;margin-top:1.5rem}h5{font-size:1rem}
-a{color:var(--accent);text-decoration:underline;text-underline-offset:.14em;overflow-wrap:anywhere}a:focus-visible,summary:focus-visible{outline:2px solid #135f87;outline-offset:3px}
-.subtitle{font-size:1.2rem;color:var(--muted);max-width:50rem}.status{border-left:4px solid var(--warn);background:#fbf8ef;padding:.8rem 1rem;margin:1.25rem 0}.meta{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1.25rem;font-size:.92rem}.meta dt{font-weight:650}.meta dd{margin:0;overflow-wrap:anywhere}
-nav.toc{background:var(--soft);padding:1.1rem 1.5rem;margin:2rem 0}nav.toc h2{margin-top:0}nav ul{margin:.25rem 0 .45rem}summary{cursor:pointer;font-weight:600}li{margin:.2rem 0}.source-note{font-size:.86rem;color:var(--muted);margin:.3rem 0 1.3rem}.scope{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:650;margin:0}
-table{width:100%;border-collapse:collapse;font-size:.91rem;margin:1rem 0;overflow-wrap:anywhere}th,td{text-align:left;vertical-align:top;padding:.55rem .7rem;border:1px solid var(--line)}th{background:var(--soft);font-weight:650}
-code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.91em}code{background:var(--soft);padding:.08em .23em;overflow-wrap:anywhere}pre{padding:1rem;background:var(--soft);overflow:auto;border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}pre code{padding:0}blockquote{margin:1rem 0;padding:.6rem 1rem;border-left:3px solid var(--line);color:var(--muted)}
+a{color:var(--accent);text-decoration:underline;text-underline-offset:.14em;overflow-wrap:anywhere}a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.subtitle{font-size:1.2rem;color:var(--muted);max-width:50rem}.status{border-left:4px solid var(--warn-ink);background:var(--warn-bg);padding:.8rem 1rem;margin:1.25rem 0}.meta{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1.25rem;font-size:.92rem}.meta dt{font-weight:650}.meta dd{margin:0;overflow-wrap:anywhere}
+nav.toc{background:var(--code-bg);padding:1.1rem 1.5rem;margin:2rem 0}nav.toc h2{margin-top:0}nav ul{margin:.25rem 0 .45rem}summary{cursor:pointer;font-weight:600}li{margin:.2rem 0}.source-note{font-size:.86rem;color:var(--muted);margin:.3rem 0 1.3rem}.scope{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:650;margin:0}
+table{width:100%;border-collapse:collapse;font-size:.91rem;margin:1rem 0;overflow-wrap:anywhere}th,td{text-align:left;vertical-align:top;padding:.55rem .7rem;border:1px solid var(--line)}th{background:var(--code-bg);font-weight:650}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.91em}code{background:var(--code-bg);padding:.08em .23em;overflow-wrap:anywhere}pre{padding:1rem;background:var(--code-bg);overflow:auto;border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}pre code{padding:0}blockquote{margin:1rem 0;padding:.6rem 1rem;border-left:3px solid var(--line);color:var(--muted)}
 .doc{margin-top:3rem}.doc>h2{margin-top:0}.families td:first-child{min-width:9rem}.refs dt{font-weight:650;margin-top:.7rem}.refs dd{margin:0 0 .5rem}.small{font-size:.88rem;color:var(--muted)}footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;color:var(--muted);font-size:.85rem}
-.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.4rem;z-index:9}
-.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.5rem;padding:.7rem 1.5rem;border-top:6px solid var(--accent);border-bottom:1px solid var(--line);background:#fff}
-.brand{font-weight:750;font-size:1.1rem;text-decoration:none;color:var(--ink)}.badge{font-size:.78rem;font-weight:650;background:var(--soft);border:1px solid var(--line);border-radius:1rem;padding:.05rem .6rem;color:var(--muted)}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--surface);padding:.4rem;z-index:9}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.5rem;padding:.7rem 1.5rem;border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{font-weight:750;font-size:1.1rem;text-decoration:none;color:var(--ink)}.badge{font-size:.78rem;font-weight:650;background:var(--code-bg);border:1px solid var(--line);border-radius:1rem;padding:.05rem .6rem;color:var(--muted)}
 .topnav{display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;margin-left:auto;font-size:.93rem}.topnav a{text-decoration:none}.topnav a[aria-current]{font-weight:700;text-decoration:underline}
 .layout{display:grid;grid-template-columns:17.5rem minmax(0,1fr);gap:2.5rem;max-width:88rem;margin:0 auto;padding:0 1.5rem}
-.sidebar{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:1.4rem 0 2rem;font-size:.9rem}
+.sidebar{grid-column:1;grid-row:1;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:1.4rem 0 2rem;font-size:.9rem}
 .sidebar h2{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border:0;margin:1.2rem 0 .3rem;padding:0}.sidebar ul{list-style:none;padding:0;margin:0}.sidebar li{margin:.12rem 0}.sidebar a{text-decoration:none;display:block;padding:.1rem .4rem;border-radius:.25rem}
-.sidebar a[aria-current]{background:var(--soft);font-weight:700}.sidebar ul.sections{margin:.2rem 0 .5rem .7rem;border-left:2px solid var(--line);padding-left:.4rem;font-size:.85rem}
-main.page{padding:1.6rem 0 4rem;min-width:0}main.page>section.doc{margin-top:0}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem;margin:1.5rem 0}.card{border:1px solid var(--line);border-radius:.4rem;padding:1rem 1.1rem}.card h3{margin:0 0 .4rem;font-size:1.08rem}.card p{margin:.2rem 0;font-size:.9rem;color:var(--muted)}
-.method{display:inline-block;min-width:4.2rem;text-align:center;font:700 .8rem ui-monospace,monospace;border-radius:.25rem;padding:.1rem .4rem;color:#fff;background:#3d5a6c}.m-get{background:#1f6f43}.m-put{background:#8a5a00}.m-post{background:#125779}.m-delete{background:#8f2d2d}
-.op{border:1px solid var(--line);border-radius:.4rem;padding:.2rem 1.1rem 1rem;margin:1.5rem 0}.op h3{font-family:ui-monospace,monospace;font-size:1.05rem}
+.sidebar a[aria-current]{background:var(--code-bg);font-weight:700}.sidebar ul.sections{margin:.2rem 0 .5rem .7rem;border-left:2px solid var(--line);padding-left:.4rem;font-size:.85rem}
+main,footer{overflow-wrap:break-word}main.page{grid-column:2;padding:1.6rem 0 4rem;min-width:0}.jump{display:none}main.page>section.doc{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--surface);border:1px solid var(--line);border-radius:.85rem;padding:1rem 1.1rem}.card h3{margin:0 0 .4rem;font-size:1.08rem}.card p{margin:.2rem 0;font-size:.9rem;color:var(--muted)}
+.method{display:inline-block;min-width:4.2rem;text-align:center;font:700 .8rem ui-monospace,monospace;border-radius:.25rem;padding:.1rem .4rem;color:#fff;background:#3d5a6c}.m-get{background:#1f6f43}.m-put{background:#8a5a00}.m-post{background:#9e1b5b}.m-delete{background:#8f2d2d}
+.op{background:var(--surface);border:1px solid var(--line);border-radius:.85rem;padding:.2rem 1.1rem 1rem;margin:1.5rem 0}.op h3{font-family:ui-monospace,monospace;font-size:1.05rem}
+.cp-strip a:focus-visible{outline-color:#fff}.preview{background:var(--warn-bg);color:var(--warn-ink);font-size:.9rem;padding:.55rem 1.5rem;border-bottom:1px solid var(--line)}.preview a{color:inherit}.preview code{background:none;padding:0}
 .nw{white-space:nowrap}table.compact th{white-space:nowrap}.nw code{overflow-wrap:normal;white-space:nowrap}
-@media(max-width:900px){.layout{grid-template-columns:1fr;gap:0}.sidebar{position:static;max-height:none;border-bottom:1px solid var(--line)}}
+@media(max-width:900px){.layout{grid-template-columns:1fr;gap:0}main.page,.sidebar{grid-column:1;grid-row:auto}.sidebar{position:static;max-height:none;border-top:1px solid var(--line)}main.page{padding-bottom:1.5rem}.jump{display:block;margin-top:0}}
+@media(max-width:900px){table.compact{display:block;overflow-x:auto}}
 @media(max-width:600px){.single{padding:1.25rem .9rem}.meta{grid-template-columns:1fr}th,td{padding:.35rem}table{font-size:.83rem}nav.toc{padding:.7rem}h2{font-size:1.45rem}.layout{padding:0 .9rem}}
-@media print{.topbar,.sidebar,.skip{display:none}.layout{display:block}body{font-size:10pt}nav.toc{background:white}a{color:inherit}h2,h3,h4{break-after:avoid}tr{break-inside:avoid}pre{white-space:pre-wrap}.single .doc{break-before:page}.status{background:white}}
+@media print{.cp-strip{display:none!important}.topbar,.sidebar,.skip,.jump{display:none}.layout{display:block}body{font-size:10pt}nav.toc{background:white}a{color:inherit}h2,h3,h4{break-after:avoid}tr{break-inside:avoid}pre{white-space:pre-wrap}.single .doc{break-before:page}.status{background:white}}
 """
 
 SCOPE_GROUP = {"core": "Core", "core-and-client": "Core", "client": "Client",
@@ -430,7 +442,12 @@ def main():
                 f'Contradictions found after freeze {freeze["id"]} are resolved only by numbered errata; this publication does not resolve them by precedence.</p>'
                 f'<p>{ops} API operations · {len(api["components"]["schemas"])} schemas · {len(case_ids)} catalogue cases ({suites.get("core",0)} Core, {suites.get("push",0)} optional Push, {suites.get("client-mls",0)} client/MLS) · {len(manifest["designSuites"])} design suites. '
                 f'No design-only result establishes a normative Delivery Service or client PASS.</p><p class="small">{H(edition["publicationReview"])}</p></section>')
-    meta=(f'<dl class="meta"><dt>Edition</dt><dd>{H(version)}</dd><dt>Edition date</dt><dd>{H(edition["date"])}</dd><dt>Freeze</dt><dd>{H(freeze["id"])}, {H(freeze["date"])} (<a href="{SENTINEL}{note_by_path[freeze["record"]]["id"]}">record</a>)</dd>'
+    errata=re.findall(r"^\| \[(CP-E\d+)\]\(([^)]+)\.md\) .*\| IN FORCE (\d{4}-\d\d-\d\d) \|$",read("spec/errata/README.md").decode("utf-8"),re.M)
+    last_id,last_file,last_date=errata[-1]
+    tag=next(e["tag"] for e in js(PUB+"site.json")["editions"] if e["edition"]==version)
+    text_state=(f'Errata up to <a href="{SENTINEL}{note_by_path["spec/errata/"+last_file+".md"]["id"]}">{last_id}</a> ({last_date}) are applied. '
+                f'The tag <code>{H(tag)}</code> marks the frozen text of {H(freeze["date"])}.')
+    meta=(f'<dl class="meta"><dt>Edition</dt><dd>{H(version)}</dd><dt>Edition date</dt><dd>{H(edition["date"])}</dd><dt>Freeze</dt><dd>{H(freeze["id"])}, {H(freeze["date"])} (<a href="{SENTINEL}{note_by_path[freeze["record"]]["id"]}">record</a>)</dd><dt>This text</dt><dd>{text_state}</dd>'
           f'<dt>Status</dt><dd>{H(edition["status"])}</dd><dt>Source commit</dt><dd><code>{H(commit)}</code></dd><dt>Source tree</dt><dd><code>{H(tree)}</code></dd><dt>API namespace</dt><dd><code>{H(edition["apiNamespace"])}</code></dd>'
           f'<dt>Machine-readable</dt><dd><a href="index.json">index.json</a> · <a href="source/schemas/openapi/circlepost-v1.json">OpenAPI 3.1</a> · <a href="source/conformance/manifest.json">Conformance manifest</a> · <a href="publication-evidence.json">Build evidence</a></dd></dl>')
     # --- all.html: the complete edition on one page ---
@@ -441,11 +458,13 @@ def main():
         toc.extend(f'<li><a href="#{a}">{H(title)}</a></li>' for level,title,a in headings[1:])
         toc.append("</ul></details></li>")
     toc.append('<li><a href="#normative-references">Normative references</a></li><li><a href="#informative-references">Informative references</a></li></ul></nav>')
-    head=lambda title:f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="generator" content="CirclePost build-specification"><title>{H(title)}</title><style>{STYLE}</style></head>\n'
+    # A bundle also stands on its own, so "Protocol" leads to its overview.
+    family=frame.strip("protocol","index.html","")+frame.preview("protocol",commit)
+    head=lambda title:f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="generator" content="CirclePost build-specification"><title>{H(title)}</title><style>{STYLE}</style></head>\n'
     all_html=(head(f'{edition["title"]} — {version} (all documents)')+
-        f'<body><div class="single"><header class="doc-head"><p class="kicker">CP-0001 · Independent technical specification · <a href="index.html">multi-page edition</a></p><h1>{H(edition["title"])}</h1><p class="subtitle">{H(edition["subtitle"])}</p>'
+        f'<body><a class="skip" href="#content">Skip to content</a>{family}<div class="single"><header class="doc-head"><p class="kicker">CP-0001 · Independent technical specification · <a href="index.html">multi-page edition</a></p><h1>{H(edition["title"])}</h1><p class="subtitle">{H(edition["subtitle"])}</p>'
         f'{meta}{sotd}<p><strong>Abstract.</strong> {H(edition["abstract"])}</p></header>'
-        f'{"".join(toc)}<main>{scope_html}{crosswalk}{"".join(single_bodies)}{bibliography}</main>'
+        f'{"".join(toc)}<main id="content">{scope_html}{crosswalk}{"".join(single_bodies)}{bibliography}</main>'
         f'<footer>Generated from exact CirclePost sources at {H(commit)}. Independent specification publication; no external runtime dependencies. <a href="#toc">Table of contents</a></footer></div></body></html>\n')
     all_html=resolve(all_html, None)
     # --- multi-page site ---
@@ -475,9 +494,9 @@ def main():
             side.append('</ul>')
         side.append('<h2>Reference</h2><ul>'+"".join(f'<li><a href="{h}"{" aria-current=\"page\"" if h==current else ""}>{t}</a></li>' for h,t in (("api.html","HTTP API reference"),("families.html","Requirement families"),("references.html","References"),("downloads.html","Downloads and index.json")))+'</ul>')
         doc_html=(head(f'{title} — {edition["title"]} {version}')+
-            f'<body><a class="skip" href="#content">Skip to content</a><header class="topbar"><a class="brand" href="index.html">{H(edition["title"])}</a><span class="badge">{H(version)} · {H(freeze["id"])}</span><nav class="topnav" aria-label="Site">{top}</nav></header>'
-            f'<div class="layout"><nav class="sidebar" aria-label="Documents">{"".join(side)}</nav><main class="page" id="content">{kicker}{body}'
-            f'<footer>Edition {H(version)}, {freeze_text}. Generated from exact CirclePost sources at <code>{H(commit[:12])}</code>. Normative text is the Markdown source; this rendering adds navigation only. No certification.</footer></main></div></body></html>\n')
+            f'<body><a class="skip" href="#content">Skip to content</a>{family}<header class="topbar"><a class="brand" href="index.html">{H(edition["title"])}</a><span class="badge">{H(version)} · {H(freeze["id"])}</span><nav class="topnav" aria-label="Site">{top}</nav></header>'
+            f'<div class="layout"><main class="page" id="content"><p class="jump"><a href="#navigation">All documents and sections</a></p>{kicker}{body}'
+            f'<footer>Edition {H(version)}, {freeze_text}. Generated from exact CirclePost sources at <code>{H(commit[:12])}</code>. Normative text is the Markdown source; this rendering adds navigation only. No certification.</footer></main><nav class="sidebar" id="navigation" aria-label="Documents">{"".join(side)}</nav></div></body></html>\n')
         return resolve(doc_html, current)
     pages={}
     for pid in page_ids:
