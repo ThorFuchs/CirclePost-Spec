@@ -1,6 +1,6 @@
 name: CirclePost documentation site
 
-# Prepared for GitHub Pages. Deployment stays off until the owner makes the
+# For GitHub Pages. Deployment stays off until the owner makes the
 # repository public, enables Pages (Settings > Pages > Source: GitHub Actions)
 # and sets the repository variable CIRCLEPOST_PAGES to "enabled".
 # Until then the job only builds the site and keeps it as a workflow artifact.
