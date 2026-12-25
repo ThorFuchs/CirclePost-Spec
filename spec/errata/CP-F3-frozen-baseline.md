@@ -1,8 +1,8 @@
 # CP-F3: Frozen baseline F3 (edition 0.1.0-draft.23)
 
-**Status:** PROPOSED, 2026-12-25. Not in force; F2 is the frozen baseline. Owner approval: pending.
+**Status:** IN FORCE, 2026-12-25. Owner approval: "Ja, beide." (2026-12-25), in answer to the question whether CP-F3 and CP-E13 are approved. CP-E13 is part of F3.
 
-**Decision asked for.** Freeze edition **0.1.0-draft.23** with the errata up to CP-E12, and with [CP-E13](CP-E13-status-lines.md) if it is approved, as frozen baseline **F3**. The edition identifier stays, so clients and Delivery Services need no change.
+**Decision.** Edition **0.1.0-draft.23** with the errata up to [CP-E13](CP-E13-status-lines.md) is frozen baseline **F3**. It replaces F2. The edition identifier stays, so clients and Delivery Services need no change.
 
 ## 1. Why now
 
@@ -26,7 +26,7 @@ The same documents and files as in [CP-F2 §2](CP-F2-frozen-baseline.md), at the
 | CP-E10 | test data | Request cases for header fields, signature and digest |
 | CP-E11 | clarification | Spellings of signature fields, message framing |
 | CP-E12 | clarification with test data | Admission token issuance |
-| CP-E13 | editorial | Status lines and document header, if approved |
+| CP-E13 | editorial | Status lines and document header |
 
 ## 4. What the freeze means
 

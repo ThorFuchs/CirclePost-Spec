@@ -172,3 +172,11 @@ This document is informative (non-normative). It explains why the current baseli
 **Rationale.** Implementers of SDKs and Delivery Services need a stable target that does not move with each review round, while findings still have a controlled path into the text. Since F1, two breaking errata (CDA-E04, CP-E01) had moved every implementation to draft.23.
 
 **Consequences and limits.** The freeze is not an acceptance, security approval or certification. The independent gates (semantic review, security review, interoperability and Delivery Service qualification) remain OPEN, and catalogue cases remain NOT_RUN until actual evidence exists ([qualification status](../conformance/qualification-status.json)); development interop runs of the implementations are not catalogue evidence. Implementation choices, Delivery Service code and SDK APIs are not frozen. The `CirclePost/formation/1/readiness` exporter label and the `CirclePost-Signature` challenge scheme are unregistered; both are publication gates, not implementation blockers.
+
+## CP-F3 — Frozen baseline F3
+
+**Decision.** Edition 0.1.0-draft.23 with the errata up to CP-E13 is frozen baseline F3 ([errata/CP-F3-frozen-baseline.md](errata/CP-F3-frozen-baseline.md), owner approval 2026-12-25). It replaces F2. The edition identifier is unchanged, so clients and Delivery Services need no change at discovery.
+
+**Rationale.** The release of F2 held the text without the later errata, among them the new cryptographic method of the direct code pairing (CP-E03). Download and website showed different texts under one edition.
+
+**Consequences and limits.** Those of F2 apply unchanged.

@@ -1,6 +1,6 @@
 # CP-CF-001 — Delivery Service Conformance and Evidence
 
-**Status:** Normative candidate, OI-09 review pending  
+**Status:** Normative profile, frozen with this edition; it changes only through numbered errata. Independent review (OI-09) open. Not a qualification.  
 **Version:** 1.0-draft.4  
 **Date:** 2026-12-02
 

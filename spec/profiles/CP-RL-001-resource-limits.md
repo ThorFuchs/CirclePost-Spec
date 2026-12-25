@@ -1,6 +1,6 @@
 # CP-RL-001 — Bounded, accountless resource profile
 
-**Status:** Normative candidate for CirclePost V1; OI-06 review pending.  
+**Status:** Normative profile, frozen with this edition; it changes only through numbered errata. Independent review (OI-06) open. Not a qualification.  
 **Version:** 1.0-draft.6  
 **Date:** 2026-11-30
 

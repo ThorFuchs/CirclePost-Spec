@@ -1,6 +1,6 @@
 # CP-E13: Status lines and document header
 
-**Status:** PROPOSED, 2026-12-25. Not in force. Owner approval: pending.
+**Status:** IN FORCE, 2026-12-25. Owner approval: "Ja, beide." (2026-12-25), in answer to the question whether CP-F3 and CP-E13 are approved. The header names no editor (§4).
 
 **Classification:** editorial. No requirement, route, schema, OpenAPI, status code, test vector or conformance case changes. Edition unchanged: **0.1.0-draft.23**.
 

@@ -1,6 +1,6 @@
 # CP-MLS-001 — Circle MLS Profile
 
-**Status:** Normative client-profile candidate, OI-10 review pending  
+**Status:** Normative client profile, frozen with this edition; it changes only through numbered errata. Independent review (OI-10) open. Not a qualification.  
 **Version:** 1.0-draft.5  
 **Profile ID:** circlepost-mls-v1  
 **Date:** 2026-12-02

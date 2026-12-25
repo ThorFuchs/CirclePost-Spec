@@ -1,6 +1,6 @@
 # CP-BR-001 — Controlled best-effort incident handling
 
-**Status:** Normative candidate for CirclePost V1; OI-12 review pending. Not a qualification.
+**Status:** Normative profile, frozen with this edition; it changes only through numbered errata. Independent review (OI-12) open. Not a qualification.
 
 Earlier design records are preserved under the Git tag `cda-history-draft21`.
 

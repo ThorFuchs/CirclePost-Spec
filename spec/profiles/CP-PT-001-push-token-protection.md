@@ -1,6 +1,6 @@
 # CP-PT-001 — Native Push token protection and adapter isolation
 
-**Status:** Normative candidate for optional CP-PUSH V1; OI-07 review pending.  
+**Status:** Normative profile of the optional module CP-PUSH, frozen with this edition; it changes only through numbered errata. Independent review (OI-07) open. Not a qualification.  
 **Version:** 1.0-draft.3  
 **Date:** 2026-12-01
 

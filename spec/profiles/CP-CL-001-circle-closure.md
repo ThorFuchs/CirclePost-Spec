@@ -1,6 +1,6 @@
 # CP-CL-001 — Circle Leave and Terminal Closure
 
-**Status:** Normative candidate for CirclePost V1; OI-04 review pending.  
+**Status:** Normative profile, frozen with this edition; it changes only through numbered errata. Independent review (OI-04) open. Not a qualification.  
 **Version:** 1.0-draft.4  
 **Date:** 2026-11-30
 
