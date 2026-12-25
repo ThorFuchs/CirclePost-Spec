@@ -1,6 +1,6 @@
 # CP-RT-001 — Bounded Transport Retention and Local Ownership
 
-**Status:** Normative candidate for CirclePost V1; OI-05 review pending.  
+**Status:** Normative profile, frozen with this edition; it changes only through numbered errata. Independent review (OI-05) open. Not a qualification.  
 **Version:** 1.0-draft.6  
 **Date:** 2026-11-30
 

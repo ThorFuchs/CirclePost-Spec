@@ -1,6 +1,6 @@
 # CP-CA-001 — Client admission for Circle creation
 
-**Status:** candidate optional profile of edition 0.1.0-draft.23. Nothing here is evidence of qualification. The design rationale is recorded in [RATIONALE.md](../RATIONALE.md); the errata in force are listed in [errata/README.md](../errata/README.md).
+**Status:** Normative optional profile, frozen with this edition; it changes only through numbered errata. Not a qualification. The design rationale is recorded in [RATIONALE.md](../RATIONALE.md); the errata in force are listed in [errata/README.md](../errata/README.md).
 **Profile identifier:** `circlepost-client-admission-v1`; optional feature `client-admission`.
 **Edition:** 0.1.0-draft.23 (service-assigned CircleIDs, formation routes under `/v1/formations/{formationID}`).
 

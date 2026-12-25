@@ -1,6 +1,6 @@
 # CP-PM-001 — Push modes and native platform mapping
 
-**Status:** Normative candidate for optional CP-PUSH V1; OI-08 review pending.  
+**Status:** Normative profile of the optional module CP-PUSH, frozen with this edition; it changes only through numbered errata. Independent review (OI-08) open. Not a qualification.  
 **Version:** 1.0-draft.3  
 **Date:** 2026-12-01
 

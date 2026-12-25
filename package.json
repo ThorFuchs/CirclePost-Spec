@@ -18,6 +18,7 @@
     "validate:push-modes": "node --experimental-transform-types tools/validate-push-modes.mjs",
     "validate:conformance": "node --experimental-transform-types tools/validate-conformance.mjs",
     "conformance:design": "node tools/run-conformance.mjs --mode design",
+    "conformance:cases": "node tools/observe-cases.mjs",
     "conformance:provider": "node tools/run-conformance.mjs --mode provider",
     "validate:mls-policy": "node tools/validate-mls-policy.mjs",
     "validate:backup-policy": "node tools/validate-backup-policy.mjs",

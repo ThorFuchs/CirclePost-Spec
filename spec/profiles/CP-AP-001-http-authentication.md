@@ -1,6 +1,6 @@
 # CP-AP-001 — HTTP Authentication Profile
 
-**Status:** OI-01 accepted signature primitives; AC-02 HTTP consolidation candidate, review pending  
+**Status:** Normative profile, frozen with this edition; it changes only through numbered errata. Independent review (OI-01, AC-02) open. Not a qualification.  
 **Version:** 1.1-draft.3  
 **Applies to:** Every protected CirclePost V1 HTTP request
 

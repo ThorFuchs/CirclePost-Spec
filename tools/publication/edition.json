@@ -5,11 +5,11 @@
   "edition": "0.1.0-draft.23",
   "date": "2026-12-11",
   "freeze": {
-    "id": "F2",
-    "date": "2026-12-12",
-    "record": "spec/errata/CP-F2-frozen-baseline.md"
+    "id": "F3",
+    "date": "2026-12-25",
+    "record": "spec/errata/CP-F3-frozen-baseline.md"
   },
-  "status": "CirclePost V1 frozen baseline F2 (edition draft.23, frozen 2026-12-12): describes only the rules in force; history preserved under Git tag cda-history-draft21; changes only via numbered errata; not certified",
+  "status": "CirclePost V1 frozen baseline F3 (edition draft.23, frozen 2026-12-25): describes only the rules in force; history preserved under Git tag cda-history-draft21; changes only via numbered errata; not certified",
   "apiNamespace": "/v1",
   "normativeFreeze": true,
   "certification": "NONE",

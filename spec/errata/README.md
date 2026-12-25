@@ -1,6 +1,6 @@
 # CirclePost errata
 
-The current edition is **0.1.0-draft.23**, frozen baseline F2 ([CP-F2](CP-F2-frozen-baseline.md)). Every normative change to it is recorded here as `CP-E<nn>-<slug>.md`, with:
+The current edition is **0.1.0-draft.23**, frozen baseline F3 ([CP-F3](CP-F3-frozen-baseline.md)). Every normative change to it is recorded here as `CP-E<nn>-<slug>.md`, with:
 
 - the exact old and new text;
 - the reason;
@@ -44,9 +44,11 @@ Errata CDA-E01–CDA-E04 are part of the text since draft.22; the document names
 | [CP-E10](CP-E10-http-request-cases.md) shared request cases for header fields, signature and digest | test data for existing rules; edition unchanged | IN FORCE 2026-12-22 |
 | [CP-E11](CP-E11-request-spellings-and-framing.md) accepted spellings of signature fields, answers for missing or forbidden fields, message framing | clarification; edition unchanged | IN FORCE 2026-12-22 |
 | [CP-E12](CP-E12-token-issuance-requests.md) request rules and shared cases for the admission token issuance | clarification with test data; edition unchanged | IN FORCE 2026-12-22 |
+| [CP-E13](CP-E13-status-lines.md) status lines of the profiles and header of CP-0001 | editorial; edition unchanged | IN FORCE 2026-12-25 |
 
 ## Freeze records
 
 | Record | Content | Status |
 |---|---|---|
-| [CP-F2](CP-F2-frozen-baseline.md) | Freeze edition 0.1.0-draft.23 as frozen baseline F2, replacing F1 (draft.20) | IN FORCE 2026-12-12 |
+| [CP-F2](CP-F2-frozen-baseline.md) | Freeze edition 0.1.0-draft.23 as frozen baseline F2, replacing F1 (draft.20) | IN FORCE 2026-12-12, replaced by F3 |
+| [CP-F3](CP-F3-frozen-baseline.md) | Freeze edition 0.1.0-draft.23 with the errata up to CP-E13 as frozen baseline F3, replacing F2 | IN FORCE 2026-12-25 |

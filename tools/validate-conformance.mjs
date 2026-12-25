@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {createHash,createPublicKey,verify} from "node:crypto";
+import {spawnSync} from "node:child_process";
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
 import {validateManifest,assemble,validateReport,PROBES,notRun,caseResults} from "../conformance/evidence.mjs";
 import {canonicalOrigin,canonical,syntheticCircle,signedRequest,checkDiscovery,runProviderProbes} from "../conformance/http-probes.mjs";
+import {ADAPTERS,validateCoverage,caseRows} from "../conformance/case-adapters.mjs";
+import {CaseClient,controlOrigin,newMember,expect} from "../conformance/case-client.mjs";
 import worker from "../conformance/model/route-model.ts";
 const load=p=>readFile(new URL("../"+p,import.meta.url),"utf8");
 const manifest=JSON.parse(await load("conformance/manifest.json")),catalogue=await load(manifest.catalogue),fixture=JSON.parse(await load("test-vectors/fixtures/capabilities-core.json")),push=JSON.parse(await load("test-vectors/fixtures/capabilities-push.json"));
@@ -128,5 +135,35 @@ for(const mutate of [r=>r.cases.pop(),r=>r.cases[0].status="PASS",r=>r.gates.cor
 }
 const pr=assemble(manifest,{...paramsReport,mode:"provider",target:{origin,build:"synthetic-test",environment:"isolated-sandbox",buildBinding:"operator-declared-not-independently-verified"},designResults:manifest.designSuites.map(s=>notRun(s.id,"provider mode")),probes:scaffold});
 validateReport(pr,manifest);assert.equal(pr.gates.core.status,"NOT_RUN");assert.equal(pr.cases.find(x=>x.id==="CP-G001").observedStatus,"FAIL");assert.equal(pr.certification,"NONE");
+// Case adapters: every Core case has an adapter or a reason, observations never
+// become a verdict, and the client signs like the portable probes.
+validateCoverage(manifest);
+{
+ const outcome=s=>ADAPTERS.map(a=>({id:a.id,status:s,reason:"synthetic"}));
+ for(const s of ["PASS","FAIL","NOT_RUN"]){const rows=caseRows(manifest,outcome(s));assert.equal(rows.length,166);assert(rows.every(r=>r.status==="NOT_RUN"&&r.reason));assert(rows.every(r=>r.observed===(r.adapters.length?s:"NOT_RUN")));}
+ for(const bad of ["http://localhost:1","http://10.0.0.1:1","https://127.0.0.1:1","http://127.0.0.1:1/x",undefined])assert.throws(()=>controlOrigin(bad));
+ assert.throws(()=>expect({status:401,code:"circlepost.nonce_replayed"},401,"authentication_failed"),/got 401 circlepost.nonce_replayed/);
+ const client=new CaseClient({origin}),who=newMember(),payload=Buffer.from([1,2]),id=client.messageID(1796190000),nonce=c.D.formationID;
+ const lines=Object.fromEntries(client.proof(who,"POST",circlePath+"/messages?atHead=0",{body:payload,messageID:id,created:1796190000,nonce}));
+ const same=signedRequest(origin,circlePath+"/messages?atHead=0","POST",{memberID:who.memberID,authorizationKey:{keyID:who.keyID},privateKey:who.privateKey},payload,id,1796190000).headers;
+ const steady=s=>s.replace(/nonce="[^"]+"/,"nonce");
+ assert.equal(steady(lines["Signature-Input"]),steady(same["Signature-Input"]));assert.equal(lines["Content-Digest"],same["Content-Digest"]);
+ const input=lines["Signature-Input"].slice(4),text=['"@method": POST','"@target-uri": '+origin+circlePath+"/messages?atHead=0",'"circlepost-member-id": '+who.memberID,'"content-digest";sf: '+lines["Content-Digest"],'"content-type": application/octet-stream','"circlepost-message-id": '+id,'"@signature-params": '+input].join("\n");
+ const key=createPublicKey({type:"spki",format:"der",key:Buffer.concat([Buffer.from("302a300506032b6570032100","hex"),Buffer.from(who.publicKey,"base64url")])});
+ assert(verify(null,Buffer.from(text),key,Buffer.from(lines.Signature.slice(5,-1),"base64")));client.close();
+}
+// The command line itself in provider mode. Port 1 on loopback refuses the
+// connection, so discovery fails and no request leaves this machine.
+const scratch=await mkdtemp(join(tmpdir(),"circlepost-runner-"));
+try{
+ const run=(...a)=>spawnSync(process.execPath,[fileURLToPath(new URL("run-conformance.mjs",import.meta.url)),...a],{encoding:"utf8",timeout:60000});
+ const out=join(scratch,"report.json"),target=["--origin","https://localhost:1","--build","self-test","--environment","isolated-sandbox"];
+ const refused=run("--mode","provider",...target,"--allow-sandbox-writes","--out",out);
+ assert.equal(refused.status,1,refused.stderr);
+ const written=JSON.parse(await readFile(out,"utf8"));validateReport(written,manifest);
+ assert.equal(written.mode,"provider");assert.equal(written.probes[0].status,"FAIL");assert(written.probes.slice(2).every(p=>p.status==="NOT_RUN"));
+ const plain=run("--mode","provider","--origin","http://localhost:1","--out",join(scratch,"unused.json"));
+ assert.equal(plain.status,1);assert.match(plain.stderr,/^Invalid invocation: canonical HTTPS origin required/);
+}finally{await rm(scratch,{recursive:true,force:true});}
 console.log("PASS CP-CF-001: 235 exact catalogue IDs (166 Core, 40 Push, 29 client/MLS), 30 design commands, 19 HTTP probe slots, 13 mapped observable cases; manifest/report negatives, fresh Ed25519/JCS test signing, read-only gate, synthetic success/failure/cleanup, actual local fail-closed Worker rejected; no model promotion.");
 console.log("NOT_RUN full external Provider, instrumented operations, native Push, independent review, MLS and restore qualification.");

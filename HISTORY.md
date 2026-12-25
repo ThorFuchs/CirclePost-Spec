@@ -1,6 +1,6 @@
 # History index
 
-The tree describes only the current edition, 0.1.0-draft.23, frozen baseline F2 ([CP-F2](spec/errata/CP-F2-frozen-baseline.md)); the consolidation into a baseline that describes only the rules in force was [CDA-E05](spec/errata/CDA-E05-consolidated-baseline.md) (draft.22). Everything before it is preserved, unchanged, in Git:
+The tree describes only the current edition, 0.1.0-draft.23, frozen baseline F3 ([CP-F3](spec/errata/CP-F3-frozen-baseline.md)); the consolidation into a baseline that describes only the rules in force was [CDA-E05](spec/errata/CDA-E05-consolidated-baseline.md) (draft.22). Everything before it is preserved, unchanged, in Git:
 
 | Reference | Value |
 |---|---|
@@ -31,4 +31,4 @@ The tree describes only the current edition, 0.1.0-draft.23, frozen baseline F2 
 | 0.1.0-draft.20 | Frozen Baseline F1, owner freeze 2026-12-09 |
 | 0.1.0-draft.21 | Breaking erratum E04 (provider-assigned CircleIDs) plus E03 (client admission), 2026-12-11 |
 | 0.1.0-draft.22 | Consolidated baseline, editorial erratum E05, 2026-12-11 |
-| 0.1.0-draft.23 | Frozen Baseline F2, owner freeze 2026-12-12, with clarification erratum CP-E02. CirclePost: breaking erratum CP-E01 (name, Delivery Service role, wire identifiers and labels, provider-neutral specification, B011 retired), 2026-12-11. Up to draft.22 the project was named Circle Delivery API (CDA). Repository restructured into spec/, schemas/, test-vectors/, conformance/, tools/ on 2026-12-12; implementations moved to CirclePost-Server and CirclePost-Cloudflare. |
+| 0.1.0-draft.23 | Frozen Baseline F3, owner freeze 2026-12-25, with the errata CP-E03 to CP-E13. Before it Frozen Baseline F2, owner freeze 2026-12-12, with clarification erratum CP-E02. CirclePost: breaking erratum CP-E01 (name, Delivery Service role, wire identifiers and labels, provider-neutral specification, B011 retired), 2026-12-11. Up to draft.22 the project was named Circle Delivery API (CDA). Repository restructured into spec/, schemas/, test-vectors/, conformance/, tools/ on 2026-12-12; implementations moved to CirclePost-Server and CirclePost-Cloudflare. |

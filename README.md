@@ -8,7 +8,7 @@
 </h1>
 
 [![Validation](https://github.com/ThorFuchs/CirclePost-Spec/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/ThorFuchs/CirclePost-Spec/actions/workflows/validate.yml)
-[![Protocol edition 0.1.0-draft.23](https://img.shields.io/badge/protocol-0.1.0--draft.23-9E1B5B.svg)](https://github.com/ThorFuchs/CirclePost-Spec/releases/tag/cp-f2)
+[![Protocol edition 0.1.0-draft.23](https://img.shields.io/badge/protocol-0.1.0--draft.23-9E1B5B.svg)](https://github.com/ThorFuchs/CirclePost-Spec/releases/tag/cp-f3)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
 <!-- circlepost-banner:end -->
@@ -43,7 +43,7 @@ The specification decides. A change to the protocol starts there as a numbered [
 
 | Item | Value |
 |---|---|
-| Edition | 0.1.0-draft.23, **frozen baseline F2** (normative freeze 2026-12-12; not a release candidate) |
+| Edition | 0.1.0-draft.23, **frozen baseline F3** (normative freeze 2026-12-25; not a release candidate) |
 | API namespace | `/v1` |
 | Profiles | formation `circlepost-formation-async-v1`, MLS `circlepost-mls-v1` (RFC 9420, suite 0x0001); optional client admission `circlepost-client-admission-v1` ([CP-CA-001](spec/profiles/CP-CA-001-client-admission.md)) |
 | Change process | numbered, owner-approved [errata](spec/errata/README.md); breaking errata need a new edition |
@@ -86,7 +86,7 @@ The Markdown files below are the normative source. The same text is published as
 |---|---|---|
 | Edition bundle | `index.html` (overview), one page per document, `api.html`, `all.html`, `downloads.html`, `index.json` (every artifact with role, media type, status and SHA-256), `publication-evidence.json`, exact sources under `source/` | `tools/build-specification.py` |
 | Documentation site | `editions/<edition>/` (fixed address per edition), `latest/`, `editions.json`; editions listed in `tools/publication/site.json` | `tools/build-site.py` |
-| Release | tag `cp-*` (for example `cp-f2`): GitHub release with the bundle as `.tar.gz`, `index.json`, the OpenAPI document, the validation report and `SHA256SUMS` | `.github/workflows/release.yml` |
+| Release | tag `cp-*` (for example `cp-f3`): GitHub release with the bundle as `.tar.gz`, `index.json`, the OpenAPI document, the validation report and `SHA256SUMS` | `.github/workflows/release.yml` |
 | GitHub Pages | [the documentation site](https://thorfuchs.github.io/CirclePost-Spec/) | `.github/workflows/pages.yml` |
 
 Machine consumers start at `index.json` of an edition (or `editions.json` of the site), pin the edition and verify every file against its SHA-256; test vectors also against `test-vectors/SHA256SUMS`.

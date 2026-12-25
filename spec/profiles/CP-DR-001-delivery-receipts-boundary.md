@@ -1,6 +1,6 @@
 # CP-DR-001 — V1 delivery receipts boundary
 
-**Status:** Normative candidate, OI-13 review pending  
+**Status:** Normative profile, frozen with this edition; it changes only through numbered errata. Independent review (OI-13) open. Not a qualification.  
 **Version:** 1.0-draft.2  
 **Date:** 2026-12-02
 

@@ -6,11 +6,14 @@
 |---|---|
 | Document | CP-0001 |
 | Version | 0.1.0-draft.23 |
-| Status | **Consolidated baseline**, edition 0.1.0-draft.23 (2026-12-11), with errata CDA-E01–CDA-E06 and CP-E01 incorporated; frozen; changes only via numbered errata |
+| Status | **Consolidated baseline**, edition 0.1.0-draft.23 (2026-12-11), with errata CDA-E01–CDA-E06 and CP-E01–CP-E13 incorporated; frozen; changes only via numbered errata |
 | Date | 2026-12-11 |
 | API namespace | `/v1` |
 | Optional module | CP-PUSH |
 | Intended audience | SDK authors, Delivery Service implementers, security reviewers |
+| Latest text | <https://thorfuchs.github.io/CirclePost-Spec/latest/> |
+| Earlier editions | [HISTORY.md](../HISTORY.md) |
+| Feedback | [GitHub issues](https://github.com/ThorFuchs/CirclePost-Spec/issues); a vulnerability privately, see [SECURITY.md](https://github.com/ThorFuchs/CirclePost-Spec/blob/main/SECURITY.md) |
 
 > This edition is a frozen consolidated baseline; it changes only through numbered [errata](errata/README.md). It is not an approved IETF RFC or W3C Recommendation. Open decisions are listed in [OPEN-ISSUES.md](OPEN-ISSUES.md). A Delivery Service MUST NOT claim CirclePost V1 conformance while mandatory profile decisions or conformance requirements remain unimplemented.
 
