@@ -22,6 +22,18 @@ Only after explicit operator authorization for a disposable, isolated namespace,
 
 Delivery Service mode exit 1 = an observed probe failed; exit 2 = no observed failure, but full qualification incomplete. No automatic certificate is emitted. A passing discovery is an observation of declaration shape, not proof of implementation. The 13 explicit mapped observable cases plus discovery retain probe outcomes as observations only. All normative cases remain NOT_RUN pending separate reviewed case evidence (see [review-evidence.md](review-evidence.md)). The report separately aggregates Core, Push and client/MLS. The runner does not run instrumented Delivery Service, full authentication matrix, operational, native Push, backup/restore or independent review adapters. See CP-CF-001 for the required next evidence and scope review; do not edit a report to manufacture a PASS.
 
+## Case adapters
+
+`tools/observe-cases.mjs` goes further than the 19 probes. Its adapters (`conformance/case-adapters.mjs`) cover what HTTP and a test clock can show of the Core cases: proofs, order, retention and expiry, rotation, closure, limits, races and an ordinary restart. The report lists each of the 166 Core cases once, with what was observed (`observed`) or with the reason why nothing was (`reason`). The normative `status` of every case stays NOT_RUN: an observation covers a part of the expected result, and only an independent review can accept evidence.
+
+```sh
+npm run conformance:cases -- --origin https://localhost:8443 --build candidate-commit --environment isolated-sandbox --allow-sandbox-writes --control http://127.0.0.1:8444 --out /tmp/circlepost-cases.json
+```
+
+`--control` is the test control of a local server, a separate listener on 127.0.0.1 that no deployment has: `POST /clock` with `{"advanceSeconds":n}` moves its clock forward and answers with `now`, `POST /restart` restarts it. The run moves the clock by months and creates dozens of Circles, so start a server only for it. Without `--control` the adapters that need it are NOT_RUN. Failures name statuses and error codes, never content or keys. Exit 0 = no adapter failed, 1 = one failed or the run could not finish. CirclePost-Server and CirclePost-Cloudflare run it in their CI against a local server.
+
+An adapter that fails is a finding, either in the Delivery Service, in the adapter or in the text. A finding in the text becomes a proposed erratum.
+
 ## Evidence custody
 
 Preserve the report with its exact harness Git commit/tree, dirty status, manifest hash, fixture/source inventories, tool versions, timestamps, build/configuration binding and independent reviewer evidence. No unverified external PASS ingestion. A dirty checkout or unverifiable target binding is not release evidence. CI uploads the design report as a workflow artifact. All 235 catalogue IDs are checked against the manifest; the retired IDs CP-W001–CP-W005 and CP-B011 are never reused. Full actual Delivery Service certification remains open until all applicable gates pass and are independently reviewed.

@@ -8,6 +8,8 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {validateManifest,assemble,validateReport,PROBES,notRun,caseResults} from "../conformance/evidence.mjs";
 import {canonicalOrigin,canonical,syntheticCircle,signedRequest,checkDiscovery,runProviderProbes} from "../conformance/http-probes.mjs";
+import {ADAPTERS,validateCoverage,caseRows} from "../conformance/case-adapters.mjs";
+import {CaseClient,controlOrigin,newMember,expect} from "../conformance/case-client.mjs";
 import worker from "../conformance/model/route-model.ts";
 const load=p=>readFile(new URL("../"+p,import.meta.url),"utf8");
 const manifest=JSON.parse(await load("conformance/manifest.json")),catalogue=await load(manifest.catalogue),fixture=JSON.parse(await load("test-vectors/fixtures/capabilities-core.json")),push=JSON.parse(await load("test-vectors/fixtures/capabilities-push.json"));
@@ -133,6 +135,23 @@ for(const mutate of [r=>r.cases.pop(),r=>r.cases[0].status="PASS",r=>r.gates.cor
 }
 const pr=assemble(manifest,{...paramsReport,mode:"provider",target:{origin,build:"synthetic-test",environment:"isolated-sandbox",buildBinding:"operator-declared-not-independently-verified"},designResults:manifest.designSuites.map(s=>notRun(s.id,"provider mode")),probes:scaffold});
 validateReport(pr,manifest);assert.equal(pr.gates.core.status,"NOT_RUN");assert.equal(pr.cases.find(x=>x.id==="CP-G001").observedStatus,"FAIL");assert.equal(pr.certification,"NONE");
+// Case adapters: every Core case has an adapter or a reason, observations never
+// become a verdict, and the client signs like the portable probes.
+validateCoverage(manifest);
+{
+ const outcome=s=>ADAPTERS.map(a=>({id:a.id,status:s,reason:"synthetic"}));
+ for(const s of ["PASS","FAIL","NOT_RUN"]){const rows=caseRows(manifest,outcome(s));assert.equal(rows.length,166);assert(rows.every(r=>r.status==="NOT_RUN"&&r.reason));assert(rows.every(r=>r.observed===(r.adapters.length?s:"NOT_RUN")));}
+ for(const bad of ["http://localhost:1","http://10.0.0.1:1","https://127.0.0.1:1","http://127.0.0.1:1/x",undefined])assert.throws(()=>controlOrigin(bad));
+ assert.throws(()=>expect({status:401,code:"circlepost.nonce_replayed"},401,"authentication_failed"),/got 401 circlepost.nonce_replayed/);
+ const client=new CaseClient({origin}),who=newMember(),payload=Buffer.from([1,2]),id=client.messageID(1796190000),nonce=c.D.formationID;
+ const lines=Object.fromEntries(client.proof(who,"POST",circlePath+"/messages?atHead=0",{body:payload,messageID:id,created:1796190000,nonce}));
+ const same=signedRequest(origin,circlePath+"/messages?atHead=0","POST",{memberID:who.memberID,authorizationKey:{keyID:who.keyID},privateKey:who.privateKey},payload,id,1796190000).headers;
+ const steady=s=>s.replace(/nonce="[^"]+"/,"nonce");
+ assert.equal(steady(lines["Signature-Input"]),steady(same["Signature-Input"]));assert.equal(lines["Content-Digest"],same["Content-Digest"]);
+ const input=lines["Signature-Input"].slice(4),text=['"@method": POST','"@target-uri": '+origin+circlePath+"/messages?atHead=0",'"circlepost-member-id": '+who.memberID,'"content-digest";sf: '+lines["Content-Digest"],'"content-type": application/octet-stream','"circlepost-message-id": '+id,'"@signature-params": '+input].join("\n");
+ const key=createPublicKey({type:"spki",format:"der",key:Buffer.concat([Buffer.from("302a300506032b6570032100","hex"),Buffer.from(who.publicKey,"base64url")])});
+ assert(verify(null,Buffer.from(text),key,Buffer.from(lines.Signature.slice(5,-1),"base64")));client.close();
+}
 // The command line itself in provider mode. Port 1 on loopback refuses the
 // connection, so discovery fails and no request leaves this machine.
 const scratch=await mkdtemp(join(tmpdir(),"circlepost-runner-"));
