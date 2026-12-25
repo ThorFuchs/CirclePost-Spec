@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {createHash,createPublicKey,verify} from "node:crypto";
+import {spawnSync} from "node:child_process";
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
 import {validateManifest,assemble,validateReport,PROBES,notRun,caseResults} from "../conformance/evidence.mjs";
 import {canonicalOrigin,canonical,syntheticCircle,signedRequest,checkDiscovery,runProviderProbes} from "../conformance/http-probes.mjs";
 import worker from "../conformance/model/route-model.ts";
@@ -128,5 +133,18 @@ for(const mutate of [r=>r.cases.pop(),r=>r.cases[0].status="PASS",r=>r.gates.cor
 }
 const pr=assemble(manifest,{...paramsReport,mode:"provider",target:{origin,build:"synthetic-test",environment:"isolated-sandbox",buildBinding:"operator-declared-not-independently-verified"},designResults:manifest.designSuites.map(s=>notRun(s.id,"provider mode")),probes:scaffold});
 validateReport(pr,manifest);assert.equal(pr.gates.core.status,"NOT_RUN");assert.equal(pr.cases.find(x=>x.id==="CP-G001").observedStatus,"FAIL");assert.equal(pr.certification,"NONE");
+// The command line itself in provider mode. Port 1 on loopback refuses the
+// connection, so discovery fails and no request leaves this machine.
+const scratch=await mkdtemp(join(tmpdir(),"circlepost-runner-"));
+try{
+ const run=(...a)=>spawnSync(process.execPath,[fileURLToPath(new URL("run-conformance.mjs",import.meta.url)),...a],{encoding:"utf8",timeout:60000});
+ const out=join(scratch,"report.json"),target=["--origin","https://localhost:1","--build","self-test","--environment","isolated-sandbox"];
+ const refused=run("--mode","provider",...target,"--allow-sandbox-writes","--out",out);
+ assert.equal(refused.status,1,refused.stderr);
+ const written=JSON.parse(await readFile(out,"utf8"));validateReport(written,manifest);
+ assert.equal(written.mode,"provider");assert.equal(written.probes[0].status,"FAIL");assert(written.probes.slice(2).every(p=>p.status==="NOT_RUN"));
+ const plain=run("--mode","provider","--origin","http://localhost:1","--out",join(scratch,"unused.json"));
+ assert.equal(plain.status,1);assert.match(plain.stderr,/^Invalid invocation: canonical HTTPS origin required/);
+}finally{await rm(scratch,{recursive:true,force:true});}
 console.log("PASS CP-CF-001: 235 exact catalogue IDs (166 Core, 40 Push, 29 client/MLS), 30 design commands, 19 HTTP probe slots, 13 mapped observable cases; manifest/report negatives, fresh Ed25519/JCS test signing, read-only gate, synthetic success/failure/cleanup, actual local fail-closed Worker rejected; no model promotion.");
 console.log("NOT_RUN full external Provider, instrumented operations, native Push, independent review, MLS and restore qualification.");
