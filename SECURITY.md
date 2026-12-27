@@ -4,7 +4,7 @@ CirclePost is a draft. Nobody has reviewed its security independently, and no co
 
 ## Report a weakness
 
-This repository has no private reporting form. Please report a weakness of the protocol privately with [the form of CirclePost-SDK](https://github.com/ThorFuchs/CirclePost-SDK/security/advisories/new), not in a public issue. Name the document and section, what an attacker can do and how.
+Please report a weakness of the protocol privately with [Report a vulnerability](https://github.com/ThorFuchs/CirclePost-Spec/security/advisories/new), not in a public issue. Name the document and section, what an attacker can do and how.
 
 A bug in an implementation belongs to its own repository: [CirclePost-SDK](https://github.com/ThorFuchs/CirclePost-SDK/blob/main/SECURITY.md), [CirclePost-Server](https://github.com/ThorFuchs/CirclePost-Server/blob/main/SECURITY.md) or [CirclePost-Cloudflare](https://github.com/ThorFuchs/CirclePost-Cloudflare/blob/main/SECURITY.md).
 

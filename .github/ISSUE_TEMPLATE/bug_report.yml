@@ -1,0 +1,37 @@
+name: Problem
+description: Something is wrong or does not work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What is wrong, unclear or contradictory? Quote the text, and say what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Where
+      description: "Document and section, file or address. For an implementation problem, please use the repository of that implementation."
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
+      options: [Protocol text or profile, OpenAPI or schemas, Test vectors, Conformance catalogue, Tools, Website]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Edition or tag
+      placeholder: "0.1.0-draft.23, cp-f3"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and tools (optional)
+      placeholder: "macOS 27.3, Swift 6.4.4"

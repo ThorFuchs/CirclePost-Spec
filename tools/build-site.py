@@ -31,6 +31,8 @@ sys.path.insert(0, str(ROOT / "tools/frame"))
 import frame  # noqa: E402
 H = html.escape
 BASE = "/CirclePost-Spec/"
+LEAD = ("An HTTP API for encrypted messages in a small, fixed group. The members meet directly and encrypt with MLS. "
+        "The server puts the sealed messages in order, keeps them for a limited time and gives them out again.")
 # Reader, first documents of the latest edition (page, link text, what it answers).
 READERS = [
     ("You build an app", [
@@ -100,14 +102,14 @@ def main():
     errata = re.findall(r"^\| \[(CP-E\d+)\]\([^)]+\) .*\| IN FORCE (\d{4}-\d\d-\d\d) \|$", (ROOT / "spec/errata/README.md").read_text(encoding="utf-8"), re.M)
     last, last_date = errata[-1]
 
-    def page(title, root, body):
+    def page(title, description, address, root, body):
         return f'''<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>{H(title)}</title>
+{frame.head("protocol", address, title, description)}
 <link rel="icon" href="{root}icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}site.css">
 <script src="{root}site.js" defer></script>
@@ -131,10 +133,10 @@ def main():
     assert all(x["freeze"] for x in listing)
     rows = "".join(f'<tr><td><a href="{H(x["path"])}">{H(x["edition"])}</a>{" (latest)" if x["latest"] else ""}</td><td>{H(x["freeze"] or "")}</td>'
                    f'<td>Frozen, not certified</td><td><a href="{H(x["index"])}">index.json</a></td></tr>' for x in listing)
-    (out / "index.html").write_text(page(edition["title"], "./", f'''<section class="hero"><div class="wrap">
+    (out / "index.html").write_text(page(edition["title"], LEAD, "", "./", f'''<section class="hero"><div class="wrap">
   <p class="eyebrow">Open specification · {H(site["latest"])}</p>
   <h1>{H(edition["title"])}</h1>
-  <p class="lead">An HTTP API for encrypted messages in a small, fixed group. The members meet directly and encrypt with MLS. The server puts the sealed messages in order, keeps them for a limited time and gives them out again.</p>
+  <p class="lead">{H(LEAD)}</p>
   <div class="actions"><a class="button primary" href="latest/">Read the latest edition</a><a class="button" href="latest/api.html">HTTP API</a></div>
 </div></section>
 <section class="band alt" aria-labelledby="start"><div class="wrap">
@@ -157,7 +159,7 @@ def main():
   <div class="table-scroll" tabindex="0" role="region" aria-label="Editions"><table class="facts-table"><thead><tr><th scope="col">Edition</th><th scope="col">Freeze</th><th scope="col">Status</th><th scope="col">Files</th></tr></thead><tbody>{rows}</tbody></table></div>
 </div></section>'''), encoding="utf-8")
     # GitHub Pages shows this page at any depth, so its addresses are absolute.
-    (out / "404.html").write_text(page("Page not found: " + edition["title"], BASE, f'''<div class="wrap page"><h1>Page not found</h1>
+    (out / "404.html").write_text(page("Page not found: " + edition["title"], "Page not found", None, BASE, f'''<div class="wrap page"><h1>Page not found</h1>
   <p class="lead">Each edition lives under <code>editions/&lt;edition&gt;/</code>, the newest under <code>latest/</code>.</p>
   <div class="actions"><a class="button primary" href="{BASE}">Start page</a><a class="button" href="{BASE}latest/">Latest edition</a></div></div>'''), encoding="utf-8")
     (out / "build-info.json").write_text(json.dumps({"part": "protocol", "edition": current, "commit": commit, "platforms": [],
