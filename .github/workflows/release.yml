@@ -13,13 +13,15 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write        # create the release
       id-token: write        # build provenance (public repositories only)
       attestations: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Install hash-pinned publication renderer
         run: |
@@ -46,7 +48,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
       - name: Build provenance (public repositories only)
         if: ${{ !github.event.repository.private }}
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: ${{ runner.temp }}/assets/*
       - name: Create the release

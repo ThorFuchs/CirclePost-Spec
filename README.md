@@ -32,9 +32,9 @@ CirclePost-Spec defines what both sides must do.
 | Repository | Role |
 |---|---|
 | **CirclePost-Spec** (this repository) | The protocol: normative text, OpenAPI, test vectors and conformance catalogue |
-| [CirclePost-SDK](https://github.com/ThorFuchs/CirclePost-SDK) | The client side: a Rust core with Swift and Kotlin SDKs, and a demo chat |
+| [CirclePost-SDK](https://github.com/ThorFuchs/CirclePost-SDK) | The client side: a Rust core with SDKs for Swift, Kotlin and Rust, a command line tool and demo chats |
 | [CirclePost-Server](https://github.com/ThorFuchs/CirclePost-Server) | A self-hosted Delivery Service in Swift, and the Circle Monitor app for macOS |
-| [CirclePost-Cloudflare](https://github.com/ThorFuchs/CirclePost-Cloudflare) | A Delivery Service on Cloudflare Workers and Durable Objects, as a deployment example |
+| [CirclePost-Cloudflare](https://github.com/ThorFuchs/CirclePost-Cloudflare) | A Delivery Service on Cloudflare Workers and Durable Objects, with a setup page |
 | [CirclePost](https://github.com/ThorFuchs/CirclePost) | The start page, and the [Playground](https://thorfuchs.github.io/CirclePost/playground/): a Mac app that runs the server and several people in one window |
 
 The specification decides. A change to the protocol starts there as a numbered [erratum](spec/errata/README.md), and the implementations follow.
@@ -109,3 +109,7 @@ The project was called Circle Delivery API (CDA) up to edition 0.1.0-draft.22; [
     python3 tools/build-specification.py --out /tmp/circlepost-spec
     python3 tools/validate-baseline.py --publication /tmp/circlepost-spec --out /tmp/circlepost-baseline
     python3 tools/build-site.py --out /tmp/circlepost-site
+
+## Contribute
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to report something and which checks a change needs, the [changelog](CHANGELOG.md) what has changed. Weaknesses in security are [reported privately](SECURITY.md).
