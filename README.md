@@ -112,4 +112,4 @@ The project was called Circle Delivery API (CDA) up to edition 0.1.0-draft.22; [
 
 ## Contribute
 
-[CONTRIBUTING.md](CONTRIBUTING.md) says how to report something and which checks a change needs, the [changelog](CHANGELOG.md) what has changed. Weaknesses in security are [reported privately](SECURITY.md).
+[CONTRIBUTING.md](https://github.com/ThorFuchs/CirclePost-Spec/blob/main/CONTRIBUTING.md) says how to report something and which checks a change needs, the [changelog](https://github.com/ThorFuchs/CirclePost-Spec/blob/main/CHANGELOG.md) what has changed. Weaknesses in security are [reported privately](https://github.com/ThorFuchs/CirclePost-Spec/blob/main/SECURITY.md).
