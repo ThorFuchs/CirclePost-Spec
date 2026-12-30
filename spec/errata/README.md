@@ -46,7 +46,7 @@ Errata CDA-E01–CDA-E04 are part of the text since draft.22; the document names
 | [CP-E12](CP-E12-token-issuance-requests.md) request rules and shared cases for the admission token issuance | clarification with test data; edition unchanged | IN FORCE 2026-12-22 |
 | [CP-E13](CP-E13-status-lines.md) status lines of the profiles and header of CP-0001 | editorial; edition unchanged | IN FORCE 2026-12-25 |
 | [CP-E14](CP-E14-content-envelope.md) optional content envelope for application messages (CP-CE-001) | new optional client profile and one clarification; edition unchanged | IN FORCE 2026-12-30 |
-| [CP-E15](CP-E15-file-store.md) file store for large encrypted files (CP-FS-001), first draft | new optional feature; needs a new edition | PROPOSED 2026-12-30 |
+| [CP-E15](CP-E15-file-store.md) file store for large encrypted files (CP-FS-001), second draft | new optional feature; needs a new edition | PROPOSED 2026-12-30 |
 
 ## Freeze records
 
