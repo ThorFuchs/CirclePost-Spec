@@ -1,6 +1,6 @@
 # CP-E14: Content envelope for application messages
 
-**Status:** PROPOSED, 2026-12-30. The owner chose on the project decision card (2026-12-30, option "Optional in den Standard") to have this proposal written. That is not an acceptance of the text. Nothing here is in force.
+**Status:** IN FORCE, 2026-12-30. Owner approval: "Ja, das passt prima so" (2026-12-30), in answer to the request to read this proposal and say whether it is accepted. Before that the owner had chosen to have it written (decision card, option "Optional in den Standard").
 
 **Classification:** new optional client profile and one clarification for every client. No route, schema, OpenAPI, status code, limit, signature, record format or conformance case changes. Edition unchanged: **0.1.0-draft.23**.
 
@@ -125,11 +125,11 @@ It adds no Delivery Service parsing, cryptographic state, route or MLS capabilit
 
 ### 2.4 Inventory
 
-The repository then has 15 profiles and 22 documents. These places name or check the old numbers and change with the text: `README.md`, `AGENTS.md`, `tools/publication/README.md`, `tools/publication/edition.json` (new entry `cp-ce-001`, scope `client`), `tools/build-specification.py` and `tools/validate-baseline.py`. `CHANGELOG.md` gets an entry.
+The repository then has 15 profiles and 22 documents. These places name or check the old numbers and change with the text: `README.md`, `AGENTS.md`, `tools/publication/README.md`, `tools/publication/edition.json` (new entry `cp-ce-001`, scope `client`), `tools/build-specification.py` and `tools/validate-baseline.py`. `package.json` gets the check of §3, `test-vectors/fixtures/README.md` one paragraph, and `CHANGELOG.md` an entry.
 
 ## 3. Test data
 
-A new file `test-vectors/fixtures/content-envelope-cases.json` gets 44 cases. Each has the exact bytes and the result of §6 for a client that supports only `circlepost.text` in version 1.
+A new file `test-vectors/fixtures/content-envelope-cases.json`, SHA-256 `954b52a6183b757cb58d2f4b9912f7c87e806b09d3d5ddda41f90c87f12cf9fa`, has 44 cases. Each has the exact bytes and the result of §6 for a client that supports only `circlepost.text` in version 1.
 
 | Result | Number | Cases |
 |---|---|---|
@@ -137,7 +137,7 @@ A new file `test-vectors/fixtures/content-envelope-cases.json` gets 44 cases. Ea
 | unsupported | 11 | type of an application; empty body of an application; higher version of circlepost.text; unknown circlepost type; empty text; text with a second member; text is a number; 32 levels; largest version; negative integer in body; type of 128 characters |
 | not an envelope | 29 | plain text; empty content; demo chat format; other format value; missing version; fifth member; version 0; version as a string; version 1.0; version above the range; body is an array; body is null; type with one label; uppercase letter in type; empty label; hyphen at the end of a label; type of 129 characters; duplicate member; duplicate after unescaping, in body; fraction in body; exponent in body; negative zero; integer beyond the range; 33 levels; byte order mark; invalid UTF-8; unpaired surrogate escape; two values; cut off |
 
-A small check written for this proposal, outside the repository, gives the expected result for all 44. That shows that the rules can be applied together. It is no conformance evidence.
+`tools/validate-content-envelope.mjs` reads the file as part of `npm run validate` and gives the expected result for all 44. A second check in Python, written for the proposal and kept outside the repository, agrees. That shows that the rules can be applied together. It is no conformance evidence.
 
 The catalogue keeps its 235 cases, because the profile is optional and no Delivery Service can observe it. Whether optional client profiles get catalogue cases is a separate question.
 
@@ -158,13 +158,16 @@ The catalogue keeps its 235 cases, because the profile is optional and no Delive
 - **Require canonical JSON (RFC 8785).** MLS already authenticates the exact bytes, so the envelope needs no second canonical form. An application may require one for its `body`.
 - **Add files or split content over several messages.** A record holds at most 65536 bytes, and splitting would use up the daily and stored limits of the Circle. Encrypted files need their own proposal with routes and limits.
 
-## 6. Decision of the owner (open)
+## 6. Decision of the owner
 
-1. Accept the text of §2 and the cases of §3.
-2. Keep edition 0.1.0-draft.23 (recommended), because no byte between a client and a Delivery Service changes and the profile is optional.
+Accepted 2026-12-30:
 
-## 7. Commit plan
+1. The text of §2 and the cases of §3.
+2. Edition 0.1.0-draft.23 stays, because no byte between a client and a Delivery Service changes and the profile is optional.
 
-1. This proposal, without any other change.
+## 7. Commits
+
+1. The proposal, without any other change.
 2. After acceptance, one commit with the profile, the two edits, the fixture with a check, the inventory, the regenerated checksums and this record set to IN FORCE.
-3. Afterwards, outside this repository: CirclePost-SDK adds the functions and moves its demo chats.
+
+Functions in CirclePost-SDK are separate work outside this repository.

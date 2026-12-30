@@ -6,7 +6,7 @@ Maintain the CirclePost Protocol: a small, interoperable, provider-neutral REST 
 
 ## Source of truth
 
-- Normative protocol: `spec/CP-0001-circlepost-protocol.md` and the 14 profiles in `spec/profiles/`.
+- Normative protocol: `spec/CP-0001-circlepost-protocol.md` and the 15 profiles in `spec/profiles/`.
 - Machine-readable API: `schemas/openapi/circlepost-v1.json`.
 - Design rationale (informative): `spec/RATIONALE.md`.
 - Open issues and open architecture review findings: `spec/OPEN-ISSUES.md`.
@@ -79,4 +79,4 @@ The accepted Ed25519 authentication architecture is not to be reopened as an HMA
 - HTTP authorization (CP-AP-001): authorize and execute on one verifier view; scheme/authority from configuration; reject non-canonical verifier-view targets and commas in security field values; no ingress gateway and no rewrite rules on CirclePost hosts. All CirclePost responses no-store, 401 fixed private challenge, exact scoped proof/time/lifecycle rechecks before nonce admission and mutation.
 - Append continuity: every Append uses the immutable signed predecessor; no retargeting or automatic uncertain resubmission; the receiver validates the predecessor in MLS AAD. Circle-local public-key material is immutable and unique across lifetime records.
 - Wire: bounded exact UInt64 sequence, reserved floor, representable UTC time, strict decoded duplicate-free JSON and bounded response bytes. No implicit edition fallback, unknown mandatory features or evidence promotion.
-- Publication: update canonical Markdown sources, not generated HTML; preserve the 21 documents (CP-0001 plus 14 profiles and supporting documents), 235 catalogue IDs, 13 operations and 17 schemas. Keep review findings open until explicitly resolved. Rebuild with `tools/build-specification.py` (edition bundle) and `tools/build-site.py` (versioned site), and validate with `tools/validate-baseline.py`. Release tags `cp-*` only for owner-approved editions or freezes. Never set `CIRCLEPOST_PAGES`, enable GitHub Pages, change visibility or the license, or deploy without explicit owner authorization.
+- Publication: update canonical Markdown sources, not generated HTML; preserve the 22 documents (CP-0001 plus 15 profiles and supporting documents), 235 catalogue IDs, 13 operations and 17 schemas. Keep review findings open until explicitly resolved. Rebuild with `tools/build-specification.py` (edition bundle) and `tools/build-site.py` (versioned site), and validate with `tools/validate-baseline.py`. Release tags `cp-*` only for owner-approved editions or freezes. Never set `CIRCLEPOST_PAGES`, enable GitHub Pages, change visibility or the license, or deploy without explicit owner authorization.

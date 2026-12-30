@@ -17,7 +17,7 @@ def check(name,condition):
  checks.append(name)
 check('one edition everywhere, open independent gates',E['edition']==M['protocolVersion']==A['info']['version']==W['edition']==Q['edition']==j('package.json')['version']==EDITION and E['normativeFreeze'] is True and E['certification']=='NONE' and Q['status']=='CONSOLIDATED_BASELINE' and Q['independentAcceptance']=='OPEN' and all(v=='OPEN' for v in Q['gates'].values()))
 profiles=sorted(str(p.relative_to(ROOT)) for p in (ROOT/'spec/profiles').glob('*.md'))
-check('21 documents, 14 profiles, every profile published',len(E['documents'])==21 and len({d['id'] for d in E['documents']})==21 and sorted(d['path'] for d in E['documents'] if '/profiles/' in d['path'])==profiles and len(profiles)==14 and all((ROOT/d['path']).is_file() for d in E['documents']))
+check('22 documents, 15 profiles, every profile published',len(E['documents'])==22 and len({d['id'] for d in E['documents']})==22 and sorted(d['path'] for d in E['documents'] if '/profiles/' in d['path'])==profiles and len(profiles)==15 and all((ROOT/d['path']).is_file() for d in E['documents']))
 check('no historical subtrees and no implementation in the specification repository',not any((ROOT/x).exists() for x in ('spec/review','spec/decisions','providers','protocol','specification','security','scripts','conformance/traceability')))
 check('235 unique case identities and 6 retired IDs',len(M['cases'])==235 and len({x['id'] for x in M['cases']})==235 and len(M['retiredIDs'])==6 and not {x['id'] for x in M['cases']}&set(M['retiredIDs']) and Counter(x['suite'] for x in M['cases'])=={'core':166,'push':40,'client-mls':29})
 import subprocess,sys
@@ -97,7 +97,7 @@ fixtures={'append-receipt.json':'AppendReceipt','circle-provision.json':'CircleP
 for fn,s in fixtures.items():val(s,j('test-vectors/fixtures/'+fn));checks.append('schema fixture '+fn)
 # Publication exact custody, page inventory, artifact index and internal link/anchor consistency.
 pe=J(PUB/'publication-evidence.json')
-check('publication evidence: edition, freeze, text conservation',pe['schemaVersion']==2 and pe['edition']==E['edition'] and pe['freeze']==E['freeze']['id'] and pe['textConservation']=='PASS' and pe['renderedDocuments']==21 and pe['openReviewFindings']==14 and pe['normativeFreeze'] is True and pe['certification']=='NONE')
+check('publication evidence: edition, freeze, text conservation',pe['schemaVersion']==2 and pe['edition']==E['edition'] and pe['freeze']==E['freeze']['id'] and pe['textConservation']=='PASS' and pe['renderedDocuments']==22 and pe['openReviewFindings']==14 and pe['normativeFreeze'] is True and pe['certification']=='NONE')
 for x in pe['sources']:
  b=r(x['path']);assert len(b)==x['bytes'] and sha(b)==x['sha256'] and (PUB/'source'/x['path']).read_bytes()==b
 checks.append('all published source snapshots exact')

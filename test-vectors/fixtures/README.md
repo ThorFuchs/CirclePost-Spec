@@ -23,3 +23,5 @@ The 90-day Core/Push fixtures are one allowed configured offer, not mandated val
 - `status` and `code`: the required answer, or `null` if the request passes the HTTP, proof and time checks. The final answer then depends on the operation. The content of `admission` is well-formed, but its token key and evidence are invented, so a Delivery Service then answers 403 `circlepost.admission_rejected`.
 
 A transport that combines field lines or adds its own must supply the field lines to the check directly.
+
+`content-envelope-cases.json` lists contents of application messages and the result a client reaches for each (CP-E14). It restates CP-CE-001 §§2 to 6; if they differ, the text applies.

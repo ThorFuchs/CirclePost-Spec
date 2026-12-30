@@ -4,7 +4,7 @@ The CirclePost specification is published as a W3C-style, standards-oriented HTM
 
 ## Source and edition
 
-The Markdown documents are the authoritative source text. `edition.json` identifies edition 0.1.0-draft.23 and its 21 documents: the main body, 14 profiles, the normative error, conformance and threat-model documents, and three informative documents (open issues, MLS engine qualification plan, review gates), with a provisional external reference classification. The builder renders full documents (no summaries or parallel normative rewrite), retains the exact source files and machine-readable contracts in the bundle, assigns stable document/numbered section anchors and case IDs, and provides a table of contents, status, scope and categorized references. `requirement-families.json` maps each of the 235 catalogue cases exactly once into 14 stable requirement families. This is a coverage index, not complete one-to-one traceability of every normative obligation; AC-F014 remains open. Any conflicting requirement is a review blocker, not silently overridden by the HTML renderer.
+The Markdown documents are the authoritative source text. `edition.json` identifies edition 0.1.0-draft.23 and its 22 documents: the main body, 15 profiles, the normative error, conformance and threat-model documents, and three informative documents (open issues, MLS engine qualification plan, review gates), with a provisional external reference classification. The builder renders full documents (no summaries or parallel normative rewrite), retains the exact source files and machine-readable contracts in the bundle, assigns stable document/numbered section anchors and case IDs, and provides a table of contents, status, scope and categorized references. `requirement-families.json` maps each of the 235 catalogue cases exactly once into 14 stable requirement families. This is a coverage index, not complete one-to-one traceability of every normative obligation; AC-F014 remains open. Any conflicting requirement is a review blocker, not silently overridden by the HTML renderer.
 
 ## Output
 
@@ -13,10 +13,10 @@ The Markdown documents are the authoritative source text. `edition.json` identif
 | File | Content |
 |---|---|
 | `index.html` | overview: edition, freeze, status, documents grouped by scope, conformance scope |
-| `<document-id>.html` | one page per edition document (21), with document navigation and section list |
+| `<document-id>.html` | one page per edition document (22), with document navigation and section list |
 | `<note-id>.html` | rationale, design notes, errata and freeze records, history and repository notes |
 | `api.html` | HTTP API reference rendered from the OpenAPI document (informative view of a normative artifact) |
-| `all.html` | all 21 documents, requirement-family crosswalk and references on one page |
+| `all.html` | all 22 documents, requirement-family crosswalk and references on one page |
 | `families.html`, `references.html`, `downloads.html` | crosswalk, bibliography, artifact table |
 | `index.json` | machine-readable index (schema version 1): documents, notes and artifacts with path, role, media type, status (`frozen`, `derived`, `informative`) and SHA-256 |
 | `publication-evidence.json` | source commit and tree, renderer versions, hashes of every page and source snapshot |

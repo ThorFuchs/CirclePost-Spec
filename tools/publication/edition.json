@@ -87,6 +87,12 @@
       "title": "Circle MLS profile"
     },
     {
+      "id": "cp-ce-001",
+      "path": "spec/profiles/CP-CE-001-content-envelope.md",
+      "scope": "client",
+      "title": "Content envelope"
+    },
+    {
       "id": "cp-br-001",
       "path": "spec/profiles/CP-BR-001-backup-and-recovery.md",
       "scope": "core",
