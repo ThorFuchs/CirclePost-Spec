@@ -45,6 +45,7 @@ Errata CDA-E01–CDA-E04 are part of the text since draft.22; the document names
 | [CP-E11](CP-E11-request-spellings-and-framing.md) accepted spellings of signature fields, answers for missing or forbidden fields, message framing | clarification; edition unchanged | IN FORCE 2026-12-22 |
 | [CP-E12](CP-E12-token-issuance-requests.md) request rules and shared cases for the admission token issuance | clarification with test data; edition unchanged | IN FORCE 2026-12-22 |
 | [CP-E13](CP-E13-status-lines.md) status lines of the profiles and header of CP-0001 | editorial; edition unchanged | IN FORCE 2026-12-25 |
+| [CP-E14](CP-E14-content-envelope.md) optional content envelope for application messages (CP-CE-001) | new optional client profile and one clarification; edition unchanged | PROPOSED 2026-12-30 |
 
 ## Freeze records
 
