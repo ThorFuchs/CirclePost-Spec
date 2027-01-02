@@ -26,6 +26,7 @@ One application message holds exactly one envelope and nothing else. The envelop
 The bytes MUST be one JSON value under RFC 8259 and RFC 7493 with these bounds:
 
 - UTF-8 without a byte order mark, without invalid UTF-8 and without unpaired surrogate escapes;
+- no Unicode noncharacter (U+FDD0 to U+FDEF and the last two code points of every plane, such as U+FFFF) in a member name or a string, written directly or as an escape (RFC 7493 §2.1);
 - no duplicate member names in any object, compared after unescaping;
 - every number is a canonical integer in -9007199254740991..9007199254740991, without fraction, exponent or negative zero; an application writes other numbers as strings;
 - at most 32 nested levels of objects and arrays, the envelope object being the first;
