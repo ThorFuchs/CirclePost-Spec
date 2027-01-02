@@ -82,7 +82,7 @@ CirclePost separates three responsibilities:
 
 ### 2.2 Delivery Service boundary
 
-The Delivery Service acts as an MLS Delivery Service as described by RFC 9750. [CP-MLS-001](profiles/CP-MLS-001-circle-mls-profile.md) defines the proposed V1 client cryptographic/interoperability profile, MLS 1.0 suite 0x0001, and ordered client processing. It adds no Delivery Service parsing, cryptographic state, route or MLS capability advertisement.
+The Delivery Service acts as an MLS Delivery Service as described by RFC 9750. [CP-MLS-001](profiles/CP-MLS-001-circle-mls-profile.md) defines the proposed V1 client cryptographic/interoperability profile, MLS 1.0 suite 0x0001, and ordered client processing. It adds no Delivery Service parsing, cryptographic state, route or MLS capability advertisement. [CP-CE-001](profiles/CP-CE-001-content-envelope.md) defines an optional envelope for application data between clients; the Delivery Service takes no part in it.
 
 The Delivery Service MUST NOT:
 - possess MLS group secrets, MLS client private keys or CirclePost HTTP authorization private keys;

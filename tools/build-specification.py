@@ -8,7 +8,7 @@ Output (one directory per edition, flat, relative links only):
   index.html          edition landing page
   <document-id>.html  one page per edition document (21)
   <note-id>.html      rationale, design notes, errata, history, repository notes
-  all.html            all 21 documents on one page (print and full-text search)
+  all.html            all 22 documents on one page (print and full-text search)
   api.html            HTTP API reference rendered from the OpenAPI document
   families.html, references.html, downloads.html
   index.json          machine-readable artifact index with SHA-256
@@ -232,9 +232,9 @@ def main():
     for name in ("core", "push"):
         assert js("test-vectors/fixtures/capabilities-"+name+".json")["version"] == version
     docs = edition["documents"]
-    # Consolidated baseline draft.23: 21 documents, 14 profiles.
-    assert len(docs) == 21 and len({d["id"] for d in docs}) == len(docs)
-    assert len([d for d in docs if d["path"].startswith("spec/profiles/")]) == 14
+    # Consolidated baseline draft.23: 22 documents, 15 profiles.
+    assert len(docs) == 22 and len({d["id"] for d in docs}) == len(docs)
+    assert len([d for d in docs if d["path"].startswith("spec/profiles/")]) == 15
     source_paths = tracked_sources()
     source_set = set(source_paths)
     assert freeze["record"] in source_set
@@ -641,7 +641,7 @@ def main():
         lis="".join(f'<li><a href="{pid}.html">{H(t)}</a>'+(f'<br><span class="small">{H(status_line(doc_by_id[pid]["path"]))}</span>' if status_line(doc_by_id[pid]["path"]) else "")+'</li>' for pid,t in items)
         reading.append(f'<h3>{H(g)}</h3><ul>{lis}</ul>')
     landing=(f'<header class="doc-head"><p class="kicker">Independent technical specification</p><h1 id="overview">{H(edition["title"])}</h1><p class="subtitle">{H(edition["subtitle"])}</p>{meta}{sotd}<p><strong>Abstract.</strong> {H(edition["abstract"])}</p></header>'
-             f'<div class="cards"><div class="card"><h3><a href="cp-0001.html">Read the specification</a></h3><p>CP-0001 and the 14 profiles, one page each, with stable section anchors.</p></div>'
+             f'<div class="cards"><div class="card"><h3><a href="cp-0001.html">Read the specification</a></h3><p>CP-0001 and the 15 profiles, one page each, with stable section anchors.</p></div>'
              f'<div class="card"><h3><a href="api.html">HTTP API reference</a></h3><p>{ops} operations and {len(comps["schemas"])} schemas, rendered from the OpenAPI document.</p></div>'
              f'<div class="card"><h3><a href="errata-readme.html">Errata and freeze</a></h3><p>Numbered errata in force and the freeze record {H(freeze["id"])}.</p></div>'
              f'<div class="card"><h3><a href="downloads.html">Downloads</a></h3><p>OpenAPI, registers, conformance manifest, JSON Schemas and test vectors with SHA-256; <a href="index.json">index.json</a>.</p></div>'

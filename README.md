@@ -74,7 +74,7 @@ The Markdown files below are the normative source. The same text is published as
 
 | Directory | Content |
 |---|---|
-| `spec/` | CP-0001, the 14 profiles, design notes, errata, rationale, open issues, review gates, threat model, error codes, MLS engine qualification |
+| `spec/` | CP-0001, the 15 profiles, design notes, errata, rationale, open issues, review gates, threat model, error codes, MLS engine qualification |
 | `schemas/` | OpenAPI and the derived registers `error-codes.json` and `requirements.json` ([README](schemas/README.md)) |
 | `test-vectors/` | fixtures and formation vectors, with `SHA256SUMS` |
 | `conformance/` | catalogue, manifest, design suites, qualification status and the platform-neutral reference models in `conformance/model/` |
