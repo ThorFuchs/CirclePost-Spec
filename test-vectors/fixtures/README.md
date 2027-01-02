@@ -24,4 +24,4 @@ The 90-day Core/Push fixtures are one allowed configured offer, not mandated val
 
 A transport that combines field lines or adds its own must supply the field lines to the check directly.
 
-`content-envelope-cases.json` lists contents of application messages and the result a client reaches for each (CP-E14). It restates CP-CE-001 §§2 to 6; if they differ, the text applies.
+`content-envelope-cases.json` lists contents of application messages and the result a client reaches for each (CP-E14, CP-E16). It restates CP-CE-001 §§2 to 6; if they differ, the text applies.

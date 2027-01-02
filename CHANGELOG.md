@@ -8,6 +8,7 @@ No change between a client and a Delivery Service.
 
 - **Added:** an optional envelope that names the kind of content in an application message, with test data ([CP-E14](spec/errata/CP-E14-content-envelope.md), [CP-CE-001](spec/profiles/CP-CE-001-content-envelope.md)).
 - **Clarified:** authenticated content that an application does not support never blocks the log ([CP-E14](spec/errata/CP-E14-content-envelope.md)).
+- **Clarified:** the envelope has no Unicode noncharacters such as U+FFFF, with four more cases ([CP-E16](spec/errata/CP-E16-noncharacters.md)).
 
 ## cp-f3 (2026-12-26)
 

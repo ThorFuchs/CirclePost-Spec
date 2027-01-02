@@ -47,7 +47,7 @@ Errata CDA-E01–CDA-E04 are part of the text since draft.22; the document names
 | [CP-E13](CP-E13-status-lines.md) status lines of the profiles and header of CP-0001 | editorial; edition unchanged | IN FORCE 2026-12-25 |
 | [CP-E14](CP-E14-content-envelope.md) optional content envelope for application messages (CP-CE-001) | new optional client profile and one clarification; edition unchanged | IN FORCE 2026-12-30 |
 | [CP-E15](CP-E15-file-store.md) file store for large encrypted files (CP-FS-001), second draft | new optional feature; needs a new edition | PROPOSED 2026-12-30 |
-| [CP-E16](CP-E16-noncharacters.md) Unicode noncharacters in the content envelope | clarification with test data; edition unchanged | PROPOSED 2027-01-02 |
+| [CP-E16](CP-E16-noncharacters.md) Unicode noncharacters in the content envelope | clarification with test data; edition unchanged | IN FORCE 2027-01-02 |
 
 ## Freeze records
 

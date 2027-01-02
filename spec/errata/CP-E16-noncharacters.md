@@ -1,6 +1,6 @@
 # CP-E16: Unicode noncharacters in the content envelope
 
-**Status:** PROPOSED, 2027-01-02. Not in force. The owner decides whether it is accepted.
+**Status:** IN FORCE, 2027-01-02. Owner approval: "Ich nehme das Erratum CP-E16 an." (2027-01-02), in answer to the question whether this proposal is accepted.
 
 **Classification:** clarification with test data. No new rule: [CP-CE-001](../profiles/CP-CE-001-content-envelope.md) §2 already requires JSON under RFC 7493. No route, schema, OpenAPI, status code, limit, signature, record format or conformance case changes. Edition unchanged: **0.1.0-draft.23**.
 
@@ -53,7 +53,7 @@ The list in §2 names the surrogates and not the noncharacters. Two things follo
 +}else console.log("PASS content envelope: 48 cases read as CP-CE-001 requires.");
 ```
 
-Tried on a copy of this repository: the present check gives the wrong result for the last three cases, and the changed one gives the expected result for all 48. The reader in pull request 54 of CirclePost-SDK, written before these cases, gives the expected result for the four. This is no conformance evidence.
+The check before this erratum gives the wrong result for the last three cases, and the changed one gives the expected result for all 48. The reader in pull request 54 of CirclePost-SDK, written before these cases, gives the expected result for the four. This is no conformance evidence.
 
 ## 4. Consequences
 
@@ -68,12 +68,12 @@ Tried on a copy of this repository: the present check gives the wrong result for
 
 ## 6. Decision of the owner
 
-Open:
+Accepted 2027-01-02:
 
-1. Accept the text of §2 and the cases of §3.
-2. Keep edition 0.1.0-draft.23, because no byte between a client and a Delivery Service changes and the rule is already in the text by reference.
+1. The text of §2 and the cases of §3.
+2. Edition 0.1.0-draft.23 stays, because no byte between a client and a Delivery Service changes and the rule is already in the text by reference.
 
 ## 7. Commits
 
-1. This proposal, without any other change.
-2. After acceptance, one commit with the profile, the cases, the check, the regenerated checksums, an entry in `CHANGELOG.md` and this record set to IN FORCE.
+1. The proposal, without any other change.
+2. After acceptance, one commit with the profile, the cases, the check, the regenerated checksums, the name of this erratum in `test-vectors/fixtures/README.md`, an entry in `CHANGELOG.md` and this record set to IN FORCE.

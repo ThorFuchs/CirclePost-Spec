@@ -12,7 +12,8 @@ function parse(bytes){
  function string(){
   ws();const m=/"(?:[^"\\\u0000-\u001f]|\\.)*"/y;m.lastIndex=i;
   const t=m.exec(s)?.[0]??fail("string");i+=t.length;
-  const v=JSON.parse(t);return v.isWellFormed()?v:fail("unpaired surrogate");
+  const v=JSON.parse(t);if(!v.isWellFormed())fail("unpaired surrogate");
+  return /\p{Noncharacter_Code_Point}/u.test(v)?fail("noncharacter"):v;
  }
  function value(depth){
   ws();const c=s[i];
@@ -50,7 +51,7 @@ export function read(bytes){
 }
 const {cases}=JSON.parse(await readFile(new URL("../test-vectors/fixtures/content-envelope-cases.json",import.meta.url),"utf8"));
 const wrong=cases.filter(c=>!/^(?:[0-9a-f]{2})*$/.test(c.contentHex)||read(Buffer.from(c.contentHex,"hex"))!==c.result);
-if(cases.length!==44||new Set(cases.map(c=>c.id)).size!==44||wrong.length){
+if(cases.length!==48||new Set(cases.map(c=>c.id)).size!==48||wrong.length){
  for(const c of wrong)console.error("FAIL "+c.id+": expected "+c.result);
  console.error("FAIL content envelope: "+cases.length+" cases, "+wrong.length+" wrong");process.exitCode=1;
-}else console.log("PASS content envelope: 44 cases read as CP-CE-001 requires.");
+}else console.log("PASS content envelope: 48 cases read as CP-CE-001 requires.");
